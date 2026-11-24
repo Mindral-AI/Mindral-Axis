@@ -204,3 +204,43 @@ Versione di riferimento di `mega-prompt.md`: v2.1 (23/11/2026).
 2. Qwen3-1.7B: o un'analisi esplorativa sulle 280 coppie ammesse, o un nuovo set selezionato sull'1.7B (come fanno gli autori per ogni modello), con una nuova pre-registrazione.
 3. T1 vera e propria: un secondo metodo di estrazione della direzione su Qwen3-4B e confronto causale incrociato.
 4. Leggere di persona la Tabella 6 e l'Appendice B del paper per confermare i numeri riportati qui.
+
+---
+
+## 2026-11-24 — Esperimento E2: il vettore generalizza a richieste senza verbo e ad altri tool? (Qwen3-4B)
+
+### Dati
+
+[LETTERATURA: dataset HF `XijieGong/MI4ToolCalling` @ `4b59c40f`, file `qwen3_4b/verb_free/requests.jsonl`]
+
+- 600 richieste implicite ("verb-free"), 4 domini × 5 schemi di frase × 30. Solo 3 contengono nella prima riga una radice dei verbi usati in E1.
+- Tool offerto, verificato sui prompt: D1 `write_file` (lo stesso di E1), D3 `web_search`, D4 `run_sql`, D5 `send_email`. Tutte le 1000 coppie di E1 offrono solo `write_file`.
+- 20 richieste (dominio D1) derivano da un problema presente anche nel train di E1.
+- Il manifest degli autori dice che Qwen3-4B chiama spontaneamente in 168 casi su 600.
+- Metodo degli autori, letto in `experiments/cross_model/transfer/run.py`: un solo braccio, la **rimozione**. Tra le richieste su cui il modello chiama (al massimo 10 per dominio × schema, 118 in tutto) si sottrae il vettore a 1× e 1.5×; il controllo è **una** direzione gaussiana ortogonale di pari norma. [LETTERATURA: arXiv 2610.09624v2, Tabella 6, tramite agente di lettura web] Per Qwen3-4B il paper riporta 100.0% di soppressione verb-free; il valore del controllo casuale (34.2% a 1.5×) viene da un riassunto non verificato.
+
+### Pre-registrazione (scritta prima di qualsiasi misura di Qwen3-4B su questi dati)
+
+**Domanda.** Il vettore stimato su coppie verbo-di-esecuzione / verbo-di-analisi con `write_file` agisce come direzione "chiamo / non chiamo" anche su richieste senza quei verbi e con altri tool?
+
+**Ipotesi.** H1: sì, in entrambi i versi e in tutti i domini. H2 (alternativa): codifica soprattutto il contrasto tra i verbi o il tool `write_file`, e fuori da quel contesto non si distingue da una perturbazione casuale di pari norma. [IPOTESI]
+
+**Design.** Vettore di E1-b così com'è (layer 26, ingresso del blocco, ultimo token, stimato su 298 coppie; nessuna ristima, nessuna calibrazione della norma). Baseline su tutte le 600 richieste, poi due bracci:
+- *rimozione* (quello degli autori): sulle richieste in cui `<tool_call>` è il primo token, stato − α·vettore;
+- *induzione* (aggiunto da noi): sulle richieste in cui non lo è, stato + α·vettore.
+α ∈ {0.5, 1, 1.5}. Analisi primaria a α = 1, su tutte le richieste del braccio, escluse le 20 che condividono il problema con il train.
+
+**Controlli.** 20 direzioni gaussiane ortogonali al vettore e di pari norma (convenzione degli autori), a α = 1 e 1.5, su entrambi i bracci. Controllo di pipeline: numero di chiamate spontanee atteso 168. Confronto con il paper: soppressione sul sottoinsieme degli autori (primi 10 chiamanti per dominio × schema) a 1.5×.
+
+**Misure.** Tasso di soppressione tra i chiamanti e tasso di induzione tra i non chiamanti (cambio del primo token), variazione media del logit e delle log-odds di `<tool_call>`, IC bootstrap al 95% sulle richieste, tutto anche per dominio.
+
+**Esiti, decisi in anticipo.**
+- *Generalizza*: a α = 1 induzione ≥ 0.5 e soppressione ≥ 0.5 sul totale, ciascuna con il limite inferiore dell'IC sopra il massimo delle 20 direzioni casuali, e induzione ≥ 0.5 in almeno 3 domini su 4.
+- *Non generalizza*: induzione < 0.2 sul totale, oppure né induzione né soppressione superano il massimo casuale.
+- *Parziale*: tutto il resto; in particolare va riportato se funziona solo nel dominio D1 (stesso tool), che indicherebbe una direzione legata a `write_file`.
+
+**Cosa aggiunge rispetto al paper.** Il braccio di induzione sulle richieste verb-free, 20 controlli casuali invece di uno, intervalli di confidenza e scomposizione per dominio. Se nelle parti del paper non lette c'è già un braccio di induzione verb-free, questo punto cade. [DA VERIFICARE]
+
+**Non incluso.** Quale tool viene poi effettivamente chiamato e se la chiamata generata è valida: richiede generazione, è il passo successivo.
+
+**Stima del run.** Qwen3-4B, bf16, circa 8.5 GB di VRAM, ~26 000 righe di intervento, circa 40 minuti.
