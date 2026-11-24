@@ -1,0 +1,30 @@
+# E4 (reduced T1): are call directions extracted in different ways the same direction? (Qwen3-4B)
+# Pre-registration: research-log.md, entry "Esperimento E4" (commit 1f1f9d3).
+experiment: e4_direction_comparison
+model_id: Qwen/Qwen3-4B
+revision: 1cfa9a7208912126459214e8b04321603b3df60c
+dtype: bfloat16
+seed: 0
+
+call_token: "<tool_call>"
+call_token_id: 151657
+
+dataset_revision: 4b59c40f081a876b06ad718af2e92e29c7a0f108
+pair_root: data/raw/mi4toolcalling/qwen3_4b/pair
+gate:
+  output_dir: results/e1_gate_qwen3_4b            # saved states of the verb pairs
+requests_path: data/raw/mi4toolcalling/qwen3_4b/verb_free/requests.jsonl
+vector_path: results/e1_vector_qwen3_4b/directions.safetensors
+
+layer: 26
+probe_C: 1.0
+n_random: 10
+n_bootstrap: 10000
+max_tokens_per_forward: 4000
+output_dir: results/e4_directions_qwen3_4b
+
+domains:
+  D1: write_file
+  D3: web_search
+  D4: run_sql
+  D5: send_email
