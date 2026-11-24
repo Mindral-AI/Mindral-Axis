@@ -27,3 +27,6 @@ data/raw/
 # OS / editor noise
 Thumbs.db
 .vscode/
+
+# Third-party code kept for reading only (not ours, not executed)
+third_party/

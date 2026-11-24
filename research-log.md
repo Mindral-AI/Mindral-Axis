@@ -85,3 +85,41 @@ Versione di riferimento di `mega-prompt.md`: v2.1 (23/11/2026).
 1. Scrivere nel log, prima di guardare altri dati, il criterio del traguardo a un mese (24/12/2026): ipotesi, predizione, cosa conta come esito chiaro.
 2. Cancello comportamentale su Qwen3-1.7B: tasso di chiamata e correttezza su un set con casi ambigui, partendo dai dati pubblici di Gong et al. (licenza e contenuto del repository da verificare prima dell'uso).
 3. Solo se il cancello passa: estrazione del vettore differenza delle medie e primo steering con controllo a direzioni casuali.
+
+---
+
+## 2026-11-24 — Fase 1, esperimento E1: vettore di tool-call su Qwen3-1.7B
+
+### Dati e codice di partenza
+
+[LETTERATURA: Gong et al., arXiv 2610.09624; codice github.com/XijieGo/MI4ToolCalling @ `afd9e3d7`, dataset HF `XijieGong/MI4ToolCalling` @ `4b59c40f`, entrambi Apache 2.0]
+
+- Scaricata solo la parte `qwen3_4b` del dataset in `data/raw/mi4toolcalling/` (fuori da git): 500 coppie, 300 train e 200 held-out. 1000 prompt su 1000 corrispondono agli hash SHA-256 del manifest. Un solo tool (`write_file`), prompt da 884 a 1277 byte.
+- Ogni coppia è lo stesso compito di programmazione con un verbo diverso: "clean" con verbo di esecuzione (add, build, save, write), "corrupt" con verbo di analisi (discuss, explore, inspect, review, study).
+- **Le coppie sono state selezionate sul comportamento di Qwen3-4B, non di Qwen3-1.7B.** Il dataset non ha una cartella per l'1.7B.
+- **Il codice degli autori non viene eseguito**: carica i modelli con `trust_remote_code=True`. Il metodo è reimplementato in `scripts/`. Il loro repository è in `third_party/` solo per lettura (fuori da git).
+- Il README del repository definisce il lavoro "NeurIPS 2026 paper" con un link a un poster; il mega-prompt lo riporta solo come arXiv. Sede [DA VERIFICARE].
+- Metodo degli autori, letto in `experiments/cross_model/tool_call_vector/run.py`: vettore = media sul train di (clean − corrupt) all'ultimo token, sullo stato residuo in ingresso a un layer fissato (per Qwen3-4B il layer 26 su 36, indice da zero). Sufficienza: sommare il vettore ai prompt corrupt. Necessità: sottrarlo ai prompt clean. Le due misure sono la variazione del logit di `<tool_call>` divisa per il divario clean − corrupt. Il loro script si ferma se sul held-out clean top-1 < 0.80 o corrupt top-1 > 0.20. In quello script non c'è un controllo con direzioni casuali.
+
+### Pre-registrazione (scritta prima di qualsiasi misura di Qwen3-1.7B su questi dati)
+
+**Domanda.** In Qwen3-1.7B (28 layer, bf16) esiste un vettore di tool-call con le proprietà causali descritte per i Qwen3 da 4B in su?
+
+**Ipotesi H1.** Esiste un layer in cui il vettore differenza delle medie, all'ultimo token, è sufficiente (sommato ai prompt corrupt sposta la decisione verso la chiamata) e necessario (sottratto ai prompt clean la sposta via). [IPOTESI]
+
+**Cancello comportamentale.** Su tutte le 500 coppie: clean top-1 ≥ 0.80 e corrupt top-1 ≤ 0.20, le stesse soglie del codice degli autori. L'analisi usa solo le coppie "ammesse" con la regola degli autori applicata all'1.7B: nel clean `<tool_call>` è il primo token con margine ≥ 1.0 logit sul miglior altro token; nel corrupt non è il primo e il miglior altro token lo supera di ≥ 1.0. Servono almeno 100 coppie ammesse nel train e 50 nel held-out. Se il cancello fallisce non si procede con l'1.7B: si riporta il fallimento e si passa a Qwen3-4B.
+
+**Scelta del layer.** Solo sul train: 2/3 delle coppie ammesse per stimare il vettore, 1/3 per validarlo (split casuale, seed 0). Si sceglie il layer che massimizza min(sufficienza, necessità) sulla validazione. Poi si ristima il vettore su tutto il train ammesso e lo si valuta una sola volta sul held-out.
+
+**Misure sul held-out.** Sufficienza e necessità normalizzate sul logit (come gli autori), tasso di top-1 dopo l'intervento, variazione media delle log-odds (metrica del progetto). Intervalli di confidenza bootstrap al 95% sulle coppie.
+
+**Controlli.** (a) 20 direzioni casuali gaussiane riscalate alla stessa norma, stesso layer e stessa posizione. (b) Vettore a etichette mescolate: differenza delle medie con il segno di ogni coppia scelto a caso, riscalato alla stessa norma. (c) Patch di controllo: sostituire uno stato con se stesso deve lasciare i logit invariati. (d) Curva dose-risposta con multipli del vettore da 0 a 2.
+
+**Esiti, decisi in anticipo.**
+- *Replicato*: sul held-out sufficienza ≥ 0.5 e necessità ≥ 0.5, con il limite inferiore dell'intervallo sopra il massimo effetto dei controlli casuali, e tasso di top-1 che passa oltre il 50% in entrambe le direzioni.
+- *Negativo chiaro*: in nessun layer min(sufficienza, necessità) ≥ 0.25 sulla validazione, oppure le direzioni casuali hanno effetti paragonabili.
+- *Parziale*: tutto il resto, da riportare come tale senza forzarlo in una delle due categorie.
+
+**Cosa aggiunge rispetto al lavoro più vicino.** È una replica su una taglia non coperta dal paper (1.7B) con un controllo a direzioni casuali. Non è un risultato nuovo: serve come traguardo a un mese e come base per T1.
+
+**Non incluso in E1.** Validità del formato della chiamata generata dopo lo steering ed effetti collaterali sulla capacità generale: vanno fatti prima di qualsiasi affermazione di "steering pulito".
