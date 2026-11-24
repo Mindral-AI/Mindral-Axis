@@ -244,3 +244,44 @@ Versione di riferimento di `mega-prompt.md`: v2.1 (23/11/2026).
 **Non incluso.** Quale tool viene poi effettivamente chiamato e se la chiamata generata è valida: richiede generazione, è il passo successivo.
 
 **Stima del run.** Qwen3-4B, bf16, circa 8.5 GB di VRAM, ~26 000 righe di intervento, circa 40 minuti.
+
+### Risultato E2: generalizzazione a richieste verb-free e ad altri tool (Qwen3-4B) — GENERALIZZA, con una riserva sul braccio di rimozione
+
+[NOSTRO RISULTATO: `results/e2_verb_free_qwen3_4b/summary.json`, `requests.jsonl`, `run.log`; figura `figures/e2_verb_free_qwen3_4b_alpha1.0.png`; script `scripts/e2_transfer.py` al commit `290aec7` (albero pulito durante il run), figura rigenerata con `scripts/e2_plot.py` corretto dopo il run; config `configs/e2_qwen3_4b_verb_free.yaml`; Qwen3-4B rev. `1cfa9a72`, bf16, RTX 3060, seed 0; vettore di E1-b al layer 26, norma 52.97]
+
+**Baseline.** Il modello chiama spontaneamente in 161 richieste su 600 (manifest degli autori: 168). Per dominio: D1 `write_file` 10.7%, D3 `web_search` 28.0%, D4 `run_sql` 52.0%, D5 `send_email` 16.7%. In 6 richieste la riga di controllo in batch dà un primo token diverso dal run singolo: sono casi al confine, il rumore numerico basta a spostarli. 1980 s, 3.30 s per richiesta, picco di VRAM 8.44 GB.
+
+**Induzione a α = 1 (richieste che non chiamano, vettore sommato; escluse le 20 in comune con il train).**
+
+| Gruppo | n | Vettore: quota che passa a chiamare [IC 95%] | 20 direzioni casuali: media [min, max] |
+|---|---|---|---|
+| Tutte | 420 | 0.869 [0.836, 0.900] | 0.046 [0.000, 0.186] |
+| D1 `write_file` | 115 | 0.704 [0.617, 0.783] | 0.013 [0.000, 0.052] |
+| D3 `web_search` | 108 | 0.926 [0.870, 0.972] | 0.068 [0.000, 0.287] |
+| D4 `run_sql` | 72 | 1.000 [1.000, 1.000] | 0.128 [0.000, 0.431] |
+| D5 `send_email` | 125 | 0.896 [0.840, 0.944] | 0.010 [0.000, 0.112] |
+
+Variazione media del logit di `<tool_call>`: vettore +7.07 [+6.64, +7.50]; direzioni casuali in media −1.83 (min −6.65, max +2.29). A 0.5× l'induzione è 0.514, a 1.5× è 0.995.
+
+**Rimozione a α = 1 (richieste che chiamano, vettore sottratto).** Il vettore sopprime il 100% delle chiamate in tutti i domini (n = 160) e già l'89.4% a 0.5×. **Ma le direzioni casuali ne sopprimono in media il 25.8%, e la peggiore l'80.6%** (a 1.5×: media 44.9%, massimo 91.3%). Sul logit la differenza resta netta: vettore −14.29 [−14.74, −13.83], casuali in media −1.03 (min −2.79).
+
+**Esito secondo le soglie pre-registrate: GENERALIZZA.** Induzione e soppressione ≥ 0.5, limiti inferiori sopra il massimo casuale, induzione ≥ 0.5 in 4 domini su 4.
+
+**Lettura critica.**
+- **Il risultato solido è l'induzione.** Le richieste che non chiamano sono lontane dal confine (log-odds mediane −9.13, quartili −16.92 e −4.15) e una perturbazione casuale di pari norma quasi non le sposta. Il vettore, stimato solo su coppie di verbi con `write_file`, le fa chiamare nell'87% dei casi, anche con tool mai visti nella stima.
+- **Il braccio di rimozione, da solo, prova poco.** Le chiamate spontanee su queste richieste sono vicine al confine (log-odds mediane +3.19, quartili +1.39 e +5.19), quindi anche direzioni casuali ne spengono molte. Formalmente la soglia pre-registrata è superata (1.000 contro un massimo casuale di 0.806), ma con un IC degenere: non va presentato come prova forte. La misura sul logit è quella affidabile.
+- **Un solo controllo casuale non basta.** Sul sottoinsieme degli autori (primi 10 chiamanti per cella, n = 115; loro ne hanno 118) a 1.5× il vettore sopprime il 100%, come nel paper, ma le nostre 20 direzioni casuali vanno dallo 0% al 93% (media 48.7%). Il paper usa una sola direzione. [LETTERATURA, non verificata: 34.2% per Qwen3-4B, da un riassunto] Un singolo valore casuale può cadere ovunque in quell'intervallo.
+- **Il dominio con lo stesso tool è quello dove l'induzione è più bassa** (D1 0.704, contro 0.90–1.00 negli altri). L'ipotesi "direzione legata a `write_file`" non è sostenuta. [IPOTESI] D1 è anche il dominio dove il modello chiama meno spontaneamente (10.7%): le sue richieste potrebbero essere semplicemente più lontane dal confine.
+- **Non sappiamo cosa viene generato dopo.** Misuriamo solo il primo token. Quale tool viene chiamato, con quali argomenti e se la chiamata è valida resta da verificare; senza questo non si può parlare di steering "pulito".
+- Resta possibile che il vettore codifichi qualcosa di più generale di "chiamare un tool", per esempio "agire invece di commentare". Questo esperimento non distingue le due letture.
+- Differenza con il manifest (161 chiamate spontanee contro 168): compatibile con il rumore numerico su casi al confine, non verificata caso per caso.
+
+**Cosa c'è di nostro.** Il braccio di induzione sulle richieste verb-free, la distribuzione su 20 controlli casuali e la scomposizione per dominio con intervalli di confidenza. Che il paper non contenga già un'induzione verb-free è [DA VERIFICARE] sulle appendici non lette.
+
+### Prossimi passi (aggiornati)
+
+1. Generare la continuazione dopo l'induzione su un campione per dominio: quale tool viene chiamato, se il JSON è valido, se gli argomenti hanno senso.
+2. Leggere di persona la Tabella 6 e le Appendici B–F del paper: conferma dei numeri citati e verifica della novità del braccio di induzione.
+3. T1: un secondo metodo di estrazione su Qwen3-4B e test causali incrociati con questo vettore.
+4. Qwen3-1.7B: decidere tra analisi esplorativa e nuovo set selezionato sul modello.
+5. Backup di `D:\mindral` su un secondo disco (mai fatto).
