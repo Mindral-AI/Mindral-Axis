@@ -840,3 +840,42 @@ Voce scritta da una chat del progetto su claude.ai, su richiesta del responsabil
 - **Contenuto del pacchetto.** Repository completo con `.git`; `results/` senza le attivazioni (`states*.safetensors`, circa 2.2 GB, da ricalcolare sulla macchina del collaboratore); `data/raw/` senza le cache di Hugging Face; `third_party/` (solo lettura, come sulla workstation). Esclusi: `.venv`, modelli, `machine.md`, cartelle `.claude/`.
 - **Sulla workstation, dopo aver applicato il bundle:** creare `machine.md` copiando `machines/workstation.md`.
 - Backup di `D:\mindral` su un secondo disco: ancora mai fatto.
+
+---
+
+## 2026-11-24 — Audit del pacchetto di consegna e revisione r2
+
+Voce scritta dalla stessa chat del progetto su claude.ai, su richiesta del responsabile, lavorando su una copia della cartella. Il pacchetto precedente è sostituito: vale il tag `handoff-2026-11-24-r2`.
+
+**Correzioni alla voce precedente**
+
+- "`D:\mindral` non è stato toccato" va precisato: nessun file tracciato è stato modificato, ma i pacchetti e le guide in PDF sono stati scritti in `results/_handoff/` (cartella ignorata da git), su indicazione del responsabile.
+- Il tag `handoff-2026-11-24` (commit `11806d9`) è sostituito da `handoff-2026-11-24-r2`, sul commit che contiene questa voce. Il ramo del collaboratore parte da r2.
+
+**Cosa ha controllato l'audit** [NOSTRO RISULTATO: controlli sulla copia del pacchetto, nessun run del modello]
+
+- Pacchetto contro sorgente: 1219 file identici a `D:\mindral`. Differiscono solo i file toccati dai due commit di consegna (`.gitignore`, `CLAUDE.md`, `mega-prompt.md`, `research-log.md`, più il nuovo `machines/workstation.md`) e `requirements-lock.txt` (stesso contenuto, fine riga LF). Esclusi: `.venv`, 7 file `states*.safetensors` (2216 MB), i metadati di download di Hugging Face in `data/raw/` (1035 file).
+- I 1000 file di prompt delle 500 coppie di verbi (clean e corrupt) corrispondono agli hash SHA-256 del manifest.
+- I numeri della guida per il collaboratore coincidono con i file dei risultati: tabella di induzione di E5 (40 valori su 40, `summary.json`), spostamenti del margine (35 su 35, `explore.json`), E1-b ed E2 (`summary.json`), norme e coseni ricalcolati da `directions.safetensors`.
+- Due differenze di arrotondamento in questo log, nelle righe delle direzioni casuali della tabella esplorativa di E5 sullo spostamento del margine: il massimo sulle verb-free è 3.349 in `explore.json` (tabella: +3.4) e la media su aritmetica è −3.447 (tabella: −3.5). Entrambe sono compatibili con un doppio arrotondamento; le altre 8 celle delle due righe coincidono. La tabella non è stata modificata.
+- Nessun token o chiave nei file e negli oggetti git del pacchetto.
+
+**Problemi trovati e corretti in r2**
+
+- `CLAUDE.md` v2.3. La regola "spiega in una riga e procedi senza aspettare" era finita in `machines/workstation.md` insieme alla sezione sui comandi: è una regola generale ed è tornata in "Come lavoriamo". Aggiunti: lingua delle risposte dal profilo in `machine.md` (chiesta al passo 0 di "Inizio di ogni sessione"); fase attuale nel profilo del progetto; regole per le macchine diverse dalla workstation.
+- Portabilità degli script [NOSTRO RISULTATO: lettura di `scripts/`]. `tc_lib.py`, `e5_download.py` e `first_tool_call_probe.py` impostano `HF_HOME=D:\hf` se la variabile non esiste. `tc_lib.load_model` richiede CUDA. Gli script scrivono in `results/<esperimento>` e sovrascrivono i risultati ricevuti. `e1_vector.py`, `e4_directions.py` ed `e5_run.py` leggono file `states*.safetensors` che non sono nel pacchetto: si rigenerano con `e1_gate.py` ed `e5_capture.py`. Gli script non sono stati modificati: le regole stanno in `CLAUDE.md` e nel prompt di avvio del collaboratore.
+- `machines/workstation.md`: aggiunto lo stato dell'ambiente (verificato), così il passo 3 di "Inizio di ogni sessione" non fa ripartire il setup sulla workstation.
+- `.gitignore`: tolto un ritorno a capo CR entrato con il commit precedente.
+
+**Letteratura ricontrollata sul web il 24/11/2026** (nelle ricerche solo ID e titoli pubblici)
+
+- [LETTERATURA: pagina arXiv di 2602.04935, letta tramite strumento di lettura web] La v4 del 28/08/2026 è marcata "withdrawn", con un commento su una disputa non risolta tra gli autori sulla correttezza dei risultati sperimentali. Confermato.
+- [LETTERATURA: pagina NeurIPS 2026, poster 148769, letta tramite strumento di lettura web] Gong et al. compare come poster del 9/12/2026. La pagina non scrive "main conference": quella dicitura viene dal campo Comments di arXiv, letto in precedenza.
+- [LETTERATURA: pagina ICML 2026, 67982, letta tramite strumento di lettura web] "Controlling Tool Use with Heading-Specific Activation Steering", il titolo che `mega-prompt.md` associa ad arXiv 2607.05790, è un poster del workshop "Agents in the Wild: Safety, Security, and Beyond"; autori Chen, Siu, Liu, Song, Wang.
+- [LETTERATURA: risultati di ricerca, solo titoli] 2609.36138 è "When Does Correction Become Repair? Mechanistic Auditing of Internal Interventions in Tool-Using LLMs"; 2610.27295 è "RealControlBench: A Benchmark for Interpretability-Informed Fine-Grained Control of LLMs and Agents". Il loro contenuto resta letto tramite agente.
+
+**Aperto**
+
+- Hardware del collaboratore: non ancora confermato. Serve una GPU NVIDIA con memoria sufficiente per Qwen3-4B in bf16 (picco 8.4 GB in sola inferenza sulla workstation; il backward di C1 richiede di più).
+- Canale approvato da Mindral per consegnare il pacchetto.
+- Backup di `D:\mindral` su un secondo disco: ancora mai fatto.

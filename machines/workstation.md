@@ -7,6 +7,12 @@ Modello per `machine.md`. Sulla workstation, `machine.md` è una copia di questo
 - Ruolo: responsabile del progetto.
 - Ore a settimana: circa 3 ore al giorno, la sera (tra le 19/20 e le 00/01), quindi ~15–20 ore a settimana [giorni effettivi da confermare].
 - Esperienza: Python sì · PyTorch no · interpretabilità nessuna. Spiegare da zero tensori, device, hook e ogni concetto di interpretabilità.
+- Lingua delle risposte: italiano.
+
+## Stato dell'ambiente
+
+- Ambiente verificato (stato al 24/11/2026, dal log: Sessione 1 del 23–24/11 ed E1-b): torch 2.15.0+cu132 vede la GPU (CUDA 13.2), `scripts/smoke_test_hooks.py` dà 9 controlli su 9 su cuda, E1-b replicato (sufficienza 0.969). Dettagli e deviazioni dalla Fase 0 in `research-log.md`.
+- `HF_HOME=D:\hf`.
 
 ## La macchina (rilevata il 23/11/2026)
 
@@ -23,7 +29,6 @@ Modello per `machine.md`. Sulla workstation, `machine.md` è una copia di questo
 - La tua shell potrebbe essere Git Bash. I comandi PowerShell lanciali con `powershell -NoProfile -Command "..."`.
 - Lancia Python sempre con l'interprete dell'ambiente: `D:\mindral\.venv\Scripts\python.exe` (in Git Bash `/d/mindral/.venv/Scripts/python.exe`). Installa i pacchetti con `uv pip install` dalla cartella del progetto.
 - Le variabili impostate con `setx` valgono solo per i processi nuovi. Negli script imposta comunque `HF_HOME=D:\hf` prima di importare transformers.
-- Prima di comandi che installano software, cambiano impostazioni di sistema o scaricano più di 1 GB, spiegami in una riga cosa fanno e poi procedi senza aspettare: niente richieste di semplice conferma per i passi già previsti dal piano (regola cambiata il 24/11/2026 su mia richiesta). Fermati e chiedi solo per ciò che è elencato in "Sicurezza e riservatezza Mindral", per azioni distruttive o irreversibili e quando ti allontani dal piano.
 
 ## Memoria GPU e disco (specifiche di questa workstation)
 
