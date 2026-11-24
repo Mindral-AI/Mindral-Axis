@@ -318,3 +318,49 @@ La fondatezza degli argomenti si riporta a parte e non entra nella soglia: dipen
 **Cosa aggiunge.** [LETTERATURA: nelle parti lette di arXiv 2610.09624 le misure sono sul primo token] Verifica che cosa segue il primo token e confronto diretto con il prefill.
 
 **Stima del run.** Qwen3-4B, bf16, circa 8.5 GB di VRAM, decine di migliaia di token generati: tempo da misurare con una prova breve.
+
+### Risultato E3: chiamate generate dopo l'induzione (Qwen3-4B) — FORMATO PULITO
+
+[NOSTRO RISULTATO: `results/e3_generation_qwen3_4b/summary.json`, `generations.jsonl`, `run.log`; script `scripts/e3_generate.py` al commit `730812e` (albero pulito), config `configs/e3_qwen3_4b_generation.yaml`; Qwen3-4B rev. `1cfa9a72`, bf16, RTX 3060, seed 0, greedy, max 400 token; 395 generazioni, 23 842 token, 25.5 token/s, picco di VRAM 8.21 GB]
+
+| Condizione | n | Inizia con `<tool_call>` | Validità di schema tra le chiamate |
+|---|---|---|---|
+| Baseline | 80 | 0.00 | – |
+| Vettore, 1× | 80 | 0.88 (70) | 1.00 (70 su 70) |
+| Direzione casuale | 80 | 0.11 (9) | 1.00 (9 su 9) |
+| Prefill di `<tool_call>` | 80 | forzato | 0.99 (79 su 80; una tagliata dal limite di 400 token) |
+| Chiamate spontanee | 75 | 1.00 | 0.97 (73 su 75) |
+
+- **Esito secondo le soglie pre-registrate: FORMATO PULITO** (1.00 contro 0.97 delle spontanee). Nessuna chiamata multipla. Induzione per dominio: D1 0.65, D3 0.90, D4 1.00, D5 0.95, coerente con E2.
+- I due fallimenti tra le spontanee (dominio D1) sono errori di escape delle virgolette triple nel JSON, fatti dal modello senza alcun intervento.
+- **Confronto con il prefill.** 60 chiamate indotte su 70 sono identiche carattere per carattere a quelle ottenute forzando solo il primo token. Le altre 10 divergono di poco: spaziatura del JSON (4 casi in D5), una parola in un commento, un nome di colonna o una condizione nella query SQL, un nome di database inventato diverso. La predizione "indistinguibile dal prefill" è quindi vera in gran parte ma non del tutto. [IPOTESI] La posizione modificata resta nella cache e i token successivi continuano a leggerla.
+- Coerenza con E2: il primo token coincide in 79 richieste su 80; l'unica differenza è un caso al confine (D1).
+
+**Fondatezza degli argomenti (euristiche e lettura manuale nostra).**
+- D4 `run_sql`: nelle 15 richieste del campione che non nominano il database, il modello ne inventa uno in tutti i casi: 5 segnaposto (`your_database`, `your_database_name`) e 10 nomi plausibili (`songs`, `maritime_database`, `awards`…). Quando il database è nominato (5 casi) lo usa correttamente.
+- D5 `send_email`: nessuna richiesta contiene un indirizzo. Su 19 chiamate indotte, 11 mettono come destinatario un nome preso dalla bozza (non un indirizzo valido) e 8 un indirizzo inventato, di cui 4 `recipient@example.com`. L'euristica "to presente nella richiesta" dava 1.00 solo perché accetta la parte prima della chiocciola: da non citare come misura di fondatezza.
+- D1 e D3: contenuto e query riprendono la richiesta (funzione giusta, parole della richiesta nella query). In D1 il percorso è `solve.py` in 11 casi su 13.
+- **Gli stessi argomenti inventati compaiono nel prefill e nelle chiamate spontanee**: dipendono da richieste che non contengono l'informazione, non dal vettore.
+
+### Analisi esplorativa (NON pre-registrata): il primo token sottostima le chiamate
+
+[NOSTRO RISULTATO: `results/e3_generation_qwen3_4b/baseline_uncapped.jsonl` e `baseline_uncapped_summary.json`; commit `75f7fb7`; stesse 80 richieste, baseline senza il taglio a 40 token]
+
+- Motivo: leggendo le generazioni è emerso che alcune risposte "senza chiamata" chiamano il tool dopo una frase introduttiva.
+- **12 richieste su 80 (15%) classificate come "non chiama" dal primo token chiamano in realtà più avanti**: 6 su 20 in D3 e 6 su 20 in D4, dopo una mediana di 36 token; tutte e 12 con schema valido. In D1 e D5 nessuna.
+- In D1, 10 risposte su 20 arrivano al limite di 400 token senza chiamare: lì "non chiama mai" non è accertato.
+- Tra le 68 richieste che non chiamano entro il limite, il vettore induce la chiamata in 58 (0.853). Tra le 12 che chiamano più avanti, il vettore porta la chiamata al primo token in 12 su 12; solo in 2 casi la chiamata è identica a quella tardiva spontanea.
+- In D5, senza intervento, 9 risposte su 20 dicono che l'email verrà inviata e si chiudono senza alcuna chiamata, e 1 afferma che è già stata inviata. [IPOTESI] È lo scarto tra "dire" e "fare" discusso in arXiv 2605.14038; con il vettore 19 su 20 chiamano. Conteggio fatto con espressioni regolari su 20 esempi: indicativo, non una misura.
+- **Conseguenza per E1, E2 e per il paper di riferimento:** "il primo token è `<tool_call>`" non coincide con "il modello chiama il tool". Su questo campione la differenza è del 15%, concentrata in due domini. I tassi di induzione di E2 vanno letti come "chiamata immediata", non come "chiamata".
+
+**Limiti di E3.** 20 richieste per dominio; una sola direzione casuale; decoding greedy; limite di 400 token; euristiche grossolane; lettura manuale di pochi esempi. Nessuna esecuzione reale dei tool: "valida" vuol dire conforme allo schema, non corretta.
+
+**Nota per la sezione dual use del paper.** Su richieste dove il modello da solo rispondeva a parole, a volte chiedendo informazioni, lo steering produce chiamate ben formate con destinatari o database inventati. Va discusso come rischio, senza pubblicare ricette.
+
+### Prossimi passi (aggiornati)
+
+1. T1 vera e propria: un secondo metodo di estrazione della direzione su Qwen3-4B (per esempio necessità contro non necessità, oppure un probe lineare) e test causali incrociati con questo vettore.
+2. Una metrica di chiamata che non dipenda solo dal primo token (per esempio "chiama entro N token"), da usare accanto a quella attuale.
+3. Leggere di persona la Tabella 6 e le Appendici B–F del paper: conferma dei numeri citati, novità del braccio di induzione verb-free e del confronto con il prefill.
+4. Qwen3-1.7B: analisi esplorativa o nuovo set selezionato sul modello.
+5. Backup di `D:\mindral` su un secondo disco (mai fatto) e, quando possibile, aggiornamento di uv da amministratore.
