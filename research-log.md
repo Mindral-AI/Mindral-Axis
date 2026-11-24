@@ -659,9 +659,47 @@ Scritto dopo la cattura degli stati e delle decisioni di base, **prima di calcol
 
 **Limite introdotto dall'emendamento.** La scelta di promuovere TruthfulQA è fatta dopo aver visto i conteggi di base. Non ho visto né coseni né effetti causali, ma è una scelta a posteriori e va dichiarata come tale.
 
+### E5 — geometria (risultati definitivi; interventi in corso alla scrittura di questa voce)
+
+[NOSTRO RISULTATO: `results/e5_unification_qwen3_4b/geometry.json`, `capture.log`; Qwen3-4B, bf16, layer 26, commit `a6eab6f`]
+
+**Cattura.** 8317 prompt, picco di VRAM 8.42 GB. Chiamate spontanee al primo token: aritmetica 0/4000, TruthfulQA 187/817, harness a tre tool 3/2400 (stima) e 0/500 (test), verb-free 164/600.
+
+- **Fragilità numerica.** In E4 le chiamate spontanee verb-free erano 161, qui 164. L'unica differenza è che ora i prompt della stessa lunghezza passano insieme in un batch: in bf16 tre decisioni al limite cambiano. Il coseno tra la `v_nat` di oggi e quella di E4 è 0.998. Per questo i bracci degli interventi sono definiti dalla riga di base dello stesso run.
+- **G2 superato** per tutte le celle di stima. Aritmetica e multi-tool hanno solo il braccio di induzione (nessuna chiamante).
+
+**Coseni al layer 26** (norma naturale nell'ultima colonna)
+
+| | `v_pair` | `v_nat` | `v_prop` | `v_act_tqa` | `v_need_tqa` | `v_act_late` | `v_need_arith` | norma |
+|---|---|---|---|---|---|---|---|---|
+| `v_pair` | 1 | 0.68 | 0.15 | 0.30 | 0.21 | 0.14 | −0.06 | 53.0 |
+| `v_nat` | | 1 | 0.31 | 0.55 | 0.27 | 0.18 | −0.06 | 24.5 |
+| `v_prop` | | | 1 | 0.66 | 0.07 | 0.08 | 0.28 | 25.5 |
+| `v_act_tqa` | | | | 1 | 0.27 | 0.16 | 0.13 | 27.5 |
+| `v_need_tqa` | | | | | 1 | −0.05 | −0.05 | 12.5 |
+| `v_act_late` | | | | | | 1 | −0.45 | 19.9 |
+| `v_need_arith` | | | | | | | 1 | 14.5 |
+
+- Affidabilità a metà campione: `v_prop` 0.97, `v_act_tqa` 0.96, `v_need_tqa` 0.87, `v_act_late` 0.99, `v_need_arith` 0.97. I coseni bassi non sono quindi rumore di stima.
+- **Le direzioni di azione non sono allineate come prevedevo.** H1 chiedeva coseni sopra 0.3 a coppie: `v_pair`–`v_prop` è 0.15. Sembrano due gruppi: {`v_pair`, `v_nat`} e {`v_prop`, `v_act_tqa`}, con `v_nat` a metà strada (0.55 con `v_act_tqa`).
+- `v_act_late` (chiamata più avanti nella generazione) ha coseno basso con tutte le direzioni al primo token (0.08–0.18).
+- **Controllo a etichette mescolate non vicino a zero**: coseno con la direzione vera 0.69 per `v_act_late`, 0.46 per `v_need_arith`, 0.31 per `v_need_tqa`. [IPOTESI] In questi insiemi un asse di varianza domina (su aritmetica, verosimilmente il tipo e la lunghezza dell'espressione), e anche una differenza tra sottoinsiemi casuali cade lì. Conseguenza: riscalato alla norma di `v_pair`, quel controllo è una "direzione casuale dentro la varianza dei dati", più severa di una gaussiana; e `v_act_late` e `v_need_arith` possono essere in parte il tipo di problema. Limite da riportare.
+
+**Probe di necessità contro probe di azione** (replica qualitativa di Cheng et al., ultimo token)
+
+| Insieme | Regolarizzazione | L20 | L23 | L26 | L29 | L32 | L35 |
+|---|---|---|---|---|---|---|---|
+| TruthfulQA | C = 1 | 0.10 | 0.15 | 0.14 | 0.11 | 0.09 | 0.17 |
+| TruthfulQA | C = 100 | 0.14 | 0.00 | 0.02 | 0.01 | 0.00 | −0.01 |
+| Aritmetica | C = 1 | 0.50 | 0.66 | 0.65 | 0.63 | 0.61 | 0.61 |
+| Aritmetica | C = 100 | 0.55 | 0.29 | 0.26 | 0.17 | 0.18 | 0.25 |
+
+- Su TruthfulQA i due probe sono quasi ortogonali, come dicono loro.
+- **Su aritmetica il coseno dipende dalla regolarizzazione**: 0.61–0.66 con C = 1, 0.17–0.29 con C = 100, e −0.45 tra le differenze di medie bilanciate. Il paper non dichiara la regolarizzazione. [IPOTESI] La "quasi ortogonalità" negli ultimi layer non è una proprietà robusta allo stimatore, almeno per questo modello e questo dominio. Da non citare senza un'analisi dedicata.
+
 ### Prossimi passi
 
-1. Eseguire E5 secondo l'emendamento: geometria, cancello G3, interventi.
+1. Completare E5: leggere l'esito degli interventi (run in corso, `results/e5_unification_qwen3_4b/run.log`) e annotarlo.
 2. Metrica di chiamata oltre il primo token, da pre-registrare su un campione più grande (in E3 era esplorativa, n = 80).
 3. Secondo modello per le nostre aggiunte: da scegliere dopo E5. Qwen3-1.7B richiede coppie selezionate sul modello, perché il dataset pubblico non le contiene.
 4. Probe poco regolarizzato; più layer per E4.
