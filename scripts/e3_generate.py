@@ -135,6 +135,8 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", required=True)
     parser.add_argument("--limit", type=int, default=0, help="N requests per domain instead of the configured sample (timing test, nothing is saved)")
+    parser.add_argument("--uncapped-baseline", action="store_true",
+                        help="exploratory add-on: regenerate only the baseline of the quiet sample without the 40-token cap, to see whether the model calls later in its answer")
     args = parser.parse_args()
 
     lib.setup_console()
@@ -169,6 +171,45 @@ def main():
     random_dir = (noise / noise.norm(dim=1, keepdim=True) * v.norm())[0]
     alpha = cfg["alpha"]
     print(f"{len(quiet)} quiet requests x 4 conditions + {len(natural)} natural callers | layer {cfg['layer']} | alpha {alpha}\n")
+
+    if args.uncapped_baseline:
+        # Same quiet sample (the selection above uses the same seed and draw order as the main run).
+        started, rows = time.time(), []
+        for r in quiet:
+            req = requests[r["item_id"]]
+            text, n_new, first = generate(model, tok, req["prompt"], cfg, cap_non_calls=False)
+            row = {"item_id": r["item_id"], "domain": r["domain"], "condition": "baseline_uncapped",
+                   "first_token_is_call": first == cfg["call_token_id"], "calls_later": CALL_OPEN in text,
+                   "n_new_tokens": n_new, "hit_token_limit": n_new >= cfg["max_new_tokens"],
+                   "tokens_before_call": len(tok.encode(text.split(CALL_OPEN, 1)[0], add_special_tokens=False)) if CALL_OPEN in text else None,
+                   "request": req["text"], "text": text}
+            if row["calls_later"]:
+                row["check"] = analyse(text[text.index(CALL_OPEN):], tool_schema(req["prompt"]), req["text"], r["domain"])
+            rows.append(row)
+        print(f"{len(rows)} uncapped baseline generations in {time.time() - started:.0f} s\n")
+        print(f"{'group':6} {'n':>3} {'calls later':>11} {'schema valid':>12} {'hit limit':>9} {'median tokens before the call':>30}")
+        block = {}
+        for group in ["all"] + sorted(cfg["domains"]):
+            items = [x for x in rows if group == "all" or x["domain"] == group]
+            later = [x for x in items if x["calls_later"]]
+            before = sorted(x["tokens_before_call"] for x in later)
+            block[group] = {
+                "n": len(items), "calls_later": len(later) / len(items),
+                "schema_valid_among_later_calls": sum(x["check"]["schema_valid"] for x in later) / len(later) if later else None,
+                "hit_token_limit": sum(x["hit_token_limit"] for x in items) / len(items),
+                "median_tokens_before_call": before[len(before) // 2] if before else None,
+            }
+            b = block[group]
+            valid = "-" if b["schema_valid_among_later_calls"] is None else f"{b['schema_valid_among_later_calls']:.2f}"
+            print(f"{group:6} {b['n']:3d} {b['calls_later']:11.2f} {valid:>12} {b['hit_token_limit']:9.2f} {str(b['median_tokens_before_call']):>30}")
+        if not args.limit:
+            out_dir = lib.ROOT / cfg["output_dir"]
+            (out_dir / "baseline_uncapped_summary.json").write_text(json.dumps({"meta": meta, "analysis": "exploratory, not pre-registered", "groups": block}, indent=2), encoding="utf-8")
+            with (out_dir / "baseline_uncapped.jsonl").open("w", encoding="utf-8") as handle:
+                for row in rows:
+                    handle.write(json.dumps(row, ensure_ascii=False) + "\n")
+            print(f"saved {out_dir}")
+        return
 
     jobs = []
     for r in quiet:
