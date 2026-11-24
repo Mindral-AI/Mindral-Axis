@@ -1,0 +1,32 @@
+# E1-b: tool-call vector on Qwen3-4B, replication of Gong et al. (arXiv 2610.09624).
+# Pre-registration: research-log.md, entry of 2026-11-24 and its E1-b addendum.
+experiment: e1_tool_call_vector
+model_id: Qwen/Qwen3-4B
+revision: 1cfa9a7208912126459214e8b04321603b3df60c
+dtype: bfloat16
+seed: 0
+
+call_token: "<tool_call>"
+call_token_id: 151657
+
+# Pairs screened by the authors on this same model.
+pair_root: data/raw/mi4toolcalling/qwen3_4b/pair
+dataset_revision: 4b59c40f081a876b06ad718af2e92e29c7a0f108
+
+gate:
+  min_clean_top1: 0.80
+  max_corrupt_top1: 0.20
+  min_margin: 1.0
+  min_train_admitted: 100
+  min_heldout_admitted: 50
+  manifest_is_this_model: true   # compare our logits with the authors' manifest
+  output_dir: results/e1_gate_qwen3_4b
+
+vector:
+  locked_layer: 26            # the authors' layer (0-based, block input); primary analysis
+  fit_fraction: 0.6667
+  n_random: 20
+  alphas: [0.0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0]
+  n_bootstrap: 10000
+  max_tokens_per_forward: 4000   # 8 GB of weights on a 12 GB card: keep batches small
+  output_dir: results/e1_vector_qwen3_4b

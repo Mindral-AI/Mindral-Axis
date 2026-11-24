@@ -107,6 +107,24 @@ def main():
     print(f"  what the model starts with instead: {dict(clean_says.most_common(8))}")
     print(f"corrupt prompts that DO call, by verb: {dict(corrupt_fail)}")
 
+    # Pipeline check, only when the manifest was produced on this same model:
+    # our numbers should match the authors' up to bf16 rounding noise.
+    if gate.get("manifest_is_this_model"):
+        diffs, agree = [], 0
+        for pair, row in zip(pairs, rows):
+            for side in ("clean", "corrupt"):
+                diffs.append(abs(row[side]["tool_logit"] - pair["manifest"][f"{side}_tool_logit"]))
+                agree += row[side]["top1"] == pair["manifest"][f"{side}_top1"]
+        diffs.sort()
+        summary["manifest_check"] = {
+            "median_abs_logit_diff": diffs[len(diffs) // 2],
+            "p95_abs_logit_diff": diffs[int(0.95 * len(diffs))],
+            "max_abs_logit_diff": diffs[-1],
+            "top1_agreement": agree / len(diffs),
+        }
+        print(f"\nvs authors' manifest: |logit diff| median {diffs[len(diffs) // 2]:.3f}, p95 {diffs[int(0.95 * len(diffs))]:.3f}, "
+              f"max {diffs[-1]:.3f} | top-1 agreement {agree / len(diffs):.3f}")
+
     overall = summary["splits"]["all"]
     passed = (
         overall["clean_top1"] >= gate["min_clean_top1"]

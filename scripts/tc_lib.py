@@ -100,6 +100,13 @@ def load_pairs(cfg):
             "split": row["split"],
             "clean_verb": row["clean_candidate"],
             "corrupt_verb": row["corrupt_candidate"],
+            # Screening values recorded by the authors on THEIR target model.
+            "manifest": {
+                "clean_tool_logit": row["clean_tool_logit"],
+                "corrupt_tool_logit": row["corrupt_tool_logit"],
+                "clean_top1": row["clean_is_tool_top1"],
+                "corrupt_top1": row["corrupt_is_tool_top1"],
+            },
         }
         for side in ("clean", "corrupt"):
             raw = (root / row[f"{side}_relpath"]).read_bytes()
