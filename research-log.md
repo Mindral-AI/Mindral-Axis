@@ -123,3 +123,28 @@ Versione di riferimento di `mega-prompt.md`: v2.1 (23/11/2026).
 **Cosa aggiunge rispetto al lavoro più vicino.** È una replica su una taglia non coperta dal paper (1.7B) con un controllo a direzioni casuali. Non è un risultato nuovo: serve come traguardo a un mese e come base per T1.
 
 **Non incluso in E1.** Validità del formato della chiamata generata dopo lo steering ed effetti collaterali sulla capacità generale: vanno fatti prima di qualsiasi affermazione di "steering pulito".
+
+### Risultato E1-a: cancello comportamentale su Qwen3-1.7B — FALLITO (risultato negativo)
+
+[NOSTRO RISULTATO: `results/e1_gate_qwen3_1p7b/summary.json` e `pairs.jsonl`; script `scripts/e1_gate.py` al commit `f9e2f5e`, config `configs/e1_qwen3_1p7b.yaml`; Qwen3-1.7B rev. `70d244cc`, bf16, RTX 3060]
+
+| Split | Coppie | Clean top-1 | Corrupt top-1 | Ammesse | Log-odds medie clean / corrupt |
+|---|---|---|---|---|---|
+| train | 300 | 0.687 | 0.030 | 171 | +1.24 / −11.04 |
+| held-out | 200 | 0.650 | 0.015 | 109 | +1.16 / −11.26 |
+| tutte | 500 | 0.672 | 0.024 | 280 | +1.21 / −11.13 |
+
+- **Soglia pre-registrata clean top-1 ≥ 0.80 non raggiunta (0.672).** Le altre condizioni erano soddisfatte (corrupt top-1 0.024 ≤ 0.20; 171 e 109 coppie ammesse).
+- I fallimenti sul lato clean dipendono dal verbo: "build" 108 su 125, "write" 47 su 125, "add" 9 su 125, "save" 0 su 125. In 161 casi su 164 il modello inizia con "I". Sul lato corrupt chiama il tool in 12 casi, 11 con "discuss".
+- Lettura prudente: le coppie sono state filtrate sul comportamento di Qwen3-4B, quindi un disaccordo dell'1.7B era possibile. Il modello distingue comunque nettamente i due lati in media (log-odds +1.2 contro −11.1), ma su due verbi di esecuzione su quattro è indeciso o preferisce rispondere a parole. [IPOTESI] Non sappiamo se sia un limite del modello o di questi prompt: servirebbe un set selezionato sull'1.7B.
+- Tempo: 0.064 s per prompt, picco di VRAM 3.47 GB. Le attivazioni all'ultimo token di tutti i 28 layer sono salvate in `results/e1_gate_qwen3_1p7b/states.safetensors`.
+- **Decisione, come da pre-registrazione: nessuna analisi interna confermativa su Qwen3-1.7B con questi dati.** Si passa a Qwen3-4B. Un'analisi sull'1.7B limitata alle 280 coppie ammesse sarebbe solo esplorativa e va decisa con l'utente.
+
+### Addendum alla pre-registrazione: E1-b su Qwen3-4B (scritto prima di qualsiasi misura di Qwen3-4B)
+
+- Modello Qwen/Qwen3-4B, rev. `1cfa9a7208912126459214e8b04321603b3df60c`, Apache 2.0, solo safetensors, 8.06 GB, bf16. È un modello "al limite" per questa GPU: VRAM stimata 8.5–9 GB, con al massimo ~4000 token per passata.
+- **Layer primario: 26 (indice da zero, ingresso del blocco), quello fissato dagli autori.** Nessuna selezione sul nostro lato per l'analisi confermativa.
+- Cancello, misure sul held-out, controlli e soglie degli esiti: identici alla pre-registrazione qui sopra.
+- Controllo aggiuntivo della pipeline: i nostri logit di `<tool_call>` devono coincidere con quelli del manifest degli autori, a meno del rumore numerico di bf16; clean top-1 e corrupt top-1 attesi 1.0 e 0.0 secondo il loro `summary.json`.
+- Analisi secondaria, solo descrittiva: la nostra selezione del layer sul train (2/3 stima, 1/3 validazione) per vedere se cade vicino al layer 26. Riportata solo sulla validazione, senza un secondo passaggio sul held-out.
+- I valori di sufficienza e necessità riportati nel paper per Qwen3-4B non sono stati letti: confronto [DA VERIFICARE] dopo il run.
