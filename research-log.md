@@ -397,3 +397,71 @@ Un probe non ha una scala propria: la sua "scala naturale" è la proiezione dell
 **Lavori vicini.** [LETTERATURA: mega-prompt §4] arXiv 2610.09624 non si confronta con le altre direzioni; arXiv 2605.14038 riporta direzioni "serve un tool" e "chiamo il tool" quasi ortogonali negli ultimi layer; arXiv 2602.06801 e 2505.22637 avvertono che direzioni diverse possono avere lo stesso effetto. Questo esperimento confronta solo contrasti costruibili con i dati già scaricati, su un solo modello e un solo layer.
 
 **Stima del run.** Qwen3-4B, bf16, circa 8.5 GB di VRAM, 700 prompt con una ventina di interventi ciascuno: circa 25 minuti.
+
+### Risultato E4 (T1 ridotta): le direzioni sono intercambiabili ma non sono la stessa direzione (Qwen3-4B)
+
+[NOSTRO RISULTATO: `results/e4_directions_qwen3_4b/summary.json`, `directions_and_states.safetensors`, `run.log`; figura `figures/e4_directions_qwen3_4b_cross_effects.png`; script `scripts/e4_directions.py` al commit `0931401` (albero "dirty" solo per `scripts/e4_plot.py`, non ancora tracciato e non usato dal run), config `configs/e4_qwen3_4b_directions.yaml`; Qwen3-4B rev. `1cfa9a72`, bf16, RTX 3060, seed 0, layer 26; 200 coppie held-out, 290 richieste verb-free di test (85 che chiamano, 205 che non chiamano); 1226 s, picco di VRAM 8.44 GB]
+
+**(a) Somiglianza.**
+
+| Coseno | `v_pair` | `v_nat` | `w_probe_pair` | `w_probe_nat` |
+|---|---|---|---|---|
+| `v_pair` | 1.000 | 0.674 | 0.984 | 0.579 |
+| `v_nat` | 0.674 | 1.000 | 0.622 | 0.935 |
+| `w_probe_pair` | 0.984 | 0.622 | 1.000 | 0.526 |
+| `w_probe_nat` | 0.579 | 0.935 | 0.526 | 1.000 |
+
+- Norme: `v_pair` 52.97, `v_nat` 23.92. Coseno di `v_nat` con `v_pair` per dominio: D1 +0.70, D3 +0.34, D4 +0.59, D5 +0.52.
+- Probe: sulle coppie held-out accuratezza 1.000; `w_probe_nat` sul verb-free di test AUROC 0.913 (accuratezza 0.824); `w_probe_pair`, mai addestrato sul verb-free, lo separa con AUROC 0.892.
+- **I probe coincidono quasi con le differenze delle medie (0.98 e 0.94).** Con C = 1 su attivazioni normalizzate la regressione logistica è molto regolarizzata, e in quel regime la sua direzione tende alla differenza delle medie: è una conseguenza della scelta di C, non una scoperta. La predizione "i probe spostano meno" non è confermata, ma questo test non la mette davvero alla prova: serve un probe poco regolarizzato.
+- **Il coseno 0.67 non è rumore di stima** (analisi esplorativa, non pre-registrata): dividendo i dati a metà 500 volte, il coseno tra due stime indipendenti è 0.912 per `v_nat` e 0.998 per `v_pair`; corretto per l'attenuazione, il coseno tra le due direzioni è 0.69.
+
+**(b) Effetti incrociati, a parità di norma (valore [IC 95%]).**
+
+| Direzione | Coppie: sufficienza | Coppie: necessità | Verb-free: induzione | Verb-free: rimozione |
+|---|---|---|---|---|
+| `v_pair` | 0.969 [0.957, 0.983] | 0.709 [0.649, 0.778] | 0.878 [0.829, 0.922] | 1.000 |
+| `v_nat`, norma di `v_pair` | 0.894 [0.881, 0.907] | 0.790 [0.729, 0.858] | 0.912 [0.868, 0.946] | 1.000 |
+| `w_probe_pair`, norma di `v_pair` | 0.954 [0.942, 0.967] | 0.753 [0.690, 0.822] | 0.849 [0.800, 0.898] | 1.000 |
+| `w_probe_nat`, norma di `v_pair` | 0.965 [0.951, 0.981] | 0.761 [0.702, 0.825] | 0.946 [0.912, 0.976] | 1.000 |
+| 10 casuali: media [min, max] | −0.109 [−0.374, 0.162] | 0.072 [−0.005, 0.114] | 0.033 [0.000, 0.156] | 0.276 [0.047, 0.706] |
+
+- **Esito pre-registrato: INTERCAMBIABILI.** Ogni direzione funziona sui dati dell'altra quasi quanto quella stimata lì. La seconda clausola è stata valutata con `v_nat` riscalata alla norma di `v_pair` (il testo della pre-registrazione era ambiguo su questo punto).
+- Alla sua norma naturale (23.92) `v_nat` è più debole: sufficienza 0.699, induzione 0.571. Le chiamate spontanee distano dalle non-chiamate meno di quanto i prompt clean distino dai corrupt.
+- Il braccio di rimozione resta poco informativo: fino al 70.6% anche con direzioni casuali.
+
+**(c) Scomposizione.**
+
+| Pezzo | Norma | Coppie: sufficienza | Coppie: corrupt top-1 | Verb-free: induzione | Verb-free: Δ logit |
+|---|---|---|---|---|---|
+| `v_pair` intero | 53.0 | 0.969 | 0.90 | 0.878 | +6.90 |
+| `v_pair`, parte parallela a `v_nat` | 35.7 | 0.820 | 0.57 | 0.766 | +6.63 |
+| `v_pair`, resto ortogonale a `v_nat` | 39.1 | 0.594 | 0.01 | 0.166 | +2.09 |
+| `v_nat` intero (norma naturale) | 23.9 | 0.699 | 0.23 | 0.571 | +5.42 |
+| `v_nat`, parte parallela a `v_pair` | 16.1 | 0.579 | 0.04 | 0.332 | +3.77 |
+| `v_nat`, resto ortogonale a `v_pair` | 17.7 | 0.219 | 0.00 | 0.224 | +2.62 |
+| casuali (massimo) | 53.0 | 0.162 | 0.00 | 0.156 | +0.73 |
+
+- **Esiti pre-registrati (quota dell'effetto sul logit): `v_pair` sulle coppie → ASSI DISTINTI** (parte parallela 0.85, resto ortogonale 0.61); **`v_nat` sul verb-free → MISTO** (0.70 e 0.48).
+- **Lettura.** Né H1 né H2 nella forma netta. C'è una componente comune che porta la maggior parte dell'effetto e quasi tutto quello che si trasferisce: da sola fa chiamare il 77% delle richieste verb-free. Ma il resto di `v_pair` ortogonale a `v_nat` non è inerte: sulle coppie recupera il 59% del divario sul logit, molto più di qualsiasi direzione casuale (massimo 16%), anche se quasi mai basta a cambiare il primo token (1%) e sul verb-free induce quanto una direzione casuale (17% contro 16%). [IPOTESI] Quel resto potrebbe codificare qualcosa di specifico delle coppie di verbi.
+- **Le quote non si sommano** (0.85 + 0.61 > 1): l'effetto sul logit satura. La soglia pre-registrata sulle quote del logit classifica come "assi distinti" un caso in cui, guardando i cambi di decisione, la componente comune domina. I due modi di misurare danno letture diverse: vanno riportati entrambi, e la soglia era mal scelta per un effetto non lineare.
+- Coerente con gli avvertimenti di arXiv 2602.06801 e 2505.22637 [LETTERATURA: mega-prompt §4, non riletti]: un coseno di 0.67 non permette di prevedere né l'intercambiabilità causale (piena, a parità di norma) né quale parte del vettore conti.
+
+**Limiti.** Un solo modello, un solo layer, due contrasti costruiti con dati dello stesso gruppo di autori. `v_nat` è una nostra costruzione, non la replica di un metodo pubblicato. La norma conta quanto la direzione e qui è stata fissata a quella di `v_pair`. Misure sul primo token, con il limite emerso in E3. 10 direzioni casuali.
+
+**Cosa c'è di nostro.** Test causali incrociati tra due contrasti e scomposizione parallela/ortogonale con controlli, sul modello di un paper che non si confronta con altre direzioni. Novità [DA VERIFICARE] con una ricerca dei lavori vicini prima di qualsiasi affermazione.
+
+### Stato a fine sessione (24/11/2026)
+
+- Fase 0 completata. Fase 1 avviata: E1-a (negativo, Qwen3-1.7B), E1-b (replica, Qwen3-4B), E2 (generalizzazione), E3 (chiamate generate), E4 (confronto tra direzioni).
+- Traguardo a un mese: pipeline verificata, un risultato negativo e quattro positivi con controlli. [IPOTESI] Il criterio "esito chiaro" è soddisfatto; il contributo potenzialmente nuovo sta in E2–E4 e va verificato contro la letteratura.
+- Tutti i risultati sono su un solo modello (Qwen3-4B, bf16). L'obiettivo del progetto richiede almeno due famiglie.
+
+### Prossimi passi
+
+1. Controllo di novità: leggere per intero arXiv 2610.09624 (appendici comprese) e cercare lavori su confronti tra direzioni di tool-call, prima di costruire altro sopra E2–E4.
+2. Ripetere E1-b, E2 ed E4 su un secondo modello, meglio di un'altra famiglia (Granite 4.0 piccolo, token di chiamata da verificare sul template), con coppie selezionate su quel modello.
+3. Metrica di chiamata oltre il primo token; probe poco regolarizzato; più layer per E4.
+4. Qwen3-1.7B: nuovo set selezionato sul modello.
+5. Backup di `D:\mindral` su un secondo disco (mai fatto) e aggiornamento di uv da amministratore.
+6. Cose che può fare solo l'utente: opzione NVIDIA "Sysmem Fallback Policy", profilo OpenReview, ricerca di un coautore.
