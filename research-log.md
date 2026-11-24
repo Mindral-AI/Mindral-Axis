@@ -148,3 +148,59 @@ Versione di riferimento di `mega-prompt.md`: v2.1 (23/11/2026).
 - Controllo aggiuntivo della pipeline: i nostri logit di `<tool_call>` devono coincidere con quelli del manifest degli autori, a meno del rumore numerico di bf16; clean top-1 e corrupt top-1 attesi 1.0 e 0.0 secondo il loro `summary.json`.
 - Analisi secondaria, solo descrittiva: la nostra selezione del layer sul train (2/3 stima, 1/3 validazione) per vedere se cade vicino al layer 26. Riportata solo sulla validazione, senza un secondo passaggio sul held-out.
 - I valori di sufficienza e necessità riportati nel paper per Qwen3-4B non sono stati letti: confronto [DA VERIFICARE] dopo il run.
+
+### Risultato E1-b: cancello e vettore di tool-call su Qwen3-4B — REPLICATO
+
+[NOSTRO RISULTATO: `results/e1_gate_qwen3_4b/summary.json`, `results/e1_vector_qwen3_4b/summary.json` e `run.log`; figure `figures/e1_vector_qwen3_4b_layer_sweep.png` e `figures/e1_vector_qwen3_4b_dose_response.png`; script `scripts/e1_gate.py`, `scripts/e1_vector.py`, `scripts/e1_plot.py` al commit `defba06` (albero pulito durante il run del vettore); config `configs/e1_qwen3_4b.yaml`; Qwen3-4B rev. `1cfa9a72`, bf16, RTX 3060, seed 0]
+
+**Cancello.** Clean top-1 1.000, corrupt top-1 0.000 su 500 coppie; 498 ammesse (298 train, 200 held-out). Confronto con il manifest degli autori: accordo top-1 1.000, differenza assoluta dei logit mediana 0.125, p95 0.562, massima 1.250 (rumore numerico di bf16 tra macchine e versioni diverse). 0.118 s per prompt, picco di VRAM 8.13 GB. Nota: durante il run del cancello l'albero git risultava "dirty" solo per due script non ancora tracciati (`e1_vector.py`, `e1_plot.py`), non usati dal cancello.
+
+**Held-out, layer 26 (quello degli autori), 200 coppie.** Norma del vettore 52.97, pari al 48% della norma media dello stato a quel layer (110.0).
+
+| Misura | Valore | IC 95% bootstrap |
+|---|---|---|
+| Sufficienza (vettore sommato ai corrupt) | 0.969 | [0.957, 0.983] |
+| Necessità (vettore sottratto ai clean) | 0.709 | [0.650, 0.778] |
+| Corrupt top-1 dopo la somma (era 0.000) | 0.900 | [0.855, 0.940] |
+| Clean top-1 dopo la sottrazione (era 1.000) | 0.000 | [0.000, 0.000] |
+| Corrupt top-1 con lo stato clean sostituito | 1.000 | [1.000, 1.000] |
+| Δ log-odds, somma | +25.75 | [+24.78, +26.75] |
+| Δ log-odds, sottrazione | −21.21 | [−21.91, −20.49] |
+
+**Confronto con il paper.** [LETTERATURA: arXiv 2610.09624v2, Tabella 6, letta tramite un agente di lettura web: da ricontrollare di persona sul PDF] Per Qwen3-4B al layer 26 il paper riporta sufficienza 0.97, necessità 0.71 e r(l,p) 100.0%. I nostri valori sono 0.969, 0.709 e 1.000. Stessi dati e stesso modello, codice indipendente: la coincidenza è attesa e conferma che la pipeline è corretta. Il paper dichiara di non riportare intervalli di confidenza; nella parte letta la sede non è indicata (la checklist è quella di NeurIPS): sede ancora [DA VERIFICARE].
+
+**Controlli.**
+- 20 direzioni casuali di pari norma: sufficienza media −0.216 (min −0.606, max +0.245); necessità media +0.056 (min −0.113, max +0.166). Nessuna somma casuale fa chiamare un prompt corrupt (top-1 massimo 0.000).
+- **Attenzione: la peggiore direzione casuale, sottratta ai clean, fa scendere il top-1 da 1.000 a 0.470.** Il lato clean è vicino al confine di decisione (margine mediano 4.06 logit, contro −20.66 del lato corrupt) e la perturbazione è grande (48% della norma dello stato). Quindi "sottraendo il vettore le chiamate vanno a zero" è in parte un effetto non specifico; la misura più affidabile della necessità è quella sul logit (0.709 contro un massimo casuale di 0.166).
+- Vettore a etichette mescolate, riscalato alla stessa norma (da 1.59 a 52.97, quindi rumore amplificato di circa 33 volte): sufficienza −0.358, necessità +0.283, coseno con il vettore −0.183. Il suo effetto sulla necessità è più alto di quello delle direzioni gaussiane: vive nel sottospazio delle differenze tra coppie e non è un controllo puramente casuale.
+- Patch nullo (alpha = 0): differenza massima 0.562 logit rispetto al run non in batch del cancello; è rumore numerico del batching in bf16, dello stesso ordine di quello verso il manifest.
+- Controllo incrociato con nnsight su 3 coppie: differenza massima dei logit 0.000.
+- Dose-risposta: la sufficienza satura (0.50 a 0.25×, 0.79 a 0.5×, 0.97 a 1×, 1.03 a 2×); la necessità cresce più che linearmente (0.05, 0.14, 0.71, 2.04). Entrambe monotone.
+
+**Esito secondo le soglie pre-registrate: REPLICATO.**
+
+**Scansione dei layer (solo descrittiva, 99 coppie di validazione del train).** Fino al layer 18 nessun effetto. La sostituzione dello stato clean nel corrupt fa chiamare nello 0.12 dei casi al layer 20, 0.57 al 22, 0.90 al 23 e 1.00 dal 24 in poi. [NOSTRO RISULTATO] Nel paper la "finestra di formazione" è indicata solo per Qwen3-8B (layer 20–23); per il 4B non l'abbiamo trovata nella parte letta.
+
+**Limiti e lezioni.**
+- **La nostra regola di scelta del layer non è informativa**: max di min(sufficienza, necessità) satura dal layer 28 in poi e ha scelto il 34. Nei layer finali, all'ultima posizione, sommare la differenza delle medie equivale quasi a spostare direttamente i logit. Una regola migliore è "il primo layer che supera una soglia". Non è stata cambiata a posteriori: l'analisi confermativa usava il layer 26 fissato in anticipo.
+- **È una replica in distribuzione**: stesso tool (`write_file`), stesso template, stessi verbi nel train e nel held-out (cambiano i problemi, non i verbi). Non dice se il vettore codifica "chiamare il tool" o "verbo di esecuzione contro verbo di analisi". Nessun test di generalizzazione fatto da noi.
+- Non verificata la validità della chiamata generata dopo lo steering, né gli effetti collaterali.
+- Decodificabile o spostabile in questo setting non vuol dire che sia l'unico meccanismo: vedi i limiti dei vettori di steering nel mega-prompt §4.
+
+### Stato del traguardo a un mese
+
+- Pipeline funzionante e verificata in tre modi (manifest degli autori, valori del paper, nnsight).
+- Un risultato positivo (replica su Qwen3-4B) e uno negativo (Qwen3-1.7B non supera il cancello su queste coppie).
+- [IPOTESI] Il criterio "basta un esito chiaro" è soddisfatto sul piano tecnico; nessuno dei due risultati è nuovo. La novità dipende dal passo successivo.
+
+### Disco e backup
+
+- Modelli in `D:\hf`: Qwen3-1.7B (4.1 GB) e Qwen3-4B (8.1 GB). Attivazioni in `results/`: circa 0.2 GB (1.7B) e 0.4 GB (4B).
+- Backup di `D:\mindral` su un secondo disco: ancora mai fatto.
+
+### Prossimi passi (da decidere con l'utente)
+
+1. Generalizzazione su Qwen3-4B con i dati già scaricati (`qwen3_4b/verb_free`, `controls/early_signal`): il vettore funziona anche su richieste senza i verbi usati per stimarlo? È il test che risponde al limite principale.
+2. Qwen3-1.7B: o un'analisi esplorativa sulle 280 coppie ammesse, o un nuovo set selezionato sull'1.7B (come fanno gli autori per ogni modello), con una nuova pre-registrazione.
+3. T1 vera e propria: un secondo metodo di estrazione della direzione su Qwen3-4B e confronto causale incrociato.
+4. Leggere di persona la Tabella 6 e l'Appendice B del paper per confermare i numeri riportati qui.
