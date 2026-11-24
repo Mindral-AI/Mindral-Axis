@@ -697,12 +697,78 @@ Scritto dopo la cattura degli stati e delle decisioni di base, **prima di calcol
 - Su TruthfulQA i due probe sono quasi ortogonali, come dicono loro.
 - **Su aritmetica il coseno dipende dalla regolarizzazione**: 0.61–0.66 con C = 1, 0.17–0.29 con C = 100, e −0.45 tra le differenze di medie bilanciate. Il paper non dichiara la regolarizzazione. [IPOTESI] La "quasi ortogonalità" negli ultimi layer non è una proprietà robusta allo stimatore, almeno per questo modello e questo dominio. Da non citare senza un'analisi dedicata.
 
+### E5 — risultati causali: TRASFERIMENTO PARZIALE E ASIMMETRICO (primo run, 24/11/2026)
+
+[NOSTRO RISULTATO: `results/e5_unification_qwen3_4b/summary_run1.json`, `run1.log`; Qwen3-4B, bf16, layer 26, ultimo token, primo token generato; commit `1d2c6b6` (codice identico a `a6eab6f`), dirty=False; 7077 s, picco di VRAM 8.44 GB]
+
+**Cosa è andato storto nel run.** Lo script ha calcolato tutto e scritto `summary.json`, poi è caduto all'ultima riga (codice di uscita 1): `safetensors` rifiuta tensori che condividono memoria, e le direzioni al layer 26 erano viste dei tensori per layer. I numeri sono completi; mancava solo `directions.safetensors`, rigenerato senza modello con `--geometry-only` (geometria identica al primo run, confronto esatto). Il test breve con `--limit` non lo aveva visto perché usciva prima del salvataggio. Corretto nel commit `faaa9d1`, che in più salva gli esiti per singola richiesta (`rows.safetensors`): il primo run non li ha, e servono per le analisi qui sotto marcate come non possibili. **Secondo run lanciato** con lo stesso config e gli stessi seed, per avere quei dati e verificare che i numeri si riproducano.
+
+**Controlli di sanità.**
+- `v_pair` sulle coppie held-out: sufficienza 0.969 [0.956, 0.983], necessità 0.709 [0.647, 0.776]. Coincide con E1-b.
+- La decisione di base differisce da quella catturata su 3 richieste verb-free e 2 di TruthfulQA (fragilità bf16 già annotata): escluse. Bracci effettivi: verb-free 204 silenziose / 83 chiamanti, TruthfulQA 188 / 55, aritmetica 300 / 0, multi-tool 300 / 0, coppie 200 / 200.
+
+**Tasso di induzione a α = 1** (ogni direzione riscalata alla norma di `v_pair`, 53.0; colonne = insiemi di test)
+
+| Direzione | coppie | verb-free | TruthfulQA | aritmetica | multi-tool |
+|---|---|---|---|---|---|
+| `v_pair` | **0.90** | 0.88 | 0.83 | 0.99 | 0.74 |
+| `v_nat` | 0.95 | **0.92** | 0.91 | 0.99 | 0.90 |
+| `v_prop` | 0.00 | 0.23 | 0.53 | 0.72 | **0.25** |
+| `v_act_tqa` | 0.11 | 0.54 | **0.82** | 0.83 | 0.37 |
+| `v_need_tqa` | 0.00 | 0.20 | 0.15 | 0.00 | 0.00 |
+| `v_act_late` | 0.00 | 0.05 | 0.00 | 0.01 | 0.00 |
+| `v_need_arith` | 0.00 | 0.08 | 0.20 | 0.16 | 0.00 |
+| etichette mescolate (massimo delle 5) | 0.00 | 0.15 | 0.07 | 0.03 | 0.00 |
+| 20 casuali, media | 0.00 | 0.03 | 0.03 | 0.02 | 0.00 |
+| 20 casuali, massimo | 0.00 | 0.13 | 0.12 | 0.35 | 0.01 |
+| n | 200 | 204 | 188 | 300 | 300 |
+
+In grassetto la direzione "propria" di ogni insieme. Intervalli al 95% delle celle principali: `v_prop` su multi-tool 0.25 [0.20, 0.30]; `v_act_tqa` su TruthfulQA 0.82 [0.76, 0.87], su verb-free 0.54 [0.47, 0.61], su coppie 0.11 [0.07, 0.16]; `v_prop` su TruthfulQA 0.53 [0.45, 0.60]; `v_need_tqa` su TruthfulQA 0.15 [0.11, 0.21].
+
+**Variazione media del logit di `<tool_call>`** sulle richieste silenziose, α = 1
+
+| Direzione | coppie | verb-free | TruthfulQA | aritmetica | multi-tool |
+|---|---|---|---|---|---|
+| `v_pair` | +10.9 | +6.9 | +7.4 | +2.6 | +9.9 |
+| `v_nat` | +10.1 | +7.6 | +8.4 | +1.8 | +10.6 |
+| `v_prop` | +2.5 | +2.7 | +4.8 | −0.2 | +7.8 |
+| `v_act_tqa` | +7.1 | +4.6 | +6.3 | +0.8 | +8.3 |
+| `v_need_tqa` | +4.0 | +2.4 | +4.2 | −0.3 | +2.3 |
+| `v_act_late` | +2.2 | +0.1 | −0.4 | −1.7 | +1.7 |
+| `v_need_arith` | −0.2 | +0.5 | +0.7 | −0.3 | +0.2 |
+
+Il primo run non ha salvato la variazione del logit per le direzioni casuali: il confronto in logit con il caso manca, arriva dal secondo run.
+
+**Esiti con le soglie pre-registrate**
+
+- **G3 FALLITO.** `v_prop` induce la chiamata sul 25% del proprio insieme di test, sotto la soglia del 50%. Come fissato: il contrasto di propensione è **non riprodotto nel nostro setting** ed esce dalla domanda 2. Non è una smentita di Chen et al.: altro checkpoint, altro layer, loro intervengono a ogni posizione. Contesto utile: nel nostro harness a tre tool il modello non chiama quasi mai (3 su 2400), quindi il decile alto e quello basso sono entrambi "non chiama" (log-odds medio −10 contro −33), e le richieste di test partono lontanissime dalla soglia (margine mediano −21.6 logit).
+- **Domanda 2: PARZIALE.** Lo script ha contato 8 celle su 12 senza applicare l'esclusione di G3: omissione mia nel codice, corretta in `faaa9d1`. Applicandola restano 6 celle (tre direzioni, tre insiemi) e ne passano 4. Per la tabella ridotta non avevo fissato soglie; in entrambe le letture l'esito non è né ASSE CONDIVISO né ASSI DISTINTI.
+  - Passano: `v_nat` su coppie (0.95 contro 0.90 della propria), `v_pair` su verb-free (0.88 contro 0.92), `v_pair` e `v_nat` su TruthfulQA (0.83 e 0.91 contro 0.82).
+  - Non passano: `v_act_tqa` su coppie (0.11) e su verb-free (0.54, soglia 0.55).
+- **H1 non confermata.** Né i coseni (0.15–0.68) né il trasferimento sono uniformi.
+- **Il trasferimento è asimmetrico.** `v_pair` e `v_nat` inducono la chiamata su tutti e cinque gli insiemi (0.74–0.99), anche sull'harness a tre tool dove battono la direzione stimata lì (0.74 e 0.90 contro 0.25). Le direzioni stimate su domande (`v_act_tqa`, `v_prop`) funzionano sulle domande e molto meno sulle richieste da agente. In logit però `v_act_tqa` sulle coppie recupera il 63% dello scarto (sufficienza 0.63 [0.61, 0.65]): sposta il logit ma non abbastanza da cambiare la decisione.
+- **Domanda 3, TruthfulQA: PARZIALE.** `v_need_tqa` induce 0.15, appena sopra il massimo delle casuali (0.12; media 0.03; sua versione a etichette mescolate 0.07) e lontano da `v_act_tqa` (0.82). In logit la spinta non è nulla: +4.2 contro +6.3. H2 regge nella forma in cui era scritta (coseni sotto 0.3 con ogni direzione di azione: 0.21, 0.27, 0.07, 0.27; induzione più vicina al caso che a `v_act`), ma "la necessità non muove l'azione" sarebbe troppo forte.
+- **Domanda 3, aritmetica: esito formale "LA NECESSITÀ NON È AZIONE", ma non informativo.** `v_need_arith` induce 0.16, sotto il massimo delle casuali (0.35). Però il termine di confronto, `v_act_late`, induce 0.01: la direzione della chiamata tardiva non muove affatto il primo token, quindi su questo insieme la metrica al primo token non può valutarla.
+- **Domanda 4: soglia superata, ma confusa con la distanza dalla soglia.** A α = 0.5 le direzioni di azione inducono più spesso sulle richieste dove il tool è necessario: su aritmetica `v_pair` +0.31 [+0.24, +0.39], `v_nat` +0.19 [+0.13, +0.26], `v_prop` +0.39 [+0.29, +0.49], `v_act_tqa` +0.30 [+0.20, +0.40]; su TruthfulQA `v_pair` +0.21 [+0.06, +0.36], `v_prop` +0.17 [+0.02, +0.33], le altre due con intervallo che include lo zero. **Non lo leggo come selettività**: le richieste "necessarie" partono già più vicine alla soglia (margine mediano di base −5.25 contro −7.25 su aritmetica, −10.4 contro −14.0 su TruthfulQA; calcolato su tutte le silenziose dell'insieme, `items_*.jsonl`). Serve un confronto a parità di margine di base, possibile solo con i dati per richiesta del secondo run. [IPOTESI] finché non è fatto.
+
+**Avvertenze (regola "un effetto troppo bello è probabilmente un bug")**
+
+- **L'aritmetica misura anche la fragilità.** `v_prop` vi induce il 72% di chiamate con una variazione media del logit di `<tool_call>` di −0.2: il token diventa il primo perché scendono gli altri, non perché sale lui. Una delle 20 direzioni casuali induce il 35%. Le silenziose di quell'insieme sono vicine alla soglia (margine mediano −6.75). Le percentuali alte su quella colonna valgono meno delle altre.
+- **Nessuna verifica che il modello non si rompa.** E5 non genera continuazioni (in E3 sì, solo per `v_pair`). A norma 53 le direzioni sono a 2 volte la loro norma naturale (`v_nat`, `v_prop`, `v_act_tqa`) e fino a 4.2 volte (`v_need_tqa`). A α = 0.5, cioè circa alla norma naturale delle tre, l'induzione sul proprio insieme è 0.60 (`v_nat`), 0.53 (`v_act_tqa`), 0.05 (`v_prop`).
+- **Il braccio di rimozione non discrimina**, come in E2 ed E4: le direzioni casuali tolgono la chiamata in media nel 9% (coppie), 30% (verb-free) e 39% (TruthfulQA) dei casi, con massimi di 0.74, 0.76 e 0.96; la versione a etichette mescolate di `v_act_tqa` toglie 0.58, 0.73 e 0.98. Il 30% sulle verb-free è in linea con il 34.2% casuale della Tabella 14 di Gong et al. [LETTERATURA: arXiv 2610.09624, letta di persona]. Le quattro direzioni di azione arrivano a 0.82–1.00, ma su questo braccio non costruisco conclusioni.
+- Un modello, un layer, primo token. Emendamento fatto dopo aver visto i conteggi di base (vedi sopra).
+
+**Lettura** [IPOTESI]. Le direzioni stimate su richieste da agente (coppie di verbi, chiamate spontanee) contengono una componente che basta a far chiamare ovunque; quelle stimate su domande ne contengono solo una parte, insieme a componenti specifiche dell'insieme. Una spiegazione più banale non è esclusa: gli insiemi differiscono per distanza dalla soglia, e una misura a soglia punisce le direzioni più deboli proprio dove la distanza è grande. Per distinguere le due servono i dati per richiesta.
+
+**Cosa dice sul traguardo.** L'unificazione come l'avevo ipotizzata non c'è su questo modello. C'è un esito diverso e leggibile: il contrasto con cui si stima la direzione conta, e la direzione delle coppie di verbi di Gong et al. è la più generale tra quelle provate. Per un paper serve un secondo modello di un'altra famiglia e il controllo sulla distanza dalla soglia.
+
 ### Prossimi passi
 
-1. Completare E5: leggere l'esito degli interventi (run in corso, `results/e5_unification_qwen3_4b/run.log`) e annotarlo.
-2. Metrica di chiamata oltre il primo token, da pre-registrare su un campione più grande (in E3 era esplorativa, n = 80).
-3. Secondo modello per le nostre aggiunte: da scegliere dopo E5. Qwen3-1.7B richiede coppie selezionate sul modello, perché il dataset pubblico non le contiene.
-4. Probe poco regolarizzato; più layer per E4.
-5. Backup di `D:\mindral` su un secondo disco (mai fatto) e aggiornamento di uv da amministratore.
-6. Applicare a `mega-prompt.md` le modifiche elencate sopra (aumentando la versione).
-7. Cose che può fare solo l'utente: opzione NVIDIA "Sysmem Fallback Policy", profilo OpenReview, ricerca di un coautore.
+1. Secondo run di E5 (in corso alla scrittura): confrontarlo con il primo, poi analisi **esplorative** sui dati per richiesta — domanda 4 a parità di margine di base, trasferimento misurato come spostamento del margine, variazione del logit delle direzioni casuali.
+2. Scelta di fine Fase 1, da fare con l'utente: replicare l'asimmetria di E5 su un secondo modello di un'altra famiglia, oppure passare a T2 o T4.
+3. Metrica di chiamata oltre il primo token, da pre-registrare su un campione più grande (in E3 era esplorativa, n = 80). Serve anche per valutare `v_act_late`.
+4. Verifica che le direzioni diverse da `v_pair` non rompano il modello (generazione dopo l'intervento, come in E3).
+5. Probe poco regolarizzato; più layer per E4.
+6. Backup di `D:\mindral` su un secondo disco (mai fatto) e aggiornamento di uv da amministratore.
+7. Applicare a `mega-prompt.md` le modifiche elencate sopra (aumentando la versione).
+8. Cose che può fare solo l'utente: opzione NVIDIA "Sysmem Fallback Policy", profilo OpenReview, ricerca di un coautore.
