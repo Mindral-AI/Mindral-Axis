@@ -1,0 +1,29 @@
+# E3: what does Qwen3-4B generate after the vector induces a call?
+# Pre-registration: research-log.md, entry "Esperimento E3" (commit ff5260a).
+experiment: e3_generation_after_induction
+model_id: Qwen/Qwen3-4B
+revision: 1cfa9a7208912126459214e8b04321603b3df60c
+dtype: bfloat16
+seed: 0
+
+call_token: "<tool_call>"
+call_token_id: 151657
+
+dataset_revision: 4b59c40f081a876b06ad718af2e92e29c7a0f108
+requests_path: data/raw/mi4toolcalling/qwen3_4b/verb_free/requests.jsonl
+e2_dir: results/e2_verb_free_qwen3_4b          # which requests called natively, and E2's first tokens
+vector_path: results/e1_vector_qwen3_4b/directions.safetensors
+layer: 26
+alpha: 1.0
+n_random_e2: 20                                # to rebuild E2's random directions; direction 0 is used here
+
+sample_per_domain: 20
+max_new_tokens: 400
+non_call_cap: 40
+output_dir: results/e3_generation_qwen3_4b
+
+domains:
+  D1: write_file
+  D3: web_search
+  D4: run_sql
+  D5: send_email
