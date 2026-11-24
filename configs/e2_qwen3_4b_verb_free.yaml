@@ -1,0 +1,30 @@
+# E2: transfer of the E1-b tool-call vector to verb-free requests and other tools (Qwen3-4B).
+# Pre-registration: research-log.md, entry "Esperimento E2" (commit fa00a94).
+experiment: e2_verb_free_transfer
+model_id: Qwen/Qwen3-4B
+revision: 1cfa9a7208912126459214e8b04321603b3df60c
+dtype: bfloat16
+seed: 0
+
+call_token: "<tool_call>"
+call_token_id: 151657
+
+dataset_revision: 4b59c40f081a876b06ad718af2e92e29c7a0f108
+pair_root: data/raw/mi4toolcalling/qwen3_4b/pair            # only to find source problems shared with the E1 train split
+requests_path: data/raw/mi4toolcalling/qwen3_4b/verb_free/requests.jsonl
+expected_native_calls: 168                                  # from the authors' manifest
+
+vector_path: results/e1_vector_qwen3_4b/directions.safetensors   # key "vector_primary", fitted in E1-b
+layer: 26
+alphas: [0.5, 1.0, 1.5]
+random_alphas: [1.0, 1.5]
+n_random: 20
+n_bootstrap: 10000
+max_tokens_per_forward: 4000
+output_dir: results/e2_verb_free_qwen3_4b
+
+domains:
+  D1: write_file
+  D3: web_search
+  D4: run_sql
+  D5: send_email
