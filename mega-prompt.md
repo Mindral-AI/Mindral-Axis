@@ -1,8 +1,8 @@
 # Mega prompt — Interpretabilità del tool calling negli LLM open-weight
 
-*Progetto Mindral "chiamate tool modelli" · v2.1, edizione per la workstation Windows con RTX 3060 12 GB · 23 novembre 2026, rivista dopo l'audit dello stesso giorno (sezione 14). Lo stato della letteratura è aggiornato a questa data e va ricontrollato prima di ogni scelta importante.*
+*Progetto Mindral "chiamate tool modelli" · v2.2, edizione per la workstation Windows con RTX 3060 12 GB · 24 novembre 2026: è la v2.1 del 23 novembre (rivista dopo l'audit, sezione 14) con le correzioni del controllo di novità del 24/11/2026 (vedi `research-log.md`). Lo stato della letteratura è aggiornato a questa data e va ricontrollato prima di ogni scelta importante.*
 
-**Come usarlo.** La copia di riferimento è `D:\mindral\mega-prompt.md`; quella nel progetto Claude va riallineata a ogni nuova versione. In Claude Code lo affianca `CLAUDE.md`, che contiene le regole operative. In una chat del progetto si incolla come primo messaggio. Questa versione è tarata sull'hardware della sezione 2: se cambi macchina, aggiorna le sezioni 2, 5 e 6.
+**Come usarlo.** La copia di riferimento è `mega-prompt.md` nel ramo `main` del repository del progetto (sulla workstation: `D:\mindral`); quella nel progetto Claude va riallineata a ogni nuova versione. In Claude Code lo affianca `CLAUDE.md`, che contiene le regole operative. In una chat del progetto si incolla come primo messaggio. Questa versione è tarata sull'hardware della sezione 2: se cambi macchina, aggiorna le sezioni 2, 5 e 6. Sulle altre macchine del progetto i dati della macchina stanno nel `machine.md` locale (vedi `CLAUDE.md`).
 
 ---
 
@@ -63,15 +63,16 @@ Se un campo è vuoto, chiedimelo prima di proporre esperimenti. Nel frattempo as
 
 Nel 2026 quest'area è diventata affollata. Non riproporre come nuovo ciò che segue. Prima di dichiarare "nuovo" qualsiasi risultato, cerca lavori successivi al 23/11/2026 su arXiv, OpenReview, atti di ICML/NeurIPS/ICLR, LessWrong e Alignment Forum, e riporta cosa hai trovato. Ripeti il controllo almeno una volta al mese e a ogni cambio di fase.
 
-Quasi tutti i lavori elencati sono preprint o paper da workshop: tra le sedi controllate, solo When2Tool compare come poster di sessione senza indicazione di workshop. I loro risultati vanno quindi replicati prima di costruirci sopra.
+Quasi tutti i lavori elencati sono preprint o paper da workshop: tra le sedi controllate, solo When2Tool compare come poster di sessione senza indicazione di workshop, e Gong et al. (arXiv 2610.09624) risulta accettato come main poster a NeurIPS 2026. I loro risultati vanno quindi replicati prima di costruirci sopra.
 
 **Decisione "chiamo o no"** (la più studiata)
 
 - Sun et al., *LLM Agents Already Know When to Call Tools — Even Without Reasoning* (When2Tool; arXiv 2605.09252; poster a NeurIPS 2026). La necessità del tool è decodificabile linearmente prima della generazione (AUROC 0.89–0.96 su sei modelli). Metodo Probe&Prefill.
-- *Model-Adaptive Tool Necessity Reveals the Knowing-Doing Gap in LLM Tool Use* (arXiv 2605.14038). La direzione "serve un tool" e la direzione "chiamo il tool" diventano quasi ortogonali negli ultimi layer.
-- Gong et al., *How Do Agentic LLMs Decide to Call Tools? A Tool-Call Vector Shaped by Suppression* (arXiv 2610.09624). Su Qwen3-8B la decisione è nello stato residuo alla posizione di predizione (layer 24). Il vettore differenza delle medie è necessario e sufficiente. Si forma nei layer 20–23, soprattutto nelle MLP, tramite feature di soppressione. Replicato su Qwen3-4B/14B, Qwen3.5-4B/9B, Mistral-Small-3.2-24B e Granite-3.3-8B. Si limita alla decisione binaria e non si confronta esplicitamente con gli altri paper sulle direzioni. Nelle parti lette non distingue i tipi di layer dei Qwen3.5 e non dice come tratta il thinking. Codice e dataset sono pubblici (github.com/XijieGo/MI4ToolCalling, Apache 2.0): la replica della Fase 1 parte da lì.
+- *Model-Adaptive Tool Necessity Reveals the Knowing-Doing Gap in LLM Tool Use* (arXiv 2605.14038). La direzione "serve un tool" e la direzione "chiamo il tool" diventano quasi ortogonali negli ultimi layer. Il campo Comments di arXiv dice "NeurIPS 2026 Camera Ready" senza distinguere conferenza e workshop [DA VERIFICARE: dato letto tramite agente].
+- Gong et al., *How Do Agentic LLMs Decide to Call Tools? A Tool-Call Vector Shaped by Suppression* (arXiv 2610.09624). Su Qwen3-8B la decisione è nello stato residuo alla posizione di predizione (layer 24). Il vettore differenza delle medie è necessario e sufficiente. Si forma nei layer 20–23, soprattutto nelle MLP, tramite feature di soppressione. Replicato su Qwen3-4B/14B, Qwen3.5-4B/9B, Mistral-Small-3.2-24B e Granite-3.3-8B. Si limita alla decisione binaria e non si confronta esplicitamente con gli altri paper sulle direzioni. Accettato come main poster a NeurIPS 2026 (campo Comments di arXiv). Lavora con il thinking disattivato ("non-thinking mode", §2). La replica su sette modelli include il braccio verb-free di rimozione: ripetere il solo vettore su un'altra famiglia non aggiunge niente. Nelle parti lette non distingue i tipi di layer dei Qwen3.5. Codice e dataset sono pubblici (github.com/XijieGo/MI4ToolCalling, Apache 2.0): la replica della Fase 1 parte da lì.
 - Chen, Siu, Liu, Song, Wang: *Controlling Tool Use with Heading-Specific Activation Steering* (arXiv 2607.05790; workshop ICML 2026) e *Tunable Tool-Call Rates in LLM Agents via Representation Steering* (arXiv 2608.25198; workshop NeurIPS 2026).
-- AMCS, steering in forma chiusa contro l'over-calling (arXiv 2605.18882). ASA (arXiv 2602.04935). *A Few Neurons Reveal When LLMs Misuse Tools* (arXiv 2608.00218). MeCo (arXiv 2502.12961). *Beyond the Black Box: Interpretability of Agentic AI Tool Use* (arXiv 2605.06890).
+- RealControlBench (arXiv 2610.27295): valuta le chiamate generate dopo lo steering (nomi validi, argomenti conformi allo schema, seguito multi-turno) su Qwen3-8B, Llama-3.1-8B e Gemma-2-9B, con CAA, PCA, LAT, probe e SAE; senza controlli con direzioni casuali né confronto con il prefill [letto tramite agente].
+- AMCS, steering in forma chiusa contro l'over-calling (arXiv 2605.18882). ASA (arXiv 2602.04935) è stato ritirato il 28/08/2026 per un disaccordo tra gli autori sulla correttezza dei risultati: non va citato come risultato. *A Few Neurons Reveal When LLMs Misuse Tools* (arXiv 2608.00218). MeCo (arXiv 2502.12961). *Beyond the Black Box: Interpretability of Agentic AI Tool Use* (arXiv 2605.06890).
 - arXiv 2604.01202. Nei reasoning model la decisione di chiamare il tool è decodificabile prima del chain-of-thought. Se la si sposta con lo steering, il CoT tende a razionalizzarla (benchmark When2Call).
 - *Large Language Models Decide Early and Explain Later* (arXiv 2604.22266): nei compiti di scelta del tool la risposta prevista quasi non cambia durante il ragionamento.
 
@@ -117,6 +118,7 @@ Quasi tutti i lavori elencati sono preprint o paper da workshop: tra le sedi con
 
 - *Understanding (Un)Reliability of Steering Vectors in Language Models* (arXiv 2505.22637): tipi di prompt diversi producono vettori con direzioni diverse.
 - *On the Non-Identifiability of Steering Vectors in Large Language Models* (arXiv 2602.06801): una direzione che sposta il comportamento non è per forza unica.
+- arXiv 2609.36138: audit degli interventi interni su Qwen3-4B/8B, con 59 direzioni casuali per condizione; riporta coseni tra direzioni di canale di 0.488–0.706 su Qwen2.5-7B [letto tramite agente, sezioni 4–5 in riassunto].
 - Conseguenza: due direzioni con coseno basso possono avere lo stesso effetto. La similarità coseno da sola non basta; servono i test causali incrociati.
 
 **Regola.** Per ogni esperimento indica il lavoro più vicino e cosa aggiunge il nostro. Se non aggiunge niente, dillo.

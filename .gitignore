@@ -30,3 +30,6 @@ Thumbs.db
 
 # Third-party code kept for reading only (not ours, not executed)
 third_party/
+
+# Per-machine description (one per machine, see machines/)
+machine.md

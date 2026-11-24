@@ -2,7 +2,7 @@
 
 Stato fasi: **Fase 0 completata il 24/11/2026** per i passi 1–9 di CLAUDE.md (setup, smoke test, primo script). Il criterio del mega-prompt §8 ("un risultato noto si riproduce") non è ancora soddisfatto: è stato fuso nel primo esperimento della Fase 1 (replica del vettore di tool-call), per decisione presa con l'utente.
 Ultimo backup di `D:\mindral` su secondo disco: **mai** (progetto appena iniziato).
-Versione di riferimento di `mega-prompt.md`: v2.1 (23/11/2026).
+Versione di riferimento di `mega-prompt.md`: v2.2 (24/11/2026).
 
 ---
 
@@ -826,3 +826,17 @@ Il primo run non ha salvato la variazione del logit per le direzioni casuali: il
 6. Backup di `D:\mindral` su un secondo disco (mai fatto) e aggiornamento di uv da amministratore.
 7. Applicare a `mega-prompt.md` le modifiche elencate sopra (aumentando la versione).
 8. Cose che può fare solo l'utente: opzione NVIDIA "Sysmem Fallback Policy", profilo OpenReview, ricerca di un coautore.
+
+---
+
+## 2026-11-24 — Consegna al collaboratore (pacchetto `handoff-2026-11-24`)
+
+Voce scritta da una chat del progetto su claude.ai, su richiesta del responsabile, lavorando su una copia della cartella: `D:\mindral` non è stato toccato. La workstation riceve questo commit con il bundle `handoff-2026-11-24.bundle` (avanzamento veloce di `main`).
+
+- **Collaboratore.** Entra nel progetto un collaboratore autorizzato Mindral, con un posto nel team; lavora interamente su un proprio PC, con un ambiente diverso. Divisione decisa dal responsabile: il collaboratore fa i passi preparatori su Qwen3-4B (C0 messa al passo; C1 direzione del gradiente del margine; C2 metrica "chiama entro N token"; C3 verifica di generazione per le direzioni diverse da `v_pair`; C4 probe poco regolarizzato); il responsabile prepara E6 su Granite 4.0 (U1 verifica del modello, U2 cancello comportamentale, U3 contrasti dopo l'esito di C1) e la manutenzione. Specifiche nella guida per il collaboratore (documento nel progetto claude.ai, copia PDF nel pacchetto).
+- **`CLAUDE.md` v2.2.** Dati della macchina e profilo personale spostati in un `machine.md` locale, non tracciato (modello: `machines/workstation.md`, che contiene le sezioni "La macchina", "Comandi su Windows", la parte specifica di "Memoria GPU e disco" e la Fase 0 della workstation). Nuova sezione "Macchine e persone" (rami, scambio con `git bundle`, righe di base per macchina, pre-registrazioni lette dall'altra persona). Due regole nuove: le correzioni si applicano e si comunicano senza aspettare; ricerca dei lavori vicini dentro ogni pre-registrazione (regola 9 di "Rigore"). `machine.md` aggiunto a `.gitignore`.
+- **`mega-prompt.md` v2.2.** Applicate le modifiche proposte nel controllo di novità dopo E4: ASA (2602.04935) segnato come ritirato; aggiunti 2609.36138 e 2610.27295 (letti tramite agente); voce su 2610.09624 aggiornata (main poster NeurIPS 2026, thinking disattivato, replica verb-free su sette modelli); stato di 2605.14038 precisato come da verificare.
+- **Punto di partenza.** Tag `handoff-2026-11-24` su questo commit; il ramo del collaboratore parte da qui. Stato precedente: albero pulito su `60322ea`.
+- **Contenuto del pacchetto.** Repository completo con `.git`; `results/` senza le attivazioni (`states*.safetensors`, circa 2.2 GB, da ricalcolare sulla macchina del collaboratore); `data/raw/` senza le cache di Hugging Face; `third_party/` (solo lettura, come sulla workstation). Esclusi: `.venv`, modelli, `machine.md`, cartelle `.claude/`.
+- **Sulla workstation, dopo aver applicato il bundle:** creare `machine.md` copiando `machines/workstation.md`.
+- Backup di `D:\mindral` su un secondo disco: ancora mai fatto.
