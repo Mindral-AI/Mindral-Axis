@@ -457,11 +457,79 @@ Un probe non ha una scala propria: la sua "scala naturale" è la proiezione dell
 - Traguardo a un mese: pipeline verificata, un risultato negativo e quattro positivi con controlli. [IPOTESI] Il criterio "esito chiaro" è soddisfatto; il contributo potenzialmente nuovo sta in E2–E4 e va verificato contro la letteratura.
 - Tutti i risultati sono su un solo modello (Qwen3-4B, bf16). L'obiettivo del progetto richiede almeno due famiglie.
 
+## Controllo di novità dopo E4 (24/11/2026)
+
+Nessun esperimento in questa voce: solo lettura e ricerca. Nessun dato o risultato nostro è stato inviato a servizi esterni; le query contenevano solo termini pubblici.
+
+### Cosa è stato letto, e come
+
+- **Letto di persona, per intero:** arXiv 2610.09624v2 (HTML: testo, appendici A–I, checklist). Le figure non sono state viste, solo le didascalie.
+- **Verificato di persona:** pagina arXiv di 2602.04935 (ASA); elenco delle cartelle del dataset `XijieGong/MI4ToolCalling`; API di Semantic Scholar per le citazioni di 2610.09624.
+- **Letti tramite agente di lettura web** (resoconti con citazioni, non riletti da me; dove indicato una parte del testo era disponibile solo in riassunto): 2605.14038 v3 (fine delle appendici in riassunto), 2605.07990 v3 (parte delle appendici non letta), 2605.09252 v4 (appendici A–H in riassunto), 2608.25198, 2607.05790, 2604.01202 v3, 2609.36138 (sezioni 4–5 e varie appendici in riassunto), 2610.27295.
+- **Ricerche:** 9 query web (direzioni di tool-call, probe contro steering, argomenti dopo lo steering, lavori che citano 2610.09624, confronto tra direzioni, preprint di novembre 2026, LessWrong/Alignment Forum, OpenReview).
+- **Non coperto:** Google Scholar; OpenReview, LessWrong e Alignment Forum solo con una query ciascuno; atti di ICML/NeurIPS/ICLR non sfogliati. Una ricerca non dimostra un'assenza.
+
+### Correzioni a voci precedenti di questo log
+
+- **Sede di arXiv 2610.09624:** il campo Comments di arXiv dice "Accepted by NeurIPS 2026 Main Poster" [LETTERATURA: pagina arXiv, letta di persona]. Era [DA VERIFICARE].
+- **Tabella 6, Qwen3-4B:** layer 26, r(l,p) 100.0, sufficienza 0.97, necessità 0.71, Domains 87.7, τ² 72.2, Verb-free 100.0 [LETTERATURA: 2610.09624 Tab. 6, letta di persona]. I valori usati per E1-b erano giusti.
+- **Tabella 14, Qwen3-4B (verb-free, rimozione):** N = 117, soppressione 100.0% a 1× e a 1.5×, direzione casuale 34.2% a 1.5× [LETTERATURA: 2610.09624 Tab. 14, letta di persona]. Nel log di E2 avevo scritto che gli autori hanno 118 richieste: il paper dice 117 (noi 115).
+- **Il modello principale del paper è Qwen3-8B (layer 24)**; Qwen3-4B è uno dei sei modelli di replica.
+- **Le coppie sono specifiche per modello** ("Pairs are retained for an execution-call/analysis-text behavioral contrast... Verb pools are model-specific", App. A.3). Il fallimento del cancello di E1-a (Qwen3-1.7B con le coppie selezionate su 4B) era quindi atteso. Il dataset pubblico non ha una cartella per Qwen3-1.7B (cartelle: `granite_3p3_8b`, `mistral_3p2_24b`, `qwen35_4b`, `qwen35_9b`, `qwen3_14b`, `qwen3_4b`, `qwen3_8b`), anche se il paper usa 1.7B in una diagnostica ACDC (App. G.1).
+
+### Cosa contiene già il paper di riferimento
+
+- **Replica su più famiglie: già fatta dagli autori.** Sette modelli: Qwen3-4B/8B/14B, Qwen3.5-4B/9B, Mistral-Small-3.2-24B, Granite-3.3-8B (Tab. 6). Granite è il più debole: verb-free 35.5% a 1×, Domains 43.0%. Ripetere il solo vettore su un'altra famiglia non aggiunge niente.
+- **Verb-free: solo il braccio di rimozione** (Tab. 3 e 14). L'induzione è misurata sulle coppie cross-dominio (§4.1) e sui turni di testo di τ²-Bench (Tab. 13: Qwen3-4B 83.0%, casuale 0.0%), non sulle richieste verb-free.
+- **Controllo casuale: una sola direzione per condizione.** Nella loro Tab. 14 la direzione casuale a 1.5× sopprime dal 5.4% (Mistral) al 73.8% (Qwen3.5-9B) delle chiamate. Il paper la legge come vantaggio della direzione stimata.
+- **Nessuna misura oltre il primo token**, dichiarato nei limiti: "We do not evaluate the broader correctness of tool use".
+- **Nessun confronto con altre direzioni.** I probe sono usati solo come diagnostica temporale (AUC per layer). Nei limiti: il trasferimento non stabilisce che richieste esplicite e implicite abbiano lo stesso meccanismo di formazione.
+- **App. D.5** fa un ripristino selettivo della coordinata lungo μ̂Δ contro la componente ortogonale: tecnica affine alla nostra scomposizione, ma per un'altra domanda (se la scrittura delle MLP passa per quella coordinata).
+- Nessuna barra d'errore: lo dichiarano nella checklist (punto 7).
+
+### Lavori vicini, per esperimento
+
+**E1-b.** Replica pura, nessuna novità, come previsto.
+
+**E2 (generalizzazione verb-free).**
+- Il braccio di induzione sul verb-free (0.869 contro casuale massimo 0.186) non è nel paper. È una casella mancante di una loro tabella, non un risultato nuovo di per sé: loro hanno già l'induzione su τ²-Bench.
+- La distribuzione su 20 direzioni casuali (rimozione a 1.5× sul loro sottoinsieme: da 0% a 93%, media 48.7%) è coerente con il loro singolo 34.2%. Dice che su Qwen3-4B il braccio di rimozione verb-free discrimina poco. È un'osservazione metodologica sul loro controllo.
+
+**E3 (cosa viene generato dopo lo steering).** Novità bassa.
+- [LETTERATURA: 2610.27295, RealControlBench, via agente] valuta le chiamate generate dopo lo steering (nomi validi, argomenti conformi allo schema, seguito multi-turno) su Qwen3-8B, Llama-3.1-8B e Gemma-2-9B, con CAA, PCA, LAT, probe e SAE. Non ha controlli casuali né confronto con il prefill.
+- [LETTERATURA: 2605.07990, via agente] per la scelta del tool: fornire direttamente il nome senza steering produce un adattamento simile degli argomenti ("the argument changes can come from the name alone"). È il precedente più vicino al nostro "60 testi su 70 identici al prefill", ma riguarda quale tool, con un formato non nativo.
+- [LETTERATURA: 2608.25198, via agente] steering a ogni posizione; tasso di chiamata, instradamento al tool giusto, accuratezza su PopQA; nota che uno steering forte corrompe il formato. Nessuna metrica su schema o argomenti, nessun prefill, nessun controllo casuale.
+- [LETTERATURA: 2605.09252, via agente] solo prefill, nessuno steering sulle attivazioni.
+- **Non trovato in nessun lavoro letto:** (a) il confronto diretto tra aggiunta del vettore al solo primo passo e prefill del token di chiamata sulla decisione chiamo/non chiamo; (b) la misura di quante "non chiamate" al primo token diventano chiamate più avanti nella risposta (da noi 12/80). Il punto (b) tocca tutte le misure al primo token del paper di riferimento, ma su un campione piccolo ed esplorativo.
+
+**E4 (confronto tra direzioni).** Ogni ingrediente ha un precedente; la combinazione su questi due contrasti non è stata trovata.
+- Probe contro differenza delle medie a parità di norma: [LETTERATURA: 2607.05790 App. A.3, via agente] su Llama-3.1-70B, con una direzione casuale e un probe a label mescolate; [LETTERATURA: 2610.27295, via agente] confronta i metodi ma non le direzioni.
+- Applicazione incrociata a parità di norma: [LETTERATURA: 2608.25198 Tab. 1, via agente] vettore multi-tool contro vettore del singolo tool, solo come spostamento della log-probabilità; [LETTERATURA: 2609.36138, via agente] canale sbagliato contro canale calibrato, e coseni tra direzioni di canale 0.488–0.706 su Qwen2.5-7B.
+- Scomposizione parallela/ortogonale con parti riscalate: [LETTERATURA: 2605.07990 App. A.4.1, via agente], rispetto alla riga di unembedding, per l'identità del tool.
+- Coseno tra due direzioni di significato diverso: [LETTERATURA: 2605.14038, via agente] probe di necessità contro probe di azione, anche su Qwen3-4B e 8B; solo coseni (mappe di calore), nessuna applicazione incrociata, nessuna scomposizione, steering solo sulla direzione di azione.
+- Una direzione "da comportamento spontaneo" come la nostra `v_nat` esiste già come costruzione: [LETTERATURA: 2604.01202, via agente] usa la differenza delle medie tra esempi con e senza tool su Qwen3-4B, in modalità thinking. `v_nat` non è quindi un metodo nuovo.
+- **Non trovato:** un confronto del vettore di Gong et al. con direzioni ottenute da altri contrasti sullo stesso modello, né un confronto tra le direzioni chiamo/non chiamo pubblicate da gruppi diversi. Semantic Scholar non indicizza ancora alcuna citazione di 2610.09624 (possibile ritardo di indicizzazione).
+
+### Giudizio
+
+- **Nessuno tra E2, E3, E4 è da solo un contributo nuovo da paper.** Sono una replica indipendente con controlli più severi di quelli del paper (20 direzioni casuali, intervalli di confidenza, pre-registrazione), più alcune caselle mancanti. Il criterio interno "esito chiaro entro un mese" resta soddisfatto; quello del paper no.
+- **La domanda di T1 resta aperta** per quanto trovato: nessuno confronta sullo stesso modello le direzioni pubblicate. Qwen3-4B, che gira su questa macchina, compare in almeno quattro dei lavori vicini (2610.09624, 2605.14038, 2604.01202, 2609.36138; varianti "Instruct" in 2605.09252 e 2608.25198 secondo i resoconti, da verificare). [IPOTESI] Il passo con più valore è portare su Qwen3-4B i contrasti degli altri gruppi (necessità adattata al modello, propensione alta contro bassa, comportamento spontaneo) e ripetere i test incrociati di E4 con quelli.
+- **Il "secondo modello" va ripensato.** Serve per le nostre aggiunte, non per il vettore. Sotto i 10 GB di VRAM non c'è nessuno degli altri sei modelli del paper tranne Qwen3.5-4B (al limite, ibrido, coppie su τ²-Bench).
+- **Rischio.** L'area si muove in fretta: 2609.36138 e 2610.27295 sono di fine settembre e ottobre 2026 e non erano nel mega-prompt. Un confronto tra direzioni può uscire da un altro gruppo in qualsiasi momento.
+
+### Modifiche proposte a mega-prompt.md §4 (non ancora applicate)
+
+- ASA (arXiv 2602.04935) è stato **ritirato** il 28/08/2026 per un disaccordo tra gli autori sulla correttezza dei risultati [LETTERATURA: pagina arXiv, letta di persona]. Non va citato come risultato.
+- Aggiungere 2609.36138 (audit degli interventi interni, Qwen3-4B/8B, 59 direzioni casuali per condizione) e 2610.27295 (RealControlBench).
+- Aggiornare la voce su 2610.09624: NeurIPS 2026 main poster; il thinking è disattivato ("non-thinking mode", §2); la replica su sette modelli include il braccio verb-free.
+- 2605.14038: il campo Comments dice "NeurIPS 2026 Camera Ready" [via agente], senza distinguere conferenza e workshop.
+
 ### Prossimi passi
 
-1. Controllo di novità: leggere per intero arXiv 2610.09624 (appendici comprese) e cercare lavori su confronti tra direzioni di tool-call, prima di costruire altro sopra E2–E4.
-2. Ripetere E1-b, E2 ed E4 su un secondo modello, meglio di un'altra famiglia (Granite 4.0 piccolo, token di chiamata da verificare sul template), con coppie selezionate su quel modello.
-3. Metrica di chiamata oltre il primo token; probe poco regolarizzato; più layer per E4.
-4. Qwen3-1.7B: nuovo set selezionato sul modello.
+1. Decidere il prossimo esperimento alla luce del controllo: proposta E5, confronto su Qwen3-4B tra `v_pair` e le direzioni costruite con i contrasti degli altri gruppi. Prima di progettarlo: leggere di persona 2605.14038 e 2608.25198, verificare codice, dati e licenze, e pre-registrare.
+2. Metrica di chiamata oltre il primo token, da pre-registrare su un campione più grande (in E3 era esplorativa, n = 80).
+3. Secondo modello per le nostre aggiunte: da scegliere dopo E5. Qwen3-1.7B richiede coppie selezionate sul modello, perché il dataset pubblico non le contiene.
+4. Probe poco regolarizzato; più layer per E4.
 5. Backup di `D:\mindral` su un secondo disco (mai fatto) e aggiornamento di uv da amministratore.
-6. Cose che può fare solo l'utente: opzione NVIDIA "Sysmem Fallback Policy", profilo OpenReview, ricerca di un coautore.
+6. Applicare a `mega-prompt.md` le modifiche elencate sopra (aumentando la versione).
+7. Cose che può fare solo l'utente: opzione NVIDIA "Sysmem Fallback Policy", profilo OpenReview, ricerca di un coautore.
