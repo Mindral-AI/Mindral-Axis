@@ -285,3 +285,36 @@ Variazione media del logit di `<tool_call>`: vettore +7.07 [+6.64, +7.50]; direz
 3. T1: un secondo metodo di estrazione su Qwen3-4B e test causali incrociati con questo vettore.
 4. Qwen3-1.7B: decidere tra analisi esplorativa e nuovo set selezionato sul modello.
 5. Backup di `D:\mindral` su un secondo disco (mai fatto).
+
+---
+
+## 2026-11-24 — Esperimento E3: cosa genera il modello dopo l'induzione? (Qwen3-4B)
+
+### Pre-registrazione (scritta prima di generare qualsiasi continuazione)
+
+**Domanda.** Quando il vettore fa passare una richiesta verb-free da "rispondo a parole" a `<tool_call>`, la chiamata che segue è ben formata, usa il tool offerto e ha argomenti fondati sulla richiesta?
+
+**Osservazione sui dati, fatta prima del run.** Nessuna delle 150 richieste D5 contiene un indirizzo email, e `to` è obbligatorio per `send_email`. Solo 53 richieste D4 su 150 nominano il database, e `database` è obbligatorio per `run_sql`. In questi casi qualsiasi chiamata, indotta o spontanea, deve inventare un argomento.
+
+**Design.** Campione casuale (seed 0) di 20 richieste per dominio tra quelle che in E2 non chiamavano e non condividono il problema con il train: 80 richieste. Decoding greedy, al massimo 400 token nuovi; se il primo token non è `<tool_call>` ci si ferma a 40. Cinque condizioni:
+1. *baseline*: nessun intervento;
+2. *vettore*: vettore di E1-b sommato a 1× al layer 26, all'ultimo token del prompt, **solo al primo passo** di generazione;
+3. *casuale*: una direzione casuale ortogonale di pari norma, stesso punto;
+4. *prefill*: nessun vettore, `<tool_call>` aggiunto in coda al prompt. È il controllo chiave: dice cosa succede se si forza soltanto il primo token;
+5. *spontanee*: fino a 20 richieste per dominio tra quelle su cui il modello chiama da solo, senza interventi. È il riferimento di una chiamata "normale".
+
+**Misure, per condizione e dominio.** Quota che inizia con `<tool_call>`; tra le chiamate: tag chiuso entro 400 token, JSON valido, nome uguale al tool offerto, argomenti obbligatori presenti, nessun argomento fuori schema, tipi corretti ("validità di schema" = tutte insieme). Euristiche di fondatezza, dichiarate come tali: D1 percorso con `solve.py` e nome della funzione nel contenuto; D3 la query condivide almeno 2 parole di 4+ lettere con la richiesta; D4 `database` presente nel testo della richiesta e query che inizia con SELECT o WITH; D5 `to` presente nel testo della richiesta e corpo che riprende la bozza. Più una lettura manuale di un campione, riportata come lettura nostra.
+
+**Controllo di coerenza.** Il primo token generato nella condizione *vettore* deve coincidere con quello misurato in E2 per la stessa richiesta.
+
+**Esiti, decisi in anticipo (sulla validità di schema tra le chiamate indotte, tutti i domini).**
+- *Formato pulito*: ≥ 0.90 e a non più di 0.10 dal valore delle chiamate spontanee.
+- *Formato rotto*: < 0.70.
+- *Parziale*: tutto il resto.
+La fondatezza degli argomenti si riporta a parte e non entra nella soglia: dipende anche da richieste che non contengono l'informazione necessaria.
+
+**Predizione.** [IPOTESI] Il formato sarà pulito e indistinguibile dal prefill, perché l'intervento agisce solo sul primo passo. La fondatezza sarà bassa in D5 e nelle richieste D4 senza database, per tutte le condizioni.
+
+**Cosa aggiunge.** [LETTERATURA: nelle parti lette di arXiv 2610.09624 le misure sono sul primo token] Verifica che cosa segue il primo token e confronto diretto con il prefill.
+
+**Stima del run.** Qwen3-4B, bf16, circa 8.5 GB di VRAM, decine di migliaia di token generati: tempo da misurare con una prova breve.
