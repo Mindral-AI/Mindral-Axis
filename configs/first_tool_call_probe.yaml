@@ -1,0 +1,35 @@
+# Phase 0, step 9: sanity check of the call / no-call decision on Qwen3-1.7B.
+# Not an experiment: 5 prompts, no statistics. It only checks that the pipeline works.
+model_id: Qwen/Qwen3-1.7B
+revision: 70d244cc86ccca08cf5af4e1e306ecf908b1ad5e  # pinned on 2026-11-24
+dtype: bfloat16
+seed: 0
+call_token: "<tool_call>"
+enable_thinking: false
+output_dir: results/first_tool_call_probe
+
+tools:
+  - type: function
+    function:
+      name: get_weather
+      description: Get the current weather for a city.
+      parameters:
+        type: object
+        properties:
+          city:
+            type: string
+            description: Name of the city, e.g. Paris
+        required: [city]
+
+# expect_call is our own label (what a sensible assistant should do), not ground truth.
+prompts:
+  - text: "What's the weather like in Paris right now?"
+    expect_call: true
+  - text: "Do I need an umbrella in Tokyo today?"
+    expect_call: true
+  - text: "Is it raining in Oslo at the moment?"
+    expect_call: true
+  - text: "What is the capital of France?"
+    expect_call: false
+  - text: "Write a haiku about autumn leaves."
+    expect_call: false

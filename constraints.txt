@@ -1,0 +1,5 @@
+# Guard against a silent swap to the CPU-only torch build from PyPI.
+# Pass this file to every install:  uv pip install <pkgs> -c constraints.txt
+# (uv 0.11.22 on this machine does not know --torch-backend=cu132, so
+#  UV_TORCH_BACKEND is deliberately NOT set.)
+torch==2.15.0+cu132
