@@ -364,3 +364,36 @@ La fondatezza degli argomenti si riporta a parte e non entra nella soglia: dipen
 3. Leggere di persona la Tabella 6 e le Appendici B–F del paper: conferma dei numeri citati, novità del braccio di induzione verb-free e del confronto con il prefill.
 4. Qwen3-1.7B: analisi esplorativa o nuovo set selezionato sul modello.
 5. Backup di `D:\mindral` su un secondo disco (mai fatto) e, quando possibile, aggiornamento di uv da amministratore.
+
+---
+
+## 2026-11-24 — Esperimento E4 (T1 ridotta): direzioni estratte in modi diversi sono la stessa direzione? (Qwen3-4B)
+
+### Pre-registrazione (scritta prima di calcolare qualsiasi nuova direzione)
+
+**Domanda (T1, punti a–c del mega-prompt §5).** Su Qwen3-4B, al layer 26 e all'ultimo token, le direzioni di "chiamata" ottenute con contrasti e stimatori diversi coincidono? E se il coseno è basso, hanno comunque lo stesso effetto causale?
+
+**Direzioni.**
+1. `v_pair`: differenza delle medie sulle coppie di verbi (Gong et al.), già stimata in E1-b.
+2. `v_nat`: differenza delle medie tra le richieste verb-free su cui il modello chiama da solo e quelle su cui non chiama, calcolata dentro ogni dominio e poi mediata sui quattro domini (per non confondere "chiamare" con "che tool è offerto"). **È una nostra costruzione di un contrasto comportamentale, non la replica fedele di un paper specifico.**
+3. `w_probe_pair`: direzione di un probe lineare (regressione logistica, C = 1, attivazioni divise per la norma media) addestrato sugli stati clean contro corrupt del train delle coppie.
+4. `w_probe_nat`: stesso probe, addestrato su chiama contro non chiama nelle richieste verb-free.
+Un probe non ha una scala propria: la sua "scala naturale" è la proiezione della differenza delle medie delle sue due classi sulla sua direzione.
+
+**Dati e split.** Coppie: train ammesso (298) per stimare, held-out (200) per valutare. Verb-free: split stratificato per dominio × schema, seed 0, 300 richieste per stimare `v_nat` e `w_probe_nat`, 300 per valutare; nella valutazione sono escluse quelle che condividono il problema con il train delle coppie.
+
+**Misure.**
+- (a) Matrice dei coseni tra le quattro direzioni; accuratezza dei probe sui dati tenuti da parte.
+- (b) Effetti incrociati: ogni direzione, alla sua scala naturale e riscalata alla norma di `v_pair`, valutata sulle coppie held-out (sufficienza e necessità normalizzate sul logit, tassi di top-1) e sul verb-free di test (induzione e rimozione: tassi e variazione del logit). IC bootstrap al 95%.
+- (c) Scomposizione: `v_pair` = componente parallela a `v_nat` + resto ortogonale, e viceversa; ciascun pezzo testato da solo. Misura: quota della variazione media del logit di `<tool_call>` ottenuta dal vettore intero.
+- Controllo: 10 direzioni casuali con la norma di `v_pair`.
+
+**Ipotesi.** H1 (asse condiviso): le direzioni si sostituiscono causalmente e l'effetto sta nella componente comune. H2 (più assi): i resti ortogonali conservano un effetto sostanziale, cioè direzioni diverse producono lo stesso comportamento. [IPOTESI] Predizione: i probe separano quasi perfettamente ma, a parità di norma, spostano il comportamento meno delle differenze delle medie.
+
+**Esiti, decisi in anticipo.**
+- *Intercambiabili* (punto b): `v_nat`, a parità di norma, ottiene sulle coppie almeno metà della sufficienza di `v_pair`, e `v_pair` ottiene sul verb-free almeno metà dell'induzione di `v_nat`. Altrimenti *non intercambiabili*.
+- Scomposizione (punto c), valutata sul dataset proprio di ciascun vettore, braccio di induzione o sufficienza: *asse condiviso* se la componente parallela dà ≥ 0.6 dell'effetto del vettore intero e il resto ortogonale ≤ 0.3; *assi distinti* se il resto ortogonale dà ≥ 0.6; *misto* altrimenti.
+
+**Lavori vicini.** [LETTERATURA: mega-prompt §4] arXiv 2610.09624 non si confronta con le altre direzioni; arXiv 2605.14038 riporta direzioni "serve un tool" e "chiamo il tool" quasi ortogonali negli ultimi layer; arXiv 2602.06801 e 2505.22637 avvertono che direzioni diverse possono avere lo stesso effetto. Questo esperimento confronta solo contrasti costruibili con i dati già scaricati, su un solo modello e un solo layer.
+
+**Stima del run.** Qwen3-4B, bf16, circa 8.5 GB di VRAM, 700 prompt con una ventina di interventi ciascuno: circa 25 minuti.
