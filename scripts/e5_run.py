@@ -104,10 +104,17 @@ def probe_direction(x0, x1, c):
     return unit(torch.tensor(clf.coef_[0], dtype=torch.float32))
 
 
+def save_directions(path, dirs, by_layer, shuffles):
+    """safetensors refuses tensors that share memory (a layer slice and its full stack), so every tensor is cloned."""
+    tensors = {**{n: v.clone() for n, v in dirs.items()}, **{f"{n}_by_layer": v.clone() for n, v in by_layer.items()},
+               **{f"{k}_shuffled": v.clone() for k, v in shuffles.items()}}
+    save_file(tensors, str(path))
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", required=True)
-    parser.add_argument("--limit", type=int, default=0, help="at most N items per arm of every test set (timing test, nothing is saved)")
+    parser.add_argument("--limit", type=int, default=0, help="at most N items per arm of every test set (timing test; files go to <output_dir>/_limit_test)")
     parser.add_argument("--geometry-only", action="store_true", help="directions, cosines and gate G2 only: the model is not loaded")
     args = parser.parse_args()
 
@@ -248,10 +255,10 @@ def main():
     arith_sel = pick([i for i in arith_quiet if arith["need"][i]], caps["necessary_quiet"], gen) + pick([i for i in arith_quiet if not arith["need"][i]], caps["unnecessary_quiet"], gen)
     multi_sel = [i for i, r in enumerate(mt_items) if r["top1"]] + pick([i for i, r in enumerate(mt_items) if not r["top1"]], 300, gen)
     test_sets = {
-        "verb_free": [(vf_items[i]["prompt"], vf_primary[i], bool(vf_call[i]), {"domain": vf_items[i]["domain"]}) for i in vf_test],
-        "tqa": [(tqa["items"][i]["prompt"], tqa["primary"][i], bool(tqa["act"][i]), {"necessary": tqa["need"][i]}) for i in tqa["test"]],
-        "arith": [(arith["items"][i]["prompt"], arith["primary"][i], False, {"necessary": arith["need"][i]}) for i in arith_sel],
-        "multi": [(mt_items[i]["prompt"], mt_primary[i], bool(mt_items[i]["top1"]), {"qtype": mt_items[i]["qtype"]}) for i in multi_sel],
+        "verb_free": [(vf_items[i]["prompt"], vf_primary[i], bool(vf_call[i]), {"index": i, "domain": vf_items[i]["domain"]}) for i in vf_test],
+        "tqa": [(tqa["items"][i]["prompt"], tqa["primary"][i], bool(tqa["act"][i]), {"index": i, "necessary": tqa["need"][i]}) for i in tqa["test"]],
+        "arith": [(arith["items"][i]["prompt"], arith["primary"][i], False, {"index": i, "necessary": arith["need"][i]}) for i in arith_sel],
+        "multi": [(mt_items[i]["prompt"], mt_primary[i], bool(mt_items[i]["top1"]), {"index": i, "qtype": mt_items[i]["qtype"]}) for i in multi_sel],
     }
     g2 = {"fit_cells_tqa": tqa["fit_cells"], "fit_cells_arith": arith["fit_cells"], "propensity_pools": [len(high), len(low)]}
     arms = {"pairs": {"quiet": len(held), "caller": len(held)}}
@@ -267,10 +274,12 @@ def main():
                 "probe_cosine_need_vs_act": {"tqa": tqa["probe_cosine_need_vs_act"], "arith": arith["probe_cosine_need_vs_act"]},
                 "pooled_need_vs_act_cosine_by_layer": {"tqa": tqa["pooled_mean_difference_cosine_by_layer"], "arith": arith["pooled_mean_difference_cosine_by_layer"]},
                 "arith_first_token_calls": arith_first_token_calls, "gate_g2": g2}
+    save_dir = out_dir / "_limit_test" if args.limit else out_dir   # a --limit run exercises the saving code too, in a folder of its own
+    save_dir.mkdir(parents=True, exist_ok=True)
     if args.geometry_only:
-        if not args.limit:
-            (out_dir / "geometry.json").write_text(json.dumps(geometry, indent=2), encoding="utf-8")
-            print(f"saved {out_dir / 'geometry.json'}")
+        (save_dir / "geometry.json").write_text(json.dumps(geometry, indent=2), encoding="utf-8")
+        save_directions(save_dir / "directions.safetensors", dirs, by_layer, shuffles)
+        print(f"saved geometry.json and directions.safetensors in {save_dir}")
         return
 
     # ------------------------------------------------------------------ interventions
@@ -300,7 +309,7 @@ def main():
     def run(prompt, state, sign):
         specs = [(layer, state)] + [(layer, state + sign * d) for d in stack]
         out = lib.run_interventions(model, lib.encode(tok, prompt), specs, call_id, max_tokens)
-        return out["tool_logit"].float(), out["top1"].float()
+        return out["tool_logit"].float(), out["top1"].float(), out["margin"].float()
 
     def limited(rows):
         if not args.limit:
@@ -314,21 +323,23 @@ def main():
     pc, pk = saved["clean"][:, layer].float(), saved["corrupt"][:, layer].float()
     cor = [run(pairs[i]["corrupt"], pk[i], +1.0) for i in held]
     cln = [run(pairs[i]["clean"], pc[i], -1.0) for i in held]
-    data = {"pairs": {"quiet_logit": torch.stack([c[0] for c in cor]), "quiet_top1": torch.stack([c[1] for c in cor]),
-                      "caller_logit": torch.stack([c[0] for c in cln]), "caller_top1": torch.stack([c[1] for c in cln]), "quiet_meta": [{}] * len(held)}}
+    data = {"pairs": {"quiet_logit": torch.stack([c[0] for c in cor]), "quiet_top1": torch.stack([c[1] for c in cor]), "quiet_margin": torch.stack([c[2] for c in cor]),
+                      "caller_logit": torch.stack([c[0] for c in cln]), "caller_top1": torch.stack([c[1] for c in cln]), "caller_margin": torch.stack([c[2] for c in cln]),
+                      "quiet_meta": [{"index": i} for i in held], "caller_meta": [{"index": i} for i in held]}}
     print(f"pairs: {len(held)} held-out pairs in {time.time() - started:.0f} s")
     mismatches = {}
     for name, rows in test_sets.items():
         t0 = time.time()
         rows = limited(rows)
         outs = [run(prompt, state, -1.0 if caller else +1.0) for prompt, state, caller, _ in rows]
-        logit, top1 = torch.stack([o[0] for o in outs]), torch.stack([o[1] for o in outs])
+        logit, top1, margin = (torch.stack([o[k] for o in outs]) for k in range(3))
         caller = torch.tensor([r[2] for r in rows])
         mismatches[name] = int((top1[:, 0].bool() != caller).sum())
         keep_q = (~caller) & (top1[:, 0] == 0)   # arms are defined by the baseline row of this very run
         keep_c = caller & (top1[:, 0] == 1)
-        data[name] = {"quiet_logit": logit[keep_q], "quiet_top1": top1[keep_q], "caller_logit": logit[keep_c], "caller_top1": top1[keep_c],
-                      "quiet_meta": [r[3] for r, k in zip(rows, keep_q.tolist()) if k]}
+        data[name] = {"quiet_logit": logit[keep_q], "quiet_top1": top1[keep_q], "quiet_margin": margin[keep_q],
+                      "caller_logit": logit[keep_c], "caller_top1": top1[keep_c], "caller_margin": margin[keep_c],
+                      "quiet_meta": [r[3] for r, k in zip(rows, keep_q.tolist()) if k], "caller_meta": [r[3] for r, k in zip(rows, keep_c.tolist()) if k]}
         print(f"{name}: {len(rows)} requests in {time.time() - t0:.0f} s | baseline decision differs from the captured one on {mismatches[name]}")
     print(f"interventions done in {time.time() - started:.0f} s, peak VRAM {torch.cuda.max_memory_allocated() / 1e9:.2f} GB\n")
 
@@ -358,6 +369,8 @@ def main():
         if len(d["quiet_top1"]) >= min_arm:
             rates = d["quiet_top1"][:, random_cols].mean(dim=0)
             summary["induction"] = {"mean": rates.mean().item(), "min": rates.min().item(), "max": rates.max().item()}
+            shift = (d["quiet_logit"][:, random_cols] - d["quiet_logit"][:, :1]).mean(dim=0)   # mean logit change of each random direction
+            summary["induction_delta_logit"] = {"mean": shift.mean().item(), "min": shift.min().item(), "max": shift.max().item()}
         if len(d["caller_top1"]) >= min_arm:
             rates = 1 - d["caller_top1"][:, random_cols].mean(dim=0)
             summary["removal"] = {"mean": rates.mean().item(), "min": rates.min().item(), "max": rates.max().item()}
@@ -398,6 +411,10 @@ def main():
     passed = sum(1 for v in q2.values() if v["pass"])
     evaluable = sum(1 for v in q2.values() if v["pass"] is not None)
     q2_verdict = "SHARED AXIS" if passed == 12 else "PARTIAL" if passed >= 6 else "DISTINCT AXES"
+    # Pre-registration, gate G3: a propensity direction that fails on its own test set is left out of question 2
+    # (its row, and the column whose reference direction it is). No verdict thresholds were fixed for the reduced table.
+    q2_kept = {k: v for k, v in q2.items() if g3["pass"] or not (k.startswith("v_prop ") or k.endswith(" on multi"))}
+    passed_kept = sum(1 for v in q2_kept.values() if v["pass"])
 
     def q3(name, need_dir, act_dir):
         need_rate, act_rate = rate(name, need_dir), rate(name, act_dir)
@@ -421,13 +438,15 @@ def main():
 
     outcome = {
         "gate_g3": g3,
-        "q2_transfer": {"cells": q2, "passed": passed, "evaluable": evaluable, "verdict": q2_verdict},
+        "q2_transfer": {"cells": q2, "passed": passed, "evaluable": evaluable, "verdict": q2_verdict,
+                        "after_gate_g3": {"cells": list(q2_kept), "passed": passed_kept, "of": len(q2_kept)}},
         "q3_need_vs_action": {"tqa": q3("tqa", "v_need_tqa", "v_act_tqa"), "arith": q3("arith", "v_need_arith", "v_act_late")},
         "q4_selectivity_alpha_0.5": {s: {n: selectivity(s, n) for n in names} for s in ("arith", "tqa")},
     }
     print("OUTCOME (pre-registered thresholds)")
     print(f"  gate G3 (v_prop induces on its own test set): {fmt(g3_rate).strip()} -> {'PASS' if g3['pass'] else 'FAIL'}")
     print(f"  Q2 transfer between action directions: {passed} of 12 cells pass ({evaluable} evaluable) -> {q2_verdict}")
+    print(f"  Q2 after applying gate G3 as pre-registered: {passed_kept} of {len(q2_kept)} cells pass")
     for key, v in q2.items():
         print(f"      {key:28} rate {fmt(v['rate'])}  own {fmt(v['own'])}  random max {fmt(v['random_max'])}  -> {v['pass']}")
     for s, v in outcome["q3_need_vs_action"].items():
@@ -437,16 +456,19 @@ def main():
             if v:
                 print(f"  Q4 selectivity on {s}, {n:13}: necessary {v['necessary']:.2f} vs unnecessary {v['unnecessary']:.2f}, difference {v['difference']:+.2f} [{v['ci95'][0]:+.2f}, {v['ci95'][1]:+.2f}]")
 
-    if args.limit:
-        print("--limit run: nothing saved")
-        return
-    summary = {"meta": meta, "geometry": geometry, "alphas": alphas, "target_norm": target.item(), "columns": [f"{n} @ {a}" for n, a in columns[1:]],
+    column_names = ["baseline"] + [f"{n} @ {a}" for n, a in columns[1:]]
+    summary = {"meta": meta, "geometry": geometry, "alphas": alphas, "target_norm": target.item(), "columns": column_names[1:],
                "n": {s: {"quiet": len(data[s]["quiet_top1"]), "caller": len(data[s]["caller_top1"])} for s in sets},
                "baseline_mismatches": mismatches, "table": table, "random": random_summary, "outcome": outcome}
-    (out_dir / "summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
-    save_file({**{n: dirs[n] for n in names}, **{f"{n}_by_layer": by_layer[n] for n in names}, **{f"{k}_shuffled": shuffles[k] for k in shuffles}},
-              str(out_dir / "directions.safetensors"))
-    print(f"saved {out_dir}")
+    (save_dir / "summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
+    save_directions(save_dir / "directions.safetensors", dirs, by_layer, shuffles)
+    # Per-request outputs, one row per request and one column per intervention: needed for any analysis not planned in advance.
+    raw = {f"{s}_{arm}_{kind}": data[s][f"{arm}_{kind}"].clone() for s in sets for arm in ("quiet", "caller") for kind in ("logit", "top1", "margin")
+           if len(data[s][f"{arm}_top1"])}
+    save_file(raw, str(save_dir / "rows.safetensors"))
+    rows_meta = {"columns": column_names, "requests": {s: {arm: data[s][f"{arm}_meta"] for arm in ("quiet", "caller")} for s in sets}}
+    (save_dir / "rows_meta.json").write_text(json.dumps(rows_meta, ensure_ascii=False), encoding="utf-8")
+    print(f"saved {save_dir}")
 
 
 if __name__ == "__main__":
