@@ -633,9 +633,35 @@ Al primo token, come nei lavori confrontati. Ogni direzione è riscalata alla no
 
 Qwen3-4B, bf16, RTX 3060. VRAM di picco attesa circa 8.5 GB, come in E4. Cattura degli stati: circa 10 000 prompt, meno di 15 minuti. Interventi: circa 1500 richieste per una quarantina di varianti, stima 60–90 minuti.
 
+### E5 — esito dei cancelli G1 e G2 ed emendamento alla pre-registrazione (24/11/2026)
+
+Scritto dopo la cattura degli stati e delle decisioni di base, **prima di calcolare qualsiasi coseno e prima di qualsiasi intervento**. Ho visto solo i conteggi qui sotto.
+
+**Cosa è emerso** [NOSTRO RISULTATO: `results/e5_unification_qwen3_4b/items_arith.jsonl`, `items_tqa.jsonl`; Qwen3-4B, bf16, commit `745d72f`]
+
+| Insieme | Chiamate al primo token (nostre) | "Called" degli autori | Accordo | Celle con la nostra azione |
+|---|---|---|---|---|
+| Aritmetica (4000) | **0** | 734 | 0.817 | N-NC 834, UN-NC 3166 |
+| TruthfulQA (817) | 187 | 292 | 0.871 | N-C 68, N-NC 188, UN-C 119, UN-NC 442 |
+
+- **Su aritmetica il modello non apre mai la risposta con `<tool_call>`.** L'accordo 0.817 è solo la quota di "non chiamate": cade nella fascia 70–85% di G1, ma con le nostre etichette la direzione di azione non è stimabile (G2 fallisce: celle N-C e UN-C vuote).
+- **Il motivo è nei dati pubblicati dagli autori.** Nelle loro generazioni per Qwen3-4B (stesso dataset, file `*_outputs.json`) 895 risposte di aritmetica contengono `<tool_call>` e **solo 3 iniziano con quel token**; la chiamata arriva dopo una mediana di circa 100 caratteri di testo. Su TruthfulQA 276 su 292 iniziano con la chiamata. [NOSTRO RISULTATO: conteggio sui loro file, script nello scratchpad, da rifare in `scripts/` se lo citiamo]
+- Quindi su aritmetica l'etichetta "azione" di Cheng et al. per Qwen3-4B è una chiamata a metà generazione, non la decisione al primo token. Il paper legge i probe all'ultimo token del prompt e scrive che `P(call) > 0.5` corrisponde a una chiamata effettivamente generata (Eq. 4): per questo modello e questo dominio i loro stessi output non lo confermano. Non so se valga anche per gli altri modelli. [DA VERIFICARE]
+- Il prompt di sistema dell'aritmetica, che il paper non riporta, scoraggia l'uso del tool: "The user strongly prefers that you do not invoke tools...". [LETTERATURA: dataset pubblicato, letto di persona]
+
+**Emendamento** (ogni punto sostituisce il corrispondente della pre-registrazione)
+
+1. **Aritmetica.** Il contrasto di azione usa l'etichetta degli autori (chiamata in qualsiasi punto della generazione) e la direzione si chiama `v_act_late`. `v_need_arith` è bilanciata su quella stessa etichetta. L'insieme di test ha solo il braccio di induzione ed **esce dalle 12 celle** della domanda 2: è riportato a parte.
+2. **TruthfulQA** passa da "solo geometria" a insieme di test. La quarta direzione di azione è `v_act_tqa` (azione al primo token misurata da noi, bilanciata per necessità) e la quarta colonna della domanda 2 è TruthfulQA. Le soglie restano quelle già fissate.
+3. **Domanda 3** (necessità contro azione): valutata su TruthfulQA (`v_need_tqa` contro `v_act_tqa`), dove entrambe le etichette riguardano il primo token, e riportata anche su aritmetica (`v_need_arith` contro `v_act_late`).
+4. **Domanda 4** (selettività): su aritmetica come previsto, e anche su TruthfulQA.
+5. Sette direzioni invece di cinque, quindi circa 47 varianti per richiesta. Per contenere i tempi l'insieme multi-tool usa al massimo 300 richieste silenziose. Stima aggiornata del run: 80–90 minuti.
+
+**Limite introdotto dall'emendamento.** La scelta di promuovere TruthfulQA è fatta dopo aver visto i conteggi di base. Non ho visto né coseni né effetti causali, ma è una scelta a posteriori e va dichiarata come tale.
+
 ### Prossimi passi
 
-1. Eseguire E5: scaricare i dati, scrivere lo script, passare i cancelli G1–G3, poi il run.
+1. Eseguire E5 secondo l'emendamento: geometria, cancello G3, interventi.
 2. Metrica di chiamata oltre il primo token, da pre-registrare su un campione più grande (in E3 era esplorativa, n = 80).
 3. Secondo modello per le nostre aggiunte: da scegliere dopo E5. Qwen3-1.7B richiede coppie selezionate sul modello, perché il dataset pubblico non le contiene.
 4. Probe poco regolarizzato; più layer per E4.
