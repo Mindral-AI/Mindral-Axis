@@ -762,10 +762,64 @@ Il primo run non ha salvato la variazione del logit per le direzioni casuali: il
 
 **Cosa dice sul traguardo.** L'unificazione come l'avevo ipotizzata non c'è su questo modello. C'è un esito diverso e leggibile: il contrasto con cui si stima la direzione conta, e la direzione delle coppie di verbi di Gong et al. è la più generale tra quelle provate. Per un paper serve un secondo modello di un'altra famiglia e il controllo sulla distanza dalla soglia.
 
+### E5 — secondo run e analisi esplorative (24/11/2026)
+
+**Riproducibilità.** [NOSTRO RISULTATO: `results/e5_unification_qwen3_4b/summary.json`, `run.log`, `rows.safetensors`, `rows_meta.json`; commit `faaa9d1`, dirty=False; 7098 s, picco 8.44 GB] Il secondo run, stesso config e stessi seed, dà **le stesse 468 stime puntuali del primo, senza alcuna differenza**, gli stessi bracci e gli stessi esiti. Lo script ora termina con codice 0 e salva gli esiti per richiesta.
+
+**Le analisi qui sotto NON sono pre-registrate.** [NOSTRO RISULTATO: `scripts/e5_explore.py`, `results/e5_unification_qwen3_4b/explore.json`, `explore.log`] Le ho decise dopo aver visto i risultati causali. Non cambiano gli esiti pre-registrati (domanda 2 PARZIALE, G3 fallito); servono a capire cosa li produce e a progettare la conferma.
+
+**1. Trasferimento come spostamento del margine.** Il margine è il logit di `<tool_call>` meno quello del miglior altro token: il modello chiama quando è positivo. Il tasso di induzione dipende da quanto un insieme parte lontano da quella soglia; lo spostamento medio del margine no. Valori a α = 1, richieste silenziose:
+
+| | coppie | verb-free | TruthfulQA | aritmetica | multi-tool |
+|---|---|---|---|---|---|
+| margine di base (mediana) | −21.5 | −8.5 | −11.6 | −6.0 | −21.3 |
+| `v_nat` | +27.1 | +17.3 | +20.9 | +15.2 | +24.8 |
+| `v_pair` | +25.9 | +15.3 | +18.4 | +13.6 | +22.6 |
+| `v_act_tqa` | +17.5 | +11.2 | +17.2 | +9.2 | +19.1 |
+| `v_prop` | +8.5 | +6.2 | +13.2 | +8.3 | +18.3 |
+| `v_need_tqa` | +6.5 | +4.5 | +6.5 | +1.0 | +4.3 |
+| `v_need_arith` | +5.3 | +2.0 | +5.3 | +3.6 | +4.1 |
+| `v_act_late` | +3.7 | −0.0 | +0.3 | −1.0 | +3.5 |
+| etichette mescolate di `v_prop` | +5.2 | +2.7 | +5.2 | +0.0 | +8.8 |
+| 20 casuali, media | −0.7 | −1.9 | −1.2 | −3.5 | −1.1 |
+| 20 casuali, massimo | +4.9 | +3.4 | +4.4 | +4.8 | +8.2 |
+
+- **La mia lettura di prima ("le direzioni stimate su domande non trasferiscono alle richieste da agente") era in buona parte un effetto della soglia**, e la correggo. `v_act_tqa` sposta il margine delle coppie di +17.5 [16.6, 18.4], cioè il 68% di `v_pair`, e quello delle verb-free del 64% di `v_nat`: è ben sopra il caso (massimo +4.9 e +3.4). Induceva poche chiamate sulle coppie (0.11) perché quelle partono a −21.5 dalla soglia.
+- **L'ordine di forza è lo stesso su tutti e cinque gli insiemi**: `v_nat` > `v_pair` > `v_act_tqa` > `v_prop` > direzioni di necessità > `v_act_late`. Il "vantaggio di casa" esiste ma è piccolo: `v_act_tqa` e `v_prop` si avvicinano alle prime due sul proprio insieme senza superarle.
+- Rapporto tra lo spostamento della direzione estranea e quello della propria, sulle 12 celle della domanda 2: da 0.64 a 1.35 per le dieci celle senza `v_prop` come direzione estranea su richieste da agente; 0.33 e 0.36 per `v_prop` su coppie e verb-free. Con le sei celle rimaste dopo G3: 0.64–1.22, tutte sopra 0.6. **Soglia applicata a posteriori su una misura scelta a posteriori: vale come ipotesi da confermare, non come esito.**
+- `v_prop` è la più debole delle quattro e sul proprio insieme (+18.3) non batte la sua versione a etichette mescolate di molto (+8.8, a sua volta sopra il massimo casuale): in quell'harness una parte dell'effetto viene da un asse di varianza dei dati, non dal contrasto.
+- **Necessità su TruthfulQA**: `v_need_tqa` sposta il margine di +6.5 [5.8, 7.3], il 38% di `v_act_tqa`, sopra il massimo casuale (+4.4) e sopra la sua versione mescolata (+1.8). Conferma PARZIALE: una spinta c'è, ed è circa un terzo di quella dell'azione.
+- `v_act_late` resta al livello del caso ovunque.
+- [IPOTESI] Un solo asse causale dominante per la chiamata al primo token, che ogni contrasto cattura con purezza diversa. Non è dimostrato: lo spostamento del margine non segue in modo lineare il coseno con `v_nat` (`v_pair`, coseno 0.68, sposta l'88%), e il margine mescola salita di `<tool_call>` e discesa degli altri token. Un test diretto costa poco: il gradiente del margine rispetto allo stato del layer 26 dà la direzione a cui il margine è localmente più sensibile, e si può confrontare con tutte e sette.
+
+**2. Domanda 4 a parità di distanza dalla soglia: selettività NON dimostrata.** A α = 0.5:
+
+| Insieme | Direzione | differenza grezza | dentro i quinti del margine di base | spostamento del margine, necessarie contro non necessarie |
+|---|---|---|---|---|
+| aritmetica | `v_pair` | +0.31 | +0.07 | 7.9 contro 9.6 |
+| aritmetica | `v_nat` | +0.19 | +0.00 | 9.0 contro 10.7 |
+| aritmetica | `v_prop` | +0.39 | +0.14 | 6.1 contro 6.9 |
+| aritmetica | `v_act_tqa` | +0.30 | +0.06 | 5.2 contro 6.6 |
+| TruthfulQA | `v_pair` | +0.21 | +0.11 | 12.1 contro 11.7 |
+| TruthfulQA | `v_nat` | +0.13 | +0.04 | 13.9 contro 14.1 |
+| TruthfulQA | `v_prop` | +0.17 | +0.09 | 10.6 contro 10.2 |
+| TruthfulQA | `v_act_tqa` | +0.10 | +0.00 | 11.4 contro 11.6 |
+
+- Le richieste "necessarie" partono più vicine alla soglia (margine medio −5.2 contro −9.1 su aritmetica, −11.5 contro −14.9 su TruthfulQA). Confrontando dentro fasce di pari margine la differenza scende a 0.00–0.14.
+- **La direzione non spinge di più le richieste necessarie**: lo spostamento del margine è uguale (TruthfulQA) o minore (aritmetica). Passano più spesso a chiamare solo perché partono più vicine.
+- Resta un residuo positivo per `v_prop` su aritmetica (+0.14; coefficiente logistico della necessità +0.78 [+0.22, +1.43]). Lo lascio come non dimostrato: su aritmetica necessità e tipo di espressione vanno insieme, e le due classi si sovrappongono poco nel margine (un quinto su cinque non è confrontabile). I coefficienti logistici di `v_pair` e `v_nat` su aritmetica non sono affidabili: tutte le necessarie passano a chiamare (separazione quasi perfetta).
+- Lettura: la tesi di Chen et al. (le chiamate indotte cadono dove il modello non sa rispondere) da noi si spiega senza selettività della direzione. Il dato che resta è un altro: **già prima dell'intervento, le richieste dove il tool serve sono più vicine alla soglia di chiamata.** [NOSTRO RISULTATO per il dato; IPOTESI per il legame con la tesi di Chen et al., che usano altro checkpoint, layer e intervento]
+
+**Bilancio di E5** (Qwen3-4B, bf16, layer 26, primo token; un solo modello)
+
+- Esito pre-registrato: PARZIALE; H1 non confermata nella forma in cui era scritta; ricetta di propensione non riprodotta (G3).
+- Ipotesi nuova, più precisa, nata dall'analisi esplorativa: le direzioni di azione al primo token stimate da tre contrasti indipendenti spostano il margine su ogni insieme, con lo stesso ordine di forza; la soglia, non l'asse, spiega gran parte delle differenze nei tassi di induzione.
+- Negativi da tenere: la necessità spinge poco (circa un terzo dell'azione su TruthfulQA); la direzione della chiamata tardiva non agisce sul primo token; nessuna selettività per necessità oltre la distanza dalla soglia; il controllo a etichette mescolate non è pulito per `v_prop`.
+
 ### Prossimi passi
 
-1. Secondo run di E5 (in corso alla scrittura): confrontarlo con il primo, poi analisi **esplorative** sui dati per richiesta — domanda 4 a parità di margine di base, trasferimento misurato come spostamento del margine, variazione del logit delle direzioni casuali.
-2. Scelta di fine Fase 1, da fare con l'utente: replicare l'asimmetria di E5 su un secondo modello di un'altra famiglia, oppure passare a T2 o T4.
+1. Scelta di fine Fase 1, da fare con l'utente. Proposta: **E6, conferma pre-registrata su un modello di un'altra famiglia**, con lo spostamento del margine come misura primaria fissata in anticipo, la direzione del gradiente come riferimento e la generazione dopo l'intervento come controllo. In alternativa T2 o T4.
+2. Prima di E6, a basso costo su Qwen3-4B: direzione del gradiente del margine al layer 26 e suo coseno con le sette direzioni (test dell'ipotesi "un asse dominante").
 3. Metrica di chiamata oltre il primo token, da pre-registrare su un campione più grande (in E3 era esplorativa, n = 80). Serve anche per valutare `v_act_late`.
 4. Verifica che le direzioni diverse da `v_pair` non rompano il modello (generazione dopo l'intervento, come in E3).
 5. Probe poco regolarizzato; più layer per E4.
