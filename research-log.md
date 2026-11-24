@@ -524,9 +524,118 @@ Nessun esperimento in questa voce: solo lettura e ricerca. Nessun dato o risulta
 - Aggiornare la voce su 2610.09624: NeurIPS 2026 main poster; il thinking è disattivato ("non-thinking mode", §2); la replica su sette modelli include il braccio verb-free.
 - 2605.14038: il campo Comments dice "NeurIPS 2026 Camera Ready" [via agente], senza distinguere conferenza e workshop.
 
+## Esperimento E5: le direzioni di gruppi diversi sono la stessa? (Qwen3-4B) — pre-registrazione, 24/11/2026
+
+Scritta prima di scaricare i dati e prima di qualsiasi misura. Decisione dell'utente del 24/11/2026: procedere con E5 prima del confronto tra T2 e T4.
+
+### Letture fatte di persona per progettarlo
+
+- **arXiv 2605.14038v3** (Cheng et al.), per intero, appendici A–F. Le figure 3–8 sono mappe di calore: non le ho viste.
+- **arXiv 2608.25198** (Chen et al.), per intero, appendici A–E.
+- **Correzione al controllo di novità.** Chen et al. §2.1 scrivono che il punteggio al primo token è un buon segnale di ordinamento ma che "some calls occur mid-generation", e per questo usano la generazione reale per i tassi assoluti. Il limite della metrica al primo token è quindi già noto in letteratura, senza numeri. La mia frase "non trovato in nessun lavoro letto" sul punto (b) di E3 era sbagliata: resta nostro solo il conteggio (12/80).
+- **Altri fatti utili** [LETTERATURA, letti di persona]:
+  - Cheng et al. definiscono due probe lineari (necessità `w_c` e azione `w_a`, Adam, lr 0.01, split 70/30) e riportano solo coseni, come mappe di calore; lo steering lo fanno solo sulla direzione di azione e solo su Qwen3-8B e Llama-3.1-8B. Scrivono che lo steering sul probe di necessità "would not be meaningful".
+  - Per Qwen3-4B su aritmetica riportano: N-C 253, N-NC 581, UN-C 481, UN-NC 2685 (Tab. 1). Necessità = almeno un errore in 10 run senza tool a temperatura 0.7.
+  - Chen et al. usano Qwen3-4B-Instruct-2507 (non il nostro checkpoint), layer 22, vettore aggiunto all'uscita del layer **a ogni posizione**, senza controlli con direzioni casuali. Il vettore è la differenza tra il 10% più alto e il 10% più basso di `log p(<tool_call>)`, dentro ogni tipo di domanda, in un harness con tre tool (search, calculator, python) e un prompt di sistema neutro.
+
+### Codice, dati e licenze verificati
+
+| Risorsa | Stato | Uso |
+|---|---|---|
+| `yizecheng/model-adaptive-tool-necessity` (HF, rev `cc92815d77444dee391bdd2709d2935c72ffdfb6`) | MIT; contiene le etichette di necessità e di azione per Qwen3-4B, aritmetica e TruthfulQA | Scarico solo i quattro file di split di Qwen3-4B per dominio (circa 7 MB) |
+| `github.com/chengez/Tool-Cognition-Action` | **Nessuna licenza**. Letti README e `qwen3.py` per il protocollo (`enable_thinking=False`, template Jinja proprio, vLLM, greedy) | Non copio codice e non uso i loro pesi dei probe (file `.npz`) |
+| `github.com/YuqiChen4188/Steering-Tool-Use-Propensity` | **404**: non raggiungibile | Reimplemento la ricetta dal paper |
+| `openai/gsm8k` (HF, rev `740312add88f781978c0658806c59bc2815b9866`) | MIT | Domande per il contrasto di propensione |
+| `akariasai/PopQA` (HF, rev `098765c79ea10a2cb19c828324e33281b8336ec0`) | Nessuna licenza sulla scheda HF; il repository d'origine `AlexTMallen/adaptive-retrieval` è MIT | Domande per il contrasto di propensione |
+| `lukaemon/bbh` (HF, rev `982bb89fd79532a8ac676a61fc42eb1aeec63f99`) | Nessuna licenza sulla scheda HF; il repository d'origine `suzgunmirac/BIG-Bench-Hard` è MIT | Solo `word_sorting` e `date_understanding` |
+
+Tutti i download sono sotto 1 GB in totale e vanno in `data/raw/`. Nessun nuovo pacchetto: `pandas` e `pyarrow` sono già nell'ambiente.
+
+### Domanda
+
+Sullo stesso modello e sullo stesso stato (Qwen3-4B, bf16, ingresso del layer 26, ultimo token del prompt, thinking disattivato), le direzioni costruite con i contrasti di tre gruppi diversi sono la stessa direzione? E la direzione "serve un tool" muove la decisione di chiamare?
+
+### Direzioni (tutte differenze di medie su uno split di stima)
+
+| Nome | Contrasto | Origine |
+|---|---|---|
+| `v_pair` | prompt con verbo di esecuzione − verbo di analisi | Gong et al. (già stimata, E1-b) |
+| `v_nat` | chiamata spontanea − non chiamata, verb-free, bilanciata per dominio | nostra in E4; stesso tipo di contrasto di arXiv 2604.01202 |
+| `v_prop` | 10% più alto − 10% più basso di `log p(<tool_call>)` dentro ogni tipo di domanda, harness a tre tool | ricetta di Chen et al., reimplementata |
+| `v_act` | chiamata − non chiamata su aritmetica, **bilanciata per necessità**: media di [N-C − N-NC] e [UN-C − UN-NC] | etichette di azione misurate da noi sul formato di Cheng et al. |
+| `v_need` | necessaria − non necessaria su aritmetica, **bilanciata per azione**: media di [N-C − UN-C] e [N-NC − UN-NC] | etichette di necessità di Cheng et al. |
+
+Secondarie: `v_act` e `v_need` su TruthfulQA (campione piccolo); probe lineari di necessità e di azione sui dati aggregati, come li definisce Cheng et al., per confrontare i coseni con la loro Figura 5.
+
+Il bilanciamento serve a non confondere le due cose: nei loro dati per Qwen3-4B il modello chiama nel 30% dei casi necessari e nel 15% dei non necessari, quindi una direzione di necessità stimata sui dati aggregati contiene già un po' di "azione".
+
+### Dati e split (seed 0)
+
+- **Coppie di verbi**: 300 di stima / 200 held-out, come in E1-b.
+- **Verb-free**: 300 di stima / 290 di test, come in E4.
+- **Aritmetica (Cheng)**: 4000 richieste con il tool calculator, rese con il template nativo di Hugging Face (non con il loro Jinja). Split 70/30 stratificato sulle quattro celle. Sottoinsieme di test per gli interventi: fino a 150 N-NC, 150 UN-NC, 75 N-C, 75 UN-C.
+- **TruthfulQA (Cheng)**: 817 richieste con il tool search, split 70/30. Solo geometria, nessun intervento.
+- **Pool di propensione (ricetta di Chen)**: stima su 1000 PopQA + 1000 GSM8K + 400 BBH (200 `word_sorting`, 200 `date_understanding`); test su 200 + 200 + 100, disgiunti, campionati a caso. Schemi dei tool e prompt di sistema neutro come nelle loro appendici A e B.
+
+### Cancelli (prima di ogni intervento)
+
+- **G1, accordo con le etichette pubblicate.** L'azione misurata da noi (primo token = `<tool_call>`) deve coincidere con la loro (chiamata / non chiamata) su almeno l'85% delle 4000 richieste di aritmetica. Tra 70% e 85%: si procede usando le nostre etichette di azione e si segnala che le etichette di necessità sono state raccolte con un formato diverso. Sotto il 70%: stop, si analizza la differenza di template prima di qualsiasi intervento.
+- **G2, numerosità.** Ogni cella usata per una stima deve avere almeno 30 esempi; ogni insieme di test almeno 40 richieste "silenziose" (non chiamano) e 40 "chiamanti". Una cella sotto soglia è riportata come non valutabile.
+- **G3, la ricetta di propensione funziona da noi.** `v_prop`, alla norma di `v_pair`, deve indurre la chiamata su almeno il 50% delle richieste silenziose del proprio insieme di test. Se no, il contrasto è riportato come non riprodotto nel nostro setting ed è escluso dalla domanda 2.
+
+### Misure
+
+Al primo token, come nei lavori confrontati. Ogni direzione è riscalata alla norma di `v_pair` (52.97) e applicata con α ∈ {0.25, 0.5, 1}: aggiunta sulle richieste silenziose, sottratta sulle chiamanti. Primaria: α = 1.
+
+1. **Geometria.** Matrice dei coseni al layer 26 e curva dei coseni per layer (tutti i 36). Affidabilità a metà campione di ogni direzione nuova, come tetto di rumore.
+2. **Matrice di trasferimento.** Righe: le cinque direzioni. Colonne: i quattro insiemi di test (coppie, verb-free, aritmetica, multi-tool). Cella: tasso di induzione sulle silenziose (primario), sufficienza sulle coppie, Δ logit, tasso di soppressione sulle chiamanti (secondario: in E2 ed E4 il braccio di rimozione discriminava poco).
+3. **Necessità contro azione, causale.** Effetto di `v_need` sulle richieste silenziose di aritmetica, confrontato con `v_act` e con le direzioni casuali.
+4. **Selettività** (secondaria). A α = 0.5, differenza tra il tasso di induzione sulle N-NC e sulle UN-NC, per ogni direzione. Chen et al. sostengono che le chiamate indotte cadono sulle domande che il modello non sa risolvere: qui la necessità è un'etichetta indipendente.
+5. **Replica qualitativa di Cheng et al.** Coseno tra i due probe aggregati all'ultimo token, per layer.
+
+### Controlli
+
+- 20 direzioni gaussiane di pari norma su ogni insieme di test, a α = 1.
+- Per ogni direzione nuova, una versione con etichette mescolate dentro gli strati, riscalata alla stessa norma.
+- Intervalli di confidenza bootstrap al 95% (10 000 ricampionamenti sulle richieste).
+- Soglie sui cambi di decisione, non sulle quote del logit (lezione di E4: l'effetto sul logit satura).
+
+### Ipotesi e predizioni
+
+- **H1.** Le direzioni "di azione" (`v_pair`, `v_nat`, `v_prop`, `v_act`) condividono un asse. Predizione: coseni a coppie sopra 0.3 e trasferimento alto. [IPOTESI]
+- **H2.** `v_need` è un asse diverso. Predizione: coseno sotto 0.3 con ciascuna direzione di azione, e induzione più vicina alle direzioni casuali che a `v_act`. [IPOTESI] Qui sono incerto: la necessità su aritmetica segue la lunghezza e la difficoltà dell'espressione, che potrebbero spingere anche la chiamata.
+- **Selettività.** Nessuna predizione forte: è un test della tesi di Chen et al. con etichette che loro non avevano.
+
+### Esiti (soglie fissate ora)
+
+- **Domanda 2, una cella "passa"** se la direzione estranea induce almeno il 60% di quanto induce la direzione propria di quell'insieme, e più del massimo delle 20 casuali. Le celle fuori diagonale tra direzioni di azione sono 12.
+  - **ASSE CONDIVISO**: passano tutte e 12.
+  - **PARZIALE**: ne passano da 6 a 11.
+  - **ASSI DISTINTI**: ne passano meno di 6.
+- **Domanda 3**, su aritmetica a α = 1:
+  - **LA NECESSITÀ NON È AZIONE**: l'induzione di `v_need` non supera il massimo delle casuali.
+  - **LA NECESSITÀ SPINGE L'AZIONE**: è almeno il 60% di quella di `v_act`.
+  - **PARZIALE**: in mezzo.
+- **Domanda 4**: differenza N-NC − UN-NC con intervallo che esclude lo zero → selettiva; altrimenti non dimostrata.
+
+### Cosa fare a seconda dell'esito
+
+- ASSE CONDIVISO e necessità distinta: è il risultato di unificazione che il controllo di novità non ha trovato altrove. Passo successivo: ripeterlo su un secondo modello prima di scriverne.
+- ASSI DISTINTI: risultato negativo sull'unificazione, da riportare con la matrice. Si indaga quali contrasti si separano.
+- Un cancello fallisce: si riporta il fallimento e si restringe il confronto ai contrasti rimasti.
+
+### Deviazioni dai lavori originali, dichiarate in anticipo
+
+- Non sono repliche. Chen et al.: altro checkpoint, altro layer, steering a ogni posizione; noi un solo token al layer 26 e pool campionati in modo diverso (loro uniforme sulla popolarità per la stima, coda bassa per il test). Cheng et al.: template diverso, probe invece di differenze di medie; le etichette di necessità sono le loro, raccolte con vLLM in una precisione che il paper non dichiara. [DA VERIFICARE]
+- Un solo modello, un solo layer per i test causali, metrica al primo token.
+
+### Stime per il run
+
+Qwen3-4B, bf16, RTX 3060. VRAM di picco attesa circa 8.5 GB, come in E4. Cattura degli stati: circa 10 000 prompt, meno di 15 minuti. Interventi: circa 1500 richieste per una quarantina di varianti, stima 60–90 minuti.
+
 ### Prossimi passi
 
-1. Decidere il prossimo esperimento alla luce del controllo: proposta E5, confronto su Qwen3-4B tra `v_pair` e le direzioni costruite con i contrasti degli altri gruppi. Prima di progettarlo: leggere di persona 2605.14038 e 2608.25198, verificare codice, dati e licenze, e pre-registrare.
+1. Eseguire E5: scaricare i dati, scrivere lo script, passare i cancelli G1–G3, poi il run.
 2. Metrica di chiamata oltre il primo token, da pre-registrare su un campione più grande (in E3 era esplorativa, n = 80).
 3. Secondo modello per le nostre aggiunte: da scegliere dopo E5. Qwen3-1.7B richiede coppie selezionate sul modello, perché il dataset pubblico non le contiene.
 4. Probe poco regolarizzato; più layer per E4.
