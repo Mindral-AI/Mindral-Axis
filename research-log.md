@@ -1181,3 +1181,15 @@ La copertura di ottobre–novembre 2026 è probabilmente incompleta. Va ripetuta
 2. Le soglie degli esiti 1 e 2, in particolare 0.4, 0.79, 0.9 e 0.8.
 3. Se misurare i gradienti anche sui prompt di test per P_prompt (costa ~4 minuti).
 4. Se includere tra gli interventi anche la ĝ delle log-odds (+3 righe).
+
+---
+
+## 2026-11-25 — C0: via libera del responsabile (macchina: Mac del collaboratore, ramo `collab/anmol`)
+
+Voce scritta dal collaboratore con Claude Code. Nessun run.
+
+- Il 25/11/2026 alle 20:36, su Discord, il responsabile ha scritto: "Go ahead and get started, then send me the bundle." [dichiarato dal collaboratore]
+- Il responsabile **non ha ancora letto** la pre-registrazione C0 e **non ha risposto** alle sue tre domande. Restano quindi come scritte nella voce C0:
+  1. le soglie di V4(c), V4(e) e V5(a) si applicano senza modifiche;
+  2. la CPU si usa solo con la variabile d'ambiente esplicita (`MINDRAL_ALLOW_CPU=1`);
+  3. la decisione sull'esito "verificato con limite" (Granite sul Mac oppure al responsabile) resta aperta, la prende il responsabile.
