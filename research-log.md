@@ -1237,3 +1237,29 @@ Voce scritta **prima** del nuovo tentativo. Decisione del collaboratore, dopo l'
   - (e) layer 26: coseno mediana 0.99974, p5 0.99960, minimo 0.99677; L2 relativa mediana 0.0228.
 - Descrittivo: la divergenza degli stati cresce in modo regolare dal layer 0 (identico) fino a ~22 (coseno mediano 0.99972, L2 relativa 0.024) e poi resta stabile; il minimo scende fino a 0.995 al layer 30. Al layer 26 la differenza tra macchine è dello stesso ordine del rumore di batching sulla stessa workstation (coseno mediano 0.99972, L2 relativa mediana 0.024, voce C0). [IPOTESI: kernel MPS e CUDA diversi con arrotondamenti bf16 diversi]
 - `torch.cuda.max_memory_allocated()` stampa 0.00 GB sul Mac, come previsto: la memoria è quella del monitor.
+
+---
+
+## 2026-11-25 — C0: V5 superato; esito secondo i criteri pre-registrati: VERIFICATO (fino a Qwen3-4B), da confermare dal responsabile (macchina: Mac del collaboratore, MPS, bf16; ramo `collab/anmol`)
+
+[NOSTRO RISULTATO: `results/e1_vector_qwen3_4b/` (rigenerato sul Mac dagli stati di V4), `results/_mac_checks/compare_v5.json`, `mem_v5_vector.csv`, `run_v5_vector.log`; Qwen/Qwen3-4B rev. `1cfa9a72`, bf16, `mps (Apple M5)`, codice al commit `0ecdc4a`, albero pulito]
+
+- **Test di tempo** (`e1_vector.py --limit 5`, niente salvato): 171 s, impronta massima 10240 MB, swap al massimo +313 MB. Proiezione ~75 minuti, sotto il limite di 4 ore. I numeri su 5 coppie non si usano.
+- **Run completo** (stesso config, nessuna modifica; `caffeinate -i` per evitare lo stop del Mac): 4199 s (scansione dei layer 2039 s, held-out 2146 s; workstation 958 + 1012 s). Impronta massima 11264 MB, swap al massimo +472 MB, pressione sempre normale: **la regola di arresto non è scattata.** Coppie: train 299 (fit 199, validazione 100), held-out 200.
+- **V5 superato, tutti i criteri:**
+  - (a) coseno tra il `v_pair` del Mac e quello della workstation 0.99988 (soglia 0.998); norma 52.91 contro 52.97 (rapporto 0.9989, soglia ±1%);
+  - (b) sufficienza 0.969 (IC 95% [0.956, 0.982]; workstation 0.969), necessità 0.707 ([0.646, 0.776]; workstation 0.709), dentro gli intervalli pre-registrati;
+  - (c) esito dello script REPLICATO;
+  - (d) controllo nullo 0.250 logit (soglia 1.0); controllo incrociato con nnsight 0.000 (soglia 0.125).
+- **Descrittivi:**
+  - corrupt top-1 dopo la somma 0.885 (workstation 0.900); dose-risposta con lo stesso andamento della workstation;
+  - 20 direzioni casuali: sufficienza massima +0.355 (workstation +0.245), necessità massima +0.237 (workstation +0.167);
+  - vettore con label mescolate: sufficienza +0.272, necessità +0.460, coseno con il vettore +0.025 (workstation −0.358, +0.283, −0.183). Diverso, ma è un controllo singolo e la permutazione dipende dall'insieme delle coppie ammesse (299 sul Mac, 298 sulla workstation). [IPOTESI] Resta comunque sotto il vettore vero.
+  - Layer selezionato in validazione: 35 sul Mac, 34 sulla workstation (solo descrittivo: negli ultimi layer i valori sono vicini e la scelta dipende dal rumore); il layer primario resta il 26, bloccato dagli autori.
+- **Copia di riferimento:** checksum di `results/_workstation_ref/` dopo tutti i run: 49/49 invariati, nessun file scrivibile (`compare_checksums_after.json`).
+
+**Esito secondo i criteri di C0: VERIFICATO (fino a Qwen3-4B).** V1, V3, V4 e V5 superati. Con due note per il responsabile:
+1. C0 è stata eseguita prima della sua lettura, su sua scelta (voce del via libera); le soglie sono quelle di `5e01efb`, non modificate.
+2. V3 su Qwen3-4B ha richiesto un nuovo tentativo non previsto da C0 (primo tentativo fermato dalla regola di arresto al caricamento; nuovo tentativo annotato prima del run, con anche l'app desktop di Claude chiusa). Va valutato se questo cambia l'esito; secondo i criteri scritti, la regola di arresto non è mai scattata nei run usati.
+
+**L'esito lo conferma il responsabile nel log (CLAUDE.md).** Fino alla conferma, i risultati del Mac restano esplorativi e non si inizia U1 (Granite). Margine di memoria: picco 11.3 GB su 16 GB, con tutte le app pesanti chiuse.
