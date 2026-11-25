@@ -1188,7 +1188,8 @@ La copertura di ottobre–novembre 2026 è probabilmente incompleta. Va ripetuta
 
 Voce scritta dal collaboratore con Claude Code. Nessun run.
 
-- Il 25/11/2026 alle 20:36, su Discord, il responsabile ha scritto: "Go ahead and get started, then send me the bundle." [dichiarato dal collaboratore]
+- Il 25/11/2026 alle 20:36, su Discord, il responsabile ha scritto, parole esatte: "i want to read, but if you want start immediately. Go ahead and get started, then send me the bundle." [dichiarato dal collaboratore; la prima versione di questa voce, commit `f0734ac`, riportava solo la seconda parte del messaggio]
+- **Deroga alla regola "una pre-registrazione si esegue solo dopo che l'altra persona l'ha letta", scelta dal responsabile:** il collaboratore esegue C0 prima che il responsabile l'abbia letta. Le soglie sono state fissate e committate in `5e01efb`, prima di qualsiasi run di un modello sul Mac, e **restano invariate**: il responsabile le legge dopo, ma non si cambiano alla luce dei risultati.
 - Il responsabile **non ha ancora letto** la pre-registrazione C0 e **non ha risposto** alle sue tre domande. Restano quindi come scritte nella voce C0:
   1. le soglie di V4(c), V4(e) e V5(a) si applicano senza modifiche;
   2. la CPU si usa solo con la variabile d'ambiente esplicita (`MINDRAL_ALLOW_CPU=1`);
