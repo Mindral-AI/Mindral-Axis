@@ -1,7 +1,7 @@
 # Research log — Mindral "chiamate tool modelli"
 
 Stato fasi: **Fase 0 completata il 24/11/2026** per i passi 1–9 di CLAUDE.md (setup, smoke test, primo script). Il criterio del mega-prompt §8 ("un risultato noto si riproduce") non è ancora soddisfatto: è stato fuso nel primo esperimento della Fase 1 (replica del vettore di tool-call), per decisione presa con l'utente.
-Ultimo backup di `D:\mindral` su secondo disco: **mai** (progetto appena iniziato).
+Ultimo backup di `D:\mindral` su secondo disco: **mai**. Copia locale sullo stesso disco: `D:\mindral\_backup\2026-11-25\` (25/11/2026, commit `d11f0b6`); protegge da cancellazioni ed errori, non da un guasto del disco.
 Versione di riferimento di `mega-prompt.md`: v2.2 (24/11/2026).
 
 ---
@@ -1089,8 +1089,16 @@ Condizioni preliminari per tutti: validazione del punto 2 superata e coerenza de
 
 ### Aperto e prossimi passi
 
-1. Responsabile: confermare o no il backup in `D:\mindral\_backup\2026-11-25\` (passo 7 del file di prompt, non eseguito); decidere i punti segnati [DECISIONE MIA]; chiarire chi è Federico.
+1. Responsabile: decidere i punti segnati [DECISIONE MIA]; chiarire chi è Federico. (Il backup locale è stato poi confermato ed eseguito: vedi sotto.)
 2. Quando arriva il bundle del collaboratore: importarlo come ramo separato, senza merge, e confrontare la sua pre-registrazione di C0 e la bozza di C1 con questa voce.
 3. Dopo che la pre-registrazione di C1 è stata letta da entrambi: script del run (riusa `c1_gradient.py` e `c1_splits.py`), estensione per lo stato spostato se (D3) entra nel design, poi il run.
 4. Restano dalla voce r4: canale per il materiale riservato; copia di `mega-prompt.md` v2.2 nel progetto claude.ai; C4 da assegnare.
 5. Backup di `D:\mindral` su un secondo disco: ancora mai fatto.
+
+### Backup locale (25/11/2026, confermato in chat dal responsabile)
+
+- Copia in `D:\mindral\_backup\2026-11-25\`, fatta con `robocopy` dopo aver aggiunto `_backup/` a `.gitignore` (commit `d11f0b6`) e aver controllato che git lo ignori. Contiene il progetto con la cartella `.git` e le attivazioni; esclusi `.venv`, `results\_handoff` e la stessa `_backup`. La cache dei modelli (`D:\hf`) non è inclusa.
+- Verifica contro l'originale: 2445 file in 251 cartelle e 2 276 723 474 byte da entrambe le parti; nessun file mancante o in più; SHA-256 identico per tutti i file. Il repository copiato è a `d11f0b6`, con albero pulito, e `git fsck` non segnala errori. Di quei 2.28 GB, 2.24 sono `results/`.
+- **La copia è sullo stesso disco del progetto**: protegge da cancellazioni ed errori, non da un guasto del disco. La copia su un secondo disco resta da fare.
+- La copia non contiene questa nota né il commit che la registra, fatti dopo.
+- Disco D: dopo la copia: 63 GB liberi.
