@@ -1034,3 +1034,150 @@ Non è un esperimento di ricerca: è un controllo di riproducibilità tra macchi
 1. Le soglie di V4(c), V4(e) e V5(a), fissate partendo dal rumore della stessa macchina, vanno bene?
 2. Decisione sull'esito "verificato con limite" (Granite sul Mac oppure al responsabile).
 3. Va bene che la CPU si usi solo con la variabile esplicita, così su CUDA il comportamento in caso di guasto non cambia?
+
+---
+
+## 2026-11-25 — C1: BOZZA di pre-registrazione, test della direzione del gradiente del margine (Qwen3-4B; da eseguire sulla workstation)
+
+**Stato: bozza scritta dal collaboratore (Mac, ramo `collab/anmol`). Non è ancora una pre-registrazione valida.** Va letta e completata dal responsabile, che esegue codice e run sulla workstation. Sul Mac non si esegue niente per C1. Riferimenti: guida per il collaboratore, sezione "C1. Margin-gradient direction test" e punti dell'audit del 24/11/2026; voce di E5 (analisi esplorativa 1 e prossimo passo 2).
+
+### Domanda
+
+Su Qwen3-4B (bf16, ingresso del layer 26, ultimo token, thinking disattivato), la decisione al primo token ha un asse dominante, di cui le sette direzioni di E5 sono versioni più o meno pure? Il riferimento è il gradiente del margine rispetto allo stato, cioè la direzione a cui il modello stesso è localmente più sensibile.
+
+*Concetto, in breve.* Il gradiente g del margine rispetto allo stato h dice di quanto cambia il margine per ogni piccolo spostamento di h. Spingere h di ε lungo una direzione unitaria d cambia il margine di circa ε·(g·d), almeno finché la spinta è piccola. È un'approssimazione al primo ordine: per spinte grandi l'effetto può saturare.
+
+### Ipotesi e predizioni [IPOTESI]
+
+- **H1 (asse dominante).** Un'unica direzione g, comune agli insiemi, spiega lo spostamento del margine prodotto da ogni direzione: lo spostamento di una direzione d è proporzionale a g·d.
+- **H0 (nessun asse unico).** Il gradiente cambia molto tra insiemi o tra richieste, e la proiezione su un g comune non prevede gli effetti.
+- **Predizione.** Per l'argomento della covarianza (punto dell'audit), le differenze di medie dovrebbero allinearsi con Σg più che con g. Mi aspetto quindi coseni moderati tra g e le direzioni (né ~0 né ~1), effetti proporzionali alla proiezione con dose piccola (α = 0.25) e meno proporzionali a α = 1, perché l'effetto sul logit satura (E1, E4). L'esito più probabile secondo me è il 2, ma con molta incertezza.
+
+### Design
+
+**Modello e punto.** Qwen/Qwen3-4B rev. `1cfa9a72`, bf16, stato residuo in ingresso al layer 26, ultimo token, `enable_thinking=False` (i prompt sono già renderizzati come in E1–E5). Workstation, RTX 3060.
+
+**Calcolo del gradiente (per prompt), con un'osservazione che riduce la memoria.** Lo stato dell'ultimo token al layer 26 influenza solo i calcoli dell'ultima posizione nei layer 26–35: per la maschera causale, le posizioni precedenti non lo vedono. Quindi:
+1. passata senza gradiente sui primi T−1 token, con `use_cache=True`, per avere la cache K/V di tutte le posizioni precedenti;
+2. passata del solo ultimo token, con gradiente attivo (`torch.enable_grad()`, nessun `torch.inference_mode()`) e parametri senza gradiente. Un pre-hook sul layer 26 sostituisce lo stato in ingresso con una foglia h in float32 (convertita in bf16 dentro l'hook) con `requires_grad=True`;
+3. margine = logit di `<tool_call>` − massimo degli altri logit; backward fino a h. Si salvano g_i (float32, CPU), margine, log-odds e token migliore alternativo.
+
+È matematicamente equivalente al forward completo e tiene in memoria il grafo di un solo token. **Controllo:** il margine ottenuto con la cache deve coincidere con quello di `tc_lib.forward_last` sullo stesso prompt a meno del rumore di bf16 (mediana |Δ| ≤ 0.25 logit, al massimo 1.0, su tutti i prompt del campione di stima). Se no, si ferma tutto e si cerca il bug.
+
+**Funzione obiettivo.** Primaria: il **margine** (è la misura degli spostamenti nell'analisi esplorativa di E5 ed è la misura primaria prevista per E6). Secondaria: le **log-odds** di `<tool_call>` (metrica standard del progetto, liscia), con le stesse misure (a) e (c). Il margine contiene un massimo: il suo gradiente segue il token alternativo migliore di ogni prompt, ed è ben definito tranne nei pareggi.
+
+**Campione di stima (nessuna sovrapposizione con i test).** Gli split di stima di E5, riprodotti con gli stessi seed: coppie (train ammesso, 298 coppie: prompt clean e corrupt), verb-free (split di stima, ~300), TruthfulQA (split di stima 70%), aritmetica (split di stima 70%), multi-tool (insieme di stima). Al massimo 600 prompt per insieme, campionati con seed 0 e stratificati come in E5: necessità × azione per TruthfulQA e aritmetica, tipo di domanda per il multi-tool. In totale circa 2700 prompt.
+
+**Aggregazione.** Decisione di questa bozza, da confermare:
+- direzione primaria **ĝ** = media sui 5 insiemi della media, dentro ogni insieme, dei gradienti per prompt normalizzati (unit(g_i)), poi normalizzata. Ogni prompt pesa uguale dentro il suo insieme e ogni insieme pesa uguale, come per `v_nat` sui domini;
+- secondarie: media dei gradienti grezzi; solo richieste che non chiamano; solo richieste che chiamano;
+- per le previsioni lineari della misura (c) servono le unità del logit, quindi si usa anche il gradiente grezzo medio di ogni insieme, **g_s**.
+
+**Direzione di riferimento Σĝ.** Σ è la covarianza degli stati di stima al layer 26, centrati dentro ogni insieme e poi uniti. Per l'argomento dell'audit, una differenza di medie tra gruppi che differiscono lungo w tende ad allinearsi con Σw. [IPOTESI]
+
+### Validazione del gradiente, prima di usarlo
+
+Su 50 prompt di stima per insieme (250 in tutto, seed 0) si spinge lo stato con il percorso standard (`tc_lib.run_interventions`, forward completo) lungo û_i = unit(g_i) e lungo unit(`v_pair`), con norme ε ∈ {1, 2, 5} e con i due segni. Si confronta lo spostamento misurato del margine con quello previsto ε·(g_i·d).
+- **Criterio, a ε = 5:** correlazione di Pearson tra previsto e misurato ≥ 0.9 su tutti i punti, e mediana del rapporto misurato/previsto per le spinte lungo û_i dentro [0.8, 1.25]. ε = 1 e 2 si riportano in modo descrittivo: in bf16 un logit intorno a 16–32 è quantizzato a passi di 0.125, e con spinte di norma 1 lo spostamento può restare sotto quella risoluzione.
+- **Se il criterio fallisce:** si ricalcolano i gradienti in float32 sulla CPU per i layer 26–35 e la testa, partendo dalla cache K/V di bf16 convertita in float32 (sulla GPU da 12 GB una copia in float32 di 10 layer più la testa non entra). Se fallisce anche così: esito 3c (sotto).
+
+### Misure
+
+**(a) Geometria.**
+- Coseno tra ĝ (e ogni g_s) e ciascuna delle sette direzioni di E5 (`results/_workstation_ref/e5_unification_qwen3_4b/directions.safetensors`, layer 26); coseno di Σĝ con le sette.
+- **Tetto di rumore:** affidabilità a metà campione di ĝ (mediana su 100 divisioni a metà dentro ogni insieme).
+- **Coerenza dei gradienti:** dentro ogni insieme, coseno medio tra i gradienti di coppie di prompt e quota di varianza della prima componente principale. Se i gradienti non sono coerenti tra loro, la loro media non rappresenta un asse.
+- Coseni tra i g_s dei 5 insiemi.
+
+**(b) Effetto causale di ĝ e di Σĝ.** Entrambe riscalate alla norma 52.97, con α ∈ {0.25, 0.5, 1}, aggiunte sul braccio delle richieste che non chiamano dei test di E5 (coppie held-out corrupt 200, verb-free 204, TruthfulQA 188, aritmetica 300, multi-tool 300; i bracci si ridefiniscono con la riga di base del run).
+- Misure: spostamento medio del margine con IC bootstrap al 95%, e tasso di induzione.
+- Nello stesso run: le stesse 20 direzioni casuali di E5 (seed 0 + 2, si controlla che siano identiche), `v_pair` e `v_nat` a α = 0.25 e 1 come àncore, da confrontare con le righe salvate di E5.
+- Il braccio di rimozione non si misura: in E2, E4 ed E5 non distingueva dalle direzioni casuali.
+
+**(c) Proporzionalità, la misura che pesa di più.** Sulle 35 celle (7 direzioni × 5 insiemi), lo spostamento medio del margine **misurato in E5** (`rows.safetensors`, braccio senza chiamata) si confronta con tre previsioni lineari. Tutte usano la direzione d riscalata a 52.97·α, con α primaria = 0.25 e α = 0.5 e 1 riportate:
+- **P_globale** = α·52.97·(g_s·ĝ)·(ĝ·d̂): un solo asse comune, con una sensibilità per insieme ricavata dai dati di stima;
+- **P_insieme** = α·52.97·(g_s·d̂): un'approssimazione lineare diversa per ogni insieme;
+- **P_prompt** = media sui prompt di test di α·52.97·(g_i·d̂), con il gradiente di ogni prompt di test. Serve solo come previsione, non come direzione di steering, quindi non viola la regola sulla fuga di informazione. Richiede i gradienti anche sui ~1200 prompt di test.
+
+Per ciascuna si riportano: r di Pearson e ρ di Spearman sulle 35 celle, e la media delle 5 correlazioni di Pearson calcolate dentro ogni insieme (7 celle ciascuna). Quest'ultima serve perché la correlazione sulle 35 celle può essere gonfiata dalla grande differenza di scala tra insiemi e direzioni.
+
+### Esiti (soglie proposte in questa bozza)
+
+- **Esito 1 — ASSE DOMINANTE RAFFORZATO.** Valgono tutte e tre le condizioni:
+  - (i) cos(ĝ, `v_nat`) ≥ 0.4 e cos(ĝ, `v_pair`) ≥ 0.4;
+  - (ii) ρ di Spearman ≥ 0.79 tra i coseni delle sette direzioni con ĝ e l'ordine di forza di E5 (spostamento medio del margine sui 5 insiemi a α = 1, da `explore.json`). 0.786 è il valore critico bilaterale al 5% per n = 7;
+  - (iii) a α = 1, ĝ sposta il margine almeno quanto 0.9 × `v_nat` in almeno 4 insiemi su 5, e sopra il massimo delle 20 casuali in tutti e 5.
+
+  Conseguenza: E6 come previsto, con ĝ come direzione di riferimento.
+- **Esito 2 — L'ASSE È g.** Non è l'esito 1, ma:
+  - (i) P_globale a α = 0.25 ha r ≥ 0.9 sulle 35 celle e una media delle correlazioni dentro gli insiemi ≥ 0.8;
+  - (ii) a α = 0.25, ĝ sposta il margine almeno quanto ciascuna delle sette direzioni in almeno 4 insiemi su 5 (la direzione localmente più ripida deve vincere con dose piccola).
+
+  Conseguenza: in E6 ogni direzione si confronta con g.
+- **Esito 3 — NESSUN ASSE UNICO, oppure non linearità.** Tutto il resto, con una diagnosi pre-registrata che distingue i casi:
+  - **3a — l'asse cambia con l'insieme o la richiesta:** P_insieme o P_prompt raggiungono le soglie dell'esito 2(i), ma P_globale no;
+  - **3b — il gradiente locale non descrive spinte di questa ampiezza:** la validazione a ε = 5 passa, ma anche P_prompt a α = 0.25 resta sotto le soglie. Su un asse unico non si conclude niente;
+  - **3c — gradiente non valido:** la validazione fallisce sia in bf16 sia in float32. C1 non è valutabile.
+
+  La caduta delle correlazioni da α = 0.25 a 0.5 e a 1 si riporta in ogni caso: misura quanto pesa la non linearità. Conseguenza: E6 si ripensa prima di costruire U3.
+
+### Limiti da dichiarare
+
+- Il gradiente è un'approssimazione al primo ordine; a norma 52.97 (circa il 48% della norma dello stato) gli effetti non sono lineari.
+- Un modello, un layer, primo token.
+- Le misure di E5 usate in (c) vengono da un run precedente: possibile rumore di batching in bf16, controllato con le righe àncora di `v_pair` e `v_nat`.
+- Il margine contiene un massimo (non è liscio).
+- La scelta tra gradienti normalizzati e grezzi cambia il peso dei prompt.
+
+### Codice da scrivere (responsabile; il collaboratore lo rivede)
+
+- In `scripts/tc_lib.py`, una nuova funzione `margin_gradient(model, ids, layer, call_id, objective)` (prefisso con cache senza gradiente, ultimo token con la foglia al layer 26). `forward_last` resta in `torch.inference_mode()` e non cambia.
+- `scripts/c1_gradient.py` e `configs/c1_qwen3_4b_gradient.yaml` (seed 0; insiemi, limiti di campionamento, α, ε di validazione, numero di direzioni casuali).
+- Uscite in `results/c1_gradient_qwen3_4b/`: `gradients.safetensors` (g_i per prompt, ĝ, g_s, Σĝ), `summary.json`, `run.log`.
+- Gli stati e gli split di E5 si leggono da `results/_workstation_ref/` sulla workstation, oppure da `results/e5_unification_qwen3_4b/` se lì ci sono già gli stati.
+
+### Stime (workstation)
+
+- **Memoria:** come E5, picco ~8.5 GB. La passata con gradiente riguarda un solo token, più la cache K/V: ~0.15 MB per token di prompt, ≤ 0.2 GB. Senza il trucco della cache, il backward su 10 blocchi con prompt fino a ~1300 token avrebbe richiesto ~1.5–2 GB in più e avrebbe superato il budget di ~10 GB.
+- **Tempo:**
+  - gradienti su ~2700 prompt di stima e ~1200 di test, ~0.15 s ciascuno: ~10 minuti;
+  - validazione, 250 prompt × 13 righe: ~3 minuti;
+  - interventi, 1192 richieste × 34 righe (base, ĝ e Σĝ e la ĝ delle log-odds a 3 α, 4 àncore, 20 casuali): ~65 minuti, stimati dal ritmo di E5 (7077 s per ~47 righe × ~1530 richieste).
+  - Totale ~1.5 ore. Prima un test con `--limit`.
+
+### Lavori vicini e novità attesa
+
+**Come è stata fatta la ricerca.** 25/11/2026, tramite un agente di ricerca web; solo termini tecnici pubblici nelle query. **Tutto ciò che segue è letto tramite agente** (estrazione automatica dell'HTML di arXiv o solo abstract, come indicato), non di persona. Prima della versione finale va letto di persona almeno arXiv 2609.36138, App. D.4 e G, da cui dipende il confronto con il nostro design (regola 9 di "Rigore").
+
+**Il lavoro più vicino.** [LETTERATURA: arXiv 2609.36138, Li e Li, preprint del 28/09/2026; letti tramite agente §3.2, §4.1, §4.3–4.4, App. D.4, G, I.1, K; il resto dell'App. L non è stato letto]
+- Usa già **una direzione di steering basata sul gradiente su Qwen3-4B**: d_grad = unit(media_i unit(G_gold − G_source)), dove G è il gradiente della log-probabilità media dei token di un'azione rispetto all'uscita della MLP del layer di iniezione, sommato sulle posizioni.
+- Su Qwen3-4B lettura al layer 26 e iniezione al layer 21 (uscita della MLP), dose 0.25; l'affermazione viene respinta dal loro cancello (guadagno 0.081, IC [−0.048, 0.202]).
+- Controlli: 59 direzioni gaussiane di pari norma assoluta, con test Monte Carlo p = (1 + #{casuali ≥ vero})/60.
+- **Non fa** il confronto con le direzioni pubblicate da altri gruppi, né coseni tra d_grad e la differenza delle medie, né un test di proporzionalità alla proiezione.
+- Differenze dal nostro design: obiettivo (log-prob dell'azione corretta contro quella di partenza, invece del margine di `<tool_call>`), punto (uscita della MLP sommata sulle posizioni, invece dello stato residuo all'ultimo token) e domanda.
+- Nota, da decidere: il loro schema con 59 direzioni casuali e p Monte Carlo è un'alternativa più severa alle nostre 20.
+
+**Gradiente contro differenza delle medie, in altri domini.**
+- [LETTERATURA: J. Hewitt, "Distinguishing Forms from Estimators in Interp", post di blog, settembre 2026, non arXiv; letto tramite agente] Su SmolLM2 e Qwen2.5 (1.5–14B), vettori di steering ottimizzati con discesa del gradiente e differenze delle medie sono quasi ortogonali (coseno ≈ 0.05–0.06). Sono però vettori ottimizzati, non il gradiente locale nello stato.
+- [LETTERATURA: Bhattarai e Alhanai, "Finite-Sample Feature Recovery and Gradient-Aligned Activation Steering of Personas", poster di workshop NeurIPS 2026 (OpenReview vwOM0TOmW1), ID arXiv non trovato; solo pagina dell'abstract] Usano i gradienti dei logit come stand-in della direzione vera; l'allineamento della differenza delle medie con quei gradienti prevede lo steering su 26 dataset. **È il precedente concettuale più vicino al nostro "confronta con g"**: personas e non tool call, e nessun test di proporzionalità visto nell'abstract.
+- [LETTERATURA: arXiv 2609.30326, preprint del 23/09/2026; solo abstract] Gradiente di una differenza di logit rispetto allo stato residuo usato come direzione di steering (risposte di spegnimento, Qwen3.5-0.8B).
+- [LETTERATURA: arXiv 2610.16084, 12/10/2026, il campo Comments dice "Accepted at NeurIPS 2026" senza indicare conferenza o workshop; solo abstract] Hessiana dello steering. Poche direzioni ad alta curvatura, che pesano l'1–5% della norma al quadrato di un vettore CAA, causano instabilità e inversioni di segno. **Pertinente per il limite del primo ordine**: sostiene la scelta di α = 0.25 come primaria e la diagnosi 3b.
+- Geometria della covarianza [LETTERATURA, ID verificati dall'agente sull'API di arXiv, contenuto dalla conoscenza pregressa]: arXiv 2311.03658 (Park et al., prodotto interno causale, ICML 2024) e arXiv 2310.06824 (Marks e Tegmark, mass-mean con Σ⁻¹, COLM 2024). L'agente non ha trovato lavori che aggiungano esplicitamente Σg come direzione di riferimento (una ricerca non dimostra un'assenza).
+
+**Tool calling, lavori non già nel log.**
+- [LETTERATURA: arXiv 2610.23071, Nawal et al., preprint del 16/10/2026; letti tramite agente §3.4, §4.3, App. A.4] Due direzioni da differenze di medie (sicurezza e uso dei tool) all'ultimo token su 7 modelli; anti-allineate (coseno da −0.44 a −0.95); controllo con un vettore ortogonale di pari dose. Niente gradienti, niente dose-risposta, niente confronto con direzioni di altri gruppi.
+- Meno vicini: arXiv 2605.25310 (solo decodifica), arXiv 2609.36570 (steering sui token del risultato del tool). Un poster di workshop NeurIPS 2026 con un controllo casuale di pari norma su Qwen3.5-27B: ID arXiv [DA VERIFICARE].
+
+**Novità attesa** [IPOTESI]. Usare il gradiente come direzione di steering non è nuovo (2609.36138 lo fa anche su Qwen3-4B), e nemmeno l'idea che l'allineamento con il gradiente spieghi l'efficacia (workshop sulle personas). Nuovi, per quanto trovato:
+- (1) confrontare con il gradiente locale, sullo stesso modello e sullo stesso stato, le direzioni di tool-call di tre gruppi diversi;
+- (2) il test di proporzionalità dello spostamento alla proiezione su g, con la diagnosi che separa "nessun asse unico" da "non linearità";
+- (3) il riferimento Σg.
+
+La copertura di ottobre–novembre 2026 è probabilmente incompleta. Va ripetuta una ricerca prima del run, come prevede la regola 9.
+
+### Punti da decidere alla lettura
+
+1. Gradienti normalizzati o grezzi come aggregazione primaria.
+2. Le soglie degli esiti 1 e 2, in particolare 0.4, 0.79, 0.9 e 0.8.
+3. Se misurare i gradienti anche sui prompt di test per P_prompt (costa ~4 minuti).
+4. Se includere tra gli interventi anche la ĝ delle log-odds (+3 righe).
