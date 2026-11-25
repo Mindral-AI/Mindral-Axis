@@ -1196,3 +1196,15 @@ Voce scritta dal collaboratore con Claude Code. Nessun run.
   3. la decisione sull'esito "verificato con limite" (Granite sul Mac oppure al responsabile) resta aperta, la prende il responsabile.
 - **Modalità di permesso.** Il 25/11/2026, durante la sessione, il collaboratore ha riferito che Federico (CEO) ha autorizzato la modalità auto di Claude Code per questa sessione e che il responsabile ne è al corrente. [dichiarato dal collaboratore; autorizzazione non scritta in questo repository] `CLAUDE.md` ("Sicurezza e riservatezza Mindral") prescrive ancora la modalità Manual e non è stato modificato: la deroga vale solo per questa sessione. Restano invariate le regole su push, servizi esterni, `trust_remote_code`, token e azioni distruttive.
 - **Codice della verifica (commit successivo a questa nota, prima di qualsiasi run del modello).** `scripts/mac_mem_monitor.py` (regola di arresto di C0, campioni ogni 10 s), `scripts/mac_verify_compare.py` (V3, V4(a–e), checksum; soglie di C0 senza modifiche), `scripts/mac_v3_repeat.py`. Per V3, `e1_gate.py --limit 10` stampa solo aggregati e non salva niente: `mac_v3_repeat.py` esegue lo stesso calcolo per prompt (stesse chiamate di `tc_lib`: `encode`, `forward_last` con cattura di tutti i layer, `scores`) e salva i valori per prompt; si lancia due volte. Il confronto per V5 si scrive prima di eseguire V5. Checksum di `results/_workstation_ref/` prima dei run: 49/49 invariati, nessun file scrivibile (`results/_mac_checks/compare_checksums_before.json`).
+
+---
+
+## 2026-11-25 — C0: V1 superato; V3 su Qwen3-4B fermato dalla regola di arresto (macchina: Mac del collaboratore, MPS, bf16; ramo `collab/anmol`)
+
+[NOSTRO RISULTATO: `results/_mac_checks/`]
+
+- **V1 superato:** `scripts/smoke_test_hooks.py` 9/9 su `mps`, bf16 True, `recommended_max_memory` 12.71 GB (`v1_smoke_test_20261125.txt`, commit `7aa2565`).
+- **Stato iniziale della memoria** (Chrome e Discord chiusi, 21:18): swap usato 687 MB, pressione normale, memoria libera 79% (`mem_baseline_20261125.txt`).
+- **Download:** Qwen/Qwen3-4B rev. `1cfa9a72` in `~/hf` (3 file safetensors, 7.5 GiB).
+- **V3, prima esecuzione (21:20), fermata dalla regola di arresto durante il caricamento del modello:** al primo campione (10 s) impronta del processo 8141 MB, swap usato da 687 a 1940 MB (+1253 MB, soglia 1024 MB), pressione normale. Il processo è stato terminato; nessun prompt elaborato. Tentativo non usato (`mem_v3_run1.csv`, `run_v3_run1.log`). Dopo l'arresto lo swap resta a ~1.92 GB (macOS non lo libera subito), pressione normale.
+- **Caso non previsto esplicitamente da C0:** la pre-registrazione prevede il ripiego su Qwen3-1.7B se la regola scatta durante il cancello di Qwen3-4B, due volte durante `e1_vector`, oppure se il modello non si carica per mancanza di memoria; non dice nulla per V3. Decisione su come procedere: in sospeso (vedi voce successiva).
