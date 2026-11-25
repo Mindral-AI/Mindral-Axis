@@ -5,6 +5,7 @@ Percentiles use numpy's default (linear interpolation).
 
     .venv/bin/python scripts/mac_verify_compare.py v3        # two repeat runs on the Mac
     .venv/bin/python scripts/mac_verify_compare.py v4        # E1-b gate, Mac vs workstation
+    .venv/bin/python scripts/mac_verify_compare.py v5        # E1-b vector, Mac vs workstation
     .venv/bin/python scripts/mac_verify_compare.py checksums # _workstation_ref unchanged?
 
 Writes results/_mac_checks/compare_<check>.json. Reads results/_workstation_ref/ only.
@@ -144,6 +145,54 @@ def check_v4():
     return out
 
 
+def check_v5():
+    """V5: E1-b vector re-estimated on the Mac from the Mac's V4 states."""
+    mac_dir, ws_dir = ROOT / "results" / "e1_vector_qwen3_4b", REF / "e1_vector_qwen3_4b"
+    mac = json.loads((mac_dir / "summary.json").read_text(encoding="utf-8"))
+    ws = json.loads((ws_dir / "summary.json").read_text(encoding="utf-8"))
+    if "mps" not in mac["meta"]["device"]:
+        sys.exit(f"results/e1_vector_qwen3_4b/summary.json was not produced on MPS (device {mac['meta']['device']!r}).")
+    v_mac = load_file(str(mac_dir / "directions.safetensors"))["vector_primary"].double()
+    v_ws = load_file(str(ws_dir / "directions.safetensors"))["vector_primary"].double()
+    h, hw = mac["heldout"], ws["heldout"]
+    out = {"mac_meta": mac["meta"]}
+    print("V5 E1-b vector on the Mac")
+
+    # (a) cosine with the workstation vector >= 0.998; norm ratio within +-1 %.
+    cos = torch.nn.functional.cosine_similarity(v_mac, v_ws, dim=0).item()
+    ratio = (v_mac.norm() / v_ws.norm()).item()
+    out["V5a"] = verdict("cos(v_pair Mac, workstation) >= 0.998; norm ratio within +-1%", cos >= 0.998 and abs(ratio - 1) <= 0.01,
+                         f"cos {cos:.5f}; norm Mac {v_mac.norm():.2f} vs workstation {v_ws.norm():.2f} (ratio {ratio:.4f})")
+
+    # (b) sufficiency in [0.957, 0.983], necessity in [0.650, 0.778] (workstation bootstrap CIs, fixed in C0).
+    s, n = h["sufficiency"]["value"], h["necessity"]["value"]
+    out["V5b"] = verdict("sufficiency in [0.957, 0.983], necessity in [0.650, 0.778]", 0.957 <= s <= 0.983 and 0.650 <= n <= 0.778,
+                         f"sufficiency {s:.4f} (workstation {hw['sufficiency']['value']:.4f}), necessity {n:.4f} (workstation {hw['necessity']['value']:.4f})")
+
+    # (c) script outcome.
+    out["V5c"] = verdict("outcome REPLICATED", h["outcome"] == "replicated", h["outcome"])
+
+    # (d) no-op <= 1.0 logit; nnsight cross-check <= 0.125 logit (an error is not a pass).
+    nns = h.get("nnsight_cross_check_max_abs_logit_diff")
+    ok_d = h["noop_max_abs_logit_diff_vs_gate"] <= 1.0 and nns is not None and nns <= 0.125
+    out["V5d"] = verdict("no-op <= 1.0; nnsight cross-check <= 0.125", ok_d,
+                         f"no-op {h['noop_max_abs_logit_diff_vs_gate']:.4f}; nnsight {nns if nns is not None else h.get('nnsight_cross_check_error')}")
+
+    # Descriptive only.
+    out["descriptive"] = {
+        "add_top1": {"mac": h["add_top1"]["value"], "workstation": hw["add_top1"]["value"]},
+        "random": {"mac": h["random"], "workstation": hw["random"]},
+        "dose_response": {"mac": h["dose_response"], "workstation": hw["dose_response"]},
+        "layer_sweep": {"mac": mac["layer_sweep"], "workstation": ws["layer_sweep"]},
+        "selected_layer_on_validation": {"mac": mac["selected_layer_on_validation"], "workstation": ws["selected_layer_on_validation"]},
+    }
+    print(f"  descriptive: corrupt top-1 after add {h['add_top1']['value']:.3f} (workstation {hw['add_top1']['value']:.3f}); "
+          f"random suff max {h['random']['sufficiency']['max']:+.3f} (workstation {hw['random']['sufficiency']['max']:+.3f})")
+    out["V5_all_pass"] = all(out[k]["pass"] for k in ("V5a", "V5b", "V5c", "V5d"))
+    print(f"V5 overall: {'PASS' if out['V5_all_pass'] else 'FAIL'}")
+    return out
+
+
 def check_checksums():
     listing = CHECKS / "ref_sha256_20261125.txt"
     bad, n = [], 0
@@ -163,7 +212,7 @@ def check_checksums():
 
 def main():
     check = sys.argv[1] if len(sys.argv) > 1 else ""
-    funcs = {"v3": check_v3, "v4": check_v4, "checksums": check_checksums}
+    funcs = {"v3": check_v3, "v4": check_v4, "v5": check_v5, "checksums": check_checksums}
     if check not in funcs:
         sys.exit(f"usage: mac_verify_compare.py {{{'|'.join(funcs)}}}")
     out = funcs[check]()
