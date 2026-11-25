@@ -1,0 +1,4 @@
+# Mac (Apple silicon) guard: keep torch at the lock version on every install.
+# Pass this file to every install:  uv pip install <pkgs> -c constraints.mac.txt
+# On macOS the PyPI wheel is the MPS-enabled build (no +cu suffix exists for macOS).
+torch==2.15.0

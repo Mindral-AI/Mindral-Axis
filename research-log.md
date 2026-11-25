@@ -926,3 +926,111 @@ Voce scritta dalla chat del progetto su claude.ai, su richiesta del responsabile
 - Memoria di Granite 4.0 Micro in bf16: stimata sotto gli 8 GB, mai misurata.
 - La copia di `mega-prompt.md` nel progetto claude.ai è ancora la v2.1: va riallineata alla v2.2.
 - Backup di `D:\mindral` su un secondo disco: ancora mai fatto.
+
+---
+
+## 2026-11-25 — C0: pre-registrazione della verifica del Mac (macchina: Mac del collaboratore, ramo `collab/anmol`)
+
+Voce scritta dal collaboratore con Claude Code **prima di qualsiasi run di un modello sul Mac**. Non si esegue niente finché il responsabile non l'ha letta e non ha dato il via libera (regola "Una pre-registrazione si esegue solo dopo che l'altra persona l'ha letta"). Riferimenti: guida per il collaboratore, sezione "C0. Onboarding and Mac verification"; proposta di design nella voce del 25/11/2026 (pacchetto r4).
+
+### Fatti già acquisiti (nessun modello eseguito)
+
+[NOSTRO RISULTATO: output dei comandi in sessione, Mac del collaboratore, 25/11/2026]
+
+- **Macchina.** Mac17,2, Apple M5, 16 GB di memoria unificata (condivisa tra CPU e GPU), macOS 26.6.2, 152 GiB liberi sul disco interno, shell zsh. Profilo e dettagli in `machine.md` (locale, non tracciato).
+- **Ambiente.** `.venv` con CPython 3.12.14 (uv 0.12.5). Stesse versioni di `requirements-lock.txt` della workstation, con tre differenze, tutte in `requirements-lock.mac.txt`: `torch==2.15.0` (wheel ufficiale PyPI macOS arm64, include MPS) al posto di `2.15.0+cu132`, che per macOS non esiste; `pywinpty` tolto (solo Windows, nessuna build macOS; approvato dal collaboratore); `appnope`, `pexpect`, `ptyprocess` aggiunti dal resolver (dipendenze POSIX di IPython/Jupyter). Installazione con sole wheel binarie (`--only-binary :all:`), protetta da `constraints.mac.txt` (`torch==2.15.0`). I file della workstation non sono stati modificati.
+- **MPS e bf16.** `torch.backends.mps.is_available()` True, CUDA False. bf16 su MPS funziona: matmul, layer_norm, softmax e SiLU in bf16 su `mps:0`; errore relativo del matmul (512×2048 · 2048×512) rispetto a fp32 su CPU 0.0029, normale per bf16. `torch.mps.recommended_max_memory()` = 12.71 GB. La condizione di arresto "bf16 non disponibile" quindi non scatta. Questo controllo è stato fatto durante il setup, prima di questa voce: è un controllo binario di disponibilità e non ha richiesto soglie.
+- **`HF_HOME`** = `/Users/researcher/hf`, impostata in modo permanente in `~/.zshrc`.
+- **Copia di riferimento protetta.** `results/_workstation_ref/`: SHA-256 dei 49 file salvato in `results/_mac_checks/ref_sha256_20261125.txt`, poi tutta la cartella resa di sola lettura (`chmod -R a-w`, cartella compresa; contenuto invariato). A fine verifica i checksum si ricontrollano e l'esito va nel log.
+- **`torch.cuda.max_memory_allocated()` sul Mac restituisce 0** senza errori: `e1_gate.py` ed `e1_vector.py` girano, ma la riga "peak VRAM" che stampano sul Mac non ha significato. La memoria si misura con il monitor descritto sotto.
+
+### Rumore di riferimento, calcolato prima del run sui dati della workstation
+
+[NOSTRO RISULTATO: dati della workstation, `results/_workstation_ref/e4_directions_qwen3_4b/directions_and_states.safetensors` (`verb_free_states`, un prompt per passata) contro `results/_workstation_ref/e5_unification_qwen3_4b/states_verb_free.safetensors` (`layer_primary`, prompt della stessa lunghezza in batch); Qwen3-4B, bf16, layer 26, 600 richieste verb-free; nessun modello eseguito]
+
+- Coseno per richiesta tra le due catture: minimo 0.99824, 5° percentile 0.99954, mediana 0.99972, 95° percentile 0.99986; 30 righe identiche bit per bit (le righe sono quindi allineate).
+- Differenza L2 relativa ‖a − b‖/‖a‖: mediana 0.024, 95° percentile 0.031, massimo 0.059.
+- È il rumore di bf16 **sulla stessa macchina** quando cambia solo il batching. Tra macchine e kernel diversi (CUDA contro MPS) ci si aspetta un rumore un po' più grande. Le soglie qui sotto lasciano un margine di circa 2–4 volte. [IPOTESI]
+- Altri riferimenti già nel log (E1-b, workstation): logit di `<tool_call>` rispetto al manifest degli autori (altra macchina, altre versioni) con differenza mediana 0.125, 95° percentile 0.5625, massimo 1.25, accordo top-1 1.000; controllo nullo 0.5625; controllo incrociato con nnsight 0.000; affidabilità a metà campione di `v_pair` 0.998.
+
+### Domanda
+
+Il Mac (backend MPS, bf16) riproduce i calcoli della workstation abbastanza bene da poter trattare i suoi risultati come risultati, con macchina, backend e precisione dichiarati?
+
+### Codice da preparare prima del run (commit a sé sul ramo `collab/anmol`)
+
+1. **`scripts/tc_lib.py`.** Nuova funzione per scegliere il dispositivo: `cuda` se disponibile, poi `mps`, poi `cpu`. `load_model` ed `encode` usano quel dispositivo. **Su CUDA non cambia niente**: stesso caricamento, stesso `.to("cuda")`, stessi controlli. Due accorgimenti:
+   - **CPU solo su richiesta esplicita** (variabile d'ambiente, per esempio `MINDRAL_ALLOW_CPU=1`). Senza, lo script si ferma come oggi. Così resta la protezione della workstation contro una build di torch solo CPU, che altrimenti girerebbe in silenzio sulla CPU.
+   - Su MPS i pesi si caricano direttamente sul dispositivo, per evitare una doppia copia nella memoria unificata. `run_metadata` registra `mps` e il chip.
+2. **`scripts/smoke_test_hooks.py`.** Stessa scelta del dispositivo (cuda, poi mps, poi cpu) e stampa delle informazioni su MPS.
+3. **Nessun `PYTORCH_ENABLE_MPS_FALLBACK=1`.** Un ripiego silenzioso sulla CPU nasconderebbe operazioni non supportate da MPS: se una manca, l'errore si registra.
+4. **`e1_gate.py` ed `e1_vector.py` non si modificano.**
+5. **Script nuovi, nel commit successivo:**
+   - `scripts/mac_verify_compare.py`, senza modello: confronta le uscite del Mac con `results/_workstation_ref/` (logit, top-1, coppie ammesse, stati, `v_pair`) e scrive `results/_mac_checks/compare_*.json`;
+   - un monitor di memoria che ogni 10 s registra `sysctl vm.swapusage`, gli swapout di `vm_stat`, il livello di `memory_pressure` e l'impronta di memoria del processo, e ferma il run quando scatta la regola di arresto qui sotto.
+6. Prima del merge il responsabile rifà sulla workstation il controllo di E1-b (sufficienza 0.969), come previsto da CLAUDE.md.
+
+### Controlli e soglie (fissati ora)
+
+**V1 — Smoke test.** `scripts/smoke_test_hooks.py` dà 9 controlli superati su 9 su `mps`. Meno di 9 su 9: verifica non superata, si analizza l'errore e si riporta.
+
+**V2 — bf16 su MPS.** Già soddisfatto (sopra).
+
+**V3 — Ripetibilità sul Mac.** `e1_gate.py --config configs/e1_qwen3_4b.yaml --limit 10` (20 prompt, non salva niente) eseguito due volte. Soglia: differenza massima del logit di `<tool_call>` tra le due esecuzioni ≤ 0.25. Si riporta anche se le due esecuzioni sono identiche bit per bit. Serve a sapere se MPS è deterministico prima di confrontarlo con un'altra macchina. Per confrontare le due esecuzioni senza salvare file si usa l'output stampato, oppure una piccola funzione dello script di confronto.
+
+**V4 — Cancello di E1-b su Qwen3-4B, stati rigenerati sul Mac.** `scripts/e1_gate.py --config configs/e1_qwen3_4b.yaml` (Qwen3-4B rev. `1cfa9a72`, bf16), che scrive in `results/e1_gate_qwen3_4b/` e lì sovrascrive le copie senza attivazioni ricevute con il pacchetto (gli originali sono in `_workstation_ref`).
+- (a) Cancello superato, come sulla workstation, con clean top-1 ≥ 0.996 e corrupt top-1 ≤ 0.004 (al massimo 2 inversioni su 500 per lato; workstation 1.000 e 0.000). Le eventuali inversioni devono cadere su prompt con margine della workstation |m| < 1.
+- (b) Confronto con il manifest degli autori: differenza dei logit con mediana ≤ 0.25 e 95° percentile ≤ 1.0; accordo top-1 ≥ 0.998.
+- (c) Confronto Mac contro workstation, prompt per prompt (1000 prompt, `pairs.jsonl`): |Δ logit di `<tool_call>`| con mediana ≤ 0.25, 95° percentile ≤ 1.0 e massimo ≤ 2.0. **Nessuna** differenza di top-1 sui prompt con margine della workstation |m| ≥ 1.
+- (d) Coppie ammesse: la differenza simmetrica con l'insieme ammesso della workstation (498 coppie) è al massimo di 5 coppie.
+- (e) Stati al layer 26, ultimo token, prompt per prompt (1000 stati contro `results/_workstation_ref/e1_gate_qwen3_4b/states.safetensors`): coseno con mediana ≥ 0.999, 5° percentile ≥ 0.998 e minimo ≥ 0.99; differenza L2 relativa con mediana ≤ 0.05. Gli altri 35 layer si riportano solo in modo descrittivo, per vedere dove cresce un'eventuale divergenza.
+
+**V5 — Vettore di E1-b sul Mac.** `scripts/e1_vector.py --config configs/e1_qwen3_4b.yaml`, sugli stati generati in V4.
+- (a) Coseno tra il `v_pair` del Mac (`vector_primary`) e quello della workstation ≥ 0.998 (l'affidabilità a metà campione: il rumore dell'hardware deve restare sotto il rumore di campionamento); rapporto tra le norme entro ±1% (workstation 52.97).
+- (b) Sufficienza dentro [0.957, 0.983] e necessità dentro [0.650, 0.778] (gli intervalli bootstrap della workstation).
+- (c) Esito dello script: REPLICATO.
+- (d) Controllo nullo ≤ 1.0 logit; controllo incrociato con nnsight ≤ 0.125 logit.
+- Solo descrittivi: corrupt top-1 dopo la somma (workstation 0.900), riepiloghi delle 20 direzioni casuali, dose-risposta, scansione dei layer contro quella della workstation.
+- Nota: (b) è una soglia larga, perché quegli intervalli misurano il rumore di campionamento e non quello numerico. Serve a scoprire errori grossolani (un hook che su MPS non agisce, una posizione sbagliata); quelli sottili li scoprono V4(c) e V4(e).
+
+**Le singole decisioni al confine non contano come prova**, né a favore né contro: per questo le condizioni sul top-1 escludono i prompt con |m| < 1.
+
+### Ripiego: cancello di E1-a su Qwen3-1.7B (solo se Qwen3-4B non entra in memoria)
+
+Si attiva solo se scatta la regola di arresto per la memoria durante il cancello di Qwen3-4B, oppure due volte durante `e1_vector` (vedi sotto), oppure se il modello non si carica per mancanza di memoria. `scripts/e1_gate.py --config configs/e1_qwen3_1p7b.yaml` (rev. `70d244cc`, bf16), confrontato con `results/_workstation_ref/e1_gate_qwen3_1p7b/`:
+- clean top-1 0.672 ± 0.010 (±5 coppie), corrupt top-1 0.024 ± 0.006 (±3 coppie), coppie ammesse 280 ± 5, cancello **FALLITO** come sulla workstation (il controllo è riprodurre quei numeri, non superare il cancello);
+- logit prompt per prompt e top-1 con le soglie di V4(c);
+- stati con le soglie di V4(e), calcolate al layer 20 (circa la stessa profondità relativa del 26 su 36), più tutti i 28 layer in modo descrittivo;
+- niente confronto con il manifest (è quello di Qwen3-4B) e niente vettore (il cancello fallisce).
+
+### Memoria: stima e regola di arresto
+
+- **Stima per Qwen3-4B.** Pesi 8.06 GB; attivazioni temporanee fino a ~1 GB (al massimo 4000 token per passata in `e1_vector`); stati in RAM 0.37 GB nel cancello e 0.74 GB in `e1_vector` (clean + corrupt, 500 × 36 × 2560 in float32); librerie e Python ~1–1.5 GB. Totale del processo **~10–11 GB**: sotto il limite consigliato per la GPU (12.71 GB) ma con poco margine su 16 GB totali. È il rischio principale della verifica.
+- **Stima per Qwen3-1.7B.** ~6–7 GB.
+- **Prima di ogni run con modello:** chiudere Chrome e Discord e registrare lo stato iniziale della memoria (`vm_stat`, `sysctl vm.swapusage`, `memory_pressure`).
+- **Regola di arresto, applicata dal monitor.** Si ferma il run se lo swap usato cresce di oltre 1 GB rispetto all'inizio, oppure se `memory_pressure` segnala livello critico, oppure se gli swapout crescono senza sosta per 60 s. I risultati di un tentativo fermato non si usano. Per `e1_vector` c'è **un solo** nuovo tentativo, con `max_tokens_per_forward: 2000` in una copia del config solo per il Mac (`configs/e1_qwen3_4b.mac.yaml`, che cambia solo il batching: il log mostra che il batching produce solo rumore numerico). Se si ferma di nuovo, si passa al ripiego su Qwen3-1.7B. Per il cancello, che procede già un prompt alla volta, si passa direttamente al ripiego.
+
+### Tempi stimati
+
+- **Download.** Qwen3-4B 8.06 GB (pubblico, Apache 2.0, revisione fissata nel config) in `~/hf`; Qwen3-1.7B 4.1 GB solo in caso di ripiego. Il tempo dipende dalla connessione.
+- **V1:** meno di 1 minuto. **V3:** ~2–3 minuti con il caricamento.
+- **V4 cancello:** sulla workstation 118 s (0.118 s per prompt). Sul Mac stimo 2–4 volte più lento [IPOTESI: M5 contro RTX 3060, banda e calcolo minori], quindi **~4–8 minuti** più il caricamento. Lo script stampa il tempo per prompt dopo 20 prompt.
+- **V5 vettore:** sulla workstation 958 + 1012 s (~33 minuti); sul Mac stimo **~1–2.5 ore**. Prima un test di tempo con `--limit 5`, che non salva niente. Se la proiezione supera le 4 ore, ci si ferma e si riporta prima di lanciare il run completo. Il collaboratore ha ~1 ora al giorno: il run lungo gira senza sorveglianza, con il monitor attivo.
+- **Confronto:** pochi minuti, senza modello.
+
+### Esiti (decisi ora)
+
+- **VERIFICATO (fino a Qwen3-4B)**: V1, V3, V4 e V5 superati. Dopo la conferma del responsabile nel log, i risultati del Mac contano come risultati (inferenza in bf16 su MPS, macchina dichiarata) e il collaboratore passa a U1 (Granite 4.0 Micro).
+- **VERIFICATO CON LIMITE (solo ripiego su Qwen3-1.7B)**: V1, V3 e i controlli del ripiego superati, ma Qwen3-4B non entra in memoria. Il Mac è verificato solo per modelli fino a ~2B. Granite 4.0 Micro (3B, memoria mai misurata) non è coperto: decide il responsabile se U1 si fa sul Mac, misurando prima la memoria, o se Granite torna a lui. [Decisione da prendere ora, alla lettura]
+- **NON VERIFICATO**: almeno una soglia non superata. Il Mac serve per il lavoro senza modello (pre-registrazioni, codice provato su modelli casuali minuscoli, analisi sulle attivazioni salvate) e Granite torna al responsabile. Il fallimento si analizza (per esempio da quale layer gli stati divergono) e si riporta. **Le soglie non si cambiano dopo il run.** Se si trova un bug nel codice di adattamento, la correzione e il nuovo run si annotano nel log prima di eseguirlo, e il responsabile li rilegge.
+- In ogni caso l'esito lo conferma il responsabile nel log (CLAUDE.md).
+
+### Lavori vicini e novità attesa
+
+Non è un esperimento di ricerca: è un controllo di riproducibilità tra macchine, con i nostri risultati come riferimento. Non c'è novità attesa e non serve una ricerca bibliografica. La regola 9 di "Rigore" si applica dalla pre-registrazione di C1 in poi.
+
+### Domande per il responsabile, alla lettura
+
+1. Le soglie di V4(c), V4(e) e V5(a), fissate partendo dal rumore della stessa macchina, vanno bene?
+2. Decisione sull'esito "verificato con limite" (Granite sul Mac oppure al responsabile).
+3. Va bene che la CPU si usi solo con la variabile esplicita, così su CUDA il comportamento in caso di guasto non cambia?
