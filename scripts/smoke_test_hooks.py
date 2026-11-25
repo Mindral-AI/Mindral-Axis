@@ -8,7 +8,10 @@ reading activations, ablating a sublayer, activation patching and steering.
 Random weights mean the numbers have no scientific meaning: this only tests
 that torch, transformers and nnsight work together here (and on the GPU).
 
-Run:  .\\.venv\\Scripts\\python.exe smoke_test_hooks.py
+Run:  .\\.venv\\Scripts\\python.exe smoke_test_hooks.py   (Windows)
+      .venv/bin/python scripts/smoke_test_hooks.py      (macOS)
+
+Device: cuda if available, then mps (Apple GPU), then cpu.
 """
 
 import logging
@@ -145,6 +148,15 @@ def main():
         free, total = torch.cuda.mem_get_info()
         print(f"GPU: {torch.cuda.get_device_name(0)} | CUDA {torch.version.cuda} | bf16 {torch.cuda.is_bf16_supported()} | free VRAM {free / 1e9:.1f} of {total / 1e9:.1f} GB")
         device = "cuda"
+    elif torch.backends.mps.is_available():
+        # Apple GPU through Metal: memory is shared with the CPU, so there is no separate VRAM figure.
+        try:
+            torch.ones(2, 2, dtype=torch.bfloat16, device="mps").sum().item()
+            bf16 = True
+        except Exception:
+            bf16 = False
+        print(f"GPU: Apple MPS | bf16 {bf16} | recommended max GPU memory {torch.mps.recommended_max_memory() / 1e9:.2f} GB (unified memory)")
+        device = "mps"
     else:
         print("GPU: NOT AVAILABLE. Running on CPU. On the project workstation this means torch is a CPU-only build: reinstall it with the CUDA backend.")
         device = "cpu"

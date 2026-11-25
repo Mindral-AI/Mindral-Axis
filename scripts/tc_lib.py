@@ -26,6 +26,42 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 
+_DEVICE = None
+
+
+def pick_device():
+    """Device for the model: cuda if available, then mps (Apple GPU), then cpu.
+
+    CPU only with MINDRAL_ALLOW_CPU=1: without it the script stops, so a CPU-only
+    torch build on the workstation still fails loudly instead of running slowly.
+    No PYTORCH_ENABLE_MPS_FALLBACK: an op missing on MPS must raise, not fall back to CPU.
+    """
+    global _DEVICE
+    if _DEVICE is None:
+        if torch.cuda.is_available():
+            _DEVICE = "cuda"
+        elif torch.backends.mps.is_available():
+            _DEVICE = "mps"
+        elif os.environ.get("MINDRAL_ALLOW_CPU") == "1":
+            _DEVICE = "cpu"
+        else:
+            sys.exit("CUDA is not available: torch was probably replaced by a CPU-only build. Stop and check. "
+                     "(No MPS either. To run on CPU on purpose, set MINDRAL_ALLOW_CPU=1.)")
+    return _DEVICE
+
+
+def device_name():
+    device = pick_device()
+    if device == "cuda":
+        return torch.cuda.get_device_name(0)
+    if device == "mps":
+        try:
+            chip = subprocess.run(["sysctl", "-n", "machdep.cpu.brand_string"], capture_output=True, text=True, timeout=10).stdout.strip()
+        except Exception:
+            chip = "unknown chip"
+        return f"mps ({chip or 'unknown chip'})"
+    return "cpu"
+
 
 def setup_console():
     """The Windows console is often cp1252: never crash on a token it cannot print."""
@@ -60,7 +96,7 @@ def run_metadata(cfg):
         "model_id": cfg["model_id"],
         "revision": cfg["revision"],
         "dtype": cfg["dtype"],
-        "device": torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu",
+        "device": device_name(),
         "torch": torch.__version__,
         "transformers": transformers.__version__,
         "git_commit": git_commit(),
@@ -75,11 +111,16 @@ def load_model(cfg):
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
     transformers.logging.disable_progress_bar()  # keep saved logs readable
-    if not torch.cuda.is_available():
-        sys.exit("CUDA is not available: torch was probably replaced by a CPU-only build. Stop and check.")
+    device = pick_device()  # stops here, as before, if there is no GPU and no explicit CPU opt-in
     tok = AutoTokenizer.from_pretrained(cfg["model_id"], revision=cfg["revision"])
-    model = AutoModelForCausalLM.from_pretrained(cfg["model_id"], revision=cfg["revision"], dtype=getattr(torch, cfg["dtype"]))
-    model = model.to("cuda").eval()
+    dtype = getattr(torch, cfg["dtype"])
+    if device == "mps":
+        # Unified memory: load the weights straight onto the GPU, avoiding a second full copy in RAM.
+        model = AutoModelForCausalLM.from_pretrained(cfg["model_id"], revision=cfg["revision"], dtype=dtype, device_map={"": "mps"})
+    else:
+        model = AutoModelForCausalLM.from_pretrained(cfg["model_id"], revision=cfg["revision"], dtype=dtype)
+        model = model.to(device)
+    model = model.eval()
 
     call_id = tok.convert_tokens_to_ids(cfg["call_token"])
     if tok.encode(cfg["call_token"], add_special_tokens=False) != [call_id] or call_id != cfg["call_token_id"]:
@@ -119,7 +160,7 @@ def load_pairs(cfg):
 
 def encode(tok, text):
     """The prompts are already rendered with the chat template: add no special tokens."""
-    return tok(text, add_special_tokens=False, return_tensors="pt")["input_ids"].to("cuda")
+    return tok(text, add_special_tokens=False, return_tensors="pt")["input_ids"].to(pick_device())
 
 
 def scores(last_logits, call_id):
