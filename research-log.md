@@ -1220,3 +1220,20 @@ Voce scritta **prima** del nuovo tentativo. Decisione del collaboratore, dopo l'
 - **Unica differenza:** chiusa anche l'app desktop di Claude (~1.4 GB di memoria in più disponibili), oltre a Chrome e Discord. Stesso codice (commit `6c136cc`), stessa regola di arresto, stesse soglie, nient'altro cambiato.
 - **Se la regola di arresto scatta di nuovo:** si passa subito al ripiego pre-registrato su Qwen3-1.7B (cancello di E1-a); niente altri tentativi su Qwen3-4B.
 - Se il tentativo non viene fermato, si prosegue con la seconda esecuzione di V3 e poi con V4, come da C0.
+
+---
+
+## 2026-11-25 — C0: V3 e V4 superati su Qwen3-4B (macchina: Mac del collaboratore, MPS, bf16; ramo `collab/anmol`)
+
+[NOSTRO RISULTATO: `results/_mac_checks/`, `results/e1_gate_qwen3_4b/` (rigenerati sul Mac); Qwen/Qwen3-4B rev. `1cfa9a72`, bf16, `mps (Apple M5)`, codice al commit `efb892f`, albero pulito]
+
+- **Nuovo tentativo di V3** (Chrome, Discord e app desktop di Claude chiuse), come da voce precedente: **non fermato.** Esecuzione 1: impronta massima 8231 MB, swap +448 MB, pressione normale, 20 prompt in 7 s. Esecuzione 2: swap +282 MB (finita prima del primo campione a 10 s: impronta non misurata).
+- **V3 superato:** le due esecuzioni sono **identiche bit per bit** (logit, margini e stati al layer 26); differenza massima del logit 0.000 (soglia 0.25). MPS è deterministico su questo calcolo (`compare_v3.json`).
+- **V4, cancello di E1-b** (`e1_gate.py`, 208 s, 0.208 s per prompt; impronta massima 8623 MB, swap −160 MB, nessuno swapout, pressione normale; `mem_v4_gate.csv`, `run_v4_gate.log`): clean top-1 1.000, corrupt top-1 0.000, 499 coppie ammesse (299 train, 200 held-out), CANCELLO SUPERATO. **Tutti i criteri superati** (`compare_v4.json`):
+  - (a) nessuna inversione;
+  - (b) contro il manifest: mediana 0.125, p95 0.500, massimo 1.000, accordo top-1 1.000;
+  - (c) Mac contro workstation, 1000 prompt: |Δ logit| mediana 0.125, p95 0.5625, massimo 1.000; nessun cambio di top-1;
+  - (d) differenza simmetrica delle coppie ammesse 3 (`v5_qwen3_4b_090`, `_126`, `_237`; Mac 499, workstation 498);
+  - (e) layer 26: coseno mediana 0.99974, p5 0.99960, minimo 0.99677; L2 relativa mediana 0.0228.
+- Descrittivo: la divergenza degli stati cresce in modo regolare dal layer 0 (identico) fino a ~22 (coseno mediano 0.99972, L2 relativa 0.024) e poi resta stabile; il minimo scende fino a 0.995 al layer 30. Al layer 26 la differenza tra macchine è dello stesso ordine del rumore di batching sulla stessa workstation (coseno mediano 0.99972, L2 relativa mediana 0.024, voce C0). [IPOTESI: kernel MPS e CUDA diversi con arrotondamenti bf16 diversi]
+- `torch.cuda.max_memory_allocated()` stampa 0.00 GB sul Mac, come previsto: la memoria è quella del monitor.
