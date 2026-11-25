@@ -1194,3 +1194,4 @@ Voce scritta dal collaboratore con Claude Code. Nessun run.
   1. le soglie di V4(c), V4(e) e V5(a) si applicano senza modifiche;
   2. la CPU si usa solo con la variabile d'ambiente esplicita (`MINDRAL_ALLOW_CPU=1`);
   3. la decisione sull'esito "verificato con limite" (Granite sul Mac oppure al responsabile) resta aperta, la prende il responsabile.
+- **Modalità di permesso.** Il 25/11/2026, durante la sessione, il collaboratore ha riferito che Federico (CEO) ha autorizzato la modalità auto di Claude Code per questa sessione e che il responsabile ne è al corrente. [dichiarato dal collaboratore; autorizzazione non scritta in questo repository] `CLAUDE.md` ("Sicurezza e riservatezza Mindral") prescrive ancora la modalità Manual e non è stato modificato: la deroga vale solo per questa sessione. Restano invariate le regole su push, servizi esterni, `trust_remote_code`, token e azioni distruttive.
