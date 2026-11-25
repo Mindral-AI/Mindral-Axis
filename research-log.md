@@ -1208,3 +1208,15 @@ Voce scritta dal collaboratore con Claude Code. Nessun run.
 - **Download:** Qwen/Qwen3-4B rev. `1cfa9a72` in `~/hf` (3 file safetensors, 7.5 GiB).
 - **V3, prima esecuzione (21:20), fermata dalla regola di arresto durante il caricamento del modello:** al primo campione (10 s) impronta del processo 8141 MB, swap usato da 687 a 1940 MB (+1253 MB, soglia 1024 MB), pressione normale. Il processo è stato terminato; nessun prompt elaborato. Tentativo non usato (`mem_v3_run1.csv`, `run_v3_run1.log`). Dopo l'arresto lo swap resta a ~1.92 GB (macOS non lo libera subito), pressione normale.
 - **Caso non previsto esplicitamente da C0:** la pre-registrazione prevede il ripiego su Qwen3-1.7B se la regola scatta durante il cancello di Qwen3-4B, due volte durante `e1_vector`, oppure se il modello non si carica per mancanza di memoria; non dice nulla per V3. Decisione su come procedere: in sospeso (vedi voce successiva).
+
+---
+
+## 2026-11-25 — C0: un nuovo tentativo documentato di V3 su Qwen3-4B (macchina: Mac del collaboratore, MPS, bf16; ramo `collab/anmol`)
+
+Voce scritta **prima** del nuovo tentativo. Decisione del collaboratore, dopo l'arresto di V3 descritto nella voce precedente.
+
+- **Deroga a C0, dichiarata:** C0 prevede un nuovo tentativo solo per `e1_vector`; questo è un nuovo tentativo di V3, caso che C0 non copre. Il responsabile lo legge dopo, come il resto di C0.
+- **Un solo nuovo tentativo** di V3 (`scripts/mac_v3_repeat.py --config configs/e1_qwen3_4b.yaml --limit 10`) su Qwen3-4B, sotto `scripts/mac_mem_monitor.py`.
+- **Unica differenza:** chiusa anche l'app desktop di Claude (~1.4 GB di memoria in più disponibili), oltre a Chrome e Discord. Stesso codice (commit `6c136cc`), stessa regola di arresto, stesse soglie, nient'altro cambiato.
+- **Se la regola di arresto scatta di nuovo:** si passa subito al ripiego pre-registrato su Qwen3-1.7B (cancello di E1-a); niente altri tentativi su Qwen3-4B.
+- Se il tentativo non viene fermato, si prosegue con la seconda esecuzione di V3 e poi con V4, come da C0.
