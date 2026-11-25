@@ -879,3 +879,50 @@ Voce scritta dalla stessa chat del progetto su claude.ai, su richiesta del respo
 - Hardware del collaboratore: non ancora confermato. Serve una GPU NVIDIA con memoria sufficiente per Qwen3-4B in bf16 (picco 8.4 GB in sola inferenza sulla workstation; il backward di C1 richiede di più).
 - Canale approvato da Mindral per consegnare il pacchetto.
 - Backup di `D:\mindral` su un secondo disco: ancora mai fatto.
+
+## 2026-11-25 — Hardware del collaboratore, nuova divisione del lavoro e canali (pacchetto r4)
+
+Voce scritta dalla chat del progetto su claude.ai, su richiesta del responsabile, lavorando su una copia della cartella. Nessun run del modello. Vale il tag `handoff-2026-11-25-r4`, sul commit che contiene questa voce. Una prima versione dello stesso giorno (pacchetto r3) non è stata né consegnata né applicata: la r4 la sostituisce.
+
+**Fatti**
+
+- Il pacchetto r2 è stato consegnato. Il collaboratore ha letto la guida, ha creato il proprio ramo e si è fermato al passo sull'hardware, come chiede il prompt di avvio: il suo PC è un Mac con chip Apple M5 e 16 GB di memoria condivisa, senza GPU NVIDIA e quindi senza CUDA. [dichiarato dal collaboratore il 25/11/2026]
+- Chiude il punto aperto della voce precedente ("Hardware del collaboratore: non ancora confermato"): l'hardware non soddisfa il requisito scritto nella guida.
+- Al momento di questa voce `main` sulla workstation è ancora a `60322ea`: nessun bundle è stato applicato. Il bundle r4 contiene tutti e tre i commit di consegna.
+- [NOSTRO RISULTATO: lettura di `scripts/`] `tc_lib.py` usa `cuda` in modo fisso (`load_model`, `encode`); `smoke_test_hooks.py` sceglie solo tra `cuda` e `cpu`. `e1_vector.py` legge gli stati da `results/e1_gate_*/states.safetensors` e poi carica il modello. Su MPS non è mai stato provato niente: né gli hook, né bf16, né la memoria di Qwen3-4B (picco 8.44 GB sulla workstation, in sola inferenza).
+- [NOSTRO RISULTATO: intestazioni dei file] Le attivazioni di E5 (`states_*.safetensors`) contengono lo stato all'ultimo token per tutti i 36 layer (`all_layers`, F16) oltre al layer 26 (`layer_primary`, F32); quelle di E1 contengono clean e corrupt per tutti i layer.
+
+**Decisioni del responsabile (25/11/2026)**
+
+- I run su Qwen3-4B (C1, C2, C3) passano alla workstation, dove stanno il modello e i risultati di E5. Il collaboratore ne scrive le pre-registrazioni e rivede il codice; il responsabile li esegue.
+- Il collaboratore fa per prima cosa la verifica del Mac. Se passa, prepara Granite 4.0 Micro per E6 sul Mac (U1, U2, poi U3 dopo l'esito di C1). Se non passa, lavora senza modello (pre-registrazioni, codice provato su modelli casuali minuscoli, analisi sulle attivazioni salvate) e Granite torna al responsabile.
+- I risultati ottenuti sul Mac restano esplorativi finché la verifica non passa. Dopo valgono come risultati, con macchina, backend e precisione dichiarati.
+- Il run finale di E6 lo rifà il responsabile per intero sulla workstation (cancello, righe di base, stima delle direzioni, interventi), con il codice e i dati preparati sul Mac. Così il risultato centrale non dipende da due hardware diversi. Rifare solo l'ultimo passo non basterebbe.
+- Eccezione alla regola sulle attivazioni: il pacchetto r4 contiene i 7 file `states*.safetensors` della workstation (2216 MB). Servono per la verifica del Mac e per le analisi senza modello. Sono dati della workstation e si citano come tali.
+- Canali: per coordinarsi si usa per ora Discord, senza codice, numeri o risultati. Il canale per zip, `git bundle` e risultati lo decideranno il responsabile e Federico; finché non è deciso, il materiale riservato si passa a mano.
+
+**Struttura del pacchetto r4**
+
+- `results/_workstation_ref/` arriva già pronta: è la copia intatta di `results/` della workstation, attivazioni comprese. `results/<esperimento>` è come nel pacchetto r2, senza attivazioni.
+- Motivo: `e1_vector.py` stima il vettore dagli stati che trova in `results/e1_gate_*/`. Con gli stati della workstation in quella cartella, il controllo di E1-b sul Mac avrebbe usato stati non calcolati dal Mac e sarebbe stato in parte vuoto. Così invece `e1_vector.py` non parte finché `e1_gate.py` non ha rigenerato gli stati sulla macchina che esegue il controllo.
+
+**Verifica del Mac: proposta di design** [IPOTESI di design: soglie da fissare nella pre-registrazione, prima di qualsiasi run]
+
+1. `scripts/smoke_test_hooks.py` 9 su 9 su MPS, dopo aver reso la scelta del dispositivo indipendente da CUDA.
+2. bf16 su MPS: se non è disponibile ci si ferma. Nessun cambio di precisione senza una decisione scritta.
+3. Un controllo noto rifatto sul Mac, con gli stati rigenerati lì. Preferito: E1-b su Qwen3-4B. `e1_gate.py` confronta già i logit con il manifest degli autori: sulla workstation la differenza mediana è 0.125 (95° percentile 0.5625) e il top-1 concorda su tutte le coppie; cancello superato con 498 coppie ammesse. Poi `e1_vector.py`: sufficienza attesa dentro [0.957, 0.983], necessità dentro [0.650, 0.778]. Se la memoria non basta: il cancello di E1-a su Qwen3-1.7B, confrontato con `results/_workstation_ref/e1_gate_qwen3_1p7b/` (sulla workstation il cancello fallisce, con clean top-1 0.672, corrupt top-1 0.024 e 280 coppie ammesse: il controllo è riprodurre quei numeri, non superare il cancello).
+4. Confronto degli stati richiesta per richiesta: coseno tra lo stato calcolato sul Mac e quello della workstation, e coseno tra il `v_pair` ricalcolato e quello della workstation. Riferimento: l'affidabilità a metà campione di `v_pair` sulla workstation è 0.998.
+5. Non si usano come prova le singole decisioni al confine: cambiano anche sulla stessa macchina (161 contro 164 chiamate spontanee su 600 tra E4 ed E5).
+
+**Codice**
+
+- Questo commit non modifica gli script. L'adattamento di `tc_lib.py` e dello smoke test a MPS si fa sul ramo del collaboratore, in un commit a sé; prima del merge il responsabile rifà sulla workstation il controllo di E1-b (0.969).
+- `CLAUDE.md` v2.4: fase attuale, canali, eccezione sulle attivazioni, regole per una macchina senza CUDA (comprese le letture per MPS delle regole scritte per CUDA).
+
+**Aperto**
+
+- Canale per il materiale riservato (zip, bundle, risultati): da decidere, responsabile e Federico.
+- Fattibilità su MPS (hook, bf16, memoria): mai provata.
+- Memoria di Granite 4.0 Micro in bf16: stimata sotto gli 8 GB, mai misurata.
+- La copia di `mega-prompt.md` nel progetto claude.ai è ancora la v2.1: va riallineata alla v2.2.
+- Backup di `D:\mindral` su un secondo disco: ancora mai fatto.
