@@ -1102,3 +1102,34 @@ Condizioni preliminari per tutti: validazione del punto 2 superata e coerenza de
 - **La copia è sullo stesso disco del progetto**: protegge da cancellazioni ed errori, non da un guasto del disco. La copia su un secondo disco resta da fare.
 - La copia non contiene questa nota né il commit che la registra, fatti dopo.
 - Disco D: dopo la copia: 63 GB liberi.
+
+## 2026-11-26 — Workstation: dichiarazioni del responsabile e criteri scritti prima di aprire i file del collaboratore
+
+Macchina: workstation (Windows 11, RTX 3060 12 GB, CUDA). Voce scritta e committata **prima** di verificare, importare o leggere `results/_handoff/collab-anmol-20261125.bundle`: a questo punto di quel bundle è stata vista solo la presenza del file nella cartella. Il contenuto di questa voce viene dal responsabile (file `results/_handoff/PROMPT-workstation-2026-11-26.txt`, che il responsabile ha chiesto in chat di eseguire); non è stato verificato da noi dove dice "riferito".
+
+### Dichiarazioni del responsabile
+
+1. **Eccezione alla regola sulla lettura delle pre-registrazioni.** Il 25/11/2026 alle 21:36 ora italiana (20:36 UTC), su Discord, il responsabile ha dato al collaboratore il via libera a eseguire C0 senza aver letto la sua pre-registrazione. Parole esatte: "i want to read, but if you want start immediately. Go ahead and get started, then send me the bundle." È un'eccezione alla regola di `CLAUDE.md` ("Una pre-registrazione si esegue solo dopo che l'altra persona l'ha letta"; per una macchina senza CUDA le soglie "le legge il responsabile"). Motivo dichiarato: il piano era stato approvato da Federico e il canale per il materiale riservato non era ancora pronto.
+2. **Federico** è il CEO di Mindral (chiude il punto aperto della voce del 25/11). **Il canale per il materiale riservato ora esiste**: è un server preparato da lui. Zip, bundle e risultati passano da lì; Discord resta solo per coordinarsi, senza codice, numeri o risultati.
+3. Federico ha autorizzato il collaboratore a usare la modalità auto di Claude Code nella sessione di C0 (riferito dal collaboratore). Il responsabile ne è al corrente e gli va bene; `CLAUDE.md` non cambia (sulla workstation resta la modalità Manual).
+4. Il primo tentativo di V3 sul Mac si è fermato al caricamento per poca memoria e il collaboratore l'ha rifatto una volta, annotandolo prima (riferito dal collaboratore). Per il responsabile non cambia l'esito: non ha prodotto dati e nessuna soglia è stata toccata. Da controllare sui suoi file al passo dei controlli sul ramo.
+
+### Criteri con cui il responsabile conferma C0 (scritti ora)
+
+Prima si controlla il ramo del collaboratore. Ci si ferma se contiene: modifiche a `requirements-lock.txt` o `constraints.txt`; pesi, attivazioni o altri file binari; token o altri segreti. Poi si verifica: (i) che le soglie di C0 siano state committate prima di qualsiasi run del modello e non siano cambiate dopo (pre-registrazione al commit `5e01efb` contro quella finale); (ii) che quello che è stato eseguito coincida con quello che era scritto, a parte il nuovo tentativo di V3; (iii) che l'adattamento a MPS (commit `7aa2565`) tocchi solo `scripts/tc_lib.py` e `scripts/smoke_test_hooks.py` e che su CUDA il percorso non cambi, riga per riga.
+
+Poi, per V1–V5: soglia del suo piano, valore sul Mac, valore della workstation (dai file in `results/`), passa o non passa, dichiarando per ogni numero se è ricalcolato da noi dai suoi file o solo riportato da lui.
+
+- Se lo zip dei risultati (`c0-mac-results-20261125.zip`) c'è, i numeri ricalcolati dai suoi file rispettano tutte le soglie del suo piano e i controlli (i)–(iii) sono a posto: "C0 confermato dal responsabile: Mac VERIFICATO fino a Qwen3-4B (MPS, bf16)". Da quel momento i risultati del Mac contano come risultati, con macchina, backend e precisione dichiarati, e il collaboratore può cominciare U1 su Granite.
+- Se lo zip non c'è: "C0 confermato con riserva, sui numeri riportati dal collaboratore; da ricalcolare quando arriva lo zip".
+- Se una soglia non è rispettata o un controllo non torna: nessuna conferma, ci si ferma.
+
+Stato all'inizio della sessione: in `results/_handoff/` ci sono il bundle e `SHA256SUMS.txt` (che elenca anche lo zip), ma **lo zip dei risultati non c'è**.
+
+### Criterio del controllo di E1-b con il codice del collaboratore, prima del merge (scritto ora)
+
+Con il suo `scripts/tc_lib.py`, in un worktree o ramo di prova: `scripts/smoke_test_hooks.py` 9 su 9, poi `scripts/e1_vector.py` su Qwen3-4B (bf16, CUDA) con una copia del config che cambia solo la cartella di uscita. Passa se sufficienza e necessità sono uguali a quelle del run originale (0.969 e 0.709) a meno del rumore già visto tra due run sulla stessa macchina, e comunque dentro [0.957, 0.983] e [0.650, 0.778]. Ogni differenza si riporta, anche piccola. Se non passa: niente merge.
+
+### Limiti della sessione
+
+Nessun run di C1, C2 o C3 su Qwen3-4B (la pre-registrazione di C1 deve prima essere letta dal collaboratore); l'unico run con il modello è il controllo di E1-b; nessuna cartella esistente di `results/` viene sovrascritta; sul ramo del collaboratore non si modifica niente.
