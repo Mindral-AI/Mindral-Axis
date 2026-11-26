@@ -1853,3 +1853,18 @@ P_prompt usava i gradienti di tutte le richieste di test, mentre le celle misura
 - Interventi: 1192 richieste × 102 righe (erano 54) = 121 584 righe, a 0.097 s per riga: **circa 196 minuti** (erano 104). Il picco di VRAM non cambia (8.4 GB): le righe in più diventano più forward, non forward più grandi.
 - **Totale circa 4 ore** (erano 2 ore e mezza), sempre sotto i 9 GB. Le 20 Σr ortogonali a ĝ costano 38 minuti: se alla lettura non convincono, si tolgono dal config prima del run.
 - Le quattro richieste escluse vengono comunque eseguite (le loro righe si salvano) e tolte nell'analisi: costano meno di un minuto.
+
+## 2026-11-26 (pomeriggio) — Workstation: dichiarazioni di Angelo, scritte prima di aprire il bundle nuovo di Anmol
+
+Voce scritta e committata prima di verificare, importare o leggere `results/_handoff/collab-anmol-20261126.bundle` e prima di aprire il file degli stati del Mac. Il contenuto viene da Angelo; dove è scritto "riferito" non è stato verificato da noi.
+
+1. Il 26/11/2026, su Element, Angelo ha autorizzato Anmol a cominciare U1 **solo per il lavoro senza modello**: licenza, checkpoint, template, piano.
+2. Lo stesso giorno, su Element, Angelo gli ha dato anche il **permesso di scaricare i pesi di Granite**, chiedendogli di non eseguire U1 finché non risponde alle altre sue domande. **È una deroga:** il permesso è arrivato prima che Angelo leggesse la bozza di U1, prima della decisione tra Granite 4.0 e Granite 4.2 e prima della conferma piena di C0 (a quel momento C0 era "confermato con riserva sulla sola V4(e)", e per `CLAUDE.md` i risultati del Mac erano esplorativi e U1 non partiva). Anmol riferisce di aver scaricato e verificato Granite 4.0 Micro, senza caricarlo né eseguirlo. [riferito da Anmol]
+3. Anmol riferisce di aver caricato sul NAS gli stati del Mac al layer 26 (file `e1_gate_qwen3_4b_states_layer26_mac_20261125.safetensors`: chiavi `clean` e `corrupt`, 500 righe ciascuna, nello stesso ordine di `pairs.jsonl`) e di aver aggiornato `SHA256SUMS.txt`. La voce di log che descrive l'esportazione è sul suo ramo ma **non è nel bundle che abbiamo**. [riferito da Anmol]
+4. L'impronta del bundle nuovo, comunicata da Anmol su Element e riportata da Angelo: SHA-256 `539a2740fd53123fd16cdc03238c55c2ca55809b7344946d395a6d1e56f20ea9`.
+
+Stato dei file all'inizio: in `results/_handoff/` ci sono il bundle e il file degli stati (10 240 456 byte). Il `SHA256SUMS.txt` che abbiamo è quello di stanotte e **non elenca il file degli stati**.
+
+Criteri, scritti ora:
+- **V4(e)** si ricalcola dal file degli stati contro il layer 26 di `results/e1_gate_qwen3_4b/states.safetensors`, con le soglie della pre-registrazione di C0 (commit `5e01efb`): coseno con mediana ≥ 0.999, 5° percentile ≥ 0.998, minimo ≥ 0.99; differenza L2 relativa con mediana ≤ 0.05. In più si controlla che dal file si ritrovi il `v_pair` del Mac che è nel suo zip. Se le soglie sono rispettate: conferma piena secondo i criteri della notte del 26/11. Se una soglia non è rispettata: ci si ferma.
+- **Bundle:** ci si ferma se contiene modifiche a `requirements-lock.txt` o `constraints.txt`, codice nuovo, file binari, token o altri segreti, oppure run di un modello non previsti da una pre-registrazione letta.
