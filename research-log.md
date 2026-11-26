@@ -1868,3 +1868,30 @@ Stato dei file all'inizio: in `results/_handoff/` ci sono il bundle e il file de
 Criteri, scritti ora:
 - **V4(e)** si ricalcola dal file degli stati contro il layer 26 di `results/e1_gate_qwen3_4b/states.safetensors`, con le soglie della pre-registrazione di C0 (commit `5e01efb`): coseno con mediana ≥ 0.999, 5° percentile ≥ 0.998, minimo ≥ 0.99; differenza L2 relativa con mediana ≤ 0.05. In più si controlla che dal file si ritrovi il `v_pair` del Mac che è nel suo zip. Se le soglie sono rispettate: conferma piena secondo i criteri della notte del 26/11. Se una soglia non è rispettata: ci si ferma.
 - **Bundle:** ci si ferma se contiene modifiche a `requirements-lock.txt` o `constraints.txt`, codice nuovo, file binari, token o altri segreti, oppure run di un modello non previsti da una pre-registrazione letta.
+
+## 2026-11-26 (pomeriggio) — Workstation: C0, V4(e) ricalcolata dagli stati del Mac; conferma piena di Angelo
+
+Macchina: workstation, nessun modello eseguito (solo lettura di file). Dati del Mac: Mac di Anmol, Apple M5, MPS, bf16.
+
+[NOSTRO RISULTATO: ricalcolo da `results/_handoff/e1_gate_qwen3_4b_states_layer26_mac_20261125.safetensors` (stati del Mac) contro il layer 26 di `results/e1_gate_qwen3_4b/states.safetensors` (workstation); Qwen/Qwen3-4B rev. `1cfa9a72`, bf16 su entrambe le macchine]
+
+- **Il file.** 10 240 456 byte, SHA-256 `e56173fe20a143e140f845273e1a1038b8f1d1ab5528462bc1c8302261de5285`, **calcolato da noi: il `SHA256SUMS.txt` che abbiamo non lo elenca**, quindi l'impronta non è stata confrontata con quella di Anmol. Formato safetensors; chiavi `clean` e `corrupt`, 500 × 2560, float32, tutti i valori finiti. I metadati dichiarano layer 26, l'ordine di `pairs.jsonl` e l'impronta del file di origine sul Mac (`69afbbd9…352a764`), che non possiamo controllare.
+- **V4(e), 1000 stati, richiesta per richiesta:** coseno con mediana **0.99974**, 5° percentile **0.99960**, minimo **0.99677**; differenza L2 relativa con mediana **0.0228** (95° percentile 0.029, massimo 0.082). Soglie: ≥ 0.999, ≥ 0.998, ≥ 0.99, ≤ 0.05. **Rispettate.** Sono gli stessi valori del suo `compare_v4.json`, fino all'ultima cifra riportata.
+- **L'ordine delle righe è quello giusto:** con le righe sfalsate di una il coseno mediano scende a 0.986.
+- **Il file è quello da cui viene il suo vettore:** la differenza delle medie sulle sue 299 coppie di train, calcolata da questo file, è **identica bit per bit** al `vector_primary` del suo zip (norma 52.9120) e al layer 26 di `vector_by_layer_all_train`.
+- Descrittivo: due stati su 1000 hanno coseno sotto 0.999. Il peggiore (0.99677) è il lato clean della coppia `v5_qwen3_4b_237`, una delle tre che cambiano ammissione tra le due macchine (margine 0.75 sulla workstation, 2.625 sul Mac). Le differenze clean − corrupt delle singole coppie hanno coseno mediano 0.9983 tra le due macchine (minimo 0.981): il rumore relativo è più grande sulle differenze che sugli stati, com'è atteso, e si media nel vettore (0.99988).
+
+### Esito
+
+Criteri della notte del 26/11 (voce "dichiarazioni del responsabile e criteri"): lo zip c'è; i controlli sul ramo sono a posto; **ora tutte le soglie del piano di C0 sono rispettate da numeri ricalcolati da noi o letti dalle uscite dei suoi run** (V1 e V5 b–d letti; V3, V4 a–e e V5 a ricalcolati).
+
+**C0 confermato da Angelo: Mac VERIFICATO fino a Qwen3-4B (MPS, bf16).**
+
+Da questo momento i risultati del Mac contano come risultati, con macchina, backend e precisione dichiarati. La riserva della voce di stanotte su V4(e) è chiusa; quella voce resta com'è.
+
+Annotazioni:
+1. **L'esportazione del file non è ancora documentata nel nostro repository**: la voce di Anmol che la descrive è sul suo ramo ma non nel bundle ricevuto. Quando arriva va controllato che lo script di esportazione prenda solo il layer 26 dal file del cancello, senza altro.
+2. L'impronta del file va confrontata con quella nel `SHA256SUMS.txt` aggiornato di Anmol, quando Angelo lo scarica dal NAS.
+3. Per i criteri del 26/11 con la conferma piena Anmol può cominciare U1. Resta la richiesta di Angelo di non eseguire U1 finché non ha risposto alle sue domande (voce precedente).
+4. Resta aperto il punto dei controlli casuali di E1-b (media delle 20 direzioni casuali spostata di 0.16 sul Mac): è descrittivo, non tocca le soglie di C0, e si controlla oggi sulla workstation.
+5. La memoria del Mac resta al limite (picco 11.26 GB su 16): per Granite va misurata come primo passo di U1; C1–C3 restano sulla workstation.
