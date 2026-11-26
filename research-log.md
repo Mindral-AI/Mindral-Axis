@@ -929,6 +929,261 @@ Voce scritta dalla chat del progetto su claude.ai, su richiesta del responsabile
 
 ---
 
+## 2026-11-25 — C0: pre-registrazione della verifica del Mac (macchina: Mac del collaboratore, ramo `collab/anmol`)
+
+Voce scritta dal collaboratore con Claude Code **prima di qualsiasi run di un modello sul Mac**. Non si esegue niente finché il responsabile non l'ha letta e non ha dato il via libera (regola "Una pre-registrazione si esegue solo dopo che l'altra persona l'ha letta"). Riferimenti: guida per il collaboratore, sezione "C0. Onboarding and Mac verification"; proposta di design nella voce del 25/11/2026 (pacchetto r4).
+
+### Fatti già acquisiti (nessun modello eseguito)
+
+[NOSTRO RISULTATO: output dei comandi in sessione, Mac del collaboratore, 25/11/2026]
+
+- **Macchina.** Mac17,2, Apple M5, 16 GB di memoria unificata (condivisa tra CPU e GPU), macOS 26.6.2, 152 GiB liberi sul disco interno, shell zsh. Profilo e dettagli in `machine.md` (locale, non tracciato).
+- **Ambiente.** `.venv` con CPython 3.12.14 (uv 0.12.5). Stesse versioni di `requirements-lock.txt` della workstation, con tre differenze, tutte in `requirements-lock.mac.txt`: `torch==2.15.0` (wheel ufficiale PyPI macOS arm64, include MPS) al posto di `2.15.0+cu132`, che per macOS non esiste; `pywinpty` tolto (solo Windows, nessuna build macOS; approvato dal collaboratore); `appnope`, `pexpect`, `ptyprocess` aggiunti dal resolver (dipendenze POSIX di IPython/Jupyter). Installazione con sole wheel binarie (`--only-binary :all:`), protetta da `constraints.mac.txt` (`torch==2.15.0`). I file della workstation non sono stati modificati.
+- **MPS e bf16.** `torch.backends.mps.is_available()` True, CUDA False. bf16 su MPS funziona: matmul, layer_norm, softmax e SiLU in bf16 su `mps:0`; errore relativo del matmul (512×2048 · 2048×512) rispetto a fp32 su CPU 0.0029, normale per bf16. `torch.mps.recommended_max_memory()` = 12.71 GB. La condizione di arresto "bf16 non disponibile" quindi non scatta. Questo controllo è stato fatto durante il setup, prima di questa voce: è un controllo binario di disponibilità e non ha richiesto soglie.
+- **`HF_HOME`** = `/Users/researcher/hf`, impostata in modo permanente in `~/.zshrc`.
+- **Copia di riferimento protetta.** `results/_workstation_ref/`: SHA-256 dei 49 file salvato in `results/_mac_checks/ref_sha256_20261125.txt`, poi tutta la cartella resa di sola lettura (`chmod -R a-w`, cartella compresa; contenuto invariato). A fine verifica i checksum si ricontrollano e l'esito va nel log.
+- **`torch.cuda.max_memory_allocated()` sul Mac restituisce 0** senza errori: `e1_gate.py` ed `e1_vector.py` girano, ma la riga "peak VRAM" che stampano sul Mac non ha significato. La memoria si misura con il monitor descritto sotto.
+
+### Rumore di riferimento, calcolato prima del run sui dati della workstation
+
+[NOSTRO RISULTATO: dati della workstation, `results/_workstation_ref/e4_directions_qwen3_4b/directions_and_states.safetensors` (`verb_free_states`, un prompt per passata) contro `results/_workstation_ref/e5_unification_qwen3_4b/states_verb_free.safetensors` (`layer_primary`, prompt della stessa lunghezza in batch); Qwen3-4B, bf16, layer 26, 600 richieste verb-free; nessun modello eseguito]
+
+- Coseno per richiesta tra le due catture: minimo 0.99824, 5° percentile 0.99954, mediana 0.99972, 95° percentile 0.99986; 30 righe identiche bit per bit (le righe sono quindi allineate).
+- Differenza L2 relativa ‖a − b‖/‖a‖: mediana 0.024, 95° percentile 0.031, massimo 0.059.
+- È il rumore di bf16 **sulla stessa macchina** quando cambia solo il batching. Tra macchine e kernel diversi (CUDA contro MPS) ci si aspetta un rumore un po' più grande. Le soglie qui sotto lasciano un margine di circa 2–4 volte. [IPOTESI]
+- Altri riferimenti già nel log (E1-b, workstation): logit di `<tool_call>` rispetto al manifest degli autori (altra macchina, altre versioni) con differenza mediana 0.125, 95° percentile 0.5625, massimo 1.25, accordo top-1 1.000; controllo nullo 0.5625; controllo incrociato con nnsight 0.000; affidabilità a metà campione di `v_pair` 0.998.
+
+### Domanda
+
+Il Mac (backend MPS, bf16) riproduce i calcoli della workstation abbastanza bene da poter trattare i suoi risultati come risultati, con macchina, backend e precisione dichiarati?
+
+### Codice da preparare prima del run (commit a sé sul ramo `collab/anmol`)
+
+1. **`scripts/tc_lib.py`.** Nuova funzione per scegliere il dispositivo: `cuda` se disponibile, poi `mps`, poi `cpu`. `load_model` ed `encode` usano quel dispositivo. **Su CUDA non cambia niente**: stesso caricamento, stesso `.to("cuda")`, stessi controlli. Due accorgimenti:
+   - **CPU solo su richiesta esplicita** (variabile d'ambiente, per esempio `MINDRAL_ALLOW_CPU=1`). Senza, lo script si ferma come oggi. Così resta la protezione della workstation contro una build di torch solo CPU, che altrimenti girerebbe in silenzio sulla CPU.
+   - Su MPS i pesi si caricano direttamente sul dispositivo, per evitare una doppia copia nella memoria unificata. `run_metadata` registra `mps` e il chip.
+2. **`scripts/smoke_test_hooks.py`.** Stessa scelta del dispositivo (cuda, poi mps, poi cpu) e stampa delle informazioni su MPS.
+3. **Nessun `PYTORCH_ENABLE_MPS_FALLBACK=1`.** Un ripiego silenzioso sulla CPU nasconderebbe operazioni non supportate da MPS: se una manca, l'errore si registra.
+4. **`e1_gate.py` ed `e1_vector.py` non si modificano.**
+5. **Script nuovi, nel commit successivo:**
+   - `scripts/mac_verify_compare.py`, senza modello: confronta le uscite del Mac con `results/_workstation_ref/` (logit, top-1, coppie ammesse, stati, `v_pair`) e scrive `results/_mac_checks/compare_*.json`;
+   - un monitor di memoria che ogni 10 s registra `sysctl vm.swapusage`, gli swapout di `vm_stat`, il livello di `memory_pressure` e l'impronta di memoria del processo, e ferma il run quando scatta la regola di arresto qui sotto.
+6. Prima del merge il responsabile rifà sulla workstation il controllo di E1-b (sufficienza 0.969), come previsto da CLAUDE.md.
+
+### Controlli e soglie (fissati ora)
+
+**V1 — Smoke test.** `scripts/smoke_test_hooks.py` dà 9 controlli superati su 9 su `mps`. Meno di 9 su 9: verifica non superata, si analizza l'errore e si riporta.
+
+**V2 — bf16 su MPS.** Già soddisfatto (sopra).
+
+**V3 — Ripetibilità sul Mac.** `e1_gate.py --config configs/e1_qwen3_4b.yaml --limit 10` (20 prompt, non salva niente) eseguito due volte. Soglia: differenza massima del logit di `<tool_call>` tra le due esecuzioni ≤ 0.25. Si riporta anche se le due esecuzioni sono identiche bit per bit. Serve a sapere se MPS è deterministico prima di confrontarlo con un'altra macchina. Per confrontare le due esecuzioni senza salvare file si usa l'output stampato, oppure una piccola funzione dello script di confronto.
+
+**V4 — Cancello di E1-b su Qwen3-4B, stati rigenerati sul Mac.** `scripts/e1_gate.py --config configs/e1_qwen3_4b.yaml` (Qwen3-4B rev. `1cfa9a72`, bf16), che scrive in `results/e1_gate_qwen3_4b/` e lì sovrascrive le copie senza attivazioni ricevute con il pacchetto (gli originali sono in `_workstation_ref`).
+- (a) Cancello superato, come sulla workstation, con clean top-1 ≥ 0.996 e corrupt top-1 ≤ 0.004 (al massimo 2 inversioni su 500 per lato; workstation 1.000 e 0.000). Le eventuali inversioni devono cadere su prompt con margine della workstation |m| < 1.
+- (b) Confronto con il manifest degli autori: differenza dei logit con mediana ≤ 0.25 e 95° percentile ≤ 1.0; accordo top-1 ≥ 0.998.
+- (c) Confronto Mac contro workstation, prompt per prompt (1000 prompt, `pairs.jsonl`): |Δ logit di `<tool_call>`| con mediana ≤ 0.25, 95° percentile ≤ 1.0 e massimo ≤ 2.0. **Nessuna** differenza di top-1 sui prompt con margine della workstation |m| ≥ 1.
+- (d) Coppie ammesse: la differenza simmetrica con l'insieme ammesso della workstation (498 coppie) è al massimo di 5 coppie.
+- (e) Stati al layer 26, ultimo token, prompt per prompt (1000 stati contro `results/_workstation_ref/e1_gate_qwen3_4b/states.safetensors`): coseno con mediana ≥ 0.999, 5° percentile ≥ 0.998 e minimo ≥ 0.99; differenza L2 relativa con mediana ≤ 0.05. Gli altri 35 layer si riportano solo in modo descrittivo, per vedere dove cresce un'eventuale divergenza.
+
+**V5 — Vettore di E1-b sul Mac.** `scripts/e1_vector.py --config configs/e1_qwen3_4b.yaml`, sugli stati generati in V4.
+- (a) Coseno tra il `v_pair` del Mac (`vector_primary`) e quello della workstation ≥ 0.998 (l'affidabilità a metà campione: il rumore dell'hardware deve restare sotto il rumore di campionamento); rapporto tra le norme entro ±1% (workstation 52.97).
+- (b) Sufficienza dentro [0.957, 0.983] e necessità dentro [0.650, 0.778] (gli intervalli bootstrap della workstation).
+- (c) Esito dello script: REPLICATO.
+- (d) Controllo nullo ≤ 1.0 logit; controllo incrociato con nnsight ≤ 0.125 logit.
+- Solo descrittivi: corrupt top-1 dopo la somma (workstation 0.900), riepiloghi delle 20 direzioni casuali, dose-risposta, scansione dei layer contro quella della workstation.
+- Nota: (b) è una soglia larga, perché quegli intervalli misurano il rumore di campionamento e non quello numerico. Serve a scoprire errori grossolani (un hook che su MPS non agisce, una posizione sbagliata); quelli sottili li scoprono V4(c) e V4(e).
+
+**Le singole decisioni al confine non contano come prova**, né a favore né contro: per questo le condizioni sul top-1 escludono i prompt con |m| < 1.
+
+### Ripiego: cancello di E1-a su Qwen3-1.7B (solo se Qwen3-4B non entra in memoria)
+
+Si attiva solo se scatta la regola di arresto per la memoria durante il cancello di Qwen3-4B, oppure due volte durante `e1_vector` (vedi sotto), oppure se il modello non si carica per mancanza di memoria. `scripts/e1_gate.py --config configs/e1_qwen3_1p7b.yaml` (rev. `70d244cc`, bf16), confrontato con `results/_workstation_ref/e1_gate_qwen3_1p7b/`:
+- clean top-1 0.672 ± 0.010 (±5 coppie), corrupt top-1 0.024 ± 0.006 (±3 coppie), coppie ammesse 280 ± 5, cancello **FALLITO** come sulla workstation (il controllo è riprodurre quei numeri, non superare il cancello);
+- logit prompt per prompt e top-1 con le soglie di V4(c);
+- stati con le soglie di V4(e), calcolate al layer 20 (circa la stessa profondità relativa del 26 su 36), più tutti i 28 layer in modo descrittivo;
+- niente confronto con il manifest (è quello di Qwen3-4B) e niente vettore (il cancello fallisce).
+
+### Memoria: stima e regola di arresto
+
+- **Stima per Qwen3-4B.** Pesi 8.06 GB; attivazioni temporanee fino a ~1 GB (al massimo 4000 token per passata in `e1_vector`); stati in RAM 0.37 GB nel cancello e 0.74 GB in `e1_vector` (clean + corrupt, 500 × 36 × 2560 in float32); librerie e Python ~1–1.5 GB. Totale del processo **~10–11 GB**: sotto il limite consigliato per la GPU (12.71 GB) ma con poco margine su 16 GB totali. È il rischio principale della verifica.
+- **Stima per Qwen3-1.7B.** ~6–7 GB.
+- **Prima di ogni run con modello:** chiudere Chrome e Discord e registrare lo stato iniziale della memoria (`vm_stat`, `sysctl vm.swapusage`, `memory_pressure`).
+- **Regola di arresto, applicata dal monitor.** Si ferma il run se lo swap usato cresce di oltre 1 GB rispetto all'inizio, oppure se `memory_pressure` segnala livello critico, oppure se gli swapout crescono senza sosta per 60 s. I risultati di un tentativo fermato non si usano. Per `e1_vector` c'è **un solo** nuovo tentativo, con `max_tokens_per_forward: 2000` in una copia del config solo per il Mac (`configs/e1_qwen3_4b.mac.yaml`, che cambia solo il batching: il log mostra che il batching produce solo rumore numerico). Se si ferma di nuovo, si passa al ripiego su Qwen3-1.7B. Per il cancello, che procede già un prompt alla volta, si passa direttamente al ripiego.
+
+### Tempi stimati
+
+- **Download.** Qwen3-4B 8.06 GB (pubblico, Apache 2.0, revisione fissata nel config) in `~/hf`; Qwen3-1.7B 4.1 GB solo in caso di ripiego. Il tempo dipende dalla connessione.
+- **V1:** meno di 1 minuto. **V3:** ~2–3 minuti con il caricamento.
+- **V4 cancello:** sulla workstation 118 s (0.118 s per prompt). Sul Mac stimo 2–4 volte più lento [IPOTESI: M5 contro RTX 3060, banda e calcolo minori], quindi **~4–8 minuti** più il caricamento. Lo script stampa il tempo per prompt dopo 20 prompt.
+- **V5 vettore:** sulla workstation 958 + 1012 s (~33 minuti); sul Mac stimo **~1–2.5 ore**. Prima un test di tempo con `--limit 5`, che non salva niente. Se la proiezione supera le 4 ore, ci si ferma e si riporta prima di lanciare il run completo. Il collaboratore ha ~1 ora al giorno: il run lungo gira senza sorveglianza, con il monitor attivo.
+- **Confronto:** pochi minuti, senza modello.
+
+### Esiti (decisi ora)
+
+- **VERIFICATO (fino a Qwen3-4B)**: V1, V3, V4 e V5 superati. Dopo la conferma del responsabile nel log, i risultati del Mac contano come risultati (inferenza in bf16 su MPS, macchina dichiarata) e il collaboratore passa a U1 (Granite 4.0 Micro).
+- **VERIFICATO CON LIMITE (solo ripiego su Qwen3-1.7B)**: V1, V3 e i controlli del ripiego superati, ma Qwen3-4B non entra in memoria. Il Mac è verificato solo per modelli fino a ~2B. Granite 4.0 Micro (3B, memoria mai misurata) non è coperto: decide il responsabile se U1 si fa sul Mac, misurando prima la memoria, o se Granite torna a lui. [Decisione da prendere ora, alla lettura]
+- **NON VERIFICATO**: almeno una soglia non superata. Il Mac serve per il lavoro senza modello (pre-registrazioni, codice provato su modelli casuali minuscoli, analisi sulle attivazioni salvate) e Granite torna al responsabile. Il fallimento si analizza (per esempio da quale layer gli stati divergono) e si riporta. **Le soglie non si cambiano dopo il run.** Se si trova un bug nel codice di adattamento, la correzione e il nuovo run si annotano nel log prima di eseguirlo, e il responsabile li rilegge.
+- In ogni caso l'esito lo conferma il responsabile nel log (CLAUDE.md).
+
+### Lavori vicini e novità attesa
+
+Non è un esperimento di ricerca: è un controllo di riproducibilità tra macchine, con i nostri risultati come riferimento. Non c'è novità attesa e non serve una ricerca bibliografica. La regola 9 di "Rigore" si applica dalla pre-registrazione di C1 in poi.
+
+### Domande per il responsabile, alla lettura
+
+1. Le soglie di V4(c), V4(e) e V5(a), fissate partendo dal rumore della stessa macchina, vanno bene?
+2. Decisione sull'esito "verificato con limite" (Granite sul Mac oppure al responsabile).
+3. Va bene che la CPU si usi solo con la variabile esplicita, così su CUDA il comportamento in caso di guasto non cambia?
+
+---
+
+## 2026-11-25 — C1: BOZZA di pre-registrazione, test della direzione del gradiente del margine (Qwen3-4B; da eseguire sulla workstation)
+
+**Stato: bozza scritta dal collaboratore (Mac, ramo `collab/anmol`). Non è ancora una pre-registrazione valida.** Va letta e completata dal responsabile, che esegue codice e run sulla workstation. Sul Mac non si esegue niente per C1. Riferimenti: guida per il collaboratore, sezione "C1. Margin-gradient direction test" e punti dell'audit del 24/11/2026; voce di E5 (analisi esplorativa 1 e prossimo passo 2).
+
+### Domanda
+
+Su Qwen3-4B (bf16, ingresso del layer 26, ultimo token, thinking disattivato), la decisione al primo token ha un asse dominante, di cui le sette direzioni di E5 sono versioni più o meno pure? Il riferimento è il gradiente del margine rispetto allo stato, cioè la direzione a cui il modello stesso è localmente più sensibile.
+
+*Concetto, in breve.* Il gradiente g del margine rispetto allo stato h dice di quanto cambia il margine per ogni piccolo spostamento di h. Spingere h di ε lungo una direzione unitaria d cambia il margine di circa ε·(g·d), almeno finché la spinta è piccola. È un'approssimazione al primo ordine: per spinte grandi l'effetto può saturare.
+
+### Ipotesi e predizioni [IPOTESI]
+
+- **H1 (asse dominante).** Un'unica direzione g, comune agli insiemi, spiega lo spostamento del margine prodotto da ogni direzione: lo spostamento di una direzione d è proporzionale a g·d.
+- **H0 (nessun asse unico).** Il gradiente cambia molto tra insiemi o tra richieste, e la proiezione su un g comune non prevede gli effetti.
+- **Predizione.** Per l'argomento della covarianza (punto dell'audit), le differenze di medie dovrebbero allinearsi con Σg più che con g. Mi aspetto quindi coseni moderati tra g e le direzioni (né ~0 né ~1), effetti proporzionali alla proiezione con dose piccola (α = 0.25) e meno proporzionali a α = 1, perché l'effetto sul logit satura (E1, E4). L'esito più probabile secondo me è il 2, ma con molta incertezza.
+
+### Design
+
+**Modello e punto.** Qwen/Qwen3-4B rev. `1cfa9a72`, bf16, stato residuo in ingresso al layer 26, ultimo token, `enable_thinking=False` (i prompt sono già renderizzati come in E1–E5). Workstation, RTX 3060.
+
+**Calcolo del gradiente (per prompt), con un'osservazione che riduce la memoria.** Lo stato dell'ultimo token al layer 26 influenza solo i calcoli dell'ultima posizione nei layer 26–35: per la maschera causale, le posizioni precedenti non lo vedono. Quindi:
+1. passata senza gradiente sui primi T−1 token, con `use_cache=True`, per avere la cache K/V di tutte le posizioni precedenti;
+2. passata del solo ultimo token, con gradiente attivo (`torch.enable_grad()`, nessun `torch.inference_mode()`) e parametri senza gradiente. Un pre-hook sul layer 26 sostituisce lo stato in ingresso con una foglia h in float32 (convertita in bf16 dentro l'hook) con `requires_grad=True`;
+3. margine = logit di `<tool_call>` − massimo degli altri logit; backward fino a h. Si salvano g_i (float32, CPU), margine, log-odds e token migliore alternativo.
+
+È matematicamente equivalente al forward completo e tiene in memoria il grafo di un solo token. **Controllo:** il margine ottenuto con la cache deve coincidere con quello di `tc_lib.forward_last` sullo stesso prompt a meno del rumore di bf16 (mediana |Δ| ≤ 0.25 logit, al massimo 1.0, su tutti i prompt del campione di stima). Se no, si ferma tutto e si cerca il bug.
+
+**Funzione obiettivo.** Primaria: il **margine** (è la misura degli spostamenti nell'analisi esplorativa di E5 ed è la misura primaria prevista per E6). Secondaria: le **log-odds** di `<tool_call>` (metrica standard del progetto, liscia), con le stesse misure (a) e (c). Il margine contiene un massimo: il suo gradiente segue il token alternativo migliore di ogni prompt, ed è ben definito tranne nei pareggi.
+
+**Campione di stima (nessuna sovrapposizione con i test).** Gli split di stima di E5, riprodotti con gli stessi seed: coppie (train ammesso, 298 coppie: prompt clean e corrupt), verb-free (split di stima, ~300), TruthfulQA (split di stima 70%), aritmetica (split di stima 70%), multi-tool (insieme di stima). Al massimo 600 prompt per insieme, campionati con seed 0 e stratificati come in E5: necessità × azione per TruthfulQA e aritmetica, tipo di domanda per il multi-tool. In totale circa 2700 prompt.
+
+**Aggregazione.** Decisione di questa bozza, da confermare:
+- direzione primaria **ĝ** = media sui 5 insiemi della media, dentro ogni insieme, dei gradienti per prompt normalizzati (unit(g_i)), poi normalizzata. Ogni prompt pesa uguale dentro il suo insieme e ogni insieme pesa uguale, come per `v_nat` sui domini;
+- secondarie: media dei gradienti grezzi; solo richieste che non chiamano; solo richieste che chiamano;
+- per le previsioni lineari della misura (c) servono le unità del logit, quindi si usa anche il gradiente grezzo medio di ogni insieme, **g_s**.
+
+**Direzione di riferimento Σĝ.** Σ è la covarianza degli stati di stima al layer 26, centrati dentro ogni insieme e poi uniti. Per l'argomento dell'audit, una differenza di medie tra gruppi che differiscono lungo w tende ad allinearsi con Σw. [IPOTESI]
+
+### Validazione del gradiente, prima di usarlo
+
+Su 50 prompt di stima per insieme (250 in tutto, seed 0) si spinge lo stato con il percorso standard (`tc_lib.run_interventions`, forward completo) lungo û_i = unit(g_i) e lungo unit(`v_pair`), con norme ε ∈ {1, 2, 5} e con i due segni. Si confronta lo spostamento misurato del margine con quello previsto ε·(g_i·d).
+- **Criterio, a ε = 5:** correlazione di Pearson tra previsto e misurato ≥ 0.9 su tutti i punti, e mediana del rapporto misurato/previsto per le spinte lungo û_i dentro [0.8, 1.25]. ε = 1 e 2 si riportano in modo descrittivo: in bf16 un logit intorno a 16–32 è quantizzato a passi di 0.125, e con spinte di norma 1 lo spostamento può restare sotto quella risoluzione.
+- **Se il criterio fallisce:** si ricalcolano i gradienti in float32 sulla CPU per i layer 26–35 e la testa, partendo dalla cache K/V di bf16 convertita in float32 (sulla GPU da 12 GB una copia in float32 di 10 layer più la testa non entra). Se fallisce anche così: esito 3c (sotto).
+
+### Misure
+
+**(a) Geometria.**
+- Coseno tra ĝ (e ogni g_s) e ciascuna delle sette direzioni di E5 (`results/_workstation_ref/e5_unification_qwen3_4b/directions.safetensors`, layer 26); coseno di Σĝ con le sette.
+- **Tetto di rumore:** affidabilità a metà campione di ĝ (mediana su 100 divisioni a metà dentro ogni insieme).
+- **Coerenza dei gradienti:** dentro ogni insieme, coseno medio tra i gradienti di coppie di prompt e quota di varianza della prima componente principale. Se i gradienti non sono coerenti tra loro, la loro media non rappresenta un asse.
+- Coseni tra i g_s dei 5 insiemi.
+
+**(b) Effetto causale di ĝ e di Σĝ.** Entrambe riscalate alla norma 52.97, con α ∈ {0.25, 0.5, 1}, aggiunte sul braccio delle richieste che non chiamano dei test di E5 (coppie held-out corrupt 200, verb-free 204, TruthfulQA 188, aritmetica 300, multi-tool 300; i bracci si ridefiniscono con la riga di base del run).
+- Misure: spostamento medio del margine con IC bootstrap al 95%, e tasso di induzione.
+- Nello stesso run: le stesse 20 direzioni casuali di E5 (seed 0 + 2, si controlla che siano identiche), `v_pair` e `v_nat` a α = 0.25 e 1 come àncore, da confrontare con le righe salvate di E5.
+- Il braccio di rimozione non si misura: in E2, E4 ed E5 non distingueva dalle direzioni casuali.
+
+**(c) Proporzionalità, la misura che pesa di più.** Sulle 35 celle (7 direzioni × 5 insiemi), lo spostamento medio del margine **misurato in E5** (`rows.safetensors`, braccio senza chiamata) si confronta con tre previsioni lineari. Tutte usano la direzione d riscalata a 52.97·α, con α primaria = 0.25 e α = 0.5 e 1 riportate:
+- **P_globale** = α·52.97·(g_s·ĝ)·(ĝ·d̂): un solo asse comune, con una sensibilità per insieme ricavata dai dati di stima;
+- **P_insieme** = α·52.97·(g_s·d̂): un'approssimazione lineare diversa per ogni insieme;
+- **P_prompt** = media sui prompt di test di α·52.97·(g_i·d̂), con il gradiente di ogni prompt di test. Serve solo come previsione, non come direzione di steering, quindi non viola la regola sulla fuga di informazione. Richiede i gradienti anche sui ~1200 prompt di test.
+
+Per ciascuna si riportano: r di Pearson e ρ di Spearman sulle 35 celle, e la media delle 5 correlazioni di Pearson calcolate dentro ogni insieme (7 celle ciascuna). Quest'ultima serve perché la correlazione sulle 35 celle può essere gonfiata dalla grande differenza di scala tra insiemi e direzioni.
+
+### Esiti (soglie proposte in questa bozza)
+
+- **Esito 1 — ASSE DOMINANTE RAFFORZATO.** Valgono tutte e tre le condizioni:
+  - (i) cos(ĝ, `v_nat`) ≥ 0.4 e cos(ĝ, `v_pair`) ≥ 0.4;
+  - (ii) ρ di Spearman ≥ 0.79 tra i coseni delle sette direzioni con ĝ e l'ordine di forza di E5 (spostamento medio del margine sui 5 insiemi a α = 1, da `explore.json`). 0.786 è il valore critico bilaterale al 5% per n = 7;
+  - (iii) a α = 1, ĝ sposta il margine almeno quanto 0.9 × `v_nat` in almeno 4 insiemi su 5, e sopra il massimo delle 20 casuali in tutti e 5.
+
+  Conseguenza: E6 come previsto, con ĝ come direzione di riferimento.
+- **Esito 2 — L'ASSE È g.** Non è l'esito 1, ma:
+  - (i) P_globale a α = 0.25 ha r ≥ 0.9 sulle 35 celle e una media delle correlazioni dentro gli insiemi ≥ 0.8;
+  - (ii) a α = 0.25, ĝ sposta il margine almeno quanto ciascuna delle sette direzioni in almeno 4 insiemi su 5 (la direzione localmente più ripida deve vincere con dose piccola).
+
+  Conseguenza: in E6 ogni direzione si confronta con g.
+- **Esito 3 — NESSUN ASSE UNICO, oppure non linearità.** Tutto il resto, con una diagnosi pre-registrata che distingue i casi:
+  - **3a — l'asse cambia con l'insieme o la richiesta:** P_insieme o P_prompt raggiungono le soglie dell'esito 2(i), ma P_globale no;
+  - **3b — il gradiente locale non descrive spinte di questa ampiezza:** la validazione a ε = 5 passa, ma anche P_prompt a α = 0.25 resta sotto le soglie. Su un asse unico non si conclude niente;
+  - **3c — gradiente non valido:** la validazione fallisce sia in bf16 sia in float32. C1 non è valutabile.
+
+  La caduta delle correlazioni da α = 0.25 a 0.5 e a 1 si riporta in ogni caso: misura quanto pesa la non linearità. Conseguenza: E6 si ripensa prima di costruire U3.
+
+### Limiti da dichiarare
+
+- Il gradiente è un'approssimazione al primo ordine; a norma 52.97 (circa il 48% della norma dello stato) gli effetti non sono lineari.
+- Un modello, un layer, primo token.
+- Le misure di E5 usate in (c) vengono da un run precedente: possibile rumore di batching in bf16, controllato con le righe àncora di `v_pair` e `v_nat`.
+- Il margine contiene un massimo (non è liscio).
+- La scelta tra gradienti normalizzati e grezzi cambia il peso dei prompt.
+
+### Codice da scrivere (responsabile; il collaboratore lo rivede)
+
+- In `scripts/tc_lib.py`, una nuova funzione `margin_gradient(model, ids, layer, call_id, objective)` (prefisso con cache senza gradiente, ultimo token con la foglia al layer 26). `forward_last` resta in `torch.inference_mode()` e non cambia.
+- `scripts/c1_gradient.py` e `configs/c1_qwen3_4b_gradient.yaml` (seed 0; insiemi, limiti di campionamento, α, ε di validazione, numero di direzioni casuali).
+- Uscite in `results/c1_gradient_qwen3_4b/`: `gradients.safetensors` (g_i per prompt, ĝ, g_s, Σĝ), `summary.json`, `run.log`.
+- Gli stati e gli split di E5 si leggono da `results/_workstation_ref/` sulla workstation, oppure da `results/e5_unification_qwen3_4b/` se lì ci sono già gli stati.
+
+### Stime (workstation)
+
+- **Memoria:** come E5, picco ~8.5 GB. La passata con gradiente riguarda un solo token, più la cache K/V: ~0.15 MB per token di prompt, ≤ 0.2 GB. Senza il trucco della cache, il backward su 10 blocchi con prompt fino a ~1300 token avrebbe richiesto ~1.5–2 GB in più e avrebbe superato il budget di ~10 GB.
+- **Tempo:**
+  - gradienti su ~2700 prompt di stima e ~1200 di test, ~0.15 s ciascuno: ~10 minuti;
+  - validazione, 250 prompt × 13 righe: ~3 minuti;
+  - interventi, 1192 richieste × 34 righe (base, ĝ e Σĝ e la ĝ delle log-odds a 3 α, 4 àncore, 20 casuali): ~65 minuti, stimati dal ritmo di E5 (7077 s per ~47 righe × ~1530 richieste).
+  - Totale ~1.5 ore. Prima un test con `--limit`.
+
+### Lavori vicini e novità attesa
+
+**Come è stata fatta la ricerca.** 25/11/2026, tramite un agente di ricerca web; solo termini tecnici pubblici nelle query. **Tutto ciò che segue è letto tramite agente** (estrazione automatica dell'HTML di arXiv o solo abstract, come indicato), non di persona. Prima della versione finale va letto di persona almeno arXiv 2609.36138, App. D.4 e G, da cui dipende il confronto con il nostro design (regola 9 di "Rigore").
+
+**Il lavoro più vicino.** [LETTERATURA: arXiv 2609.36138, Li e Li, preprint del 28/09/2026; letti tramite agente §3.2, §4.1, §4.3–4.4, App. D.4, G, I.1, K; il resto dell'App. L non è stato letto]
+- Usa già **una direzione di steering basata sul gradiente su Qwen3-4B**: d_grad = unit(media_i unit(G_gold − G_source)), dove G è il gradiente della log-probabilità media dei token di un'azione rispetto all'uscita della MLP del layer di iniezione, sommato sulle posizioni.
+- Su Qwen3-4B lettura al layer 26 e iniezione al layer 21 (uscita della MLP), dose 0.25; l'affermazione viene respinta dal loro cancello (guadagno 0.081, IC [−0.048, 0.202]).
+- Controlli: 59 direzioni gaussiane di pari norma assoluta, con test Monte Carlo p = (1 + #{casuali ≥ vero})/60.
+- **Non fa** il confronto con le direzioni pubblicate da altri gruppi, né coseni tra d_grad e la differenza delle medie, né un test di proporzionalità alla proiezione.
+- Differenze dal nostro design: obiettivo (log-prob dell'azione corretta contro quella di partenza, invece del margine di `<tool_call>`), punto (uscita della MLP sommata sulle posizioni, invece dello stato residuo all'ultimo token) e domanda.
+- Nota, da decidere: il loro schema con 59 direzioni casuali e p Monte Carlo è un'alternativa più severa alle nostre 20.
+
+**Gradiente contro differenza delle medie, in altri domini.**
+- [LETTERATURA: J. Hewitt, "Distinguishing Forms from Estimators in Interp", post di blog, settembre 2026, non arXiv; letto tramite agente] Su SmolLM2 e Qwen2.5 (1.5–14B), vettori di steering ottimizzati con discesa del gradiente e differenze delle medie sono quasi ortogonali (coseno ≈ 0.05–0.06). Sono però vettori ottimizzati, non il gradiente locale nello stato.
+- [LETTERATURA: Bhattarai e Alhanai, "Finite-Sample Feature Recovery and Gradient-Aligned Activation Steering of Personas", poster di workshop NeurIPS 2026 (OpenReview vwOM0TOmW1), ID arXiv non trovato; solo pagina dell'abstract] Usano i gradienti dei logit come stand-in della direzione vera; l'allineamento della differenza delle medie con quei gradienti prevede lo steering su 26 dataset. **È il precedente concettuale più vicino al nostro "confronta con g"**: personas e non tool call, e nessun test di proporzionalità visto nell'abstract.
+- [LETTERATURA: arXiv 2609.30326, preprint del 23/09/2026; solo abstract] Gradiente di una differenza di logit rispetto allo stato residuo usato come direzione di steering (risposte di spegnimento, Qwen3.5-0.8B).
+- [LETTERATURA: arXiv 2610.16084, 12/10/2026, il campo Comments dice "Accepted at NeurIPS 2026" senza indicare conferenza o workshop; solo abstract] Hessiana dello steering. Poche direzioni ad alta curvatura, che pesano l'1–5% della norma al quadrato di un vettore CAA, causano instabilità e inversioni di segno. **Pertinente per il limite del primo ordine**: sostiene la scelta di α = 0.25 come primaria e la diagnosi 3b.
+- Geometria della covarianza [LETTERATURA, ID verificati dall'agente sull'API di arXiv, contenuto dalla conoscenza pregressa]: arXiv 2311.03658 (Park et al., prodotto interno causale, ICML 2024) e arXiv 2310.06824 (Marks e Tegmark, mass-mean con Σ⁻¹, COLM 2024). L'agente non ha trovato lavori che aggiungano esplicitamente Σg come direzione di riferimento (una ricerca non dimostra un'assenza).
+
+**Tool calling, lavori non già nel log.**
+- [LETTERATURA: arXiv 2610.23071, Nawal et al., preprint del 16/10/2026; letti tramite agente §3.4, §4.3, App. A.4] Due direzioni da differenze di medie (sicurezza e uso dei tool) all'ultimo token su 7 modelli; anti-allineate (coseno da −0.44 a −0.95); controllo con un vettore ortogonale di pari dose. Niente gradienti, niente dose-risposta, niente confronto con direzioni di altri gruppi.
+- Meno vicini: arXiv 2605.25310 (solo decodifica), arXiv 2609.36570 (steering sui token del risultato del tool). Un poster di workshop NeurIPS 2026 con un controllo casuale di pari norma su Qwen3.5-27B: ID arXiv [DA VERIFICARE].
+
+**Novità attesa** [IPOTESI]. Usare il gradiente come direzione di steering non è nuovo (2609.36138 lo fa anche su Qwen3-4B), e nemmeno l'idea che l'allineamento con il gradiente spieghi l'efficacia (workshop sulle personas). Nuovi, per quanto trovato:
+- (1) confrontare con il gradiente locale, sullo stesso modello e sullo stesso stato, le direzioni di tool-call di tre gruppi diversi;
+- (2) il test di proporzionalità dello spostamento alla proiezione su g, con la diagnosi che separa "nessun asse unico" da "non linearità";
+- (3) il riferimento Σg.
+
+La copertura di ottobre–novembre 2026 è probabilmente incompleta. Va ripetuta una ricerca prima del run, come prevede la regola 9.
+
+### Punti da decidere alla lettura
+
+1. Gradienti normalizzati o grezzi come aggregazione primaria.
+2. Le soglie degli esiti 1 e 2, in particolare 0.4, 0.79, 0.9 e 0.8.
+3. Se misurare i gradienti anche sui prompt di test per P_prompt (costa ~4 minuti).
+4. Se includere tra gli interventi anche la ĝ delle log-odds (+3 righe).
+
+---
+
 ## 2026-11-25 — Workstation: bundle r4 applicato, codice del gradiente di C1, controllo tecnico, proposte per C1
 
 Macchina: workstation del responsabile (RTX 3060 12 GB, CUDA 13.2), backend `cuda`. Precisione: bf16 per Qwen3-4B; float32 per il modello minuscolo a pesi casuali dell'autotest. Commit della sessione: `a6b239b` (`scripts/c1_gradient.py`), `1b308be` (`scripts/c1_splits.py`, `scripts/c1_technical_check.py`), più il commit che contiene questa voce. Nessun push. **Nessun run di C1, C2 o C3**: le pre-registrazioni non sono ancora state lette da entrambi. `scripts/tc_lib.py` e `scripts/smoke_test_hooks.py` non sono stati modificati.
@@ -1102,6 +1357,86 @@ Condizioni preliminari per tutti: validazione del punto 2 superata e coerenza de
 - **La copia è sullo stesso disco del progetto**: protegge da cancellazioni ed errori, non da un guasto del disco. La copia su un secondo disco resta da fare.
 - La copia non contiene questa nota né il commit che la registra, fatti dopo.
 - Disco D: dopo la copia: 63 GB liberi.
+
+## 2026-11-25 — C0: via libera del responsabile (macchina: Mac del collaboratore, ramo `collab/anmol`)
+
+Voce scritta dal collaboratore con Claude Code. Nessun run.
+
+- Il 25/11/2026 alle 20:36, su Discord, il responsabile ha scritto, parole esatte: "i want to read, but if you want start immediately. Go ahead and get started, then send me the bundle." [dichiarato dal collaboratore; la prima versione di questa voce, commit `f0734ac`, riportava solo la seconda parte del messaggio]
+- **Deroga alla regola "una pre-registrazione si esegue solo dopo che l'altra persona l'ha letta", scelta dal responsabile:** il collaboratore esegue C0 prima che il responsabile l'abbia letta. Le soglie sono state fissate e committate in `5e01efb`, prima di qualsiasi run di un modello sul Mac, e **restano invariate**: il responsabile le legge dopo, ma non si cambiano alla luce dei risultati.
+- Il responsabile **non ha ancora letto** la pre-registrazione C0 e **non ha risposto** alle sue tre domande. Restano quindi come scritte nella voce C0:
+  1. le soglie di V4(c), V4(e) e V5(a) si applicano senza modifiche;
+  2. la CPU si usa solo con la variabile d'ambiente esplicita (`MINDRAL_ALLOW_CPU=1`);
+  3. la decisione sull'esito "verificato con limite" (Granite sul Mac oppure al responsabile) resta aperta, la prende il responsabile.
+- **Modalità di permesso.** Il 25/11/2026, durante la sessione, il collaboratore ha riferito che Federico (CEO) ha autorizzato la modalità auto di Claude Code per questa sessione e che il responsabile ne è al corrente. [dichiarato dal collaboratore; autorizzazione non scritta in questo repository] `CLAUDE.md` ("Sicurezza e riservatezza Mindral") prescrive ancora la modalità Manual e non è stato modificato: la deroga vale solo per questa sessione. Restano invariate le regole su push, servizi esterni, `trust_remote_code`, token e azioni distruttive.
+- **Codice della verifica (commit successivo a questa nota, prima di qualsiasi run del modello).** `scripts/mac_mem_monitor.py` (regola di arresto di C0, campioni ogni 10 s), `scripts/mac_verify_compare.py` (V3, V4(a–e), checksum; soglie di C0 senza modifiche), `scripts/mac_v3_repeat.py`. Per V3, `e1_gate.py --limit 10` stampa solo aggregati e non salva niente: `mac_v3_repeat.py` esegue lo stesso calcolo per prompt (stesse chiamate di `tc_lib`: `encode`, `forward_last` con cattura di tutti i layer, `scores`) e salva i valori per prompt; si lancia due volte. Il confronto per V5 si scrive prima di eseguire V5. Checksum di `results/_workstation_ref/` prima dei run: 49/49 invariati, nessun file scrivibile (`results/_mac_checks/compare_checksums_before.json`).
+
+---
+
+## 2026-11-25 — C0: V1 superato; V3 su Qwen3-4B fermato dalla regola di arresto (macchina: Mac del collaboratore, MPS, bf16; ramo `collab/anmol`)
+
+[NOSTRO RISULTATO: `results/_mac_checks/`]
+
+- **V1 superato:** `scripts/smoke_test_hooks.py` 9/9 su `mps`, bf16 True, `recommended_max_memory` 12.71 GB (`v1_smoke_test_20261125.txt`, commit `7aa2565`).
+- **Stato iniziale della memoria** (Chrome e Discord chiusi, 21:18): swap usato 687 MB, pressione normale, memoria libera 79% (`mem_baseline_20261125.txt`).
+- **Download:** Qwen/Qwen3-4B rev. `1cfa9a72` in `~/hf` (3 file safetensors, 7.5 GiB).
+- **V3, prima esecuzione (21:20), fermata dalla regola di arresto durante il caricamento del modello:** al primo campione (10 s) impronta del processo 8141 MB, swap usato da 687 a 1940 MB (+1253 MB, soglia 1024 MB), pressione normale. Il processo è stato terminato; nessun prompt elaborato. Tentativo non usato (`mem_v3_run1.csv`, `run_v3_run1.log`). Dopo l'arresto lo swap resta a ~1.92 GB (macOS non lo libera subito), pressione normale.
+- **Caso non previsto esplicitamente da C0:** la pre-registrazione prevede il ripiego su Qwen3-1.7B se la regola scatta durante il cancello di Qwen3-4B, due volte durante `e1_vector`, oppure se il modello non si carica per mancanza di memoria; non dice nulla per V3. Decisione su come procedere: in sospeso (vedi voce successiva).
+
+---
+
+## 2026-11-25 — C0: un nuovo tentativo documentato di V3 su Qwen3-4B (macchina: Mac del collaboratore, MPS, bf16; ramo `collab/anmol`)
+
+Voce scritta **prima** del nuovo tentativo. Decisione del collaboratore, dopo l'arresto di V3 descritto nella voce precedente.
+
+- **Deroga a C0, dichiarata:** C0 prevede un nuovo tentativo solo per `e1_vector`; questo è un nuovo tentativo di V3, caso che C0 non copre. Il responsabile lo legge dopo, come il resto di C0.
+- **Un solo nuovo tentativo** di V3 (`scripts/mac_v3_repeat.py --config configs/e1_qwen3_4b.yaml --limit 10`) su Qwen3-4B, sotto `scripts/mac_mem_monitor.py`.
+- **Unica differenza:** chiusa anche l'app desktop di Claude (~1.4 GB di memoria in più disponibili), oltre a Chrome e Discord. Stesso codice (commit `6c136cc`), stessa regola di arresto, stesse soglie, nient'altro cambiato.
+- **Se la regola di arresto scatta di nuovo:** si passa subito al ripiego pre-registrato su Qwen3-1.7B (cancello di E1-a); niente altri tentativi su Qwen3-4B.
+- Se il tentativo non viene fermato, si prosegue con la seconda esecuzione di V3 e poi con V4, come da C0.
+
+---
+
+## 2026-11-25 — C0: V3 e V4 superati su Qwen3-4B (macchina: Mac del collaboratore, MPS, bf16; ramo `collab/anmol`)
+
+[NOSTRO RISULTATO: `results/_mac_checks/`, `results/e1_gate_qwen3_4b/` (rigenerati sul Mac); Qwen/Qwen3-4B rev. `1cfa9a72`, bf16, `mps (Apple M5)`, codice al commit `efb892f`, albero pulito]
+
+- **Nuovo tentativo di V3** (Chrome, Discord e app desktop di Claude chiuse), come da voce precedente: **non fermato.** Esecuzione 1: impronta massima 8231 MB, swap +448 MB, pressione normale, 20 prompt in 7 s. Esecuzione 2: swap +282 MB (finita prima del primo campione a 10 s: impronta non misurata).
+- **V3 superato:** le due esecuzioni sono **identiche bit per bit** (logit, margini e stati al layer 26); differenza massima del logit 0.000 (soglia 0.25). MPS è deterministico su questo calcolo (`compare_v3.json`).
+- **V4, cancello di E1-b** (`e1_gate.py`, 208 s, 0.208 s per prompt; impronta massima 8623 MB, swap −160 MB, nessuno swapout, pressione normale; `mem_v4_gate.csv`, `run_v4_gate.log`): clean top-1 1.000, corrupt top-1 0.000, 499 coppie ammesse (299 train, 200 held-out), CANCELLO SUPERATO. **Tutti i criteri superati** (`compare_v4.json`):
+  - (a) nessuna inversione;
+  - (b) contro il manifest: mediana 0.125, p95 0.500, massimo 1.000, accordo top-1 1.000;
+  - (c) Mac contro workstation, 1000 prompt: |Δ logit| mediana 0.125, p95 0.5625, massimo 1.000; nessun cambio di top-1;
+  - (d) differenza simmetrica delle coppie ammesse 3 (`v5_qwen3_4b_090`, `_126`, `_237`; Mac 499, workstation 498);
+  - (e) layer 26: coseno mediana 0.99974, p5 0.99960, minimo 0.99677; L2 relativa mediana 0.0228.
+- Descrittivo: la divergenza degli stati cresce in modo regolare dal layer 0 (identico) fino a ~22 (coseno mediano 0.99972, L2 relativa 0.024) e poi resta stabile; il minimo scende fino a 0.995 al layer 30. Al layer 26 la differenza tra macchine è dello stesso ordine del rumore di batching sulla stessa workstation (coseno mediano 0.99972, L2 relativa mediana 0.024, voce C0). [IPOTESI: kernel MPS e CUDA diversi con arrotondamenti bf16 diversi]
+- `torch.cuda.max_memory_allocated()` stampa 0.00 GB sul Mac, come previsto: la memoria è quella del monitor.
+
+---
+
+## 2026-11-25 — C0: V5 superato; esito secondo i criteri pre-registrati: VERIFICATO (fino a Qwen3-4B), da confermare dal responsabile (macchina: Mac del collaboratore, MPS, bf16; ramo `collab/anmol`)
+
+[NOSTRO RISULTATO: `results/e1_vector_qwen3_4b/` (rigenerato sul Mac dagli stati di V4), `results/_mac_checks/compare_v5.json`, `mem_v5_vector.csv`, `run_v5_vector.log`; Qwen/Qwen3-4B rev. `1cfa9a72`, bf16, `mps (Apple M5)`, codice al commit `0ecdc4a`, albero pulito]
+
+- **Test di tempo** (`e1_vector.py --limit 5`, niente salvato): 171 s, impronta massima 10240 MB, swap al massimo +313 MB. Proiezione ~75 minuti, sotto il limite di 4 ore. I numeri su 5 coppie non si usano.
+- **Run completo** (stesso config, nessuna modifica; `caffeinate -i` per evitare lo stop del Mac): 4199 s (scansione dei layer 2039 s, held-out 2146 s; workstation 958 + 1012 s). Impronta massima 11264 MB, swap al massimo +472 MB, pressione sempre normale: **la regola di arresto non è scattata.** Coppie: train 299 (fit 199, validazione 100), held-out 200.
+- **V5 superato, tutti i criteri:**
+  - (a) coseno tra il `v_pair` del Mac e quello della workstation 0.99988 (soglia 0.998); norma 52.91 contro 52.97 (rapporto 0.9989, soglia ±1%);
+  - (b) sufficienza 0.969 (IC 95% [0.956, 0.982]; workstation 0.969), necessità 0.707 ([0.646, 0.776]; workstation 0.709), dentro gli intervalli pre-registrati;
+  - (c) esito dello script REPLICATO;
+  - (d) controllo nullo 0.250 logit (soglia 1.0); controllo incrociato con nnsight 0.000 (soglia 0.125).
+- **Descrittivi:**
+  - corrupt top-1 dopo la somma 0.885 (workstation 0.900); dose-risposta con lo stesso andamento della workstation;
+  - 20 direzioni casuali: sufficienza massima +0.355 (workstation +0.245), necessità massima +0.237 (workstation +0.167);
+  - vettore con label mescolate: sufficienza +0.272, necessità +0.460, coseno con il vettore +0.025 (workstation −0.358, +0.283, −0.183). Diverso, ma è un controllo singolo e la permutazione dipende dall'insieme delle coppie ammesse (299 sul Mac, 298 sulla workstation). [IPOTESI] Resta comunque sotto il vettore vero.
+  - Layer selezionato in validazione: 35 sul Mac, 34 sulla workstation (solo descrittivo: negli ultimi layer i valori sono vicini e la scelta dipende dal rumore); il layer primario resta il 26, bloccato dagli autori.
+- **Copia di riferimento:** checksum di `results/_workstation_ref/` dopo tutti i run: 49/49 invariati, nessun file scrivibile (`compare_checksums_after.json`).
+
+**Esito secondo i criteri di C0: VERIFICATO (fino a Qwen3-4B).** V1, V3, V4 e V5 superati. Con due note per il responsabile:
+1. C0 è stata eseguita prima della sua lettura, su sua scelta (voce del via libera); le soglie sono quelle di `5e01efb`, non modificate.
+2. V3 su Qwen3-4B ha richiesto un nuovo tentativo non previsto da C0 (primo tentativo fermato dalla regola di arresto al caricamento; nuovo tentativo annotato prima del run, con anche l'app desktop di Claude chiusa). Va valutato se questo cambia l'esito; secondo i criteri scritti, la regola di arresto non è mai scattata nei run usati.
+
+**L'esito lo conferma il responsabile nel log (CLAUDE.md).** Fino alla conferma, i risultati del Mac restano esplorativi e non si inizia U1 (Granite). Margine di memoria: picco 11.3 GB su 16 GB, con tutte le app pesanti chiuse.
 
 ## 2026-11-26 — Workstation: dichiarazioni del responsabile e criteri scritti prima di aprire i file del collaboratore
 
