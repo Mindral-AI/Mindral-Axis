@@ -1133,3 +1133,84 @@ Con il suo `scripts/tc_lib.py`, in un worktree o ramo di prova: `scripts/smoke_t
 ### Limiti della sessione
 
 Nessun run di C1, C2 o C3 su Qwen3-4B (la pre-registrazione di C1 deve prima essere letta dal collaboratore); l'unico run con il modello è il controllo di E1-b; nessuna cartella esistente di `results/` viene sovrascritta; sul ramo del collaboratore non si modifica niente.
+
+## 2026-11-26 — Workstation: lettura di C0 (verifica del Mac) ed esito del responsabile
+
+Macchina: workstation. Per questa voce nessun modello eseguito: solo `git` e calcoli su file. I risultati del Mac (Mac del collaboratore, Apple M5, MPS, bf16) vengono dal ramo `collab/anmol` e dallo zip `c0-mac-results-20261125.zip`, arrivato durante la sessione. Lo zip **non contiene le attivazioni del Mac** (né `states.safetensors` del cancello né gli stati di V3): tutto il resto è stato ricalcolato da noi dai suoi file, con uno script nostro; niente di ciò che lo zip contiene è stato eseguito.
+
+### Bundle, zip e controlli sul ramo
+
+- `collab-anmol-20261125.bundle`: SHA-256 `15cb3546…528bfa`, uguale a `SHA256SUMS.txt`; `git bundle verify` a posto (richiede `6f4c70e`, il tag r4). Importato come ramo `collab/anmol` (punta a `4b5fddd`), senza checkout. 12 commit sopra il tag r4, tutti dello stesso autore, tra le 08:55 e le 22:54 UTC del 25/11.
+- `c0-mac-results-20261125.zip`: SHA-256 `08cd459e…5e16bb`, uguale a `SHA256SUMS.txt`. 26 file, 0.7 MB, solo JSON, CSV, testo e un `directions.safetensors`; nessun percorso fuori cartella, nessun link. Estratto in `results/_collab/anmol/c0-20261125/` (cartella nuova, ignorata da git).
+- File toccati dal ramo: `research-log.md` (solo aggiunte, 337 righe), `scripts/tc_lib.py`, `scripts/smoke_test_hooks.py`, e cinque file nuovi (`scripts/mac_mem_monitor.py`, `scripts/mac_v3_repeat.py`, `scripts/mac_verify_compare.py`, `requirements-lock.mac.txt`, `constraints.mac.txt`).
+- **Niente da fermare.** `requirements-lock.txt` e `constraints.txt` non sono modificati (i due file `.mac` sono nuovi). Nessun file binario, nessun peso, nessuna attivazione: il file più grande è il log, 154 kB. Nessun token o segreto, nessun URL, nessun indirizzo nelle righe aggiunte. Nessun `trust_remote_code`, nessuna chiamata di rete negli script nuovi; `subprocess` è usato solo per `sysctl`, `vm_stat`, `memory_pressure`, `footprint`, `ps` e `git`.
+- `requirements-lock.mac.txt` contro `requirements-lock.txt`, ricalcolato con `diff`: `torch==2.15.0` al posto di `2.15.0+cu132`, `pywinpty` tolto, `appnope`, `pexpect`, `ptyprocess` aggiunti. Nient'altro. Coincide con quanto dichiarato.
+
+**(i) Soglie committate prima dei run e non cambiate dopo.** La pre-registrazione di C0 è nel commit `5e01efb` (08:55 UTC), il primo del ramo. Tra `5e01efb` e la versione finale il log cambia solo per aggiunta in coda: nessuna riga della pre-registrazione è stata modificata o tolta. Le soglie dentro `scripts/mac_verify_compare.py` sono quelle della pre-registrazione, lette una per una. Gli orari dei file nello zip e dei campioni del monitor di memoria confermano l'ordine: primo file prodotto da un modello (smoke test) alle 21:08 UTC, dodici ore dopo il commit delle soglie; ogni run registra nei propri metadati un commit successivo a `5e01efb` e albero pulito (`efb892f` per V3 e V4, `0ecdc4a` per V5). Sono orari e metadati scritti dal Mac: coerenti tra loro, non una prova indipendente.
+
+**(ii) Eseguito contro scritto.** Coincide, con questi scostamenti, nessuno su una soglia:
+1. il nuovo tentativo di V3 (già noto): il primo si è fermato al primo campione del monitor (swap +1253 MB, soglia 1024), senza elaborare prompt; confermato dai suoi `mem_v3_run1.csv` e `run_v3_run1.log`;
+2. V3 non è stato fatto lanciando due volte `e1_gate.py --limit 10`, come dice la lettera della pre-registrazione, ma con uno script nuovo, `scripts/mac_v3_repeat.py`, che rifà lo stesso calcolo per prompt con le stesse chiamate di `tc_lib` e salva i valori (la pre-registrazione lasciava aperto il modo di confrontare due esecuzioni che non salvano niente). Annotato prima del run;
+3. il test di tempo di V5 (`--limit 5`, niente salvato) è partito alle 21:40:52 con il codice al commit `223548b`, 12 secondi prima del commit che registra l'esito di V4; il run completo è al commit `0ecdc4a`. Durante il test di tempo il monitor ha registrato in un campione su 16 il livello di pressione 2 ("warn"), che la sua voce non riporta; la regola di arresto scatta al livello critico e non è scattata. Nel run completo la pressione è sempre normale (417 campioni);
+4. dettagli operativi: `caffeinate -i` durante V5, app desktop di Claude chiusa nel nuovo tentativo.
+
+**(iii) Adattamento a MPS (commit `7aa2565`).** Tocca solo `scripts/tc_lib.py` e `scripts/smoke_test_hooks.py`, e nessun altro commit del ramo li tocca. Su CUDA il percorso è lo stesso, riga per riga:
+- `load_model`: `pick_device()` restituisce `"cuda"`; `from_pretrained` ha gli stessi argomenti; poi `.to("cuda")` e `.eval()` come prima. Il ramo con `device_map` vale solo per MPS;
+- `encode`: `.to(pick_device())`, cioè `.to("cuda")`;
+- `run_metadata`: `device_name()` restituisce `torch.cuda.get_device_name(0)`, come prima;
+- `smoke_test_hooks.py`: il ramo MPS è un `elif` dopo quello di CUDA.
+Unica differenza di comportamento su una macchina CUDA: se CUDA sparisce, lo script si ferma come prima, salvo che sia impostata `MINDRAL_ALLOW_CPU=1`. `e1_gate.py`, `e1_vector.py` e gli script di E2–E5 non sono toccati; contengono ancora `torch.cuda.max_memory_allocated()` (sul Mac stampa 0) e `e5_capture.py` ha ancora `device="cuda"`: su MPS E5 non gira senza un'altra modifica.
+
+### Tabella V1–V5
+
+"Ricalcolato": rifatto da noi partendo dai suoi file grezzi. "Letto": preso dall'uscita del suo run (non ricalcolabile da dati più grezzi, perché lo script non li salva). "Solo riportato": calcolato dal suo script di confronto su file che lo zip non contiene.
+
+| Controllo | Soglia (commit `5e01efb`) | Mac | Come | Workstation (nostri file) | Esito |
+|---|---|---|---|---|---|
+| V1 smoke test | 9 su 9 su `mps` | 9/9 su `mps`, bf16 sì | letto (`v1_smoke_test_20261125.txt`) | 9/9 su `cuda` (25/11 e oggi) | passa |
+| V2 bf16 su MPS | disponibile | sì | letto (stesso file) | — | passa |
+| V3 ripetibilità | max Δ logit ≤ 0.25 | 0.000; logit e margini identici su 20 prompt | ricalcolato (`v3_run1.json`, `v3_run2.json`) | non misurata così; in E5 due run con riga di base identica | passa |
+| V3, stati identici | (solo da riportare) | identici bit per bit | solo riportato | — | — |
+| V4(a) cancello | superato; clean ≥ 0.996, corrupt ≤ 0.004 | 1.000 / 0.000, nessuna inversione | ricalcolato (`pairs.jsonl`) | 1.000 / 0.000 (`results/e1_gate_qwen3_4b/summary.json`) | passa |
+| V4(b) manifest | mediana ≤ 0.25, p95 ≤ 1.0, accordo ≥ 0.998 | 0.125 / 0.500 / 1.000 (max 1.000) | ricalcolato (`pairs.jsonl` contro il manifest in `data/raw`) | 0.125 / 0.5625 / 1.000 (max 1.25) | passa |
+| V4(c) Mac–workstation, 1000 prompt | mediana ≤ 0.25, p95 ≤ 1.0, max ≤ 2.0; nessun cambio di top-1 a \|m\| ≥ 1 | 0.125 / 0.5625 / 1.000; nessun cambio di top-1, nemmeno al confine | ricalcolato | termine di confronto (`results/e1_gate_qwen3_4b/pairs.jsonl`) | passa |
+| V4(d) coppie ammesse | differenza simmetrica ≤ 5 | 3 (Mac 499) | ricalcolato | 498 | passa |
+| **V4(e) stati al layer 26** | coseno: mediana ≥ 0.999, p5 ≥ 0.998, min ≥ 0.99; L2 rel. mediana ≤ 0.05 | 0.99974 / 0.99960 / 0.99677; 0.0228 | **solo riportato** (`compare_v4.json`; gli stati del Mac non sono nello zip) | termine di confronto (`results/e1_gate_qwen3_4b/states.safetensors`) | passa, sul valore riportato |
+| V5(a) vettore | coseno ≥ 0.998; norma entro ±1% | 0.99988; 52.912 contro 52.972 (rapporto 0.9989) | ricalcolato (`directions.safetensors`) | `results/e1_vector_qwen3_4b/directions.safetensors` | passa |
+| V5(b) sufficienza, necessità | in [0.957, 0.983] e [0.650, 0.778] | 0.9689 e 0.7071 | letto (`summary.json` del suo run) | 0.9694 e 0.7093 (`results/e1_vector_qwen3_4b/summary.json`) | passa |
+| V5(c) esito dello script | REPLICATO | REPLICATO | letto | REPLICATO | passa |
+| V5(d) controllo nullo, nnsight | ≤ 1.0 e ≤ 0.125 | 0.250 e 0.000 | letto | 0.5625 e 0.000 | passa |
+
+Altri ricalcoli nostri:
+- il rumore di riferimento da cui partono le soglie di V4(c), V4(e) e V5(a), sui dati della workstation: coseno minimo 0.99824, p5 0.99954, mediana 0.99972, p95 0.99986, 30 righe identiche; L2 relativa mediana 0.0239, p95 0.0307, massimo 0.0593. Tutti i numeri della sua voce tornano;
+- le tre coppie della differenza simmetrica sono casi al confine della soglia di ammissione (margine clean 0.875, 1.375 e 0.75 sulla workstation; 1.125, 0.75 e 2.625 sul Mac; soglia 1.0);
+- sui margini, che la pre-registrazione non sogliava: differenza mediana 0.25, p95 1.0, massimo 2.0 (il margine somma il rumore di due logit); 275 prompt su 1000 hanno il logit di `<tool_call>` identico;
+- dose-risposta del vettore: sufficienza e necessità del Mac entro 0.005 da quelle della workstation a tutte le otto dosi;
+- sostegno indiretto a V4(e), che non lo sostituisce: i vettori per layer (differenze medie degli stati, in `directions.safetensors`) hanno coseno mediano 0.99981 con quelli della workstation (minimo 0.9909, al layer 1, dove il vettore ha norma 0.01); il vettore del Mac al layer 26 ha coseno 0.99989 con quello che si ottiene dagli stati della workstation usando le sue 299 coppie.
+
+### I due controlli descrittivi venuti diversi
+
+[NOSTRO RISULTATO, senza modello: replica su CPU delle estrazioni di `e1_vector.py` sugli stati della workstation, `results/e1_gate_qwen3_4b/states.safetensors`; valori del Mac letti dal suo `summary.json`]
+
+Non sono confronti tra la stessa cosa su due macchine. In `e1_vector.py` il generatore casuale produce prima `randperm(len(train))` e poi le 20 direzioni casuali e i segni del vettore mescolato. Sul Mac le coppie di train ammesse sono 299, sulla workstation 298: il generatore avanza in modo diverso e **le estrazioni successive cambiano**. Verificato rifacendo le estrazioni con i due insiemi: le 20 direzioni casuali del Mac sono altre 20 direzioni (coseno con quelle della workstation, a pari indice, tra −0.05 e +0.02).
+
+- **Le 20 direzioni casuali.** Massimo della sufficienza +0.355 contro +0.245 (differenza 0.11), della necessità +0.237 contro +0.167 (0.07). Sono i massimi di due campioni diversi di 20. Ma si sposta anche la media: sufficienza −0.057 sul Mac contro −0.216 sulla workstation (minimo −0.42 contro −0.61). Con la dispersione dentro un campione (intervallo 0.85 su 20 valori, deviazione standard circa 0.23 [IPOTESI: distribuzione normale]) la media di 20 direzioni ha un errore di circa 0.05, e la differenza tra le due medie, 0.16, vale poco più di due errori standard. **Non lo considero dentro il rumore che conosciamo**: può essere il caso (una volta su 20–50) oppure una differenza vera tra le due macchine nel modo in cui si propaga una spinta grande fuori distribuzione. I 20 valori singoli non sono salvati, quindi dai file non si può dire di più.
+- **Vettore a etichette mescolate.** Sufficienza +0.272 contro −0.358, necessità +0.460 contro +0.283, coseno con il vettore +0.025 contro −0.183. Anche i segni sono un'altra estrazione. Rifacendo sugli stati della workstation l'estrazione con l'insieme del Mac (299 coppie: dentro `090` e `237`, fuori `126`) il coseno con il vettore viene +0.054 e la norma prima del riscalamento 2.29 (Mac: +0.025 e 2.28; workstation: −0.183 e 1.59): il cambio di segno del coseno si riproduce senza il Mac, quindi viene dall'estrazione e non dall'hardware. I due vettori mescolati (estrazione da 298 e da 299, stessi stati) hanno coseno 0.67 tra loro. Sugli effetti non abbiamo un rumore noto con cui confrontare: è un controllo con una sola estrazione per macchina. [IPOTESI] La differenza è di estrazione; non è misurata.
+- Dove il confronto è alla pari il rumore dell'hardware è piccolo: sul vettore vero le differenze sono 0.0005 (sufficienza) e 0.002 (necessità), e il coseno tra i due vettori è 0.99988.
+- **Controllo che chiuderebbe il punto, non fatto oggi** (i limiti della sessione ammettono un solo run): `e1_vector.py` sulla workstation con l'insieme ammesso del Mac. Stesse estrazioni del Mac, altra macchina: se escono circa +0.27, +0.46, media casuale vicina a −0.06 e massimo vicino a +0.355, la differenza è tutta nell'estrazione; se no, è la macchina, e riguarda i controlli casuali di ogni esperimento fatto sul Mac. Circa 33 minuti.
+- Nota per il paper: il vettore mescolato ha necessità 0.28–0.46 con coseno quasi nullo con il vettore vero, sopra il massimo delle direzioni casuali su tutte e due le macchine (e sotto il limite inferiore dell'intervallo del vettore vero, 0.650 e 0.646). Non è una direzione casuale qualsiasi: è costruito con le differenze delle coppie, quindi sta nel sottospazio in cui gli stati variano davvero. La regola dell'esito di E1 confronta solo con le casuali.
+
+### Esito (responsabile)
+
+Criteri scritti nella voce precedente di oggi, prima di aprire i suoi file. Lo zip c'è; i controlli (i)–(iii) sono a posto, con gli scostamenti elencati; tutti i numeri ricalcolabili dai suoi file rispettano le soglie del suo piano. **Una soglia del piano, V4(e), non è ricalcolabile**, perché gli stati del Mac non sono nello zip: per quella c'è solo il valore del suo script di confronto. Il primo criterio chiede che i numeri ricalcolati rispettino *tutte* le soglie, quindi non è soddisfatto alla lettera; il terzo (una soglia non rispettata) non si applica. Applico quindi il secondo criterio alla sola parte non ricalcolata:
+
+**C0 confermato con riserva sulla sola V4(e): tutte le altre soglie sono rispettate dai numeri ricalcolati o letti dai suoi file; V4(e) è rispettata sul valore riportato dal collaboratore, da ricalcolare quando arrivano gli stati del Mac.** Basta il layer 26 dei 1000 stati del suo `results/e1_gate_qwen3_4b/states.safetensors` (circa 10 MB; il file intero è 369 MB).
+
+La frase "Mac VERIFICATO fino a Qwen3-4B (MPS, bf16)" non è scritta: i criteri la legano al ricalcolo di tutte le soglie. Finché il responsabile non decide diversamente vale la regola di `CLAUDE.md`: i risultati del Mac restano esplorativi e U1 non parte. [DECISIONE DEL RESPONSABILE: accettare V4(e) come riportata e confermare, oppure aspettare il file]
+
+Risposte alle tre domande della pre-registrazione di C0:
+1. Le soglie di V4(c), V4(e) e V5(a) vanno bene.
+2. Va bene che la CPU si usi solo con `MINDRAL_ALLOW_CPU=1`.
+3. La decisione sull'esito "verificato con limite" non serve più.
+
+Memoria: sul Mac è al limite. Picco del processo 11.26 GB su 16 nel run di V5 (ricalcolato da `mem_v5_vector.csv`), con le applicazioni pesanti chiuse, e pressione "warn" in un campione su 16 del test di tempo. Per Granite la memoria va misurata come primo passo di U1, e i run di C1–C3 restano sulla workstation.
