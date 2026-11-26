@@ -1357,3 +1357,5 @@ U1 è una verifica del modello come la Fase 0: nessuna novità attesa. Ricerca r
 2. Checkpoint: confermi `granite-4.0-micro` 4.0 (revisione `56111ae1`), sapendo che esiste Granite 4.2?
 3. Permesso di scaricare i pesi (6.81 GB) dopo la lettura.
 4. Per U2: come ridefinire la soglia di ammissione delle coppie ("margine ≥ 1.0 logit") con i logit divisi per 10.
+
+**Correzione applicata (26/11/2026).** `mega-prompt.md` portato alla **v2.3**: in §6 ("Controllo architetturale") la frase che presentava Granite 4.0 ibrido/tradizionale come controllo migliore è sostituita con i fatti verificati in U1 (a 3B le due varianti differiscono anche in larghezza, codifica di posizione e `logits_scaling`; training non dichiarato uguale). Fonte: `config.json` e README alle revisioni `56111ae1` e `d5f01a3e`. Non cambia nessuna decisione presa (T2 è rinviata). La copia del mega-prompt nel progetto claude.ai va riallineata (era già indietro alla v2.1).

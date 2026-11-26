@@ -1,6 +1,6 @@
 # Mega prompt — Interpretabilità del tool calling negli LLM open-weight
 
-*Progetto Mindral "chiamate tool modelli" · v2.2, edizione per la workstation Windows con RTX 3060 12 GB · 24 novembre 2026: è la v2.1 del 23 novembre (rivista dopo l'audit, sezione 14) con le correzioni del controllo di novità del 24/11/2026 (vedi `research-log.md`). Lo stato della letteratura è aggiornato a questa data e va ricontrollato prima di ogni scelta importante.*
+*Progetto Mindral "chiamate tool modelli" · v2.3 (26/11/2026: §6, controllo architetturale con Granite 4.0 corretto dopo U1; per il resto identica alla v2.2), edizione per la workstation Windows con RTX 3060 12 GB · 24 novembre 2026: è la v2.1 del 23 novembre (rivista dopo l'audit, sezione 14) con le correzioni del controllo di novità del 24/11/2026 (vedi `research-log.md`). Lo stato della letteratura è aggiornato a questa data e va ricontrollato prima di ogni scelta importante.*
 
 **Come usarlo.** La copia di riferimento è `mega-prompt.md` nel ramo `main` del repository del progetto (sulla workstation: `D:\mindral`); quella nel progetto Claude va riallineata a ogni nuova versione. In Claude Code lo affianca `CLAUDE.md`, che contiene le regole operative. In una chat del progetto si incolla come primo messaggio. Questa versione è tarata sull'hardware della sezione 2: se cambi macchina, aggiorna le sezioni 2, 5 e 6. Sulle altre macchine del progetto i dati della macchina stanno nel `machine.md` locale (vedi `CLAUDE.md`).
 
@@ -170,7 +170,7 @@ Scegline una principale. Le altre restano possibili estensioni.
   - Nei blocchi lineari non esiste una matrice di attenzione: si interviene sull'output del blocco o sullo stato ricorrente.
   - Probe sull'identità del tool layer per layer.
   - Curva di scaling sul numero di tool.
-- **Controllo architetturale.** Qwen3 contro Qwen3.5 è un confronto descrittivo, non controllato: tra le due generazioni cambiano anche dati, training e vocabolario. Un controllo migliore è Granite 4.0, che IBM pubblica in coppie ibrido/tradizionale a taglie vicine (350M, 1B, 3B), con licenza Apache 2.0. Va verificato quanto il training delle due varianti sia davvero uguale.
+- **Controllo architetturale.** Qwen3 contro Qwen3.5 è un confronto descrittivo, non controllato: tra le due generazioni cambiano anche dati, training e vocabolario. Granite 4.0 (Apache 2.0) esce in varianti ibride e tradizionali a taglie vicine (350M, 1B, 3B), ma almeno a 3B non sono una coppia controllata: Granite-4.0-Micro (40 layer di attenzione, hidden 2560, RoPE, `logits_scaling` 10) e Granite-4.0-H-Micro (36 Mamba2 + 4 attenzione, hidden 2048, NoPE, `logits_scaling` 8) differiscono anche in larghezza, codifica di posizione e scala dei logit, e i README non dicono che il training sia lo stesso (verificato il 26/11/2026 su `config.json` e README alle revisioni `56111ae1` e `d5f01a3e`; vedi `research-log.md`, voce U1). Anche questo confronto resta descrittivo; 350M e 1B non verificati.
 - **Su questa macchina.** Resta la traccia più comoda in locale.
   - Qwen3.5-0.8B e 2B hanno 24 layer e girano comodi in bf16. Qwen3.5-4B è al limite.
   - In transformers 5.24 esiste la classe testuale `Qwen3_5ForCausalLM`, mappata su `AutoModelForCausalLM`. Il caricamento dai pesi reali resta da provare sul PC.
