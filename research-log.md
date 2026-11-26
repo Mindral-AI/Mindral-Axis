@@ -1367,3 +1367,10 @@ U1 è una verifica del modello come la Fase 0: nessuna novità attesa. Ricerca r
 - **Controlli:** l'estratto è identico bit per bit a `states[side][:, 26]`; V4(e) ricalcolato dall'estratto contro `results/_workstation_ref/` dà gli stessi valori della voce del 25/11/2026 (coseno mediana 0.99974, p5 0.99960, min 0.99677). Il file originale non è stato modificato (SHA-256 `69afbbd9…a764` uguale prima e dopo).
 - **SHA-256:** `e56173fe20a143e140f845273e1a1038b8f1d1ab5528462bc1c8302261de5285`, aggiunto a `SHA256SUMS.txt` (`shasum -c` OK su tutti e quattro i file).
 - **Consegna:** dati di attivazione del Mac, riservati: si passano a mano come bundle e zip, non su Discord. Nel log del responsabile vanno citati come dati del Mac.
+
+## 2026-11-26 — U1: download dei pesi di Granite 4.0 Micro (macchina: Mac del collaboratore; ramo `collab/anmol`)
+
+- **Approvazione:** il responsabile ha approvato il download dei pesi (domanda 3 della bozza U1), come riferito dal collaboratore il 26/11/2026. Le domande 1, 2 e 4 restano aperte: U1 non parte finché non risponde, e il modello non è stato né caricato né eseguito.
+- **Cosa:** `ibm-granite/granite-4.0-micro`, revisione `56111ae135df9c53a78c99028e7bc24035a9e979` (quella della bozza), in `HF_HOME=~/hf`. Solo safetensors (pattern che escludono `.bin`, `.pt`, `.py` e altri formati; il repository non ne contiene), nessun `trust_remote_code`. Durata 4 min 42 s.
+- **Controlli (senza caricare il modello):** 14 file, tutti presenti con le dimensioni dichiarate dall'Hub; SHA-256 dei due shard uguali a quelli LFS dell'Hub (`131a793b…de952`, `6b6383a5…c02f`); 322 tensori nell'indice, gli stessi negli shard (solo intestazioni lette); `config.json` senza `auto_map` (classe standard `GraniteMoeHybridForCausalLM`).
+- **Dimensione:** 6 815 495 237 byte (6.82 GB, 6.35 GiB). Disco libero dopo il download: ~138 GiB. In questa versione di `huggingface_hub` i blob degli shard stanno in `~/hf/hub/blobs/` e la cartella del modello li collega: per le dimensioni usare `hf cache ls`, non `du` sulla cartella.
