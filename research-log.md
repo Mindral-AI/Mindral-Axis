@@ -1214,3 +1214,16 @@ Risposte alle tre domande della pre-registrazione di C0:
 3. La decisione sull'esito "verificato con limite" non serve più.
 
 Memoria: sul Mac è al limite. Picco del processo 11.26 GB su 16 nel run di V5 (ricalcolato da `mem_v5_vector.csv`), con le applicazioni pesanti chiuse, e pressione "warn" in un campione su 16 del test di tempo. Per Granite la memoria va misurata come primo passo di U1, e i run di C1–C3 restano sulla workstation.
+
+## 2026-11-26 — Workstation: controllo di E1-b con il `tc_lib.py` del collaboratore (prima del merge)
+
+[NOSTRO RISULTATO: `results/e1_vector_qwen3_4b_portcheck/` (`summary.json`, `directions.safetensors`, `run.log`); Qwen/Qwen3-4B rev. `1cfa9a72`, bf16, workstation, NVIDIA RTX 3060, CUDA; codice al commit `cbb6fdc` (ramo di prova `portcheck/anmol-mps`: `main` più `scripts/tc_lib.py` e `scripts/smoke_test_hooks.py` di `collab/anmol`), albero pulito]
+
+Non è un esperimento: è il controllo previsto da `CLAUDE.md` prima di unire l'adattamento a MPS. Criterio scritto nella prima voce di oggi.
+
+- `scripts/smoke_test_hooks.py` con la sua versione: 9 controlli su 9 su `cuda`.
+- `scripts/e1_vector.py` con `configs/e1_qwen3_4b_portcheck.yaml`, che differisce da `configs/e1_qwen3_4b.yaml` solo per la cartella di uscita. `results/e1_vector_qwen3_4b/` non è stata toccata (file ancora del 24/11).
+- **Sufficienza 0.9694 [0.9569, 0.9828], necessità 0.7093 [0.6496, 0.7781], esito REPLICATO.** Uguali al run originale del 24/11 fino all'ultima cifra salvata.
+- **Differenze, tutte:** nel `summary.json` cambia un solo campo, il commit git (`cbb6fdc` invece di `defba06`). Ogni altro numero è identico: scansione dei 36 layer, dose-risposta, 20 direzioni casuali, vettore a etichette mescolate, controllo nullo (0.5625), controllo incrociato con nnsight (0.000), intervalli bootstrap. I due file `directions.safetensors` sono identici bit per bit. Nel log del run cambiano solo i tempi: 971 s e 1028 s contro 958 s e 1012 s. Picco di VRAM 8.44 GB, come allora.
+- Quindi il rumore tra due run sulla stessa macchina, per questo script, è zero: stesso codice, stesso batching, stesso risultato. Era già successo con i due run di E5.
+- **Passa.** Si può unire.
