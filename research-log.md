@@ -1469,6 +1469,102 @@ Con il suo `scripts/tc_lib.py`, in un worktree o ramo di prova: `scripts/smoke_t
 
 Nessun run di C1, C2 o C3 su Qwen3-4B (la pre-registrazione di C1 deve prima essere letta dal collaboratore); l'unico run con il modello è il controllo di E1-b; nessuna cartella esistente di `results/` viene sovrascritta; sul ramo del collaboratore non si modifica niente.
 
+---
+
+## 2026-11-26 — U1: BOZZA di pre-registrazione, verifica di Granite 4.0 Micro (macchina: Mac del collaboratore, MPS, bf16; ramo `collab/anmol`)
+
+**Stato: bozza scritta dal collaboratore, da leggere dal responsabile prima di qualsiasi run con il modello. Nessun peso scaricato.**
+
+### Autorizzazione
+
+- Il responsabile ha approvato l'avvio di U1 **solo per il lavoro senza modello**: licenza, checkpoint esatto (variante tradizionale, non ibrida), template con i tool, token di decisione, eventuale modalità di ragionamento. **Pesi del modello da non scaricare.** [dichiarato dal collaboratore, 26/11/2026]
+- Deroga parziale al passo 10 della guida per il collaboratore ("non scaricare Granite e non iniziare U1 finché il responsabile non ha confermato la verifica del Mac nel log"): il lavoro senza modello inizia prima di quella conferma, che resta da scrivere (voce C0 del 25/11/2026, esito "VERIFICATO fino a Qwen3-4B" secondo i criteri pre-registrati).
+- Scaricati solo file di testo (config, tokenizer, template, README; nessun `.safetensors`) in `~/hf`.
+
+### Fatti acquisiti senza modello
+
+[NOSTRO RISULTATO: API di Hugging Face, file del repository alla revisione fissata, codice di transformers 5.24.0; 26/11/2026]
+
+**Checkpoint.** `ibm-granite/granite-4.0-micro`, revisione `56111ae135df9c53a78c99028e7bc24035a9e979` (ultima modifica 03/11/2025; README: rilascio 02/10/2025). Modello instruct, ottenuto per fine-tuning da Granite-4.0-Micro-Base (SFT, RL, model merging, secondo il README).
+- **Licenza:** Apache 2.0 (metadati e README), non gated. Pesi solo in safetensors: 2 file, 6 805 711 176 byte (6.81 GB, bf16, ~3.4 miliardi di parametri). Nel repository c'è anche `model.sig` (firma di IBM), non usato.
+- **È la variante tradizionale**, anche se la classe è `GraniteMoeHybridForCausalLM`: in `config.json` tutti i 40 layer sono `attention`, `num_local_experts` 0, nessun layer Mamba. README: "decoder-only dense transformer", GQA, RoPE, SwiGLU, RMSNorm, embedding condivisi tra ingresso e uscita. Hidden 2560, MLP 8192, 40 teste di attenzione e 8 KV, vocabolario 100 352. Classe presente in transformers 5.24.0: **non serve `trust_remote_code`**.
+- **Tre moltiplicatori che Qwen non ha** (spiegati sotto, "Concetti"): `embedding_multiplier` 12, `residual_multiplier` 0.22, `logits_scaling` 10. Nel codice di transformers i logit restituiti sono già divisi per 10.
+- **La variante ibrida non è un controllo appaiato.** `ibm-granite/granite-4.0-h-micro` (rev. `d5f01a3ea75f088947be3aae039f4ad52837dfde`, Apache 2.0, 6.38 GB): 36 layer Mamba2 e 4 di attenzione, ma anche hidden 2048 invece di 2560, 32 teste invece di 40, nessuna codifica di posizione (NoPE) invece di RoPE, `logits_scaling` 8 invece di 10. Il README non dice che le due varianti abbiano lo stesso training. Corregge il dubbio [DA VERIFICARE] della guida (sezione "Why Granite 4.0") e il §6 del mega-prompt ("coppie ibrido/tradizionale"): per T2 il confronto Micro contro H-Micro **non è controllato**. Stesso template e stesso tokenizer per le due varianti.
+
+**Template con i tool** (`chat_template.jinja`, 6418 byte, identico nelle due varianti; prompt renderizzato con un tool di esempio `get_weather`, 191 token):
+- I tool vanno nel messaggio di sistema, in JSON dentro `<tools></tools>`, seguiti dall'istruzione di rispondere con `<tool_call>{"name": ..., "arguments": ...}</tool_call>`. Senza tool il template usa un messaggio di sistema predefinito diverso ("You are a helpful assistant. Please ensure responses are professional, accurate, and safe."). **Quindi tra prompt con e senza tool cambia tutto il messaggio di sistema**, non solo la lista dei tool: da tenere presente nei contrasti di U3.
+- Ruoli: `<|start_of_role|>ruolo<|end_of_role|>testo<|end_of_text|>`. Il prompt finisce con `<|start_of_role|>assistant<|end_of_role|>`: **la posizione di decisione è l'ultimo token, `<|end_of_role|>`**. Il template non aggiunge un BOS e il tokenizer non lo aggiunge: `tc_lib.encode` (`add_special_tokens=False`) è coerente.
+- Con una chiamata, l'assistente scrive subito `<tool_call>` dopo `<|end_of_role|>`, senza testo prima; il prompt tokenizzato da solo coincide con il prefisso del prompt seguito dalla chiamata (confine di token pulito).
+
+**Token di decisione: `<tool_call>`, id 100270, token singolo** (token aggiunto). Anche `</tool_call>` 100271, `<tool_response>` 100272. Diverso da Granite 3.3 usato da Gong et al. (`<|tool_call|>`, id 49154, tool in un ruolo `available_tools` separato: `third_party/MI4ToolCalling/experiments/cross_model/run_native_localization.py`): nessun loro dato o soglia su Granite si trasferisce. Il nome del tool arriva dopo `<tool_call>`, `\n`, `{"`, `name`, `":`, ` "`: per la scelta del tool il prefisso forzato è lungo 6 token.
+
+**Modalità di ragionamento: nessuna da disattivare** secondo template e README. Il template non ha variabili per il ragionamento; `enable_thinking=False` non cambia il prompt renderizzato (verificato). Il README non parla di ragionamento. **Però** il vocabolario contiene `<think>` (100274), `</think>` (100275), `<think_on>` (100276), `<think_off>` (100277). Per prudenza U1 misura la loro probabilità alla posizione di decisione (vedi sotto). Gli script passeranno comunque `enable_thinking=False` in modo esplicito, come chiede CLAUDE.md, annotando che su Granite non ha effetto.
+
+**Hook: provati su un Granite minuscolo con pesi casuali** (4 layer `attention`, hidden 64, stessi moltiplicatori, bf16, MPS): `tc_lib.forward_last` cattura lo stato in ingresso di ogni layer; `logits_to_keep=1` dà gli stessi logit del forward completo (differenza 0.0); riscrivere uno stato con sé stesso lascia i logit identici (0.0); aggiungere un vettore li cambia. I layer ricevono lo stato come primo argomento posizionale, come in Qwen3. Nomi dei sottolayer: `self_attn`, `shared_mlp` (non `mlp`), `input_layernorm`, `post_attention_layernorm`.
+
+**Concetti, in breve.**
+- *Logit*: il punteggio grezzo che il modello dà a ogni token prima di trasformarlo in probabilità. Granite divide i logit per 10 prima dell'uscita, quindi le differenze tra logit sono in media più piccole che in Qwen: **la soglia di Gong et al. "margine ≥ 1.0 logit" non ha lo stesso significato su Granite** e per U2–U3 va ripensata (per esempio in log-odds o in probabilità). [IPOTESI]
+- *Flusso residuo con moltiplicatore*: in Qwen ogni layer somma il proprio contributo allo stato; in Granite lo somma moltiplicato per 0.22. La norma tipica degli stati, e quindi la norma giusta per un vettore di steering, sarà diversa da Qwen (in E1-b, |v| = 52.97): va misurata su Granite, non copiata.
+
+### Domanda di U1
+
+Granite 4.0 Micro, in bf16 su MPS, entra in memoria sul Mac e si comporta come previsto alla posizione di decisione (il token di chiamata è `<tool_call>`, nessun ragionamento nascosto, hook funzionanti), così da poter scrivere la pre-registrazione del cancello comportamentale U2?
+
+### Design (da eseguire solo dopo la lettura del responsabile e il permesso di scaricare i pesi)
+
+**Passo 0. Download.** Solo safetensors, config e tokenizer alla revisione `56111ae1…`; nessun `trust_remote_code`. 6.81 GB in `~/hf` (oggi ~152 GiB liberi; il Qwen3-4B già in cache occupa 7.5 GiB: totale sotto il tetto di ~40 GB di `machine.md`).
+
+**Passo 1, il primo con il modello: misura della memoria.** Prima di tutto chiudere Chrome, Discord e l'app desktop di Claude e registrare lo stato iniziale (`vm_stat`, `sysctl vm.swapusage`, `memory_pressure`). Script nuovo, sotto `scripts/mac_mem_monitor.py` (stessa regola di arresto di C0):
+- carica il modello con `tc_lib.load_model` (direttamente su `mps`) e registra l'impronta del processo dopo il caricamento;
+- un forward alla volta, senza batch, su prompt renderizzati di 256, 1024 e 2048 token (il prompt `get_weather` allungato con testo di riempimento nel messaggio dell'utente), in `torch.inference_mode()`, con cattura di tutti i 40 layer come in `e1_gate.py`;
+- registra l'impronta massima a ogni lunghezza e il tempo per forward.
+- **Criterio:** la regola di arresto non scatta **e** l'impronta massima a 2048 token è ≤ 10.0 GB (il budget pratico di `machine.md`). Se uno dei due fallisce: un solo nuovo tentativo dopo aver annotato nel log cosa si chiude in più; se fallisce ancora, U1 si ferma e Granite torna al responsabile.
+
+**Passo 2. Controlli sul modello vero** (stesso processo o successivo):
+- (a) `config` caricata: 40 layer, tutti `attention`, nessun modulo Mamba istanziato; `<tool_call>` = 100270 come token singolo (controllo già in `tc_lib.load_model`);
+- (b) controllo nullo degli hook: riscrivere lo stato del layer 20 con sé stesso cambia i logit di al massimo 0.125 (un passo di bf16), su tutti i 5 prompt del passo 3; si riporta il valore esatto (sul Granite minuscolo è 0.0).
+
+**Passo 3. Primo script, come nella Fase 0.** Stessi 5 prompt e stesso tool `get_weather` di `configs/first_tool_call_probe.yaml` (3 sul meteo, con tool atteso; capitale della Francia e haiku, senza tool), template ufficiale con `enable_thinking=False` esplicito, prompt renderizzato stampato. Per ogni prompt: p e log-odds di `<tool_call>`, margine, i 5 token più probabili, p di `<think>`, `<think_on>`, `<think_off>`. Poi, solo per i 3 prompt sul meteo, una generazione greedy di al massimo 64 token.
+- **Attese** [IPOTESI]: `<tool_call>` primo token sui 3 prompt sul meteo e non primo sugli altri 2; le generazioni sono JSON valido con `"name": "get_weather"` e una città; p(`<think>`), p(`<think_on>`) < 0.01 ovunque.
+- **Come si legge:** n = 5, prompt facili, nessuna statistica, come nella Fase 0: è un controllo della pipeline, non una misura del comportamento. Un'eccezione non esclude Granite (lo decide U2), ma va capita prima di U2 (per esempio un messaggio di sistema che il modello interpreta in modo diverso, o un token di apertura diverso da quello del template). Se p(`<think>`) o p(`<think_on>`) ≥ 0.01 su qualche prompt, ci si ferma e si studia come il modello usa quei token prima di U2.
+
+### Esiti
+
+- **U1 COMPLETATO:** passi 1–3 come atteso. Si scrive la pre-registrazione di U2 (cancello comportamentale).
+- **U1 COMPLETATO CON NOTE:** passi 1–2 superati, eccezioni al passo 3 spiegate e annotate. Si scrive U2 tenendone conto.
+- **U1 BLOCCATO PER MEMORIA:** criterio del passo 1 fallito due volte. Granite torna al responsabile.
+- **U1 DA INDAGARE:** fallisce il passo 2, oppure compare un ragionamento nascosto. Correzione e nuovo run si annotano nel log prima di eseguirli, e il responsabile li rilegge.
+
+### Stima di memoria e tempo [IPOTESI, ricavata dalle misure di Qwen3-4B su questo Mac]
+
+- **Memoria.** Pesi 6.81 GB. Con Qwen3-4B (pesi 8.06 GB) l'impronta massima nel cancello è stata 8.62 GB, cioè +0.56 GB oltre i pesi, con prompt di ~200 token. Per Granite, un prompt alla volta: **~7.3–7.6 GB**, un po' di più a 2048 token (attivazioni temporanee: MLP 2048 × 8192 in bf16 ≈ 34 MB per matrice, attenzione con SDPA senza la matrice completa) → **stima ~7.5–8 GB, sotto i 10 GB.** Stati catturati: 40 × 2560 × 4 byte = 0.41 MB per prompt (0.41 GB ogni 1000 prompt). Per confronto, il lavoro a batch di tipo `e1_vector` ha aggiunto ~3.2 GB su Qwen3-4B: per Granite sarebbe ~10 GB, al limite, ma riguarda U3 e non U1.
+- **Rischio principale:** il caricamento, come per Qwen3-4B (con l'app di Claude aperta lo swap era cresciuto di 1.25 GB). Granite pesa 1.25 GB meno di Qwen3-4B.
+- **Tempo.** Download ~4–5 minuti (Qwen3-4B, 8.06 GB: 4 min 51 s). Caricamento ~20–30 s. Forward: Qwen3-4B 0.21 s per prompt di ~200 token; Granite ha ~15% di parametri in meno ma 40 layer invece di 36 → ~0.2 s per prompt corto, ~1–2 s a 2048 token. Passi 1–3 in tutto: **meno di 10 minuti** dopo il download.
+
+### Lavori vicini e novità attesa
+
+U1 è una verifica del modello come la Fase 0: nessuna novità attesa. Ricerca rapida del 26/11/2026 (motore web, termini tecnici pubblici, **solo risultati e snippet, nulla letto di persona**): nessun lavoro trovato che studi dall'interno la decisione di chiamare un tool su Granite 4.0 (una ricerca non dimostra un'assenza). Da leggere prima della pre-registrazione di E6, perché i loro elenchi di modelli non erano visibili negli snippet:
+- [LETTERATURA: arXiv 2605.07990, "Tool Calling is Linearly Readable and Steerable in Language Models"; solo titolo e snippet] vettori per tool da medie degli stati, otto modelli [DA VERIFICARE quali];
+- [LETTERATURA: arXiv 2605.18882; solo snippet] feature di SAE per la chiamata o non chiamata e l'eccesso di chiamate, sei modelli di tre famiglie [DA VERIFICARE quali];
+- [LETTERATURA: arXiv 2604.01202; solo snippet] probe lineari che prevedono la decisione prima della generazione, su When2Call e BFCL;
+- [LETTERATURA: arXiv 2608.25198, "Tunable Tool-Call Rates in LLM Agents via Representation Steering"; solo titolo e snippet] steering del flusso residuo all'ultimo token del prompt per regolare il tasso di chiamate.
+- [LETTERATURA: pagina di documentazione IBM "Granite 4.2", solo snippet] esiste una famiglia Granite 4.2, più recente, con chiamata dei tool e ragionamento integrato. Non cambia la scelta di Granite 4.0 Micro (decisione del responsabile), ma va annotato: [DA VERIFICARE] se esiste una variante densa piccola di 4.2 e quale sia il checkpoint più adatto per E6.
+
+### Codice da scrivere (dopo la lettura, commit a sé)
+
+- `configs/u1_granite_micro.yaml`: `model_id`, revisione, `bfloat16`, `call_token` `<tool_call>`, `call_token_id` 100270, i 5 prompt e il tool della Fase 0.
+- `scripts/u1_granite_probe.py` (passi 1–3; usa `tc_lib`, nessuna modifica a `tc_lib` prevista). Il passo 1 si lancia sotto `scripts/mac_mem_monitor.py`.
+- Uscite in `results/u1_granite_micro/` e `results/_mac_checks/mem_u1_*.csv`.
+
+### Domande per il responsabile, alla lettura
+
+1. Va bene il criterio di memoria (nessuno scatto della regola di arresto e ≤ 10.0 GB a 2048 token)?
+2. Checkpoint: confermi `granite-4.0-micro` 4.0 (revisione `56111ae1`), sapendo che esiste Granite 4.2?
+3. Permesso di scaricare i pesi (6.81 GB) dopo la lettura.
+4. Per U2: come ridefinire la soglia di ammissione delle coppie ("margine ≥ 1.0 logit") con i logit divisi per 10.
+
+**Correzione applicata (26/11/2026).** `mega-prompt.md` portato alla **v2.3**: in §6 ("Controllo architetturale") la frase che presentava Granite 4.0 ibrido/tradizionale come controllo migliore è sostituita con i fatti verificati in U1 (a 3B le due varianti differiscono anche in larghezza, codifica di posizione e `logits_scaling`; training non dichiarato uguale). Fonte: `config.json` e README alle revisioni `56111ae1` e `d5f01a3e`. Non cambia nessuna decisione presa (T2 è rinviata). La copia del mega-prompt nel progetto claude.ai va riallineata (era già indietro alla v2.1).
+
 ## 2026-11-26 — Workstation: lettura di C0 (verifica del Mac) ed esito del responsabile
 
 Macchina: workstation. Per questa voce nessun modello eseguito: solo `git` e calcoli su file. I risultati del Mac (Mac del collaboratore, Apple M5, MPS, bf16) vengono dal ramo `collab/anmol` e dallo zip `c0-mac-results-20261125.zip`, arrivato durante la sessione. Lo zip **non contiene le attivazioni del Mac** (né `states.safetensors` del cancello né gli stati di V3): tutto il resto è stato ricalcolato da noi dai suoi file, con uno script nostro; niente di ciò che lo zip contiene è stato eseguito.
