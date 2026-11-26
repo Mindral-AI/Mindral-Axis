@@ -2,7 +2,7 @@
 
 Stato fasi: **Fase 0 completata il 24/11/2026** per i passi 1–9 di CLAUDE.md (setup, smoke test, primo script). Il criterio del mega-prompt §8 ("un risultato noto si riproduce") non è ancora soddisfatto: è stato fuso nel primo esperimento della Fase 1 (replica del vettore di tool-call), per decisione presa con l'utente.
 Ultimo backup di `D:\mindral` su secondo disco: **mai**. Copia locale sullo stesso disco: `D:\mindral\_backup\2026-11-25\` (25/11/2026, commit `d11f0b6`); protegge da cancellazioni ed errori, non da un guasto del disco.
-Versione di riferimento di `mega-prompt.md`: v2.3 (26/11/2026).
+Versione di riferimento di `mega-prompt.md`: v2.4 (26/11/2026).
 
 ---
 
@@ -1991,3 +1991,100 @@ Annotazioni:
 3. Per i criteri del 26/11 con la conferma piena Anmol può cominciare U1. Resta la richiesta di Angelo di non eseguire U1 finché non ha risposto alle sue domande (voce precedente).
 4. Resta aperto il punto dei controlli casuali di E1-b (media delle 20 direzioni casuali spostata di 0.16 sul Mac): è descrittivo, non tocca le soglie di C0, e si controlla oggi sulla workstation.
 5. La memoria del Mac resta al limite (picco 11.26 GB su 16): per Granite va misurata come primo passo di U1; C1–C3 restano sulla workstation.
+
+## 2026-11-26 (pomeriggio) — Workstation: bundle nuovo di Anmol, bozza di U1, le sue quattro domande, manutenzione, criterio del controllo sui controlli casuali
+
+Macchina: workstation. Per questa voce nessun modello caricato (lettura di file, pagine pubbliche, codice di transformers installato). Il controllo sulla GPU descritto in fondo parte dopo il commit di questa voce.
+
+### Il bundle `collab-anmol-20261126.bundle`
+
+- SHA-256 `539a2740…f20ea9`, uguale a quello comunicato da Anmol; `git bundle verify` a posto. Ramo `collab/anmol` aggiornato da `4b5fddd` a `fefbc59`; `4b5fddd` è un antenato della nuova punta. Letto senza checkout.
+- Due commit, tutti e due delle 00:18 UTC del 26/11: `71af9e5` (bozza di pre-registrazione di U1, 96 righe aggiunte al log) e `fefbc59` (`mega-prompt.md`, due righe). Solo questi due file.
+- **Niente da fermare:** `requirements-lock.txt` e `constraints.txt` non toccati; nessun codice nuovo; nessun file binario; nessun token, segreto o URL nelle righe aggiunte; nessuna riga del log esistente modificata.
+- Run di modelli: la bozza dichiara "nessun peso scaricato" e solo file di testo (config, tokenizer, template, README) letti dall'API pubblica di Hugging Face. Dichiara anche una **prova degli hook su un Granite minuscolo a pesi casuali** (4 layer, hidden 64, bf16, MPS). Non è un run di un modello vero ed è il tipo di lavoro che la pre-registrazione di C0 chiamava "senza modello" ("codice provato su modelli casuali minuscoli"), quindi non mi sono fermato. Però **il codice di quella prova non è nel repository**: va committato, altrimenti la frase "hook provati" non è riproducibile.
+- Da notare: la bozza è stata committata alle 00:18 UTC del 26/11; l'autorizzazione di Angelo al lavoro senza modello è dichiarata "il 26/11, su Element", senza ora. L'ordine tra le due cose non si può controllare dai file.
+- Unito in `main` (`d61a1c9`). Nel log c'era un conflitto solo: la bozza di U1 è al suo posto in ordine di tempo, dopo la prima voce della notte del 26/11 (01:06 ora italiana) e prima della "lettura di C0". Nessun testo cambiato; controllato riga per riga.
+
+### `mega-prompt.md` v2.4
+
+Esistevano due v2.3 dello stesso giorno, nate su due macchine: la nostra (sezione 4: arXiv 2609.36138 aggiornato, arXiv 2608.22985 aggiunto) e quella di Anmol (sezione 6: Granite 4.0 Micro e H-Micro non sono una coppia controllata). La v2.4 le contiene tutte e due; cambia solo la riga della versione. **La copia nel progetto claude.ai va aggiornata alla v2.4.**
+
+### Bozza di U1 contro la guida ("U1. Verifica del modello") e `CLAUDE.md`
+
+Fatti verificati **di persona** oggi sulle pagine pubbliche di Hugging Face (API del modello, `config.json`, `chat_template.jinja` e `tokenizer_config.json` alla revisione `56111ae1…`) e nel codice di transformers 5.24.0 installato qui. Il modello non è stato scaricato né caricato sulla workstation.
+
+| Punto | Stato | Note |
+|---|---|---|
+| Licenza | presente, verificata | Apache 2.0, non gated (API di Hugging Face). Non serve il token. |
+| Checkpoint e revisione fissati | presente, verificata | `ibm-granite/granite-4.0-micro`, revisione `56111ae135df9c53a78c99028e7bc24035a9e979`: è la revisione corrente (ultima modifica 03/11/2025). |
+| Solo safetensors | presente, verificata | 2 file safetensors, 3 402 836 480 parametri in bf16. Nel repository c'è anche `model.sig` (firma), che non è un file di pesi. |
+| Niente `trust_remote_code` | presente, verificata | `config.json` non ha `auto_map`; la classe `GraniteMoeHybridForCausalLM` (`model_type` `granitemoehybrid`) è nella mappa di `AutoModelForCausalLM` di transformers 5.24.0. Variante densa: 40 layer, tutti `attention`, nessun esperto. |
+| Template con i tool e posizione di decisione | presente, verificata; **da completare** | Tool nel messaggio di sistema dentro `<tools>`, chiamata in JSON dentro `<tool_call>`; il prompt di generazione finisce con `<\|start_of_role\|>assistant<\|end_of_role\|>`. Manca il prompt renderizzato per esteso nel log: la guida chiede di stamparlo, ed è previsto solo al passo 3. |
+| Token di decisione singolo | presente, verificata | `<tool_call>` è un token aggiunto, id 100270. |
+| Modalità di ragionamento | presente, verificata | Nel template non compare "think"; nel vocabolario ci sono `<think>`, `</think>`, `<think_on>`, `<think_off>` (100274–100277). La misura di p(`<think>`) al passo 3, con soglia 0.01, è la cautela giusta. |
+| Stima di memoria e tempo | presente | 7.5–8 GB, meno di 10 minuti. È una stima ricavata da Qwen3-4B; il passo 1 la misura. |
+| Primo script | presente come piano | Stessi 5 prompt e stesso tool della Fase 0. Il codice (`u1_granite_probe.py`, config) non è ancora scritto. |
+| Regole di `CLAUDE.md` | presenti | `enable_thinking=False` esplicito; un modello alla volta; `inference_mode`; config YAML e revisione; macchina, backend e precisione dichiarati; regola 9 fatta in forma ridotta e dichiarata tale. |
+
+**Da correggere nella bozza:**
+1. **"La soglia margine ≥ 1.0 logit non ha lo stesso significato su Granite" [IPOTESI di Anmol]: non è così** (vedi domanda 4 sotto).
+2. "Nessun peso scaricato": era vero alla scrittura. Poi i pesi sono stati scaricati (riferito); la voce che lo documenta manca dal bundle.
+3. Il codice della prova sul Granite minuscolo va nel repository.
+4. Il prompt renderizzato va riportato per esteso nella voce, almeno una volta.
+5. Nel passo 3 la generazione va dichiarata greedy in modo esplicito nel config (`do_sample=False`), e conviene aggiungere un controllo: il primo token generato deve coincidere con l'argmax dei logit restituiti. Costa niente e verifica che il logit che misuriamo sia quello che il modello usa.
+
+### Le quattro domande di Anmol
+
+**1. Criterio di memoria: regola di arresto non scattata e al più 10.0 GB a 2048 token.**
+- *Cosa chiede.* Quando dire che Granite "entra" sul Mac. La regola di arresto è quella di C0 (swap cresciuto di oltre 1 GB, pressione critica, swapout continui per 60 s); 10.0 GB è il budget del suo `machine.md`.
+- *Opzioni.* (a) Accettarlo com'è. (b) Accettarlo e aggiungere una seconda misura, senza soglia: il picco con più righe per forward (per esempio 8 e 16 righe di un prompt di 300 token), cioè il modo in cui lavorano gli interventi. (c) Una soglia più bassa, per lasciare margine.
+- *Cosa comporta per E6.* Il criterio copre il lavoro a un prompt alla volta (U1, U2, cattura degli stati per U3). Non copre gli interventi a batch di U3: su Qwen3-4B quel modo di lavorare ha aggiunto 3.2 GB (picco 11.26 GB su 16), e la sua stessa bozza stima per Granite "~10 GB, al limite". Il run finale di E6 lo rifà comunque Angelo sulla workstation, dove 6.8 GB di pesi entrano comodi.
+- *Proposta:* (b). I 2048 token sono molto più dei nostri prompt (al massimo 502 token in E5), quindi il criterio è prudente; la misura a batch serve a scegliere `max_tokens_per_forward` prima di U3 invece di scoprirlo con un arresto. **[DECISIONE DI ANGELO]**
+
+**2. Granite 4.0 Micro oppure Granite 4.2.**
+- *Cosa chiede.* Se confermare il checkpoint di ottobre 2025 sapendo che esiste una famiglia più recente.
+- *Fatti su Granite 4.2* [LETTERATURA: pagine di Hugging Face dell'organizzazione `ibm-granite`, lette di persona oggi: API e scheda di `ibm-granite/granite-4.2-3b`, più `config.json`, `chat_template.jinja` e `tokenizer_config.json` alla revisione `4e9c275e232f10211ec88644d106a1f6a1b60e06`. Le pagine del sito IBM non le ho lette; dalla ricerca web ho usato solo l'elenco dei risultati]:
+  - uscita il 25/08/2026 (scheda del modello; repository creato il 07/08/2026, ultima modifica 20/10/2026); licenza Apache 2.0, non gated; taglie 3B, 8B e 30B, tutte dense; la 3B ha 3.66 miliardi di parametri (circa 7.3 GB in bf16) ed è un fine-tuning di Granite 4.1-3B-Base;
+  - **ragionamento integrato, attivo per default.** Si disattiva con `enable_thinking=False`: il prompt di generazione finisce allora con `<|im_start|>assistant\n<think></think>`, cioè con un blocco di ragionamento vuoto già scritto. C'è anche una modalità "low effort";
+  - **formato della chiamata diverso:** `<tool_call>`, poi `<function=nome>` e `<parameter=…>`, non JSON. `<tool_call>` è un token singolo (id 100270, lo stesso di 4.0). Le istruzioni del template dicono al modello che **può scrivere un ragionamento in linguaggio naturale prima della chiamata**: il primo token dopo il prompt non è per forza `<tool_call>` anche quando il modello chiamerà;
+  - classe `GraniteForCausalLM` (`model_type` `granite`), presente nella mappa di transformers 5.24.0; nessun `auto_map`, quindi niente `trust_remote_code`. Nel repository c'è un file Python di supporto (`granite_thinking_parser.py`) che non serve e non va eseguito. I tre moltiplicatori valgono 1 (in 4.0: 12, 0.22 e 10); i ruoli sono in stile ChatML, come Qwen.
+- *Opzioni e cosa comportano per E6.*
+  - **(A) Granite 4.0 Micro.** Nessun ragionamento da disattivare; la chiamata comincia subito dopo il token di ruolo, in JSON: la decisione al primo token è pulita, come su Qwen3. È un modello di un anno fa e ha i moltiplicatori, quindi norme e scala vanno misurate e non copiate. Fatti già verificati, bozza pronta, pesi già sul Mac (riferito).
+  - **(B) Granite 4.2-3B.** Più recente e più difendibile davanti a un revisore del 2026. Ma è un modello addestrato a ragionare prima di agire: con il ragionamento spento lo si usa fuori dal suo regime normale, e il template ammette testo prima della chiamata. La metrica al primo token potrebbe non descrivere la decisione: servirebbe la metrica "chiama entro N token" (C2), che non è ancora pre-registrata, e il cancello U2 potrebbe fallire. In più il formato (ChatML, `<tool_call>`, `<think>`) è molto vicino a quello di Qwen: resta un'altra famiglia per pesi e addestramento, ma meno "diversa" nel protocollo. Pesa 0.5 GB in più: sul Mac, già al limite, conta.
+  - **(C) Tutti e due:** 4.0 Micro per E6 e 4.2-3B come terzo modello dopo. Costa tempo, e il vincolo è un risultato entro il 24/12.
+- *Proposta:* (A) per E6, scrivendo nel log perché non 4.2 (ragionamento integrato e testo ammesso prima della chiamata), e 4.2-3B come candidato per un'estensione, da valutare solo dopo C2. **[DECISIONE DI ANGELO]**
+
+**3. Permesso di scaricare i pesi (6.81 GB).**
+- Il permesso è già stato dato (deroga dichiarata nella voce precedente) e Anmol riferisce di aver scaricato. Sul modello non manca niente: licenza Apache 2.0, non gated, solo safetensors, nessun codice remoto, nessun token.
+- **Manca la documentazione nel nostro repository:** revisione scaricata, impronte dei due file confrontate con quelle di Hugging Face, cartella e spazio occupato. È la voce di log che non era nel bundle.
+- Se alla domanda 2 Angelo sceglie 4.2, i pesi scaricati non servono (6.8 GB di disco sul Mac, nessun altro danno).
+
+**4. Soglia di ammissione delle coppie ("margine ≥ 1.0 logit") con i logit divisi per 10.**
+- *Cosa ho trovato nel codice* [NOSTRO RISULTATO: `transformers` 5.24.0 installato, `models/granitemoehybrid/modeling_granitemoehybrid.py`, righe 1272–1283, e `loss/loss_utils.py`]: `logits = self.lm_head(hidden_states)`, poi `logits = logits / self.config.logits_scaling`, e **la cross-entropy è calcolata su questi logit già divisi**. Anche la generazione applica softmax a `outputs.logits`, cioè agli stessi.
+- *Cosa vuol dire.* I logit restituiti sono quelli da cui il modello ricava le probabilità: softmax(logit restituiti) è la distribuzione del modello. Un margine di 1.0 sui logit restituiti è un rapporto di probabilità di e ≈ 2.7 tra `<tool_call>` e il miglior altro token, **esattamente come su Qwen**. La divisione per 10 fa parte del modello, non è un cambio di unità fatto dopo.
+- *Cosa cambia davvero.* La scala dei gradienti rispetto agli stati (l'uscita di `lm_head` viene divisa per 10) e le norme degli stati (contributo dei layer moltiplicato per 0.22, embedding per 12): la norma di un vettore di steering e la grandezza di un gradiente vanno misurate su Granite, non copiate da Qwen (52.97). La risoluzione di bf16 sui logit restituiti dovrebbe essere simile a quella di Qwen, ma va misurata in U1 (controllo nullo, differenza tra un prompt da solo e in batch) prima di fissare la soglia.
+- *Opzioni.* (a) Tenere "margine ≥ 1.0 sui logit restituiti", come Gong et al. e come su Qwen. (b) Passare a una soglia in probabilità o log-odds: più leggibile, ma rompe il confronto con E1–E5.
+- *Proposta:* (a), riportando accanto le log-odds. **[DECISIONE DI ANGELO]**, da scrivere nella pre-registrazione di U2.
+
+### `CLAUDE.md` v2.6: frasi cambiate
+
+1. Riga della versione: v2.6.
+2. "Fase attuale": riscritta. Dice che C0 è stata eseguita da Anmol il 25/11 e confermata da Angelo il 26/11; che C1 è pre-registrato con un emendamento e aspetta la lettura di Anmol; che U1 ha una bozza e aspetta le risposte di Angelo; che la scelta tra Granite 4.0 e 4.2 è aperta. Tolta la frase condizionale "se passa… se non passa…".
+3. "Canali": "il responsabile" e "il collaboratore" sostituiti con Angelo e Anmol. Nessun cambio di regola.
+4. "Macchine e persone": aggiunta in testa la corrispondenza dei nomi.
+5. "Macchine e persone", punto sulla macchina senza CUDA: aggiunta in coda una frase sullo stato (verifica passata e confermata fino a Qwen3-4B; memoria da misurare per ogni modello nuovo sul Mac).
+6. "Regole tecniche": la regola **"Solo CUDA" è sostituita da "Dispositivo"** (`cuda`, poi `mps`, poi `cpu` solo con `MINDRAL_ALLOW_CPU=1`; nessun ripiego automatico di MPS sulla CPU; quali script usano ancora `cuda` in modo esplicito). La frase sul controllo di E1-b prima del merge è diventata: "lo stesso controllo si rifà prima di unire ogni altra modifica a `tc_lib.py` fatta su un'altra macchina". **È un'estensione della regola vecchia, che parlava solo dell'adattamento a MPS: se non va bene, si toglie.**
+Le sezioni "Rigore" e "Sicurezza e riservatezza Mindral" non sono state toccate.
+
+### Controllo dei controlli casuali di E1-b: criterio scritto prima del run (decisione di Angelo: farlo ora)
+
+È un controllo tecnico della verifica del Mac, **non un esperimento**, e non cambia l'esito di C0.
+
+- **Domanda.** In C0 le 20 direzioni casuali e il vettore a etichette mescolate hanno dato numeri diversi sulle due macchine. Le due macchine avevano ammesso coppie di train diverse (299 e 298), quindi avevano estratto controlli diversi. La differenza viene dall'estrazione o dalla macchina?
+- **Design.** `scripts/e1_vector.py` sulla workstation con l'insieme ammesso del Mac (dai suoi `pairs.jsonl` e `summary.json`) e con gli stati e i logit della workstation. Cartelle nuove: `results/e1_gate_qwen3_4b_macset/` (righe e stati della workstation, colonna `admitted` del Mac) e `results/e1_vector_qwen3_4b_macset/`; config `configs/e1_qwen3_4b_macset.yaml`, che differisce da quello di E1-b solo per le due cartelle. `results/e1_gate_qwen3_4b` ed `e1_vector_qwen3_4b` non si toccano. Preparazione e confronto in `scripts/c0_random_control_check.py`.
+- **Modifica a `scripts/e1_vector.py`:** il riepilogo salva ora anche i 20 valori delle direzioni casuali (chiave `values`), oltre a media, minimo e massimo. È una sola aggiunta: nessun numero già calcolato cambia.
+- **Condizione preliminare, già verificata senza modello** [NOSTRO RISULTATO: `scripts/c0_random_control_check.py prepare`]: questa macchina estrae gli stessi controlli del Mac. Il Mac non ha salvato le direzioni, ma ha salvato due numeri del vettore mescolato che dipendono dai segni estratti. Rifatti qui con gli stati del Mac e il generatore di questa macchina vengono **identici fino all'ultima cifra** (norma prima del riscalamento 2.2800416946, coseno con il vettore 0.0246942826, norma del vettore 52.9119987). Quindi un eventuale scarto non può venire dal generatore casuale.
+- **Criterio (proposto da Angelo):** sei numeri entro **0.05** da quelli del Mac: media e massimo delle 20 direzioni casuali, per sufficienza e necessità, e sufficienza e necessità del vettore a etichette mescolate. Valori del Mac: −0.057, +0.355, +0.086, +0.237, +0.272, +0.460.
+- **Come si legge.** Se tutti e sei tornano: la differenza vista in C0 era nell'estrazione. Se anche uno solo non torna: con le stesse estrazioni le due macchine danno controlli diversi; riguarda i controlli casuali di ogni esperimento fatto sul Mac, va scritto in evidenza, e l'esito di C0 non si cambia qui. Si riportano i 20 valori uno per uno.
+- **Limite dichiarato:** il vettore vero qui è stimato dagli stati della workstation (norma 52.873) e sul Mac dai suoi (52.912), e gli stati di base degli interventi sono quelli della propria macchina. È proprio la differenza che il controllo deve misurare.
+- **Run:** Qwen/Qwen3-4B rev. `1cfa9a72`, bf16, RTX 3060, CUDA. VRAM attesa 8.44 GB (come E1-b), tempo circa 33 minuti. È l'unico run con il modello della sessione.
