@@ -14,7 +14,8 @@ Vocabulary:
 Stages (each one reads what the previous one saved in the output folder):
   gradients      per-prompt gradients on the E5 fit splits and on the E5 quiet test requests
   validate       finite pushes against the first-order prediction, on 50 quiet fit requests per set
-  interventions  g_hat, Sigma g_hat, anchors and random controls on the E5 quiet test requests
+  interventions  g_hat, Sigma g_hat, anchors, random controls and the decomposition of the action
+                 directions (part along g_hat, rest orthogonal to it) on the E5 quiet test requests
   analyze        geometry, proportionality on the 35 cells of E5, outcome (no model)
 
 Run from D:\\mindral (not before the pre-registration has been read by both):
@@ -157,7 +158,40 @@ def build_columns(cfg, dirs, target, g_hat, g_hat_lo, sigma_g, randoms, sigma_ra
         columns.append((f"random {k}", 1.0, r))
     for k, r in enumerate(sigma_randoms):
         columns.append((f"sigma random {k}", 1.0, unit(r.float()) * target))
+    dec = cfg.get("decomposition")
+    if dec:
+        # (D2) every action direction at alpha * target, split into its part along g_hat and the rest orthogonal to it,
+        # each at its own norm (the two columns add up to the whole vector). Controls: random directions made orthogonal
+        # to g_hat, at the norm of the WHOLE vector (longer than either part, so the comparison is conservative).
+        a, g = dec["alpha"], unit(g_hat.float())
+        for name in dec["directions"]:
+            whole = unit(dirs[name]) * target * a
+            along = (whole @ g) * g
+            columns.append((f"{name} along g_hat", a, along))
+            columns.append((f"{name} rest", a, whole - along))
+        for label, source in (("random orth", randoms), ("sigma random orth", sigma_randoms)):
+            for k, r in enumerate(source):
+                r = r.float()
+                columns.append((f"{label} {k}", a, unit(r - (r @ g) * g) * target * a))
     return columns
+
+
+def gradient_subspace(fit_grads, test_grads, dirs, ranks):
+    """How much of each direction lies in the span of the leading gradient directions (geometry only).
+
+    The unit gradients of the quiet fit prompts are stacked with equal weight per set; the right singular
+    vectors are the leading directions. For every rank r: the share of the squared norm of each direction
+    inside the first r of them, and the share of the squared norm of held-out (test) unit gradients they capture.
+    """
+    stacked = torch.cat([unit(g.double()) / g.shape[0] ** 0.5 for g in fit_grads.values()])
+    basis = torch.linalg.svd(stacked, full_matrices=False).Vh
+    held_out = torch.cat([unit(g.double()) for g in test_grads.values() if g.shape[0]])
+    out = {}
+    for r in ranks:
+        u = basis[:r]
+        out[r] = {"captured_test_gradient_norm": ((held_out @ u.T) ** 2).sum(dim=1).mean().item(),
+                  "direction_energy": {n: ((unit(d.double()) @ u.T) ** 2).sum().item() for n, d in dirs.items()}}
+    return out
 
 
 def column_name(name, alpha):
@@ -299,13 +333,14 @@ def decide(m, cfg):
     other = {kind: passes_outcome2_i(m["cells"][kind], o2) for kind in ("set", "prompt")}
     conditions = {"outcome1": c1, "outcome2": c2, "set_or_prompt_proportional": other}
     reserve = " (with reservation: coherence between the floor and the axis threshold)" if m["coherence_band"] == "reserve" else ""
+    incoherent = m["coherence_band"] == "fail"   # amendment of 2026-11-26: outcomes 1 and 2 are not declared, the outcome is 3
     if not m["validation_passed"]:
         label = "NOT INTERPRETABLE: the gradient is not validated (3c of the draft)"
-    elif m["coherence_band"] == "fail":
-        label = "NOT INTERPRETABLE: per-prompt gradients are not coherent"
-    elif all(c1.values()):
+    elif incoherent and (all(c1.values()) or all(c2.values())):
+        label = "OUTCOME 3 (mean axis without coherence): the mean direction predicts the effects, but per-request gradients are not coherent"
+    elif all(c1.values()) and not incoherent:
         label = "OUTCOME 1: dominant axis reinforced" + reserve
-    elif all(c2.values()):
+    elif all(c2.values()) and not incoherent:
         label = "OUTCOME 2: the axis is g" + reserve
     elif not c2["i_proportional"] and any(other.values()):
         label = "OUTCOME 3a: the axis changes with the set or the request"
@@ -313,6 +348,8 @@ def decide(m, cfg):
         label = "OUTCOME 3b: the local gradient does not describe pushes of this size"
     else:
         label = "OUTCOME 3 (not diagnosed): proportional to the projection on g_hat, but g_hat is not the steepest direction at the small dose"
+    if incoherent and label.startswith("OUTCOME 3") and "mean axis" not in label:
+        label += " [coherence below the floor: outcomes 1 and 2 were not eligible]"
     return {"label": label, "conditions": conditions}
 
 
@@ -320,7 +357,7 @@ def mean_shift(rows, column):
     return (rows[:, column] - rows[:, 0]).mean().item()
 
 
-def analyze(cfg, problem, agg, agg_lo, test_grads, rows, columns, validation, callers=None, sigma=None, gen=None):
+def analyze(cfg, problem, agg, agg_lo, test_grads, rows, columns, validation, callers=None, sigma=None, gen=None, fit_grads=None):
     """Everything after the model: geometry, causal table, anchors, proportionality, outcome. Returns the summary dict."""
     sets, dirs, target, alphas = problem["sets"], problem["directions"], problem["target"], cfg["alphas"]
     names = list(dirs)
@@ -341,6 +378,7 @@ def analyze(cfg, problem, agg, agg_lo, test_grads, rows, columns, validation, ca
             summary["n_requests"][s]["used"] = int(keep[s].sum())
     here = {s: rows[s]["margin"][keep[s]] for s in sets}
     e5 = {s: problem["e5_margin"][s][keep[s]] for s in sets}
+    test_grads = {s: test_grads[s][keep[s]] for s in sets}   # P_prompt on exactly the requests of the measured cells
 
     # (a) geometry
     randoms = e5_randoms(cfg["seed"], cfg["n_random"], g_hat.shape[0], target)
@@ -414,6 +452,34 @@ def analyze(cfg, problem, agg, agg_lo, test_grads, rows, columns, validation, ca
     summary["cells_log_odds_direction"] = {a: cell_statistics(cell_predictions(agg["g_raw"], agg_lo["g_hat"], test_grads, dirs, target, [a])["global"][a], e5_shift[a]) for a in alphas}
     summary["predictions"], summary["e5_margin_shift"] = pred, e5_shift
     summary["leave_one_out_slope"] = {s: {"with_set": (agg["g_raw"][s] @ g_hat).item(), "without_set": (agg["g_raw"][s] @ agg["leave_one_out"][s]).item()} for s in agg["leave_one_out"]}
+
+    # (D2) decomposition of the action directions with respect to g_hat: secondary, outside the thresholds of the outcomes
+    dec = cfg.get("decomposition")
+    if dec and (f"{dec['directions'][0]} rest", dec["alpha"]) in col:
+        a = dec["alpha"]
+        controls = {label: [col[(f"{label} {k}", a)] for k in range(cfg["n_random"])] for label in ("random orth", "sigma random orth")}
+        control_max = {label: {s: max(mean_shift(here[s], k) for k in ks) for s in sets} for label, ks in controls.items()}
+        control_mean = {label: {s: sum(mean_shift(here[s], k) for k in ks) / len(ks) for s in sets} for label, ks in controls.items()}
+        d2 = {"alpha": a, "control_max": control_max, "control_mean": control_mean, "directions": {}}
+        for name in dec["directions"]:
+            energy = cos[name] ** 2
+            per_set = {}
+            for s in sets:
+                whole = e5_shift[a][s][name]
+                along, rest = mean_shift(here[s], col[(f"{name} along g_hat", a)]), mean_shift(here[s], col[(f"{name} rest", a)])
+                share_along, share_rest = along / whole, rest / whole
+                reading = ("shared axis" if share_along >= dec["shared_axis_min_parallel"] and share_rest <= dec["shared_axis_max_rest"]
+                           else "distinct axes" if share_rest >= dec["distinct_axes_min_rest"] else "mixed")
+                per_set[s] = {"whole_e5": whole, "along": along, "rest": rest, "share_along": share_along, "share_rest": share_rest, "sum_of_shares": share_along + share_rest,
+                              "rest_above_random_max": rest > control_max["random orth"][s], "rest_above_sigma_random_max": rest > control_max["sigma random orth"][s],
+                              "along_above_random_max": along > control_max["random orth"][s], "reading": reading}
+            d2["directions"][name] = {"energy_along": energy, "energy_rest": 1 - energy, "sets": per_set,
+                                      "mean_share_along": sum(v["share_along"] for v in per_set.values()) / len(sets),
+                                      "mean_share_rest": sum(v["share_rest"] for v in per_set.values()) / len(sets),
+                                      "n_sets_rest_above_random_max": sum(v["rest_above_random_max"] for v in per_set.values())}
+        summary["decomposition"] = d2
+    if fit_grads is not None and cfg.get("subspace_ranks"):
+        summary["gradient_subspace"] = gradient_subspace(fit_grads, test_grads, dirs, cfg["subspace_ranks"])
 
     # outcome
     measures = {
@@ -508,6 +574,10 @@ def dry_run(cfg, problem):
     checks.append(("random directions: 20, norm of v_pair, nearly orthogonal to it", randoms.shape[0] == 20 and bool(((randoms.norm(dim=1) - problem["target"]).abs() < 1e-3).all()),
                    f"max |cos| with v_pair {cosine(randoms, problem['directions']['v_pair']).abs().max().item():.3f}"))
     n_columns = 3 * len(cfg["alphas"]) + len(cfg["anchors"]["directions"]) * len(cfg["anchors"]["alphas"]) + 2 * cfg["n_random"]
+    if cfg.get("decomposition"):
+        n_columns += 2 * len(cfg["decomposition"]["directions"]) + 2 * cfg["n_random"]
+        checks.append(("decomposition: its directions are E5 directions and its dose is one of the E5 doses",
+                       all(n in DIRECTIONS for n in cfg["decomposition"]["directions"]) and cfg["decomposition"]["alpha"] in cfg["alphas"], json.dumps(cfg["decomposition"]["directions"])))
     for text, ok, detail in checks:
         print(f"  [{'PASS' if ok else 'FAIL'}] {text}" + (f"  ({detail})" if detail else ""))
     print(f"design: {sum(n_fit.values())} fit gradients + {sum(n_test.values())} test gradients; validation {cfg['validation']['per_set'] * len(SETS)} requests x "
@@ -623,6 +693,14 @@ def print_summary(summary, cfg):
         print(f"g_hat @ {a}: margin shift " + " | ".join(f"{s} {row[s]['margin_shift']['value']:+.2f}" for s in row) + "   induction " + " | ".join(f"{row[s]['induction']:.2f}" for s in row))
     for kind in KINDS:
         print(f"P_{kind:7}" + " ".join(f"| alpha {a}: r {summary['cells'][kind][a]['pearson']:.3f}, inside sets {summary['cells'][kind][a]['mean_within_set_pearson']:.3f} " for a in cfg["alphas"]))
+    if "decomposition" in summary:
+        d2 = summary["decomposition"]
+        for name, d in d2["directions"].items():
+            print(f"decomposition {name:10} @ {d2['alpha']}: energy along g_hat {d['energy_along']:.3f} | share of the effect along {d['mean_share_along']:.2f}, rest {d['mean_share_rest']:.2f} (means over the sets) | "
+                  f"rest above the random maximum on {d['n_sets_rest_above_random_max']} sets of {len(d['sets'])}")
+    if "gradient_subspace" in summary:
+        for r, v in summary["gradient_subspace"].items():
+            print(f"gradient subspace rank {r:2}: captures {v['captured_test_gradient_norm']:.3f} of held-out gradient norm | energy of the directions inside: {json.dumps({k: round(x, 3) for k, x in v['direction_energy'].items()})}")
     ac = summary["anchor_check"]
     print(f"anchors and random controls vs the rows of E5: worst median |difference| {ac['worst_median_abs_diff']:.3f}, worst difference of a mean shift {ac['worst_abs_diff_of_mean_shift']:.3f} -> {'ok' if ac['passed'] else 'NOT REPRODUCED'}")
     print(f"conditions: {json.dumps(summary['outcome']['conditions'])}")
@@ -705,7 +783,8 @@ def main():
         if args.limit:
             problem = {**problem, "e5_margin": {s: problem["e5_margin"][s][:args.limit] for s in SETS}}
         test_grads = {s: tables[f"{s}_test"]["grad_margin"] for s in SETS}
-        summary = analyze(cfg, problem, agg, agg_lo, test_grads, rows, columns, validation["margin"], callers, sigma)
+        fit_grads = {s: tables[f"{s}_fit"]["grad_margin"][quiet[s]] for s in SETS}
+        summary = analyze(cfg, problem, agg, agg_lo, test_grads, rows, columns, validation["margin"], callers, sigma, fit_grads=fit_grads)
         summary["validation"] = validation
         print_summary(summary, cfg)
         (out_dir / "summary.json").write_text(json.dumps(jsonable({"meta": meta, "limit": args.limit, **summary}), indent=1), encoding="utf-8")
@@ -769,7 +848,8 @@ def self_test(device):
     cfg = {"seed": 0, "alphas": [0.25, 0.5, 1.0], "small_alpha": 0.25, "anchors": {"directions": ["v_pair", "v_nat"], "alphas": [0.25, 1.0]}, "n_random": 20,
            "anchor_check": {"max_median_abs_diff": 0.25, "max_abs_mean_diff": 0.25}, "coherence": {"axis": 0.7, "floor": 0.4}, "n_bootstrap": 200,
            "outcome1": {"min_cosine": 0.30, "min_spearman": 0.79, "min_ratio_to_best": 0.60, "min_sets": 4},
-           "outcome2": {"min_pearson_cells": 0.9, "min_mean_within_set_pearson": 0.8, "min_sets": 4},
+           "outcome2": {"min_pearson_cells": 0.9, "min_mean_within_set_pearson": 0.8, "min_sets": 4}, "shared_text_policy": "exclude", "subspace_ranks": [1, 2, 4, 8, 16],
+           "decomposition": {"directions": ["v_pair", "v_nat", "v_prop", "v_act_tqa"], "alpha": 0.25, "shared_axis_min_parallel": 0.6, "shared_axis_max_rest": 0.3, "distinct_axes_min_rest": 0.6},
            "validation": {"norms": [0.01, 0.02, 0.05], "criterion_norm": 0.05, "min_pearson": 0.9, "ratio_range": [0.8, 1.25], "min_abs_predicted": 1e-4, "min_sign_agreement": 0.95}}
     dirs = {n: torch.randn(HIDDEN, generator=gen) for n in DIRECTIONS}
     dirs["v_nat"] = agg["g_hat"].float() * 2 + 0.3 * dirs["v_nat"]   # one direction close to g_hat, so that the cells are not all noise
@@ -780,7 +860,10 @@ def self_test(device):
     requests = {s: [(i, st) for i, st in zip(ids[s]["test"], test[s]["state"])] for s in sets}
     e5_rows = {s: run_requests(model, requests[s], e5_stack, LAYER, CALL_ID, max_tokens) for s in sets}
     # force every test request to count as quiet: the tiny model has no meaningful decision
-    problem = {"sets": sets, "directions": dirs, "shuffled": {}, "target": target, "e5_columns": e5_columns, "e5_margin": {s: e5_rows[s]["margin"] for s in sets}}
+    shares = {s: torch.zeros(n_test, dtype=torch.bool) for s in sets}
+    shares["e"][0] = True                 # one made-up test request "shares its text with a fit prompt": it must leave every measure
+    problem = {"sets": sets, "directions": dirs, "shuffled": {}, "target": target, "e5_columns": e5_columns, "e5_margin": {s: e5_rows[s]["margin"] for s in sets},
+               "shares_fit_text": shares}
 
     items = [(i, st, gm, gl) for s in sets for i, st, gm, gl in zip(ids[s]["fit"][:4], fit[s]["state"], fit[s]["grad_margin"], fit[s]["grad_log_odds"])]
     v_rows = validation_rows(model, items, agg["g_hat"], dirs["v_pair"], LAYER, CALL_ID, cfg["validation"]["norms"], max_tokens)
@@ -796,11 +879,31 @@ def self_test(device):
     states = {s: fit[s]["state"] for s in sets}
     sigma = sigma_times(states, torch.cat([agg["g_hat"][None], randoms.double()]))
     columns = build_columns(cfg, dirs, target, agg["g_hat"], agg_lo["g_hat"], sigma[0], randoms, sigma[1:])
-    report("columns: 9 + 4 + 20 + 20, all at alpha times the target norm", len(columns) == 53 and all(abs(v.norm().item() - a * target.item()) < 1e-6 for _, a, v in columns))
+    report("columns: 9 + 4 + 20 + 20, all at alpha times the target norm", len(columns) == 101 and all(abs(v.norm().item() - a * target.item()) < 1e-6 for _, a, v in columns[:53]))
+    by_name = {(n, a): v for n, a, v in columns}
+    g32 = unit(agg["g_hat"].float())
+    whole_ok = all((by_name[(f"{n} along g_hat", 0.25)] + by_name[(f"{n} rest", 0.25)] - unit(dirs[n]) * target * 0.25).abs().max().item() < 1e-6 for n in cfg["decomposition"]["directions"])
+    orth_ok = all(abs((by_name[(f"{n} rest", 0.25)] @ g32).item()) < 1e-5 for n in cfg["decomposition"]["directions"])
+    ctrl = [v for n, a, v in columns if "orth" in n]
+    report("decomposition: 8 + 40 columns; the two parts add up to the whole vector, the rest is orthogonal to g_hat", len(ctrl) == 40 and whole_ok and orth_ok)
+    report("decomposition controls: orthogonal to g_hat, at the norm of the whole vector", all(abs((v @ g32).item()) < 1e-5 and abs(v.norm().item() - 0.25 * target.item()) < 1e-6 for v in ctrl))
     rows = {s: run_requests(model, requests[s], [c[2] for c in columns], LAYER, CALL_ID, max_tokens) for s in sets}
     for s in sets:                       # every request quiet at baseline, as in the real arms
         rows[s]["top1"][:, 0] = 0
-    summary = analyze(cfg, problem, agg, agg_lo, {s: test[s]["grad_margin"] for s in sets}, rows, [(n, a) for n, a, _ in columns], val, None, unit(sigma[0]))
+    summary = analyze(cfg, problem, agg, agg_lo, {s: test[s]["grad_margin"] for s in sets}, rows, [(n, a) for n, a, _ in columns], val, None, unit(sigma[0]),
+                      fit_grads={s: fit[s]["grad_margin"] for s in sets})
+    report("a test request that shares its text with a fit prompt is left out of every measure", summary["n_requests"]["e"]["used"] == n_test - 1 and summary["n_requests"]["a"]["used"] == n_test)
+    d2 = summary["decomposition"]["directions"]
+    additive = max(abs(v["sum_of_shares"] - 1) for d in d2.values() for v in d["sets"].values())
+    report("decomposition: with tiny pushes the two parts add up to the effect of the whole direction", additive < 0.1 and abs(d2["v_nat"]["energy_along"] + d2["v_nat"]["energy_rest"] - 1) < 1e-9,
+           f"largest |sum of shares - 1| {additive:.3f}; v_nat energy along g_hat {d2['v_nat']['energy_along']:.3f}, share of the effect {d2['v_nat']['mean_share_along']:.2f}")
+    sub = summary["gradient_subspace"]
+    report("gradient subspace: energy and captured norm grow with the rank and stay in [0, 1]",
+           all(0 <= sub[r]["captured_test_gradient_norm"] <= 1 + 1e-9 for r in sub) and sub[16]["captured_test_gradient_norm"] >= sub[1]["captured_test_gradient_norm"]
+           and all(sub[16]["direction_energy"][n] >= sub[1]["direction_energy"][n] - 1e-9 for n in DIRECTIONS),
+           f"rank 1 captures {sub[1]['captured_test_gradient_norm']:.3f}, rank 16 {sub[16]['captured_test_gradient_norm']:.3f}")
+    known = gradient_subspace(built, built, {"w": w, "other": unit(torch.randn(HIDDEN, generator=gen).double())}, [1])
+    report("gradient subspace: a direction equal to the common axis has energy 1 at rank 1", known[1]["direction_energy"]["w"] > 0.99 and known[1]["direction_energy"]["other"] < 0.3)
     ac = summary["anchor_check"]
     report("anchors, random controls and baseline reproduce the 'E5' rows of the same model", ac["passed"] and ac["worst_median_abs_diff"] < 1e-4, f"worst median |difference| {ac['worst_median_abs_diff']:.1e}")
     p = summary["cells"]["prompt"]
@@ -808,11 +911,12 @@ def self_test(device):
     pred, meas = summary["predictions"]["prompt"][0.25], summary["e5_margin_shift"][0.25]
     worst = max(abs(pred[s][n] - meas[s][n]) for s in sets for n in DIRECTIONS) / max(abs(meas[s][n]) for s in sets for n in DIRECTIONS)
     report("P_prompt has the right scale (logits), not only the right order", worst < 0.1, f"largest error / largest shift {worst:.3f}")
-    first_order = {s: (test[s]["grad_margin"].double() @ agg["g_hat"]).mean().item() * target.item() for s in sets}
+    used = {s: ~shares[s] for s in sets}
+    first_order = {s: (test[s]["grad_margin"][used[s]].double() @ agg["g_hat"]).mean().item() * target.item() for s in sets}
     shift = summary["measures_for_outcome"]["shift_g"][1.0]
     worst_g = max(abs(shift[s] - first_order[s]) / abs(first_order[s]) for s in sets)
     report("the g_hat column is g_hat at the target norm (its shift equals the first-order value)", worst_g < 0.1, f"largest relative error {worst_g:.3f}")
-    report("summary is serialisable and has an outcome label", bool(json.dumps(jsonable(summary))) and summary["outcome"]["label"].split(":")[0] in ("OUTCOME 1", "OUTCOME 2", "OUTCOME 3a", "OUTCOME 3b", "OUTCOME 3 (not diagnosed)", "NOT INTERPRETABLE"),
+    report("summary is serialisable and has an outcome label", bool(json.dumps(jsonable(summary))) and summary["outcome"]["label"].split(":")[0] in ("OUTCOME 1", "OUTCOME 2", "OUTCOME 3a", "OUTCOME 3b", "OUTCOME 3 (not diagnosed)", "OUTCOME 3 (mean axis without coherence)", "NOT INTERPRETABLE"),
            summary["outcome"]["label"])
 
     # decision tree on made-up numbers
@@ -839,7 +943,12 @@ def self_test(device):
         ("neither 1 nor 2, nothing proportional", measures(spearman_strength=0.1, cells={"global": bad_cells, "set": bad_cells, "prompt": bad_cells}), "OUTCOME 3b"),
         ("proportional but not the steepest at the small dose", measures(spearman_strength=0.1, shift_g={1.0: {s: 15.0 for s in names5}, 0.25: {s: 1.0 for s in names5}}), "OUTCOME 3 (not diagnosed)"),
         ("validation failed", measures(validation_passed=False), "NOT INTERPRETABLE: the gradient"),
-        ("coherence below the floor", measures(coherence_band="fail"), "NOT INTERPRETABLE: per-prompt"),
+        ("validation failed and coherence below the floor", measures(validation_passed=False, coherence_band="fail"), "NOT INTERPRETABLE: the gradient"),
+        ("coherence below the floor, conditions of outcome 1 hold", measures(coherence_band="fail"), "OUTCOME 3 (mean axis without coherence)"),
+        ("coherence below the floor, conditions of outcome 2 hold", measures(coherence_band="fail", spearman_strength=0.1), "OUTCOME 3 (mean axis without coherence)"),
+        ("coherence below the floor, P_set proportional", measures(coherence_band="fail", spearman_strength=0.1, cells={"global": bad_cells, "set": good_cells, "prompt": bad_cells}), "OUTCOME 3a"),
+        ("coherence below the floor, nothing proportional", measures(coherence_band="fail", spearman_strength=0.1, cells={"global": bad_cells, "set": bad_cells, "prompt": bad_cells}), "OUTCOME 3b"),
+        ("coherence below the floor, proportional but not the steepest", measures(coherence_band="fail", spearman_strength=0.1, shift_g={1.0: {s: 15.0 for s in names5}, 0.25: {s: 1.0 for s in names5}}), "OUTCOME 3 (not diagnosed)"),
     ]
     wrong = [text for text, m, expected in cases if not decide(m, cfg)["label"].startswith(expected)]
     report(f"decision tree: {len(cases)} made-up cases give the pre-registered label", not wrong, "; ".join(wrong))

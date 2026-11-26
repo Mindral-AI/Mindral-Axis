@@ -49,9 +49,19 @@ outcome2:
   min_sets: 4
 
 # Four multi-tool test requests of E5 have the same prompt text as a fit prompt (PopQA repeats questions).
-# exclude = leave them out of every measure on the test side; keep = use all 300. To be decided by the
-# project lead before the run: the script refuses to start while this says "undecided".
-shared_text_policy: undecided
+# Decision of Angelo, 2026-11-26: they are left out of every measure on the test side (296 requests instead
+# of 300; the E5 cells of the multi-tool set are recomputed on the same 296).
+shared_text_policy: exclude
+
+# (D2) Decomposition of the first-token action directions with respect to g_hat: secondary measure, outside the
+# thresholds of the outcomes (decision of Angelo, 2026-11-26). The three reading thresholds are those of E4 (c).
+decomposition:
+  directions: [v_pair, v_nat, v_prop, v_act_tqa]
+  alpha: 0.25
+  shared_axis_min_parallel: 0.6
+  shared_axis_max_rest: 0.3
+  distinct_axes_min_rest: 0.6
+subspace_ranks: [1, 2, 4, 8, 16]     # geometry only: share of each direction inside the leading gradient directions
 
 min_callers_reported: 30           # gradients of calling requests are reported apart, for sets with at least this many
 split_half_draws: 100
