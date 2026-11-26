@@ -1,6 +1,6 @@
 # Mega prompt — Interpretabilità del tool calling negli LLM open-weight
 
-*Progetto Mindral "chiamate tool modelli" · v2.2, edizione per la workstation Windows con RTX 3060 12 GB · 24 novembre 2026: è la v2.1 del 23 novembre (rivista dopo l'audit, sezione 14) con le correzioni del controllo di novità del 24/11/2026 (vedi `research-log.md`). Lo stato della letteratura è aggiornato a questa data e va ricontrollato prima di ogni scelta importante.*
+*Progetto Mindral "chiamate tool modelli" · v2.3, edizione per la workstation Windows con RTX 3060 12 GB · 26 novembre 2026: è la v2.2 del 24 novembre con due voci della sezione 4 aggiornate dopo la ricerca dei lavori vicini per C1 (arXiv 2609.36138 e 2608.22985; vedi `research-log.md`, 26/11/2026). Lo stato della letteratura è aggiornato a questa data e va ricontrollato prima di ogni scelta importante.*
 
 **Come usarlo.** La copia di riferimento è `mega-prompt.md` nel ramo `main` del repository del progetto (sulla workstation: `D:\mindral`); quella nel progetto Claude va riallineata a ogni nuova versione. In Claude Code lo affianca `CLAUDE.md`, che contiene le regole operative. In una chat del progetto si incolla come primo messaggio. Questa versione è tarata sull'hardware della sezione 2: se cambi macchina, aggiorna le sezioni 2, 5 e 6. Sulle altre macchine del progetto i dati della macchina stanno nel `machine.md` locale (vedi `CLAUDE.md`).
 
@@ -118,7 +118,8 @@ Quasi tutti i lavori elencati sono preprint o paper da workshop: tra le sedi con
 
 - *Understanding (Un)Reliability of Steering Vectors in Language Models* (arXiv 2505.22637): tipi di prompt diversi producono vettori con direzioni diverse.
 - *On the Non-Identifiability of Steering Vectors in Large Language Models* (arXiv 2602.06801): una direzione che sposta il comportamento non è per forza unica.
-- arXiv 2609.36138: audit degli interventi interni su Qwen3-4B/8B, con 59 direzioni casuali per condizione; riporta coseni tra direzioni di canale di 0.488–0.706 su Qwen2.5-7B [letto tramite agente, sezioni 4–5 in riassunto].
+- arXiv 2609.36138: audit degli interventi interni su Qwen3-4B/8B, con 59 direzioni casuali per condizione; riporta coseni tra direzioni di canale di 0.488–0.706 su Qwen2.5-7B. La direzione usata nelle valutazioni sigillate è basata sul gradiente (gradiente della log-probabilità dell'azione rispetto all'uscita della MLP del layer 21, sommato sulle posizioni), anche su Qwen3-4B; non riporta coseni tra quella direzione e la differenza di medie né test di proporzionalità [abstract e appendici D.4, D.5, G, I, K, M letti di persona il 26/11/2026; sezioni 4–5 solo tramite agente].
+- *What Does Activation Steering Control?* (arXiv 2608.22985): su identificatori di risposta a scelta multipla, con modelli da 7–9B, confronta il gradiente medio del margine tra logit con la direzione a differenza di medie (coseno 0.33; effetto 1.94 volte maggiore a pari norma) e mostra che la proiezione della direzione sul sottospazio dei gradienti (15% della norma al quadrato) conserva il 96% dell'effetto. È il precedente di metodo per C1; non riguarda il tool calling [abstract, §3.4 e appendici B.4–B.5 letti di persona il 26/11/2026].
 - Conseguenza: due direzioni con coseno basso possono avere lo stesso effetto. La similarità coseno da sola non basta; servono i test causali incrociati.
 
 **Regola.** Per ogni esperimento indica il lavoro più vicino e cosa aggiunge il nostro. Se non aggiunge niente, dillo.
@@ -322,7 +323,7 @@ uv pip freeze > requirements-lock.txt
   - dentro un trace, accedi ai moduli nell'ordine del forward pass, altrimenti ottieni un errore di ordine;
   - niente comprehension dentro un trace: la variabile resta non assegnata, senza errori immediati. Usa un ciclo esplicito;
   - gli output dei moduli sono a volte tensori e a volte tuple. In transformers 5.24 `linear_attn` restituisce un tensore e `self_attn` una tupla.
-- **Sicurezza del software.** Installa solo pacchetti di cui hai verificato autore e repository. Non usare `trust_remote_code=True` senza aver letto il codice. Carica pesi, SAE e transcoder solo in formato safetensors. Il token di Hugging Face non va mai in script, log o commit.
+- **Sicurezza del software.** Installa solo pacchetti di cui hai verificato autore e repository. Non usare `trust_remote_code=True` senza aver letto il codice. Carica pesi, SAE e transcoder solo in formato safetensors. Il token di Hugging Face non va mai in script, log, commit o messaggi.
 
 ### Formato del tool calling
 

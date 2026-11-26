@@ -2,7 +2,7 @@
 
 Stato fasi: **Fase 0 completata il 24/11/2026** per i passi 1–9 di CLAUDE.md (setup, smoke test, primo script). Il criterio del mega-prompt §8 ("un risultato noto si riproduce") non è ancora soddisfatto: è stato fuso nel primo esperimento della Fase 1 (replica del vettore di tool-call), per decisione presa con l'utente.
 Ultimo backup di `D:\mindral` su secondo disco: **mai**. Copia locale sullo stesso disco: `D:\mindral\_backup\2026-11-25\` (25/11/2026, commit `d11f0b6`); protegge da cancellazioni ed errori, non da un guasto del disco.
-Versione di riferimento di `mega-prompt.md`: v2.2 (24/11/2026).
+Versione di riferimento di `mega-prompt.md`: v2.3 (26/11/2026).
 
 ---
 
@@ -1445,7 +1445,7 @@ Macchina: workstation (Windows 11, RTX 3060 12 GB, CUDA). Voce scritta e committ
 ### Dichiarazioni del responsabile
 
 1. **Eccezione alla regola sulla lettura delle pre-registrazioni.** Il 25/11/2026 alle 21:36 ora italiana (20:36 UTC), su Discord, il responsabile ha dato al collaboratore il via libera a eseguire C0 senza aver letto la sua pre-registrazione. Parole esatte: "i want to read, but if you want start immediately. Go ahead and get started, then send me the bundle." È un'eccezione alla regola di `CLAUDE.md` ("Una pre-registrazione si esegue solo dopo che l'altra persona l'ha letta"; per una macchina senza CUDA le soglie "le legge il responsabile"). Motivo dichiarato: il piano era stato approvato da Federico e il canale per il materiale riservato non era ancora pronto.
-2. **Federico** è il CEO di Mindral (chiude il punto aperto della voce del 25/11). **Il canale per il materiale riservato ora esiste**: è un server preparato da lui. Zip, bundle e risultati passano da lì; Discord resta solo per coordinarsi, senza codice, numeri o risultati.
+2. **Federico** è il CEO di Mindral (chiude il punto aperto della voce del 25/11). **Il canale per il materiale riservato ora esiste**: è il NAS privato di Federico. Zip, bundle e risultati passano da lì. Per i messaggi si usa un gruppo su Element, su un server gestito da Federico; Discord non si usa più per il progetto. [Riga corretta più tardi lo stesso giorno, su indicazione del responsabile: la prima versione diceva "un server preparato da lui" e "Discord resta solo per coordinarsi, senza codice, numeri o risultati". La regola completa è nella voce "Canali" di oggi.]
 3. Federico ha autorizzato il collaboratore a usare la modalità auto di Claude Code nella sessione di C0 (riferito dal collaboratore). Il responsabile ne è al corrente e gli va bene; `CLAUDE.md` non cambia (sulla workstation resta la modalità Manual).
 4. Il primo tentativo di V3 sul Mac si è fermato al caricamento per poca memoria e il collaboratore l'ha rifatto una volta, annotandolo prima (riferito dal collaboratore). Per il responsabile non cambia l'esito: non ha prodotto dati e nessuna soglia è stata toccata. Da controllare sui suoi file al passo dei controlli sul ramo.
 
@@ -1747,3 +1747,54 @@ Quindi **non sono nuovi**: confrontare gradiente medio e differenza di medie (co
 **Cosa non è nuovo:** usare il gradiente come direzione di steering (anche su Qwen3-4B); confrontarlo con la differenza di medie; dire che l'allineamento con il gradiente spiega l'efficacia.
 
 **Da verificare.** La copertura di ottobre e novembre 2026 è probabilmente incompleta: la ricerca si ripete prima del run. Di 2608.22985 non ho letto le sezioni sui risultati per modello né l'appendice E.
+
+## 2026-11-26 — Workstation: merge del lavoro del collaboratore, canali, chiusura della sessione
+
+Macchina: workstation (Windows 11, NVIDIA RTX 3060 12 GB, CUDA, bf16 per l'unico run con il modello). Ramo `main`. Commit della sessione, in ordine: `527f5c5` (voce scritta prima di aprire i file del collaboratore), `2178a23` (lettura di C0), `89c6601` (controllo di E1-b), `574ab84` (merge di `collab/anmol`), `f371f11` (pre-registrazione di C1), `3c71ec0` (codice del run di C1), più il commit di questa voce. Nessun push. Nessun run di C1, C2 o C3. Sul ramo `collab/anmol` non è stato modificato niente (punta ancora a `4b5fddd`).
+
+### Cosa è stato fatto
+
+1. **C0.** Bundle e zip dei risultati verificati contro `SHA256SUMS.txt`. Esito: **confermato con riserva sulla sola V4(e)**, perché lo zip non contiene gli stati del Mac; tutto il resto è ricalcolato o letto dai suoi file e rispetta le soglie. Dettagli nella voce "lettura di C0".
+2. **Controllo di E1-b con il suo `tc_lib.py`:** identico al run originale in ogni numero. Dettagli nella voce dedicata.
+3. **Merge** di `collab/anmol` in `main` (`574ab84`). Entrano: la scelta del dispositivo in `scripts/tc_lib.py` e `scripts/smoke_test_hooks.py`, i tre script `mac_*`, `requirements-lock.mac.txt`, `constraints.mac.txt` e le sue sette voci di log. Nel log c'era un solo conflitto (tutti e due i rami avevano aggiunto voci in coda): tutte le voci sono tenute, senza cambiarne il testo, in ordine di data. Controllato a parte: ogni riga dei due rami compare una volta sola e nell'ordine originale. Dopo il merge: smoke test 9/9 su `cuda`; `c1_gradient.py --self-test` 11/11 su `cuda` e su CPU; `c1_splits.py` 11/11; `c1_run.py --self-test` 18/18 su `cuda` e su CPU; `torch.cuda.is_available()` True.
+4. **Pre-registrazione definitiva di C1** e ricerca dei lavori vicini (voce dedicata). Tre punti restano da decidere al responsabile prima del run.
+5. **Codice del run di C1** (`scripts/c1_run.py`, `configs/c1_qwen3_4b_gradient.yaml`), provato solo sul modello minuscolo e con il controllo a secco sui file di E5.
+
+### Correzioni applicate oggi
+
+- **E5, "nessuna sovrapposizione" tra stima e test:** vale per quattro insiemi su cinque. Nel multi-tool 4 richieste di test su 300 hanno lo stesso testo di un prompt dell'insieme di stima, perché PopQA ripete alcune domande; altri 8 testi sono doppi dentro l'insieme di stima. [NOSTRO RISULTATO: `scripts/c1_run.py --stage dry-run`] Effetto sulle celle del multi-tool: al più 0.12 logit su 18–25. Gli esiti di E5 non cambiano. Trovato scrivendo il codice di C1.
+- **`mega-prompt.md` v2.3:** nella sezione 4 aggiornata la voce di arXiv 2609.36138 (ora letto di persona nelle appendici: usa una direzione basata sul gradiente) e aggiunta arXiv 2608.22985. Fonte: le pagine di arXiv lette oggi. **La copia nel progetto claude.ai va aggiornata** (era già da allineare alla v2.2).
+- **`CLAUDE.md` v2.5:** voce "Canali" (sotto); la frase sullo scambio dei `git bundle` rimanda a quella voce; il token di Hugging Face "mai in script, log, commit o messaggi" (anche in `mega-prompt.md`).
+- Nella prima voce di oggi, la riga sul canale è stata corretta con la regola nuova, lasciando scritto cosa diceva prima.
+
+### Canali (dal 26/11/2026; deciso dal responsabile con Federico)
+
+- I file riservati (zip, `git bundle`, risultati) si scambiano tramite il **NAS privato di Federico**.
+- Per i messaggi si usa un **gruppo su Element**, su un server di messaggistica gestito da Federico. Lì il responsabile e il collaboratore possono scrivere liberamente anche codice, numeri e risultati.
+- **Discord non si usa più per il progetto.**
+- Restano invariate le altre regole di riservatezza: nessun push su repository remoti, nessun servizio esterno e nessuna pubblicazione senza approvazione, e il token di Hugging Face mai in script, log, commit o messaggi.
+- Sostituisce la regola del 25/11 ("Discord per coordinarsi, senza codice, numeri o risultati; materiale riservato a mano").
+
+### Consegna per il collaboratore
+
+`results/_handoff/main-20261126.bundle` (`git bundle create … handoff-2026-11-25-r4..main`) e `results/_handoff/SHA256SUMS-main-20261126.txt`, creati dopo il commit di questa voce. Li carica il responsabile sul NAS. Il bundle contiene solo ciò che è tracciato da git: non contiene `results/`.
+
+### Cosa deve leggere il collaboratore
+
+1. La voce "C1: pre-registrazione definitiva", in particolare "Dove questa versione si scosta dalla bozza" e "Lavori vicini" (arXiv 2608.22985, che nella bozza mancava).
+2. La voce "lettura di C0": l'esito, i due controlli descrittivi, e la richiesta degli stati del layer 26.
+3. `scripts/c1_run.py` e `configs/c1_qwen3_4b_gradient.yaml`, da rivedere.
+
+### Cosa deve decidere il responsabile
+
+1. **C0:** accettare V4(e) come riportata e confermare, oppure farsi mandare il layer 26 dei 1000 stati del cancello del Mac (circa 10 MB) e ricalcolare. Da questa decisione dipende quando parte U1.
+2. **C1, tre punti [DA DECIDERE PRIMA DEL RUN]:** le 4 richieste di test con il testo di un prompt di stima (`exclude` o `keep`); se una coerenza sotto 0.4 è "non interpretabile" o esito 3a, e cosa comporta per E6; se la scomposizione (D2) resta fuori.
+3. Se fare il controllo di 33 minuti sui controlli casuali di E1-b (`e1_vector.py` sulla workstation con l'insieme ammesso del Mac): la media delle 20 direzioni casuali sul Mac è spostata di 0.16 rispetto alla workstation.
+4. Restano dalle voci precedenti: C4 da assegnare; campo "Venue e scadenza" vuoto.
+
+### Prossimi passi
+
+1. Il collaboratore legge la pre-registrazione di C1 e il codice; il responsabile decide i tre punti e li scrive nel log e nel config.
+2. Ripetere la ricerca dei lavori vicini subito prima del run; poi `c1_run.py --limit 5` come test di tempo e il run (circa 2 ore e mezza, sotto i 9 GB).
+3. Pre-registrazioni di C2 e C3 (C3 con ĝ tra le direzioni da controllare in generazione).
+4. Backup di `D:\mindral` su un secondo disco: **ancora mai fatto**. La copia locale del 25/11 è sullo stesso disco e non contiene il lavoro di oggi. Disco D: 63 GB liberi; `results/_handoff/` occupa 8.5 GB.
