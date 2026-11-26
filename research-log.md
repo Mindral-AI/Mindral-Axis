@@ -1562,3 +1562,188 @@ Non è un esperimento: è il controllo previsto da `CLAUDE.md` prima di unire l'
 - **Differenze, tutte:** nel `summary.json` cambia un solo campo, il commit git (`cbb6fdc` invece di `defba06`). Ogni altro numero è identico: scansione dei 36 layer, dose-risposta, 20 direzioni casuali, vettore a etichette mescolate, controllo nullo (0.5625), controllo incrociato con nnsight (0.000), intervalli bootstrap. I due file `directions.safetensors` sono identici bit per bit. Nel log del run cambiano solo i tempi: 971 s e 1028 s contro 958 s e 1012 s. Picco di VRAM 8.44 GB, come allora.
 - Quindi il rumore tra due run sulla stessa macchina, per questo script, è zero: stesso codice, stesso batching, stesso risultato. Era già successo con i due run di E5.
 - **Passa.** Si può unire.
+
+## 2026-11-26 — C1: pre-registrazione definitiva, test della direzione del gradiente del margine (Qwen3-4B; run sulla workstation)
+
+**Stato.** Scritta sulla workstation dal responsabile con Claude Code, partendo dalla bozza del collaboratore (voce del 25/11, commit `2c88415`) e dalle "Proposte del responsabile per i punti aperti di C1" (25/11), con le scelte del responsabile del 26/11. **Non si esegue finché (1) il collaboratore non l'ha letta e (2) il responsabile non ha deciso i tre punti segnati [DA DECIDERE PRIMA DEL RUN].** Il codice esiste ed è provato solo su un modello minuscolo a pesi casuali; su Qwen3-4B non è stato eseguito niente di C1. Macchina del run: workstation, RTX 3060, CUDA, bf16.
+
+### Domanda
+
+Su Qwen3-4B (rev. `1cfa9a72`, bf16, stato residuo in ingresso al layer 26, ultimo token, `enable_thinking=False`), la decisione al primo token ha un asse dominante, di cui le sette direzioni di E5 sono versioni più o meno pure? Il riferimento è il gradiente del margine rispetto allo stato: la direzione a cui il modello è localmente più sensibile.
+
+*Concetti.* Il **margine** è il logit di `<tool_call>` meno il logit più alto tra gli altri token: il modello chiama quando supera zero. Il **gradiente** g del margine rispetto allo stato h dice di quanto cambia il margine per un piccolo spostamento di h: spingere h di ε lungo una direzione unitaria d lo cambia di circa ε·(g·d). È un'approssimazione al primo ordine, valida per spinte piccole.
+
+### Ipotesi e predizioni [IPOTESI]
+
+- **H1 (asse dominante).** Un'unica direzione ĝ, comune ai cinque insiemi, spiega lo spostamento del margine prodotto da ogni direzione: lo spostamento è proporzionale alla proiezione su ĝ.
+- **H0 (nessun asse unico).** Il gradiente cambia tra insiemi o tra richieste, e la proiezione su una ĝ comune non prevede gli effetti.
+- **Predizione del collaboratore (bozza):** coseni moderati tra ĝ e le direzioni, effetti proporzionali alla proiezione a dose piccola e meno a dose piena; esito più probabile il 2, con molta incertezza.
+- **Predizione aggiunta dopo la lettura dei lavori vicini (sotto):** nel lavoro più vicino per metodo il gradiente medio ha coseno 0.33 con la direzione a differenza di medie e serve un sottospazio di rango 4–16 per descrivere i gradienti dei singoli prompt. Mi aspetto quindi un coseno di ĝ con `v_nat` intorno a 0.3 e una coerenza nella fascia intermedia (0.4–0.7), non sopra 0.7.
+
+### Design
+
+**Calcolo del gradiente.** `scripts/c1_gradient.py` (commit `a6b239b`): forward completo senza gradiente, poi i blocchi 26–35, la normalizzazione finale e la testa rifatti con lo stato dell'ultimo token come foglia in float32. `scripts/tc_lib.py` non si tocca. Non si usa il metodo con la cache della bozza: la memoria basta (controllo tecnico del 25/11: picco 8.79 GB). Per ogni prompt si salvano il gradiente del margine, quello delle log-odds, lo stato, il margine, le log-odds e il token alternativo migliore. Il forward parziale deve riprodurre i logit del forward completo (nel controllo tecnico la differenza è 0.0): il massimo si riporta.
+
+**Campione di stima.** Tutte le richieste silenziose (che non chiamano) degli split di stima di E5, senza campionamento: 298 corrupt delle coppie, 220 verb-free, 441 TruthfulQA, 2800 aritmetica, 2397 multi-tool, in tutto **6156**. L'appartenenza è fissata dalla cattura di E5 (per le coppie: il lato corrupt delle coppie di train ammesse), non dal forward di questo run; si riporta quante di queste risultano chiamare nel forward di questo run. Gli split sono riprodotti da `scripts/c1_splits.py` e verificati contro i file di E5 (11 controlli su 11). I gradienti sulle 512 richieste di stima che chiamano si calcolano e si riportano a parte (coseno della loro direzione con ĝ, per gli insiemi con almeno 30 richieste), fuori dalle soglie.
+
+**Aggregazione.**
+- Direzione primaria **ĝ**: per ogni prompt il gradiente si normalizza a norma 1; si fa la media dentro ogni insieme; si fa la media dei cinque insiemi con peso uguale; si normalizza.
+- Per le previsioni in logit: **g_s**, la media dei gradienti grezzi dell'insieme s.
+- ĝ stimata lasciando fuori un insieme alla volta (cinque direzioni), con il coseno tra quella direzione e la direzione dell'insieme lasciato fuori.
+- Solo descrittivi: la variante in cui la direzione di ogni insieme viene normalizzata prima della media tra insiemi; l'affidabilità a metà campione di ĝ (mediana su 100 divisioni), che è un tetto di rumore per i coseni e non una misura di coerenza.
+
+**Metrica.** Primaria il margine. Secondaria le log-odds di `<tool_call>`, con la stessa aggregazione (ĝ_lo): si riportano il coseno tra ĝ e ĝ_lo, i coseni di ĝ_lo con le sette direzioni, la coerenza e la proporzionalità con ĝ_lo al posto di ĝ. È uno scostamento dichiarato dalla metrica standard di `CLAUDE.md`, per i motivi della voce del 25/11 (E5 ha salvato i margini e non le log-odds).
+
+**Direzione di riferimento Σĝ (secondaria, fuori dalle soglie).** Σ è la covarianza degli stati di stima al layer 26 (tutti i 6668 prompt di stima, stati di questo run), centrati dentro ogni insieme e poi uniti. Σĝ si riscala a 52.97. Controllo: Σr per le 20 direzioni casuali r, riscalate allo stesso modo. Sono direzioni casuali con la forma della covarianza dei dati: dicono quanto dell'effetto di Σĝ viene da Σ e quanto da ĝ.
+
+### Validazione del gradiente, prima di usarlo
+
+50 richieste silenziose di stima per insieme (250; estrazione con seed 0 + 10). Per ciascuna, spinte di norma 1, 2 e 5 nei due versi lungo tre direzioni: il gradiente del prompt stesso, ĝ e `v_pair`. Si confronta la differenza centrale misurata, (margine(h + εd) − margine(h − εd))/2, con la previsione ε·(g_i·d). Interventi con `tc_lib.run_interventions`, riga di base e spinte nello stesso batch.
+
+Criteri a norma 5, sui 750 punti (250 richieste × 3 direzioni), per il margine:
+- (i) correlazione di Pearson tra previsto e misurato ≥ 0.9;
+- (ii) rapporto mediano misurato/previsto tra 0.8 e 1.25;
+- (iii) stesso segno in almeno il 95% dei casi.
+(ii) e (iii) si calcolano sui punti con previsione di almeno 0.5 logit in valore assoluto: sotto, il rapporto non è definito in modo stabile e il segno è dentro la risoluzione di bf16. Si riporta quanti punti restano. Norme 1 e 2, le log-odds e il dettaglio per direzione si riportano senza soglia.
+
+**Lettura di un fallimento.** Fallisce (i) o (iii) con (ii) dentro l'intervallo: rumore del backward in bf16. Fallisce (ii) e il rapporto è più vicino a 1 a norma 2 che a norma 5: non linearità (il gradiente è buono ma vale solo più vicino). Altrimenti: non chiaro.
+
+**Passaggio a float32.** Se la validazione fallisce in bf16 lo script si ferma prima degli interventi. Modalità scelta, perché è la più vicina al codice già provato: due fasi sulla GPU. Fase 1, con il modello in bf16: si salvano su disco gli ingressi del layer 26 per l'intera sequenza dei prompt che servono. Fase 2, in un processo nuovo: solo i blocchi 26–35, la normalizzazione finale e la testa, in float32 sulla GPU (circa 5.6 GB, stimati e non misurati), con lo stesso forward rifatto di `c1_gradient.py`. Non si usa la variante su CPU con la cache K/V della bozza: mescola le due precisioni dentro l'attenzione e non è coperta dai test esistenti. Gli interventi restano in bf16, quindi il gradiente in float32 è quello di una funzione leggermente diversa da quella su cui si interviene. Il codice della fase 2 **non è scritto**: si scrive, si prova sul modello minuscolo e si annota nel log prima di eseguirlo. Poi la validazione si ripete con gli stessi criteri. Se fallisce anche in float32: esito "non interpretabile".
+
+### Misure
+
+**(a) Geometria.** Coseno di ĝ, di ogni direzione d'insieme, di ĝ_lo e di Σĝ con le sette direzioni di E5 (`results/e5_unification_qwen3_4b/directions.safetensors`, layer 26); massimo coseno assoluto di ĝ con le 20 direzioni casuali e con le 5 a etichette mescolate di E5.
+
+**Coerenza.** R_s = coseno medio tra il gradiente normalizzato di un prompt e la direzione media del suo insieme (uguale alla norma della media dei gradienti normalizzati); coseni tra le direzioni medie dei cinque insiemi; quota della prima componente principale (descrittiva). Valore usato per le soglie: **il più basso tra i cinque R_s e i dieci coseni tra insiemi.**
+
+**(b) Effetto causale.** Sulle richieste silenziose dei test di E5 (200 corrupt held-out, 204 verb-free, 188 TruthfulQA, 300 aritmetica, 300 multi-tool: 1192), con gli stessi stati di base salvati da E5. I bracci si ridefiniscono con la riga di base di questo run. 53 colonne più la riga di base:
+- ĝ, Σĝ e ĝ_lo riscalate a 52.97·α, α ∈ {0.25, 0.5, 1} (9 colonne; ĝ_lo è descrittiva);
+- àncore: `v_pair` e `v_nat` a α = 0.25 e 1 (4);
+- le 20 direzioni casuali di E5 a α = 1 (20) e le 20 Σr (20).
+Misure: spostamento medio del margine con intervallo bootstrap al 95% (10 000 ricampionamenti) e tasso di induzione. Il braccio di rimozione non si misura.
+
+**Controllo delle àncore e delle casuali.** Le 20 direzioni casuali si rigenerano con le stesse operazioni di `e5_run.py` (generatore con seed 0 + 2): E5 non le ha salvate, quindi "identiche" si verifica sugli effetti. Per la riga di base, le 4 àncore e le 20 casuali si confrontano i margini di questo run con le righe salvate di E5, richiesta per richiesta: differenza assoluta mediana ≤ 0.25 logit e differenza tra gli spostamenti medi ≤ 0.25 logit, in ogni colonna e insieme. Se non torna, i confronti con E5 delle misure (c) e degli esiti non valgono: ci si ferma e si cerca la causa.
+
+**(c) Proporzionalità.** Sulle 35 celle (7 direzioni × 5 insiemi), lo spostamento medio del margine misurato in E5 (`rows.safetensors`, braccio silenzioso) contro tre previsioni lineari, con la direzione d riscalata a 52.97·α:
+- **P_globale** = α·52.97·(g_s·ĝ)·(ĝ·d̂): un solo asse comune, con una sensibilità per insieme;
+- **P_insieme** = α·52.97·(g_s·d̂);
+- **P_prompt** = media sulle richieste di test di α·52.97·(g_i·d̂), con il gradiente di ogni richiesta di test. Quei gradienti servono solo come previsione: non entrano in ĝ né in g_s.
+Per ciascuna: r di Pearson e ρ di Spearman sulle 35 celle, e la media delle 5 correlazioni di Pearson dentro ogni insieme (7 celle ciascuna). α = 0.25 è la dose delle soglie; α = 0.5 e 1 si riportano sempre.
+
+### Esiti (soglie fissate ora)
+
+Ordine di lettura: prima le condizioni preliminari, poi l'esito 1, poi il 2, poi il 3.
+
+- **NON INTERPRETABILE.** La validazione non passa (nemmeno in float32), oppure la coerenza è sotto 0.4. Coincide, per la validazione, con il caso 3c della bozza. In questo caso tutte le misure si riportano lo stesso, senza dichiarare un esito.
+- **Coerenza tra 0.4 e 0.7:** gli esiti 1 e 2 si dichiarano solo con la riserva "asse prevalente con variazione tra richieste". Da 0.7 in su: si può parlare di un asse.
+- **Esito 1 — asse dominante rafforzato.** Tutte e tre:
+  - (i) coseno di ĝ con `v_nat` e con `v_pair` ≥ 0.30 ciascuno, e più alto del massimo coseno assoluto di ĝ con le 20 direzioni casuali e con le 5 a etichette mescolate;
+  - (ii) ρ di Spearman ≥ 0.79 tra i sette coseni cos(ĝ, d) e l'ordine di forza di E5 (spostamento medio del margine sui cinque insiemi a α = 1: `v_nat` 21.05, `v_pair` 19.15, `v_act_tqa` 14.82, `v_prop` 10.91, `v_need_tqa` 4.57, `v_need_arith` 4.07, `v_act_late` 1.30);
+  - (iii) a α = 1, ĝ riscalata a 52.97 sposta il margine almeno il 60% della direzione migliore di E5 su quell'insieme in almeno 4 insiemi su 5, e più del massimo delle 20 casuali (misurate in questo run) in tutti e 5.
+  Conseguenza: E6 come previsto, con ĝ come direzione di riferimento.
+- **Esito 2 — l'asse è g.** Non vale l'esito 1, e:
+  - (i) P_globale a α = 0.25 ha r di Pearson ≥ 0.9 sulle 35 celle e media delle correlazioni dentro gli insiemi ≥ 0.8;
+  - (ii) a α = 0.25, lo spostamento medio prodotto da ĝ è almeno pari a quello di ciascuna delle sette direzioni (righe di E5, stesse richieste) in almeno 4 insiemi su 5.
+  Conseguenza: in E6 ogni direzione si confronta con g.
+- **Esito 3 — nessun asse unico, oppure non linearità.** Tutto il resto, con questa diagnosi:
+  - **3a, l'asse cambia con l'insieme o con la richiesta:** P_insieme o P_prompt raggiungono le soglie di 2(i), P_globale no;
+  - **3b, il gradiente locale non descrive spinte di questa ampiezza:** la validazione passa, ma nessuna delle tre previsioni raggiunge le soglie di 2(i) a α = 0.25;
+  - **3, non diagnosticato:** P_globale raggiunge le soglie di 2(i) ma ĝ non vince a dose piccola (2(ii) non vale). La bozza non prevedeva questo caso: lo si riporta così, senza un'etichetta in più.
+  Conseguenza: E6 si ripensa prima di costruire U3. Le analisi (D2) e (D3) delle proposte del 25/11 non fanno parte di C1: si pre-registrano a parte solo se esce l'esito 3.
+
+**Da dove viene ogni soglia.**
+
+| Soglia | Origine |
+|---|---|
+| Validazione: Pearson ≥ 0.9 | bozza del collaboratore (le proposte del 25/11 dicevano 0.95); nessun precedente in E1–E5 |
+| Validazione: rapporto in [0.8, 1.25], segno ≥ 95% con previsione ≥ 0.5 logit | proposte del 25/11; 0.5 logit è dell'ordine del rumore massimo di bf16 visto su singole richieste (mediana 0.125, massimo 0.56); nessun precedente |
+| 50 richieste per insieme, norme 1, 2, 5 | bozza (50) e proposte (norme): lungo `v_pair` la pendenza iniziale in E1-b è circa 1 logit per unità di norma |
+| Coerenza 0.7 e 0.4 | proposte del 25/11: in E4 `v_pair` e `v_nat` hanno coseno 0.68 e sono risultate intercambiabili a parità di norma; 0.4 è una scelta senza precedente |
+| 1(i) coseno ≥ 0.30 | soglia di "allineate" di H1 in E5 (la bozza proponeva 0.4) |
+| 1(i) sopra casuali e mescolate | in E5 le direzioni a etichette mescolate hanno coseno fino a 0.69 con la direzione vera |
+| 1(ii) ρ ≥ 0.79 | bozza: 0.786 è il valore critico bilaterale al 5% per n = 7. Con sette punti senza pari merito ρ = 1 − Σd²/56: la soglia ammette Σd² ≤ 10, cioè ρ ≥ 0.821, ed esclude proprio 0.786 |
+| 1(iii) 60%, 4 insiemi su 5 | 0.60 è il rapporto di trasferimento pre-registrato in E5; "4 su 5" dalla bozza |
+| 1(iii) sopra il massimo delle 20 casuali | controllo standard del progetto (E1, E5) |
+| 2(i) r ≥ 0.9 e media dentro gli insiemi ≥ 0.8 | bozza; nessun precedente. La correlazione dentro gli insiemi evita di contare come successo le differenze di scala tra insiemi |
+| 2(ii) 4 insiemi su 5 a α = 0.25 | bozza: la direzione localmente più ripida deve vincere a dose piccola |
+| Àncore: 0.25 logit | confronto con il manifest in E1-b (mediana 0.125) e controllo tecnico del 25/11 (differenze fino a 0.5 su singole richieste) |
+| Norma 52.97, α ∈ {0.25, 0.5, 1}, 20 casuali | E1-b ed E5 |
+
+### Limiti da dichiarare
+
+- Approssimazione al primo ordine: a norma 52.97 (circa il 48% della norma dello stato) gli effetti non sono lineari.
+- Un modello, un layer, primo token.
+- Le celle della misura (c) vengono dal run di E5: il confronto tra run è controllato dalle àncore.
+- Il margine contiene un massimo: il suo gradiente segue il token alternativo migliore di ogni prompt.
+- La scelta tra gradienti normalizzati e grezzi cambia il peso dei prompt; i due insiemi più numerosi (aritmetica e multi-tool) sono quelli che E5 ha segnalato come fragili.
+- Esito 1(iii) ed esito 2(ii) confrontano stime puntuali, senza intervalli.
+
+### [DA DECIDERE PRIMA DEL RUN] (responsabile)
+
+1. **Quattro richieste di test con lo stesso testo di un prompt di stima.** [NOSTRO RISULTATO: `scripts/c1_run.py --stage dry-run`, senza modello] Nel multi-tool, 4 delle 300 richieste di test di E5 (indici 14, 15, 179, 197) hanno lo stesso prompt di una richiesta dell'insieme di stima: PopQA contiene domande ripetute con risposte diverse ("Who was the director of Pilot?", "What genre is Gone?", "Who was the producer of The Shining?"). Altri 8 testi compaiono due volte dentro l'insieme di stima. Negli altri quattro insiemi non ci sono sovrapposizioni, nemmeno tra insiemi diversi. È una piccola eccezione al "nessuna sovrapposizione" di E5: tolte le 4 richieste, le celle del multi-tool cambiano al più di 0.12 logit su 18–25 (calcolato dalle righe salvate). Le scelte "tutte le 6156 richieste di stima" e "celle di E5 come salvate" non sono compatibili con "nessuna sovrapposizione": non l'ho sistemato da solo. Opzioni: `exclude` (le 4 richieste escono da ogni misura sul lato test, 296 invece di 300; le celle di E5 del multi-tool si ricalcolano sulle stesse 296) oppure `keep`. Proposta: `exclude`. Lo script non parte finché `shared_text_policy` nel config dice `undecided`.
+2. **Coerenza sotto 0.4: "non interpretabile" o esito 3a?** Qui è scritto "non interpretabile", come nelle scelte del 26/11. Obiezione: gradienti poco allineati tra richieste sono già una risposta alla domanda (non c'è un asse unico), ed è il caso 3a. Chiamarlo "non interpretabile" toglie a C1 l'esito che la letteratura rende più probabile. In più, per "non interpretabile" non è scritta una conseguenza per E6. Alternativa: sotto 0.4 gli esiti 1 e 2 non si dichiarano e si legge la diagnosi dell'esito 3.
+3. **La scomposizione (D2) resta fuori?** Il lavoro più vicino per metodo (arXiv 2608.22985) fa esattamente quell'analisi: proietta la direzione a differenza di medie sul sottospazio dei gradienti e misura l'effetto della proiezione e del resto. Averla esclusa da C1 significa che, se esce l'esito 3, il confronto con quel lavoro richiede un secondo esperimento.
+
+### Dove questa versione si scosta dalla bozza del collaboratore
+
+1. Gradiente con il forward rifatto dal layer 26 (`c1_gradient.py`), non con la cache; nessuna funzione nuova in `tc_lib.py`.
+2. Campione di stima: tutte le 6156 richieste silenziose, non 600 per insieme con le richieste che chiamano; quelle che chiamano a parte.
+3. Validazione: aggiunti ĝ tra le direzioni e il criterio sul segno; rapporto e segno letti solo dove la previsione è almeno 0.5 logit e su tutte e tre le direzioni (la bozza: solo lungo il gradiente del prompt).
+4. Float32: due fasi sulla GPU con il forward rifatto, non CPU con la cache.
+5. Coerenza: R_s e coseni tra insiemi con soglie 0.7 e 0.4, e l'esito "non interpretabile"; nella bozza la coerenza era solo riportata.
+6. Esito 1: coseno 0.30 invece di 0.4, con il confronto con casuali e mescolate; (iii) "almeno il 60% della direzione migliore di E5 sull'insieme" invece di "0.9 × `v_nat`".
+7. Esito 3: 3c diventa "non interpretabile"; aggiunto il caso "non diagnosticato".
+8. Σĝ con il controllo Σr sulle 20 casuali; Σ calcolata su tutti gli stati di stima di questo run.
+9. Controllo esplicito delle àncore e delle casuali contro le righe di E5, con tolleranza.
+10. Aggiunte minori di questa versione, da togliere se non convincono: le 3 colonne di ĝ_lo (descrittive); ĝ lasciando fuori un insieme.
+
+### Codice
+
+- `scripts/c1_run.py`, `configs/c1_qwen3_4b_gradient.yaml`; riusa `c1_gradient.py` e `c1_splits.py`. Quattro stadi: gradienti, validazione, interventi, analisi (l'ultimo senza modello). `--limit N` per il test di tempo (scrive in `_limit_test`, non è un risultato). Lo script rifiuta di rifare un run completo se la cartella ha già un `summary.json`.
+- Prova sul modello minuscolo (`--self-test`): 18 controlli su 18, su CPU e su CUDA. Coprono: le statistiche su valori noti; ĝ che ritrova un asse comune qualunque sia la scala di ogni prompt; la coerenza; Σ; le direzioni casuali uguali a quelle di `e5_run.py`; la validazione (previsto contro misurato, e un errore di segno che viene scoperto); àncore e casuali che riproducono le righe "di E5" dello stesso modello; P_prompt che prevede le 35 celle con spinte minuscole, anche in scala; l'albero degli esiti su 12 casi costruiti.
+- Controllo a secco sui file di E5 (`--stage dry-run`, senza modello, niente misurato): 9 controlli su 10. Tornano i conteggi (6156, 6668, 1192), le colonne di E5 e l'ordine di forza ricalcolato dalle righe salvate (uguale a `explore.json`). Il decimo è il punto 1 sopra.
+- Uscite in `results/c1_gradient_qwen3_4b/`: gradienti per insieme, `validation.json`, `rows.safetensors`, `directions.safetensors`, `summary.json`.
+
+### Stime (workstation, bf16)
+
+- Gradienti: 6668 prompt di stima e 1192 di test, circa 0.29 s l'uno: **circa 36 minuti**, picco 8.8–8.9 GB.
+- Validazione: 250 richieste × 19 righe: circa 8 minuti.
+- Interventi: 1192 richieste × 54 righe = 64 368 righe. E5 ne ha fatte 73 440 in 7098 s (0.097 s per riga): **circa 104 minuti**, picco 8.4 GB.
+- Analisi: pochi minuti, senza modello.
+- **Totale circa 2 ore e mezza, sotto i 9 GB.** Disco: meno di 0.3 GB. Prima un test con `--limit 5`.
+- Se serve float32: altri 5.6 GB di pesi in una seconda fase e fino a circa 12 GB di ingressi salvati (non misurati).
+
+### Lavori vicini e novità attesa
+
+**Come è stata fatta la ricerca.** 26/11/2026, sulla workstation: sei ricerche web con soli termini tecnici e ID pubblici, più la lettura diretta delle pagine di arXiv nel browser. Per ogni lavoro è scritto cosa è stato letto di persona.
+
+**arXiv 2609.36138** (Li e Li, preprint del 28/09/2026, "When Does Correction Become Repair?"). [LETTERATURA: letti di persona l'abstract e le appendici D.4, D.5, G, I, K e M; ricerca nel testo intero di "cosine", "projection", "proportional"]
+- Usa una direzione basata sul gradiente anche su Qwen3-4B (stessa revisione nostra, `1cfa9a72`): d_grad = media normalizzata delle differenze, normalizzate per esempio, tra il gradiente dell'azione corretta e quello dell'azione di partenza. Il gradiente è della log-probabilità media dei token dell'azione rispetto all'**uscita della MLP del layer 21, sommato sulle posizioni**; l'intervento si applica **a ogni posizione**, con norma assoluta 6.17 (dose 0.25). Il layer 26 è solo quello di lettura.
+- Su Qwen3-4B: 64 uscite dall'azione sbagliata su 124, 37 verso l'azione giusta; guadagno 0.081 con intervallo [−0.048, 0.202]; il loro cancello declina per l'ampiezza dell'intervallo. Nessuna delle 59 direzioni casuali raggiunge il guadagno (p = 1/60). Con lo stesso budget la loro differenza di medie produce 4 uscite contro 64: ma è stimata a un altro layer rispetto a quello di iniezione (la stessa sede è esclusa per costruzione), quindi non è un confronto pulito tra gradiente e differenza di medie.
+- La dose-risposta su Qwen3-4B non è monotona (App. M).
+- **Non contiene** coseni tra d_grad e la differenza di medie, né un test di proporzionalità alla proiezione, né un confronto con direzioni di altri gruppi. La lettura fatta dal collaboratore tramite agente è confermata.
+
+**arXiv 2608.22985** (Gao, Peng, Wakamiya, Aramaki, preprint del 24/08/2026, "What Does Activation Steering Control?"). [LETTERATURA: letti di persona abstract, §3.4, App. B.4 e B.5] **È il lavoro più vicino per metodo e non era nella bozza.** Su identificatori di risposta a scelta multipla (NormBank), con Qwen2.5-7B, Llama-3.1-8B, Mistral-7B, Gemma-2-9B:
+- gradiente del margine tra logit rispetto allo stato residuo alla posizione prima della risposta; i gradienti normalizzati formano un sottospazio (rango 4–16 per coprire il 90% della norma dei gradienti);
+- il gradiente medio, riportato alla norma della direzione CAA (differenza di medie), ha un effetto 1.94 volte maggiore, con coseno medio 0.33 con CAA;
+- la proiezione di CAA su quel sottospazio contiene il 15% della sua norma al quadrato e conserva il 96% dell'effetto; il resto ortogonale l'1%;
+- controlli casuali con la covarianza delle attivazioni, e verifica che le previsioni al primo ordine coincidano con gli effetti misurati.
+Quindi **non sono nuovi**: confrontare gradiente medio e differenza di medie (coseno, effetto a pari norma), scomporre la direzione in parte nel sottospazio dei gradienti e resto, validare il primo ordine.
+
+**Altri.**
+- Bhattarai e Alhanai, "Finite-Sample Feature Recovery and Gradient-Aligned Activation Steering of Personas", poster del workshop NeurIPS 2026 "Interpretability as a Science" (non conferenza principale). [LETTERATURA: abstract sulla pagina di NeurIPS, letto di persona] L'allineamento tra la differenza di medie e i gradienti dei logit prevede quanto una persona si lascia guidare, su 26 dataset.
+- arXiv 2610.33217 (Arbour et al., 23/10/2026). [LETTERATURA: solo abstract, letto di persona] Legge i metodi di steering come stimatori del gradiente medio di una regressione sull'esito.
+- arXiv 2607.20469 (DecodeShare). [LETTERATURA: solo abstract] Un sottospazio condiviso tra compiti al momento della decodifica, che le direzioni di steering in parte occupano.
+- arXiv 2609.30326, 2610.17641, 2602.06801, 2604.15557: solo dai riassunti della ricerca, non letti. [DA VERIFICARE] prima di citarli.
+- Sul tool calling non ho trovato lavori nuovi rispetto a quelli già nel log (2605.07990, 2607.05790, 2608.25198, 2610.09624, 2610.23071): nessuno usa gradienti.
+
+**Giudizio.** C1 non è già stato fatto: nessun lavoro trovato misura, sulla decisione di chiamare un tool, se direzioni di gruppi diversi sono versioni di un asse dato dal gradiente. Ma il metodo non è nuovo, e nel paper C1 va presentato come l'applicazione di un'analisi nota.
+
+**Cosa resta nuovo** [IPOTESI], per quanto trovato:
+1. la domanda sulla decisione di tool calling, con le direzioni di tre gruppi diversi misurate sullo stesso modello e sullo stesso stato;
+2. il test tra insiemi: una sola direzione comune a cinque insiemi di richieste, con le 35 celle e la diagnosi che separa "l'asse cambia" da "non linearità";
+3. Σĝ come riferimento, con il controllo Σr (debole: i controlli con la covarianza esistono già).
+
+**Cosa non è nuovo:** usare il gradiente come direzione di steering (anche su Qwen3-4B); confrontarlo con la differenza di medie; dire che l'allineamento con il gradiente spiega l'efficacia.
+
+**Da verificare.** La copertura di ottobre e novembre 2026 è probabilmente incompleta: la ricerca si ripete prima del run. Di 2608.22985 non ho letto le sezioni sui risultati per modello né l'appendice E.
