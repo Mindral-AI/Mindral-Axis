@@ -1359,3 +1359,11 @@ U1 è una verifica del modello come la Fase 0: nessuna novità attesa. Ricerca r
 4. Per U2: come ridefinire la soglia di ammissione delle coppie ("margine ≥ 1.0 logit") con i logit divisi per 10.
 
 **Correzione applicata (26/11/2026).** `mega-prompt.md` portato alla **v2.3**: in §6 ("Controllo architetturale") la frase che presentava Granite 4.0 ibrido/tradizionale come controllo migliore è sostituita con i fatti verificati in U1 (a 3B le due varianti differiscono anche in larghezza, codifica di posizione e `logits_scaling`; training non dichiarato uguale). Fonte: `config.json` e README alle revisioni `56111ae1` e `d5f01a3e`. Non cambia nessuna decisione presa (T2 è rinviata). La copia del mega-prompt nel progetto claude.ai va riallineata (era già indietro alla v2.1).
+
+## 2026-11-26 — C0: estratto degli stati del layer 26 per il responsabile (macchina: Mac del collaboratore, MPS, bf16; ramo `collab/anmol`)
+
+- **Perché:** il responsabile vuole ricalcolare V4(e) (confronto degli stati al layer 26, Mac contro workstation) con gli stati del Mac.
+- **Cosa:** `results/_handoff_collab_anmol_20261125/e1_gate_qwen3_4b_states_layer26_mac_20261125.safetensors` (10 240 456 byte), estratto da `results/e1_gate_qwen3_4b/states.safetensors` (cancello di E1-b rifatto sul Mac il 25/11/2026). Chiavi `clean` e `corrupt`, ciascuna [500, 2560] in float32: stesse chiavi e stesso dtype del riferimento della workstation, riga *i* = coppia *i* di `results/e1_gate_qwen3_4b/pairs.jsonl`. Nessun run del modello: solo una lettura del file esistente.
+- **Controlli:** l'estratto è identico bit per bit a `states[side][:, 26]`; V4(e) ricalcolato dall'estratto contro `results/_workstation_ref/` dà gli stessi valori della voce del 25/11/2026 (coseno mediana 0.99974, p5 0.99960, min 0.99677). Il file originale non è stato modificato (SHA-256 `69afbbd9…a764` uguale prima e dopo).
+- **SHA-256:** `e56173fe20a143e140f845273e1a1038b8f1d1ab5528462bc1c8302261de5285`, aggiunto a `SHA256SUMS.txt` (`shasum -c` OK su tutti e quattro i file).
+- **Consegna:** dati di attivazione del Mac, riservati: si passano a mano come bundle e zip, non su Discord. Nel log del responsabile vanno citati come dati del Mac.
