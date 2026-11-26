@@ -2088,3 +2088,72 @@ Le sezioni "Rigore" e "Sicurezza e riservatezza Mindral" non sono state toccate.
 - **Come si legge.** Se tutti e sei tornano: la differenza vista in C0 era nell'estrazione. Se anche uno solo non torna: con le stesse estrazioni le due macchine danno controlli diversi; riguarda i controlli casuali di ogni esperimento fatto sul Mac, va scritto in evidenza, e l'esito di C0 non si cambia qui. Si riportano i 20 valori uno per uno.
 - **Limite dichiarato:** il vettore vero qui è stimato dagli stati della workstation (norma 52.873) e sul Mac dai suoi (52.912), e gli stati di base degli interventi sono quelli della propria macchina. È proprio la differenza che il controllo deve misurare.
 - **Run:** Qwen/Qwen3-4B rev. `1cfa9a72`, bf16, RTX 3060, CUDA. VRAM attesa 8.44 GB (come E1-b), tempo circa 33 minuti. È l'unico run con il modello della sessione.
+
+## 2026-11-26 (sera) — Workstation: esito del controllo sui controlli casuali di E1-b; chiusura della sessione
+
+### Controllo dei controlli casuali: la differenza vista in C0 era nell'estrazione
+
+[NOSTRO RISULTATO: `results/e1_vector_qwen3_4b_macset/` (`summary.json`, `directions.safetensors`, `run.log`, `compare_with_mac.json`), su `results/e1_gate_qwen3_4b_macset/`; Qwen/Qwen3-4B rev. `1cfa9a72`, bf16, workstation, NVIDIA RTX 3060, CUDA; codice al commit `64e0413`, albero pulito; config `configs/e1_qwen3_4b_macset.yaml`. Controllo tecnico, non esperimento: nei metadati lo script scrive comunque "confirmatory", perché è la stessa etichetta di E1-b. Valori del Mac dal suo `summary.json` (MPS, bf16)]
+
+Stesse estrazioni del Mac (299 coppie di train, stessi segni, stesse 20 direzioni), stati e modello della workstation. Criterio scritto prima del run: sei numeri entro 0.05.
+
+| Misura | Workstation, estrazioni del Mac | Mac | Differenza | Workstation, estrazioni proprie (E1-b) |
+|---|---|---|---|---|
+| 20 casuali, sufficienza media | −0.0573 | −0.0568 | −0.0005 | −0.2163 |
+| 20 casuali, sufficienza massima | +0.3578 | +0.3548 | +0.0030 | +0.2446 |
+| 20 casuali, necessità media | +0.0866 | +0.0863 | +0.0002 | +0.0555 |
+| 20 casuali, necessità massima | +0.2389 | +0.2374 | +0.0015 | +0.1665 |
+| vettore mescolato, sufficienza | +0.3081 | +0.2725 | +0.0356 | −0.3581 |
+| vettore mescolato, necessità | +0.4512 | +0.4602 | −0.0090 | +0.2829 |
+
+- **Tutti e sei dentro la tolleranza** (scarto più grande 0.036). Con le stesse estrazioni le due macchine danno gli stessi controlli: **la differenza vista in C0 veniva dall'estrazione, non dalla macchina.** L'esito di C0 non cambia e il punto aperto si chiude.
+- Fuori dal criterio: sufficienza e necessità del vettore vero 0.9687 e 0.7064 (Mac 0.9689 e 0.7071); minimo delle casuali −0.427 (Mac −0.422). Esito dello script REPLICATO; controllo nullo 0.5625, nnsight 0.000; picco di VRAM 8.44 GB; 968 s più 1019 s.
+- Lo scarto più grande è sul vettore mescolato, ed è atteso: quel vettore è un residuo piccolo (norma 2.3) riscalato di 23 volte, quindi amplifica il rumore tra gli stati delle due macchine (coseno con il vettore vero +0.054 qui, +0.025 sul Mac).
+- **I 20 valori, uno per uno** (ordine delle direzioni). Sufficienza: −0.152, −0.158, −0.110, −0.075, +0.358, −0.351, +0.196, +0.195, +0.255, −0.234, −0.427, −0.089, −0.197, −0.207, −0.195, −0.023, −0.120, −0.234, +0.318, +0.104. Necessità: +0.102, +0.058, +0.054, +0.086, +0.135, +0.076, +0.095, +0.088, +0.169, +0.018, +0.058, +0.087, +0.078, +0.061, −0.014, +0.106, +0.103, +0.079, +0.239, +0.051.
+- **Mi ero sbagliato nella voce "lettura di C0":** avevo scritto che lo spostamento di 0.16 della media delle 20 casuali non rientrava nel rumore noto. Rientra: è quanto cambia la media passando da un'estrazione di 20 direzioni a un'altra. La stima dell'errore che avevo usato (circa 0.05) era troppo ottimista.
+- **Cosa ne segue per il progetto** [IPOTESI]: 20 direzioni casuali sono un controllo rumoroso. Tra due estrazioni la media si sposta di 0.16 e il massimo di 0.11, sulla stessa macchina e sugli stessi dati. Le regole "sopra il massimo delle 20 casuali" (E1, E5, esito 1(iii) di C1) dipendono quindi dall'estrazione più di quanto pensassimo. Non cambia nessun esito passato (i margini erano larghi: il vettore vero è a 0.97 contro un massimo di 0.36). Per E6 conviene valutare più direzioni, per esempio 59 con il p Monte Carlo di arXiv 2609.36138, oppure riportare la distribuzione su più estrazioni. Da discutere; C1 resta com'è.
+- `results/e1_gate_qwen3_4b` ed `e1_vector_qwen3_4b` non sono state toccate (file ancora del 24/11).
+
+### Stato a fine sessione
+
+- **C0:** confermato in pieno; controlli casuali chiariti. Restano due annotazioni: l'esportazione degli stati del Mac non è documentata nel nostro repository, e l'impronta di quel file va confrontata con il `SHA256SUMS.txt` aggiornato di Anmol.
+- **C1:** pre-registrazione emendata con le tre decisioni di Angelo; codice e autotest aggiornati (24 su 24, controllo a secco 11 su 11); run stimato in circa 4 ore. **Non eseguito.**
+- **U1:** bozza letta e controllata; quattro domande con proposta, tutte e quattro [DECISIONE DI ANGELO].
+- **Commit della sessione:** `b46dff9` (decisioni su C1), `bd0692c` (dichiarazioni), `c122027` (conferma di C0), `d61a1c9` (merge), `64e0413` (bozza di U1, domande, `CLAUDE.md` v2.6, criterio del controllo), più il commit di questa voce. Nessun push. Sul ramo `collab/anmol` non è stato modificato niente (`fefbc59`).
+
+### Consegna per Anmol
+
+`results/_handoff/main-20261126-b.bundle` (`handoff-2026-11-25-r4..main`) e `SHA256SUMS-main-20261126-b.txt`, creati dopo il commit di questa voce; i file di stamattina non sono stati sovrascritti. Li carica Angelo sul NAS. Sul Mac, dalla cartella del progetto e con il bundle nella cartella corrente:
+
+```
+shasum -a 256 -c SHA256SUMS-main-20261126-b.txt
+git bundle verify main-20261126-b.bundle
+git fetch main-20261126-b.bundle main:refs/remotes/workstation/main
+git log --oneline collab/anmol..workstation/main
+git switch collab/anmol
+git merge workstation/main
+```
+
+Il suo ramo ha commit che noi non abbiamo (l'esportazione degli stati, il download di Granite): nel `git merge` ci sarà un conflitto in `research-log.md`, perché tutti e due i rami hanno aggiunto voci in coda. Si risolve come qui: tutte le voci, in ordine di tempo, senza cambiarne il testo; poi `git add research-log.md` e `git commit`. `mega-prompt.md` e `CLAUDE.md` non dovrebbero dare conflitti, se dopo `fefbc59` non li ha toccati.
+
+### Cosa deve leggere Anmol prima che Angelo possa lanciare C1
+
+1. La voce "C1: pre-registrazione definitiva" (notte del 26/11), con i rimandi segnati **[Emendato…]**.
+2. La voce "decisioni di Angelo su C1 ed emendamento": le tre decisioni, la scomposizione (D2) come l'ho completata, e i tre punti di "Da discutere alla lettura" (il caso nuovo dell'esito 3; la soglia 0.79 che di fatto è 0.821; i confronti su stime puntuali).
+3. `scripts/c1_run.py` e `configs/c1_qwen3_4b_gradient.yaml`, da rivedere.
+4. Per U1: la tabella dei controlli sulla bozza, le cinque correzioni e le risposte proposte alle sue quattro domande, quando Angelo le avrà decise.
+
+### Cosa deve decidere Angelo
+
+1. Le quattro domande di U1 (criterio di memoria; Granite 4.0 Micro o 4.2; documentazione del download; soglia di ammissione).
+2. Dopo la lettura di Anmol: i tre punti "Da discutere alla lettura" di C1 e se tenere le 20 Σr ortogonali nella scomposizione (38 minuti di run).
+3. Se la frase nuova di `CLAUDE.md` sul controllo di E1-b prima di ogni modifica a `tc_lib.py` fatta altrove va bene.
+4. Se alzare il numero di direzioni casuali da E6 in poi.
+5. Restano: C4 da assegnare; "Venue e scadenza" vuoto.
+
+### Prossimi passi
+
+1. Anmol importa `main`, legge, risponde; manda la voce sull'esportazione degli stati e sul download di Granite e il codice della prova sul Granite minuscolo.
+2. Angelo scrive le decisioni; poi ricerca dei lavori vicini ripetuta, `c1_run.py --limit 5`, e il run di C1.
+3. Copia di `mega-prompt.md` v2.4 nel progetto claude.ai.
+4. Backup di `D:\mindral` su un secondo disco: **ancora mai fatto**; la copia locale del 25/11 non contiene il lavoro del 26/11. Disco D: circa 62 GB liberi.
