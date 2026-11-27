@@ -2399,3 +2399,24 @@ Nella voce "U1: risposte del responsabile" la soglia "margine ≥ 1.0" è indica
 
 1. Angelo decide i punti sopra (accettati, cambiati o respinti) e li scrive nel log; le modifiche a config e codice seguono la sua decisione, con la prova sul modello minuscolo rifatta.
 2. Restano le soglie [DA DECIDERE] di questa voce: affidabilità minima (posizione 1), denominatore minimo di (D2) (osservazione 4), estremo dell'intervallo (posizione 3).
+
+## 2026-11-27 — U1: correzione del controllo 2a approvata da Angelo, scritta prima di applicarla (macchina: Mac di Anmol, MPS, bf16; ramo `collab/anmol`)
+
+**Stato: voce scritta e committata prima di modificare il codice e prima di qualsiasi verifica o nuovo run.** Decisione di Angelo, riferita da Anmol il 27/11/2026: approvata la correzione proposta nella voce "U1: risultati dei passi 1–3" ed entrambe le strade, (a) e poi (b).
+
+**Regola di etichetta (Angelo).** Il primo run (commit `1a6cc36`, `results/u1_granite_micro/u1_main.json`) **resta "U1 DA INDAGARE"**: l'esito non si riscrive. L'etichetta "U1 COMPLETATO CON NOTE" non si usa. Il nuovo esito si legge con le stesse regole della bozza: "U1 COMPLETATO" se i passi 1–3 sono come attesi.
+
+**La correzione** (`scripts/u1_granite_probe.py`, passo 2a). Il passo 2a passa solo se valgono tutte:
+1. `model.config.num_hidden_layers` = 40;
+2. `model.config.layer_types` = 40 volte `"full_attention"` (il nome con cui transformers 5.24.0 normalizza `"attention"`, `configuration_utils.py` riga 96);
+3. il `config.json` grezzo del checkpoint alla revisione `56111ae1`, letto dalla cache locale senza rete (`hf_hub_download(..., local_files_only=True)`), ha `num_hidden_layers` 40 e `layer_types` = 40 volte `"attention"`;
+4. 0 moduli con "mamba" nel nome.
+Nient'altro cambia: stesse soglie, stessi passi 1, 2b e 3. In più il JSON salva la lista completa dei `layer_types` (il primo run salvava solo l'insieme dei valori distinti).
+
+**Uscite separate, il primo run non si sovrascrive.** Nuova opzione `--out` (default `u1_main.json`, quindi il comportamento di prima non cambia); il nuovo run scrive `results/u1_granite_micro/u1_main_rerun.json`, con il monitor sotto il tag `u1_main_rerun` (`run_u1_main_rerun.log`, `mem_u1_main_rerun.csv`). Nuova parte `--part recheck-2a` per la strada (a), senza modello: scrive `results/u1_granite_micro/u1_recheck_2a.json`.
+
+**(a) Verifica sui valori già salvati, nessun run.** Il controllo corretto si applica a `u1_main.json` del primo run (`num_hidden_layers` 40, valori distinti `["full_attention"]`, 0 moduli Mamba) e al `config.json` grezzo. Limite da dichiarare: il primo run non ha salvato la lista completa, quindi (a) controlla "40 layer e un solo valore distinto, `full_attention`", che equivale alla condizione 2 solo se la lista aveva 40 elementi; il run (b) salva la lista intera.
+
+**(b) Un solo nuovo run di `--part main`**, con il controllo corretto, sotto `scripts/mac_mem_monitor.py`, dopo aver chiuso Chrome, Discord e l'app desktop di Claude e registrato lo stato iniziale della memoria. Il passo 4 (batch) non si rifà.
+
+**Se (a) e (b) danno esiti diversi sul passo 2a: ci si ferma** e si riporta ad Anmol prima di scrivere un esito.
