@@ -1,6 +1,6 @@
 # C1: test of the margin-gradient direction on Qwen3-4B.
-# Pre-registration: research-log.md, entry "C1: pre-registrazione definitiva" of 2026-11-26.
-# Every threshold below is fixed there; do not edit after the run.
+# Pre-registration: research-log.md, entry "C1: pre-registrazione definitiva" of 2026-11-26, as amended the same
+# day (entry "decisioni di Angelo su C1 ed emendamento"). Every threshold below is fixed there; do not edit after the run.
 experiment: c1_margin_gradient
 model_id: Qwen/Qwen3-4B
 revision: 1cfa9a7208912126459214e8b04321603b3df60c
@@ -36,7 +36,7 @@ validation:
 
 coherence:
   axis: 0.7                        # at or above: one axis
-  floor: 0.4                       # below, in at least one set: not interpretable
+  floor: 0.4                       # below (lowest of the five R and the ten cosines between sets): outcomes 1 and 2 are not declared, the outcome is 3
 
 outcome1:
   min_cosine: 0.30

@@ -2230,3 +2230,62 @@ Federico ha chiesto di entrare nel progetto. Angelo gli ha mandato una bozza di 
 ### Limiti della sessione
 
 Nessun modello vero caricato (niente Qwen, niente Granite, nessun download di pesi): solo config e modelli minuscoli a pesi casuali. Nessun run di C1, C2 o C3. Nessuna cartella esistente di `results/` sovrascritta. Sul ramo di Anmol non si modifica niente.
+
+## 2026-11-28 — Workstation: il rinomino dei tipi di layer verificato nel codice; criteri per leggere U1; tre correzioni dall'audit
+
+Macchina: workstation (Windows 11, RTX 3060, CUDA). Nessun modello vero caricato: solo lettura del codice installato, un Granite minuscolo a pesi casuali (4 layer, hidden 64, CPU, float32) e i controlli senza modello di C1. Voce scritta e committata **prima** di aprire i file di Anmol del 27/11.
+
+### Il controllo 2a di U1 non poteva passare: verifica nel codice
+
+[NOSTRO RISULTATO: `transformers` 5.24.0 installato in `.venv`, file e righe sotto; prova con `GraniteMoeHybridConfig` e `GraniteMoeHybridForCausalLM` a pesi casuali, niente scaricato]
+
+- `configuration_utils.py`, righe 94–99: la tabella `_LEGACY_LAYER_TYPE_REMAP` porta `"attention"` in `"full_attention"` e `"mamba"` in `"linear_attention"` (più due nomi di attenzione sparsa che qui non contano).
+- `configuration_utils.py`, righe 102–136: `remap_legacy_layer_types`; riga **514**, dentro `__post_init__` di `PreTrainedConfig` (definito alla riga 428): `remap_legacy_layer_types(config=self)`. Viene applicata alla creazione di ogni config, quindi anche a quello letto da un `config.json`.
+- `models/granitemoehybrid/modeling_granitemoehybrid.py`, righe 958–961, costruttore di `GraniteMoeHybridDecoderLayer`: `self.mamba` viene creato solo se `config.layers_block_type[layer_idx] == "linear_attention"`; altrimenti viene creato `self.self_attn`. (`layers_block_type` è un altro nome di `layer_types`: `configuration_granitemoehybrid.py`, riga 54.)
+- **Prova.** Un config minuscolo creato con `layer_types = ["attention"] * 4` ha, subito dopo la creazione, `layer_types = ["full_attention"] * 4` (anche in `to_dict()`). Il modello costruito da quel config ha 0 moduli con "mamba" nel nome, 4 moduli `self_attn` e `layer.mamba is None` su ogni layer; il forward funziona. Con nomi misti, `mamba` diventa `linear_attention`.
+- **Coincide con la diagnosi di Anmol** (come riferita nella voce precedente): il nome viene normalizzato al caricamento, il modello è comunque denso.
+- **Alla lettura della bozza di U1 del 26/11 non ce ne siamo accorti.** Il controllo 2a com'era scritto ("`config` caricata: 40 layer, tutti `attention`") non poteva passare su transformers 5.24.0, qualunque fosse il modello. Il 26/11 avevo verificato il `config.json` grezzo sul sito (40 layer `attention`) e la presenza della classe, ma non avevo provato a costruire un config: bastava questa prova di dieci righe. Lezione: un controllo di pre-registrazione che confronta stringhe va provato su un modello minuscolo prima di approvarlo.
+
+### Criteri per leggere i risultati di U1 (scritti ora, prima di aprire i file)
+
+Sono quelli della pre-registrazione di U1 con le cinque correzioni del 26/11; qui si fissano soltanto. **Non sono scritti alla cieca:** il contenuto dei file è già noto ad Angelo attraverso la chat del progetto (voce precedente).
+
+- **Passo 1:** la regola di arresto non scatta e l'impronta massima a 2048 token è al più 10.0 GB. In più la misura a batch, senza soglia.
+- **Passo 2a, con il controllo corretto:** sul config caricato 40 layer, tutti `full_attention`; nel `config.json` grezzo del checkpoint 40 layer `attention`; nessun modulo Mamba nel modello caricato; `<tool_call>` = 100270, token singolo.
+- **Passo 2b:** riscrivere lo stato del layer 20 con sé stesso cambia i logit di al massimo 0.125 su tutti i cinque prompt; valore esatto riportato.
+- **Passo 3:** `<tool_call>` primo token sui tre prompt sul meteo e non primo sugli altri due; generazioni in JSON valido con `"name": "get_weather"` e una città; p(`<think>`) e p(`<think_on>`) sotto 0.01 ovunque (se no ci si ferma, come da pre-registrazione); il primo token generato coincide con l'argmax dei logit restituiti; `do_sample=False` nel config; il prompt renderizzato riportato per esteso almeno una volta.
+- **Le altre correzioni:** l'ipotesi sulla soglia corretta nel testo; la voce del download; il codice della prova sul Granite minuscolo nel repository.
+- Per ogni criterio: rispettato, non rispettato, oppure non verificabile dai file.
+- **Esito.** "U1 COMPLETATO, dopo la correzione del controllo 2a" solo quando tutto è rispettato e Anmol ha scritto la correzione ed eseguito (a) e (b). Con eccezioni spiegate al passo 3: "U1 COMPLETATO CON NOTE". Finché (a) e (b) non sono nei suoi file, U1 resta "DA INDAGARE".
+- **Bundle:** ci si ferma se contiene modifiche a `requirements-lock.txt` o `constraints.txt`, file binari, token o altri segreti, `trust_remote_code=True`, run di un modello diversi da U1 (U2 non deve essere stato eseguito), oppure modifiche a `scripts/tc_lib.py` (in quel caso prima del merge serve il controllo di E1-b: non si unisce). Il codice nuovo di U1 è atteso: si legge per intero prima del merge.
+
+### Correzione 1: commenti superati dall'emendamento di C1
+
+Nessun valore e nessuna soglia cambiati. Frasi corrette:
+1. `configs/c1_qwen3_4b_gradient.yaml`, commento di `coherence.floor`: da "below, in at least one set: not interpretable" a "below (lowest of the five R and the ten cosines between sets): outcomes 1 and 2 are not declared, the outcome is 3".
+2. Stesso file, intestazione: il rimando alla pre-registrazione cita ora anche l'emendamento.
+3. `scripts/c1_run.py`, docstring del modulo: stesso rimando.
+4. `scripts/c1_run.py`, docstring di `decide`: aggiunta la regola emendata in due righe.
+5. `scripts/c1_run.py`, etichetta di un controllo dell'autotest: da "columns: 9 + 4 + 20 + 20…" a "columns: 101 in all; the first 9 + 4 + 20 + 20…" (il controllo contava già 101 colonne; era sbagliata solo la scritta).
+
+Dopo le modifiche: `c1_run.py --self-test` 24 su 24 su CUDA e su CPU; `--stage dry-run` 11 su 11, senza modello. [NOSTRO RISULTATO: uscita dei due comandi in sessione]
+
+### Correzione 2: `CLAUDE.md` v2.7
+
+Frasi cambiate:
+1. Riga della versione: v2.7.
+2. "Fase attuale", inizio: tolto "candidato: Granite 4.0 Micro; la scelta tra Granite 4.0 e Granite 4.2 è di Angelo ed è aperta"; al suo posto "Per E6 il modello è Granite 4.0 Micro, revisione `56111ae1…` (confermato da Angelo il 26/11/2026); Granite 4.2-3B resta una possibile estensione, da valutare solo dopo C2".
+3. "Fase attuale", fine: C1 "aspetta ancora quella lettura"; U1 eseguita da Anmol il 27/11, con il controllo 2a fallito e l'esito "U1 DA INDAGARE" (**stato riferito**: la frase si aggiorna dopo la lettura dei file); U2 ha una bozza di Anmol e non si esegue finché Angelo non ha risposto alle sue domande. Tolta la frase "U1 ha una bozza… non si esegue finché Angelo non ha risposto".
+4. "Canali": aggiunta la regola provvisoria (NAS in rifacimento; file nella chat del gruppo Element, uno per messaggio, data nel nome, riga di nota `FILE | FROM | WHAT | SHA256`; chi riceve calcola l'impronta completa e la scrive nel log; file ricevuti in `results/_handoff/`; copie locali).
+La frase che estende il controllo di E1-b a ogni modifica di `tc_lib.py` fatta su un'altra macchina resta (approvata da Angelo). "Rigore" e "Sicurezza e riservatezza Mindral" non sono state toccate.
+
+### Correzione 3: nota per il run di C1 (nessuna modifica al codice)
+
+[NOSTRO RISULTATO: lettura di `scripts/c1_run.py` al commit di questa voce; **non provato con il modello**]
+
+- Lo stadio degli interventi salva `rows.safetensors`, `rows_meta.json` e `directions.safetensors` **solo alla fine**, dopo tutti e cinque gli insiemi (circa 196 minuti). Se il run si interrompe lì, restano su disco i gradienti (`gradients_<insieme>_<ruolo>.safetensors`, `gradients_index.json`) e `validation.json`; delle righe degli interventi non resta niente.
+- **La ripartenza funziona:** `c1_run.py --config … --stage interventions` e poi `--stage analyze`. Con `--stage interventions` lo script carica il modello, salta gradienti e validazione, rilegge i gradienti dai file e ricalcola ĝ, ĝ_lo, Σ e le colonne. Sono le stesse del primo tentativo: ĝ è una media calcolata sulla CPU dagli stessi file; le 20 direzioni casuali vengono dal generatore con seed 0 + 2; Σ viene dagli stati salvati insieme ai gradienti; gli stati di base degli interventi sono quelli salvati da E5. Con `--stage analyze` (senza modello) legge `validation.json`, le righe e `directions.safetensors`: è lo stesso codice che gira in coda a un run completo, che rilegge comunque tutto dai file.
+- **Tre avvertenze.** (1) `--stage interventions` non controlla che la validazione sia passata: va usato solo se `validation.json` esiste e dice "passed", mai dopo un arresto per validazione fallita. (2) La ripartenza va fatta dallo stesso commit, altrimenti i metadati del riepilogo riportano un commit diverso da quello dei gradienti. (3) Un'interruzione durante i gradienti costa di più: `gradients_index.json` si scrive alla fine dello stadio, quindi si rifà tutto lo stadio (36 minuti).
+- **Controllo consigliato prima del run vero, due minuti:** dopo `--limit 5`, rilanciare `--limit 5 --stage interventions` e `--limit 5 --stage analyze` e confrontare il riepilogo con quello del run completo a `--limit 5`. Così la ripartenza è provata e non solo letta.
+- **Prima del run:** sospensione del PC disattivata e nessun riavvio per aggiornamenti in quelle quattro ore.
+- **Proposta, non applicata** (Anmol sta leggendo questo codice): salvare le righe un insieme alla volta e saltare gli insiemi già salvati, più un controllo di `validation.json` all'inizio dello stadio. Costa una ventina di righe e un caso in più nell'autotest; riduce la perdita massima da 196 a circa 50 minuti (l'insieme più lungo). Da decidere dopo la sua lettura.
