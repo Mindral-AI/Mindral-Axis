@@ -1268,7 +1268,7 @@ Voce scritta **prima** del nuovo tentativo. Decisione del collaboratore, dopo l'
 
 ## 2026-11-26 — U1: BOZZA di pre-registrazione, verifica di Granite 4.0 Micro (macchina: Mac del collaboratore, MPS, bf16; ramo `collab/anmol`)
 
-**Stato: bozza scritta dal collaboratore, da leggere dal responsabile prima di qualsiasi run con il modello. Nessun peso scaricato.**
+**Stato: bozza scritta dal collaboratore, da leggere dal responsabile prima di qualsiasi run con il modello. Nessun peso scaricato.** (Aggiornata e resa definitiva dalla voce del 27/11/2026 "U1: risposte del responsabile e pre-registrazione definitiva": dove le due voci differiscono, vale quella.)
 
 ### Autorizzazione
 
@@ -1374,3 +1374,43 @@ U1 è una verifica del modello come la Fase 0: nessuna novità attesa. Ricerca r
 - **Cosa:** `ibm-granite/granite-4.0-micro`, revisione `56111ae135df9c53a78c99028e7bc24035a9e979` (quella della bozza), in `HF_HOME=~/hf`. Solo safetensors (pattern che escludono `.bin`, `.pt`, `.py` e altri formati; il repository non ne contiene), nessun `trust_remote_code`. Durata 4 min 42 s.
 - **Controlli (senza caricare il modello):** 14 file, tutti presenti con le dimensioni dichiarate dall'Hub; SHA-256 dei due shard uguali a quelli LFS dell'Hub (`131a793b…de952`, `6b6383a5…c02f`); 322 tensori nell'indice, gli stessi negli shard (solo intestazioni lette); `config.json` senza `auto_map` (classe standard `GraniteMoeHybridForCausalLM`).
 - **Dimensione:** 6 815 495 237 byte (6.82 GB, 6.35 GiB). Disco libero dopo il download: ~138 GiB. In questa versione di `huggingface_hub` i blob degli shard stanno in `~/hf/hub/blobs/` e la cartella del modello li collega: per le dimensioni usare `hf cache ls`, non `du` sulla cartella.
+
+## 2026-11-27 — U1: risposte del responsabile e pre-registrazione definitiva (macchina: Mac del collaboratore, MPS, bf16; ramo `collab/anmol`)
+
+**Stato: definitiva. Il responsabile ha risposto alle domande della bozza del 26/11/2026 e ha dato il via libera a U1 una volta inseriti i punti sotto [riferito dal collaboratore, 27/11/2026]. Nessun run con il modello prima del commit di questa voce; il run si lancia solo dopo che il collaboratore l'ha rivista.** Per tutto il resto vale la bozza del 26/11/2026.
+
+### Risposte e modifiche
+
+1. **Soglia delle coppie (domanda 4, per U2).** Resta "margine ≥ 1.0" **sui logit restituiti dal modello**: in transformers 5.24.0 sono già divisi per `logits_scaling` = 10 (`modeling_granitemoehybrid.py`, riga 1273: `logits = logits / self.config.logits_scaling`; verificato anche sul Granite minuscolo, controllo 3 sotto). Accanto al margine si riporta sempre la log-odds del token di chiamata. U1 riporta già entrambi al passo 3.
+   - **Correzione della bozza** [applicata ora]: la bozza diceva che con i logit divisi per 10 la soglia "non ha lo stesso significato su Granite". Non è così: il softmax si applica ai logit restituiti, quindi un margine di 1.0 su quei logit vuol dire, come su Qwen, che il token di chiamata è almeno e ≈ 2.7 volte più probabile del miglior altro token. Cambia solo, forse, la distribuzione tipica dei margini che Granite produce: è una domanda empirica, che U1 (5 prompt, solo descrittivo) e U2 misurano. La decisione del responsabile non cambia.
+2. **Download (domanda 3).** Fatto e verificato: voce del 26/11/2026 "U1: download dei pesi di Granite 4.0 Micro", commit `bd04ca0`. Il passo 0 della bozza è chiuso.
+3. **Test degli hook sul Granite minuscolo** ora in `scripts/u1_tiny_granite_hooks.py` (pesi casuali, nessun download; lo stesso codice provato inline il 26/11/2026, più il controllo 3). Rifatto il 27/11/2026 su MPS, bf16: **5/5** — cattura di tutti i layer; `logits_to_keep=1` uguale al forward completo (0.0); logit restituiti = `lm_head(stato) / 10` (0.0); riscrittura nulla (0.0); un vettore aggiunto cambia i logit.
+4. **Prompt renderizzato completo** stampato una volta (il primo dei 5 prompt) nel log del run (`results/_mac_checks/run_u1_main.log`) e riportato per intero nella voce dei risultati di questo log.
+5. **Generazione:** `do_sample: false` scritto nella config e passato esplicitamente a `generate()` (il `generation_config.json` del modello non lo imposta). Nuovo controllo: **su tutti e 5 i prompt il primo token generato coincide con l'argmax dei logit restituiti** da `tc_lib.forward_last`. Per i 3 prompt sul meteo la generazione resta di 64 token; per gli altri 2 si genera un solo token, solo per questo controllo. Se non coincidono si riporta se c'è un pareggio tra i primi due logit (possibile in bf16); un disaccordo senza pareggio porta a "U1 DA INDAGARE".
+   - Domande 1 (criterio di memoria: nessuno scatto della regola di arresto e ≤ 10.0 GB a 2048 token) e 2 (checkpoint 4.0, revisione `56111ae1`): non è stata riferita nessuna modifica, si applicano come nella bozza [da confermare dal responsabile alla lettura di questa voce].
+
+### Nuova misura, descrittiva: passo 4 (nessuna soglia)
+
+- **Cosa:** impronta massima del processo con **8 e 16 righe** dello stesso prompt di ~300 token (304: il primo prompt sul meteo allungato con frasi di riempimento) **per forward**, cattura di tutti i 40 layer, 3 forward per dimensione, `torch.mps.empty_cache()` tra le due. Si registrano anche il tempo per forward e la memoria del driver Metal.
+- **Perché:** dà la base per stimare quante righe per forward reggono U3 ed E6 sul Mac (il lavoro a batch di `e1_vector` su Qwen3-4B aveva aggiunto ~3.2 GB).
+- **Nessuna soglia e nessun effetto sull'esito di U1.** Gira in un processo separato, dopo i passi 1–3, sotto lo stesso monitor (tag `u1_batch`): se la regola di arresto scatta, si annota il valore di 8 righe (se c'è) e lo scatto, e U1 non cambia.
+- **Stima** [IPOTESI]: 16 × 304 = 4864 token per forward; attivazioni temporanee per layer ~0.3 GB (due matrici MLP 4864 × 8192 in bf16 ≈ 80 MB ciascuna, più stato e attenzione) → **~7.5–8.5 GB** a 16 righe, ~7.5–8 GB a 8 righe. Tempo ~1–3 s per forward, meno di 2 minuti dopo il caricamento.
+
+### Come si misura la memoria (passi 1 e 4)
+
+Oltre al monitor (un campione ogni 10 s, troppo rado per forward di 1–2 s), lo script campiona la propria impronta fisica (`footprint`, allocazioni Metal comprese) ogni ~0.5 s e ne tiene il massimo per ogni lunghezza o dimensione. GB = MB di `footprint` / 1024, come nelle misure di C0. Per il criterio del passo 1 vale il massimo tra le due misure.
+
+### Codice (questo commit)
+
+- `configs/u1_granite_micro.yaml`: modello e revisione, `call_token_id` 100270, id dei token di ragionamento, lunghezze del passo 1, `noop_layer` 20 e soglia 0.125, `generation.do_sample: false`, righe del passo 4, tool e 5 prompt della Fase 0.
+- `scripts/u1_granite_probe.py`: `--part main` (passi 1–3) e `--part batch` (passo 4). Nessuna modifica a `tc_lib`.
+- `scripts/u1_tiny_granite_hooks.py`: punto 3 sopra.
+- Controlli senza modello fatti: compilazione; con il solo tokenizer, prompt allungati di 262 / 1032 / 2054 / 304 token, prompt dei 5 esempi di 203–206 token, id dei token di ragionamento corretti.
+
+### Esecuzione (dopo la revisione del collaboratore)
+
+Chiudere Chrome, Discord e l'app desktop di Claude; registrare lo stato iniziale della memoria; `export HF_HOME=~/hf`; poi:
+- `.venv/bin/python scripts/mac_mem_monitor.py --tag u1_main -- .venv/bin/python scripts/u1_granite_probe.py --part main`
+- solo se il primo finisce: `.venv/bin/python scripts/mac_mem_monitor.py --tag u1_batch -- .venv/bin/python scripts/u1_granite_probe.py --part batch`
+
+Uscite: `results/u1_granite_micro/u1_main.json`, `u1_batch.json`; `results/_mac_checks/mem_u1_*.csv`, `run_u1_*.log`. Tempo totale stimato: meno di 10 minuti.
