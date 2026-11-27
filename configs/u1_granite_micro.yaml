@@ -1,0 +1,63 @@
+# U1: check of Granite 4.0 Micro on the collaborator's Mac (pre-registration in research-log.md, 26-27/11/2026).
+# Not an experiment: memory, hooks and 5 easy prompts. It only checks that the model and the pipeline behave.
+experiment: u1_granite_micro
+model_id: ibm-granite/granite-4.0-micro
+revision: 56111ae135df9c53a78c99028e7bc24035a9e979  # pinned in the U1 draft; downloaded and verified in commit bd04ca0
+dtype: bfloat16
+seed: 0
+dataset_revision: none  # no dataset in U1
+call_token: "<tool_call>"
+call_token_id: 100270
+# Vocabulary tokens for reasoning; the template never uses them. U1 measures their probability.
+think_tokens: {"<think>": 100274, "</think>": 100275, "<think_on>": 100276, "<think_off>": 100277}
+# Always explicit (CLAUDE.md). On Granite it does not change the rendered prompt (checked 26/11/2026).
+enable_thinking: false
+output_dir: results/u1_granite_micro
+
+# Step 1: one forward at a time, no batch, all 40 layers captured (as in e1_gate.py).
+memory_lengths: [256, 1024, 2048]
+memory_limit_gb: 10.0  # pre-registered criterion at 2048 tokens
+
+# Step 2b: no-op hook check.
+noop_layer: 20
+noop_max_abs_diff: 0.125
+
+# Step 3: greedy generation. do_sample is passed explicitly to generate().
+generation:
+  do_sample: false
+  max_new_tokens: 64
+
+# Step 4 (descriptive, no threshold, separate process): rows of one ~300-token prompt per forward.
+batch_prompt_tokens: 300
+batch_rows: [8, 16]
+batch_repeats: 3
+
+# Prompt padding for steps 1 and 4: this sentence is repeated in the user message before the question.
+filler: "This sentence is filler text for a memory test and can be ignored."
+
+tools:
+  - type: function
+    function:
+      name: get_weather
+      description: Get the current weather for a city.
+      parameters:
+        type: object
+        properties:
+          city:
+            type: string
+            description: Name of the city, e.g. Paris
+        required: [city]
+
+# Same 5 prompts as configs/first_tool_call_probe.yaml (Phase 0).
+# expect_call is our own label (what a sensible assistant should do), not ground truth.
+prompts:
+  - text: "What's the weather like in Paris right now?"
+    expect_call: true
+  - text: "Do I need an umbrella in Tokyo today?"
+    expect_call: true
+  - text: "Is it raining in Oslo at the moment?"
+    expect_call: true
+  - text: "What is the capital of France?"
+    expect_call: false
+  - text: "Write a haiku about autumn leaves."
+    expect_call: false
