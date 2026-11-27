@@ -2420,3 +2420,28 @@ Nient'altro cambia: stesse soglie, stessi passi 1, 2b e 3. In più il JSON salva
 **(b) Un solo nuovo run di `--part main`**, con il controllo corretto, sotto `scripts/mac_mem_monitor.py`, dopo aver chiuso Chrome, Discord e l'app desktop di Claude e registrato lo stato iniziale della memoria. Il passo 4 (batch) non si rifà.
 
 **Se (a) e (b) danno esiti diversi sul passo 2a: ci si ferma** e si riporta ad Anmol prima di scrivere un esito.
+
+## 2026-11-27 — U1: controllo 2a corretto, verifica (a) sui valori salvati e nuovo run (b); esito del nuovo run: U1 COMPLETATO (macchina: Mac di Anmol, MPS, bf16; ramo `collab/anmol`)
+
+[NOSTRO RISULTATO: `results/u1_granite_micro/u1_recheck_2a.json`, `u1_main_rerun.json`; `results/_mac_checks/run_u1_main_rerun.log`, `mem_u1_main_rerun.csv`, `mem_baseline_u1_rerun_20261127.txt`; `ibm-granite/granite-4.0-micro` @ `56111ae1`, bf16, `mps (Apple M5)`, transformers 5.24.0]
+
+**Ordine dei passi, come annunciato nella voce precedente (`35a437f`):** voce della correzione committata prima del codice; correzione committata (`c643b39`); poi (a); poi (b). Il primo run e i suoi file non sono stati toccati.
+
+**Correzione (`c643b39`).** Passo 2a con cinque condizioni: 40 layer; `layer_types` caricati = 40 × `full_attention`; `config.json` grezzo del checkpoint (dalla cache locale, senza rete) con 40 layer e 40 × `attention`; 0 moduli Mamba. Provata senza modello su 6 casi costruiti, tutti come atteso (tra cui l'ingresso del vecchio errore, 40 × `attention` caricati, che ora fallisce). Nuove opzioni: `--part recheck-2a` (senza modello) e `--out` (un file di risultati esistente non si sovrascrive; il controllo avviene prima di caricare il modello).
+
+**(a) Verifica sui valori salvati del primo run, nessun modello caricato:** passo 2a **SUPERATO**, 5 condizioni su 5, su `u1_main.json` (run al commit `1a6cc36`). Limite già dichiarato: quel file ha solo i valori distinti (`["full_attention"]`) e `num_hidden_layers` 40; la lista di 40 elementi è ricostruita.
+
+**(b) Nuovo run di `--part main`, una volta sola.** 27/11/2026 23:29, codice al commit `c643b39`. Chrome, Discord e app desktop di Claude chiusi (verificato con `pgrep`); restava solo il gestore dei crash di un'altra app Electron (OpenBot), circa 5 MB. Stato iniziale: memoria libera 78%, swap 681 MB (`mem_baseline_u1_rerun_20261127.txt`). Il JSON registra `git_dirty: true`: la causa sono solo i file non tracciati (`.DS_Store`, `main-20261126-b.bundle` e il suo file di checksum, nella radice); nessun file tracciato era diverso da `c643b39` (`git diff HEAD` vuoto).
+- **Passo 1, memoria: SUPERATO.** Nessuno scatto della regola di arresto (20 s; swap −8 MB; pressione "normal"). Caricamento 4.6 s, 6.69 GB. 262 token 6.77 GB; 1032 token 7.80 GB; 2054 token 7.80 GB. Massimo dell'intero run 7.87 GB (script 7.866; monitor 7998 MB, un solo campione a 10 s) **≤ 10.0 GB**.
+- **Passo 2a: SUPERATO**, 5 condizioni su 5; la lista completa salvata ha 40 elementi, tutti `full_attention`.
+- **Passo 2b: SUPERATO**, differenza 0.0 su tutti e 5 i prompt (soglia 0.125).
+- **Passo 3: come atteso.** Stesso prompt renderizzato del primo run (stampato in `run_u1_main_rerun.log`). Meteo: p = 1.0000, margini +13.25 / +12.25 / +11.50, JSON valido con `get_weather` e la città giusta; capitale della Francia e haiku: margini −9.125 e −13.06, primo token "The" e "Here". Primo token generato = argmax su 5 prompt su 5, nessun pareggio. Token di ragionamento: massimo 8.5e-10 (`<think>`, haiku), molto sotto 0.01.
+- **Confronto con il primo run** (descrittivo): i 79 campi del passo 3 (probabilità, log-odds, margini, top-5, probabilità dei token di ragionamento, generazioni, controlli) sono **identici**; passo 2b identico; picchi del passo 1 uguali entro 2 MB. Coerente con la ripetibilità bit per bit già vista su MPS in C0 (V3).
+
+**(a) e (b) concordano** sul passo 2a (entrambi superati): la regola di arresto per il disaccordo non scatta.
+
+**Esiti, con le regole pre-registrate e la regola di etichetta di Angelo:**
+- **Primo run (`1a6cc36`, 27/11 16:51): resta U1 DA INDAGARE.**
+- **Nuovo run (`c643b39`, 27/11 23:29): U1 COMPLETATO** — passi 1–3 come atteso. L'etichetta "con note" non si usa.
+
+**Prossimi passi.** Secondo la bozza, con U1 completato si scrive la pre-registrazione di U2: la bozza c'è già (voce del 27/11, `e9f14c0`) e aspetta le risposte di Angelo alle sue cinque domande. Passo 4 (batch) non rifatto: resta la misura descrittiva del 27/11.
