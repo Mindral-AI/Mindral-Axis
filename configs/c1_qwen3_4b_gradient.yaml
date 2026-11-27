@@ -1,0 +1,71 @@
+# C1: test of the margin-gradient direction on Qwen3-4B.
+# Pre-registration: research-log.md, entry "C1: pre-registrazione definitiva" of 2026-11-26.
+# Every threshold below is fixed there; do not edit after the run.
+experiment: c1_margin_gradient
+model_id: Qwen/Qwen3-4B
+revision: 1cfa9a7208912126459214e8b04321603b3df60c
+dtype: bfloat16
+seed: 0
+
+call_token: "<tool_call>"
+call_token_id: 151657
+
+# Splits, saved states, directions and measured rows of E5 are read through its config.
+e5_config: configs/e5_qwen3_4b_unification.yaml
+layer: 26
+
+alphas: [0.25, 0.5, 1.0]          # doses, as fractions of the norm of v_pair (52.97)
+small_alpha: 0.25                  # dose of outcome 2 and of the diagnosis of outcome 3
+anchors:                           # re-measured here and compared with the saved rows of E5
+  directions: [v_pair, v_nat]
+  alphas: [0.25, 1.0]
+n_random: 20                       # the same draw as e5_run.py (generator seeded with seed + 2)
+anchor_check:
+  max_median_abs_diff: 0.25        # per request, margin in logits
+  max_abs_mean_diff: 0.25          # per column and set, mean margin shift in logits
+
+validation:
+  per_set: 50
+  seed_offset: 10
+  norms: [1.0, 2.0, 5.0]
+  criterion_norm: 5.0
+  min_pearson: 0.9
+  ratio_range: [0.8, 1.25]
+  min_abs_predicted: 0.5           # logits; sign and ratio are read only where the prediction is at least this large
+  min_sign_agreement: 0.95
+
+coherence:
+  axis: 0.7                        # at or above: one axis
+  floor: 0.4                       # below, in at least one set: not interpretable
+
+outcome1:
+  min_cosine: 0.30
+  min_spearman: 0.79
+  min_ratio_to_best: 0.60
+  min_sets: 4
+outcome2:
+  min_pearson_cells: 0.9
+  min_mean_within_set_pearson: 0.8
+  min_sets: 4
+
+# Four multi-tool test requests of E5 have the same prompt text as a fit prompt (PopQA repeats questions).
+# Decision of Angelo, 2026-11-26: they are left out of every measure on the test side (296 requests instead
+# of 300; the E5 cells of the multi-tool set are recomputed on the same 296).
+shared_text_policy: exclude
+
+# (D2) Decomposition of the first-token action directions with respect to g_hat: secondary measure, outside the
+# thresholds of the outcomes (decision of Angelo, 2026-11-26). The three reading thresholds are those of E4 (c).
+decomposition:
+  directions: [v_pair, v_nat, v_prop, v_act_tqa]
+  alpha: 0.25
+  shared_axis_min_parallel: 0.6
+  shared_axis_max_rest: 0.3
+  distinct_axes_min_rest: 0.6
+subspace_ranks: [1, 2, 4, 8, 16]     # geometry only: share of each direction inside the leading gradient directions
+
+min_callers_reported: 30           # gradients of calling requests are reported apart, for sets with at least this many
+split_half_draws: 100
+n_bootstrap: 10000
+max_tokens_per_forward: 4000
+
+output_dir: results/c1_gradient_qwen3_4b

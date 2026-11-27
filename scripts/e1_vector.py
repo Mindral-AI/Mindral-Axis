@@ -230,8 +230,8 @@ def main():
     rand_necc = (b_cln[:, None] - cln["tool_logit"][:, i_rand_cln:i_rand_cln + n_r]).mean(dim=0) / gap_i.mean()
     result["random"] = {
         "n_directions": n_r,
-        "sufficiency": {"mean": rand_suff.mean().item(), "min": rand_suff.min().item(), "max": rand_suff.max().item()},
-        "necessity": {"mean": rand_necc.mean().item(), "min": rand_necc.min().item(), "max": rand_necc.max().item()},
+        "sufficiency": {"mean": rand_suff.mean().item(), "min": rand_suff.min().item(), "max": rand_suff.max().item(), "values": rand_suff.tolist()},
+        "necessity": {"mean": rand_necc.mean().item(), "min": rand_necc.min().item(), "max": rand_necc.max().item(), "values": rand_necc.tolist()},
         "add_top1_max": cor["top1"][:, i_rand_cor:i_rand_cor + n_r].mean(dim=0).max().item(),
         "remove_top1_min": cln["top1"][:, i_rand_cln:i_rand_cln + n_r].mean(dim=0).min().item(),
     }
