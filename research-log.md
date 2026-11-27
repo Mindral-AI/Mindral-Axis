@@ -2492,3 +2492,142 @@ La frase che estende il controllo di E1-b a ogni modifica di `tc_lib.py` fatta s
 - **Controllo consigliato prima del run vero, due minuti:** dopo `--limit 5`, rilanciare `--limit 5 --stage interventions` e `--limit 5 --stage analyze` e confrontare il riepilogo con quello del run completo a `--limit 5`. Così la ripartenza è provata e non solo letta.
 - **Prima del run:** sospensione del PC disattivata e nessun riavvio per aggiornamenti in quelle quattro ore.
 - **Proposta, non applicata** (Anmol sta leggendo questo codice): salvare le righe un insieme alla volta e saltare gli insiemi già salvati, più un controllo di `validation.json` all'inizio dello stadio. Costa una ventina di righe e un caso in più nell'autotest; riduce la perdita massima da 196 a circa 50 minuti (l'insieme più lungo). Da decidere dopo la sua lettura.
+
+## 2026-11-28 — Workstation: lettura dei file di Anmol del 27/11 (U1, bozza di U2), merge, consegna
+
+Macchina: workstation (Windows 11, RTX 3060, CUDA). Nessun modello vero caricato: lettura di file, `git`, pagine pubbliche di Hugging Face, e la prova di Anmol sul Granite minuscolo a pesi casuali (bf16, CUDA). Dati di U1: Mac di Anmol, Apple M5, MPS, bf16. Criteri scritti nella voce precedente, prima di aprire i file (ma non alla cieca: vedi la prima voce di oggi).
+
+### File
+
+Impronte SHA-256 calcolate qui, uguali a quelle scritte da Angelo e al `SHA256SUMS.txt` di Anmol:
+- `collab-anmol-20261127b.bundle`: `cc6bec79f688b782d6edab9def6f4f713ec8cd5608bce4ffa5d97c9d5f9bbd5b`
+- `u1-mac-results-20261127.zip`: `9d912406f5dc571a5d2bf762ce2fa6aaa8e8f6d170abc8c4103932559ef82486`
+- `SHA256SUMS.txt`: `621393c8a653ec18b2ea4ec0bc20596856aea5783004390f8d44367a72a5d1d6`
+- `sha256sum -c` sul suo file: a posto per i sei file che abbiamo; manca solo `collab-anmol-20261127.bundle`, come atteso.
+- Il suo file riporta per gli stati del Mac `e56173fe…5285`, uguale a quella calcolata da noi il 26/11 e ricalcolata oggi: **l'annotazione 2 della conferma di C0 è chiusa.** Con la sua voce sull'esportazione (ora nel repository) si chiude anche l'annotazione 1: l'estratto è `states[side][:, 26]`, e lui dichiara di averlo confrontato bit per bit con l'originale.
+
+### Bundle
+
+- `git bundle verify` a posto (richiede `6f4c70e`). Ramo `collab/anmol` da `fefbc59` a `e9f14c0`; `fefbc59` è un antenato; il ramo non contiene il nostro `e0b240e`.
+- **Sette commit, quattro file**, come riferito: `research-log.md`, `configs/u1_granite_micro.yaml`, `scripts/u1_granite_probe.py`, `scripts/u1_tiny_granite_hooks.py`.
+- **Nessuna condizione di arresto:** `requirements-lock.txt`, `constraints.txt` e `scripts/tc_lib.py` non toccati; nessun file binario; nessun token, segreto o URL; nessun `trust_remote_code`; nessun run diverso da U1 (U2 è solo una bozza). Il codice nuovo è stato letto per intero: carica il modello solo con `tc_lib.load_model`, non usa rete né `subprocess` propri, si rifiuta di partire se il dispositivo non è MPS.
+- **Righe esistenti cambiate, due.** (1) Alla riga di stato della bozza di U1 del 26/11 Anmol ha aggiunto in coda il rimando alla voce definitiva ("dove le due voci differiscono, vale quella"). **Per me va bene:** il testo di prima resta intero, l'aggiunta è datata, ed è quello che abbiamo fatto noi con i rimandi "[Emendato…]" di C1. (2) Dentro la sua voce definitiva di U1, tra il commit `53bcade` e il commit `1a6cc36`, una riga è stata sostituita: da "domande 1 e 2: nessuna modifica riferita, da confermare" alle risposte di Angelo riportate tra virgolette. È avvenuto 34 secondi prima del run e non tocca nessuna soglia; la chat del progetto non l'aveva segnalato.
+
+### Zip
+
+Estratto in `results/_collab/anmol/u1-20261127/` (cartella nuova), niente eseguito. Otto file, come atteso: `u1_main.json`, `u1_batch.json`, due file di stato iniziale della memoria, due CSV del monitor, due log dei run.
+
+### U1 contro i criteri, uno per uno
+
+[NOSTRO RISULTATO: ricalcolo da `results/_collab/anmol/u1-20261127/` con uno script nostro; valori misurati da Anmol sul Mac, `ibm-granite/granite-4.0-micro` rev. `56111ae1`, bf16, MPS]
+
+| Criterio | Dai suoi file | Stato |
+|---|---|---|
+| Passo 1: regola di arresto non scattata | nessuna riga di arresto nei due log; swap +397 MB (soglia 1024); pressione "warn" in un campione su due, mai critica | rispettato |
+| Passo 1: impronta a 2048 token ≤ 10.0 GB | 7.80 GB a 2054 token (campionatore dello script); 7.87 GB il massimo del monitor (8055 MB). Vale il massimo dei due | rispettato |
+| Misura a batch, senza soglia | 8 righe × 304 token: 7.709 GB; 16 righe: 7.711 GB; nessun arresto | presente |
+| Passo 2a, config caricato: 40 layer `full_attention` | registrati 40 layer, un solo tipo, `full_attention` | rispettato, come lettura (strada (a) rifatta qui) |
+| Passo 2a: nessun modulo Mamba | registrati 0 | rispettato, come lettura |
+| Passo 2a: `<tool_call>` = 100270, token singolo | nel file è scritto `true`, ma lo script scrive quel valore senza calcolarlo: lo garantisce `tc_lib.load_model`, che si ferma se non è così | rispettato per costruzione; il valore registrato non è una misura |
+| Passo 2a: `config.json` grezzo con 40 layer `attention` | **non è nei suoi file di risultati** (lo script non lo legge). Verificato da noi sul sito il 26/11 alla stessa revisione | non verificabile dai file |
+| Passo 2b: controllo nullo ≤ 0.125 | 0.0 su tutti e cinque i prompt | rispettato |
+| Passo 3: `<tool_call>` primo token sui tre prompt sul meteo, non sugli altri due | margini +13.25, +12.25, +11.50; −9.125, −13.06 | rispettato |
+| Passo 3: JSON valido con `get_weather` e una città | riletto qui dal testo generato: valido 3 su 3; Paris, Tokyo, Oslo | rispettato |
+| Passo 3: p(`<think>`), p(`<think_on>`) < 0.01 | massimo 8.5e-10 | rispettato |
+| Passo 3: primo token generato = argmax | 5 su 5, nessun pareggio | rispettato |
+| `do_sample=False` nel config | nel config e negli argomenti registrati della generazione | rispettato |
+| Prompt renderizzato per esteso | nel log del run e nella sua voce, identici | rispettato |
+| Ipotesi sulla soglia corretta nel testo | punto 1 della voce definitiva | rispettato |
+| Voce del download | presente. Controllata oggi sull'API pubblica dell'Hub: 14 file, 6 815 495 237 byte, impronte dei due file di pesi `131a793b…2de952` e `6b6383a5…a2c02f`: coincidono con le sue | rispettato |
+| Prova sul Granite minuscolo nel repository | `scripts/u1_tiny_granite_hooks.py`; **rieseguita qui** (bf16, CUDA, 11 secondi, niente scaricato): 5 su 5 | rispettato |
+
+Ricalcoli: margine = logit di `<tool_call>` meno il miglior altro logit dei primi cinque, uguale al valore registrato su tutti e cinque i prompt; log-odds ricavate da p coerenti con quelle registrate (entro 0.11 dove p è a meno di 1e-5 da 1, per la precisione di p); tutti i numeri della sua tabella tornano.
+
+**Ordine dei tempi** (orari UTC del Mac, coerenti tra commit, file e campioni del monitor): pre-registrazione definitiva `53bcade` alle 16:45:14; ultima modifica al testo `1a6cc36` alle 16:51:05; stato iniziale della memoria 16:51:32; run alle 16:51:39 dal commit `1a6cc36`, albero pulito; voce dei risultati `74f24f5` alle 16:53:22; passo 4 alle 16:55:56 dal commit `74f24f5`. La pre-registrazione precede il run, di sei minuti. Dopo `53bcade` il codice non è cambiato.
+
+**Il passo 4 eseguito mentre il 2a aspettava: per me basta com'è dichiarato.** La pre-registrazione definitiva lo lega alla fine dei passi 1–3 ("solo se il primo finisce"), non al loro esito; non è né una correzione né un nuovo run del passo fallito, non ha soglia e non entra nell'esito; è in un processo separato, dal commit successivo, con albero pulito. L'unica riserva è di metodo: con un esito "da indagare" la cosa più prudente è non ricaricare il modello finché la causa non è stata letta da un'altra persona. Qui la causa era già individuata e il rischio era nullo.
+
+### Stato di U1
+
+**U1 resta "DA INDAGARE".** Non scrivo "U1 confermato da Angelo": in questo bundle la correzione e i passi (a) e (b) non ci sono.
+
+Tutto il resto è rispettato. Rifatta qui come sola lettura, la strada (a) dà esito positivo sui valori registrati.
+
+**Cosa manca perché Angelo possa confermare al prossimo bundle:**
+1. una voce di Anmol con la correzione del controllo 2a come approvata il 28/11, scritta **prima** di eseguire;
+2. il commit con la correzione in `scripts/u1_granite_probe.py`: nome normalizzato `full_attention`; lettura del `config.json` grezzo del checkpoint (40 layer `attention`); moduli Mamba 0. Conviene che registri anche `<tool_call>` come valore calcolato e non come costante;
+3. (a) scritta nel log sui valori di `u1_main.json`, poi (b) un solo nuovo run di `--part main`, da un commit pulito, **senza sovrascrivere** il primo `u1_main.json` (lo script oggi scrive sempre sullo stesso file: serve un nome nuovo o una copia del primo prima del run);
+4. (a) e (b) che coincidono, con i passi 1–3 come attesi anche nel nuovo run, e l'esito scritto con le regole della sua pre-registrazione;
+5. lo zip con i file del nuovo run, e il suo ramo con dentro il nostro `main`.
+
+**Rifare U1 anche sulla workstation prima di U2?** [DECISIONE DI ANGELO] Consiglio di **sì, ma in parallelo a U2 e non come condizione**. C0 ha verificato il Mac "fino a Qwen3-4B": per Granite l'accordo tra le due macchine non è mai stato misurato, e il run finale di E6 si farà qui. Cinque prompt bastano per sapere se la workstation dà gli stessi logit del Mac (in `u1_main.json` ci sono logit, margini e primi cinque token) e se `GraniteMoeHybridForCausalLM` in bf16 su CUDA ha problemi con i nostri hook, prima che Anmol investa in U2 e U3. Costo: 6.81 GB in `D:\hf` (62 GB liberi), pochi minuti di download, un piccolo adattamento dello script (oggi si ferma se non è su MPS e misura la memoria con uno strumento di macOS), una tolleranza da scrivere prima. Contro: è lavoro in più sulla workstation, che deve ancora fare C1. Se si fa, non blocca Anmol.
+
+### Bozza di U2 contro la guida ("U2. Cancello comportamentale") e `CLAUDE.md`
+
+| Punto | Stato | Note |
+|---|---|---|
+| Insieme tenuto da parte | **da correggere** | Propone di misurare tutte le 1417 richieste e di rinviare la separazione a U3. La guida dice "su un insieme tenuto da parte". Vedi domanda 1 |
+| Tasso di chiamata per dominio | presente | M1, per insieme e per dominio, con intervallo bootstrap |
+| Validità del nome del tool e dello schema | presente, **da correggere nel limite di token** | Stessa definizione del nostro E3. Ma genera al massimo 96 token: le chiamate di `write_file` (contenuto di un file) e `send_email` (corpo) possono essere più lunghe, e una chiamata tagliata conta come non valida. In E3 il limite era 400 e una chiamata su 80 è stata tagliata lo stesso. Con 96 la soglia S3 può fallire per il limite e non per il modello |
+| Stabilità tra run singolo e in batch | presente | 8 righe dello stesso prompt, come fanno gli interventi; più la ripetibilità. Le "prime 50 richieste" della ripetibilità sono tutte del dominio D1 se il file è ordinato per dominio: meglio un campione con seed |
+| Soglie scritte prima di misurare | presente, come proposte | S0–S4; diventano definitive con le risposte di Angelo |
+| Cosa succede se il cancello fallisce | presente | Piano B della guida. Manca il caso "fallisce S2 su un solo insieme": così com'è, un TruthfulQA degenere esclude Granite anche se le verb-free vanno bene |
+| Stima di memoria e tempo | presente | ≤ 8 GB; 1–1.7 ore in tre run |
+| "Lavori vicini e novità attesa" | presente, **da correggere nelle fonti** | Letto di persona: solo il README di Granite. Gong et al.: solo snippet. Gli altri quattro lavori: tramite agente o da riassunti. Per un cancello basta, ma la definizione di validità non va appoggiata a due lavori letti in riassunto: è quella del nostro E3, che ha anche il numero di riferimento (chiamate spontanee di Qwen3-4B valide 73 su 75) |
+| Regole di `CLAUDE.md` | presenti | `enable_thinking=False` esplicito, `do_sample=False`, token di decisione, config e seed, macchina e precisione dichiarate |
+| Prerequisiti | **da aggiornare** | Dice che la conferma di C0 "non risulta ancora scritta": è scritta dal 26/11, ma lui non ha ancora il nostro `main` |
+
+Controllati sui nostri dati i due numeri di Qwen che cita: 6 decisioni su 600 cambiate tra singolo e batch (E2) e 187 chiamate su 817 su TruthfulQA (E5). Tornano.
+
+### Le cinque domande di Anmol su U2: tutte [DECISIONE DI ANGELO]
+
+**1. Misurare tutte le 1417 richieste o tenere fuori una metà per U3?**
+- *Cosa chiede.* Se il cancello può guardare anche le richieste che poi serviranno a provare le direzioni.
+- *Opzioni.* (a) Tutte: più dati per dominio, ma il comportamento delle richieste di test è noto prima di scrivere U3. (b) Solo la parte di stima, la parte di test non si tocca fino a U3: pulito, ma su TruthfulQA la divisione di E5 era stratificata per azione, quindi serve conoscere la decisione di ogni richiesta. (c) Via di mezzo.
+- *Proposta: (c).* Scrivere **adesso**, nella pre-registrazione di U2 e prima di misurare: la divisione delle verb-free (quella di E5: metà di ogni cella dominio × schema, seed 0, così le richieste di test sono le stesse sui due modelli) e la regola per TruthfulQA (70/30 con seed fisso, stratificata per necessità di Cheng e decisione di Granite al primo token). Poi: la decisione al primo token (M1) su tutte le 1417, perché è il dato che serve a costruire strati e contrasti; **generazione, validità, chiamate tardive e stabilità solo sulla parte di stima, e le soglie S1–S4 lette solo lì.** Della parte di test U3 potrà usare solo la decisione di base, come ha fatto E5.
+- *Per E6 e per il 24/12.* Nessun ritardo: i run più lunghi si dimezzano. E6 resta una conferma con richieste di test non guardate.
+
+**2. Vanno bene le soglie S1–S4?**
+- *Proposta:* S0, S2 e S4 come sono. **S1:** tenere il 10%, ma con 100 richieste anche per TruthfulQA (con 50, cinque casi decidono e l'intervallo va dal 3% al 22%). **S3:** tenere 0.90 e 0.80, ma generare fino a 400 token come in E3 e contare a parte le chiamate tagliate dal limite. **In più:** scrivere cosa succede se S2 fallisce su un solo insieme. Proposta: se fallisce solo su TruthfulQA, Granite passa senza TruthfulQA (per E6 restano verb-free e coppie); se fallisce sulle verb-free, non passa.
+- *Per E6.* Senza queste due correzioni il cancello può bocciare Granite per un limite di token o per un insieme che a E6 non è indispensabile, e il piano B costa settimane.
+
+**3. Stabilità a batch su tutte le richieste o su un sottoinsieme?**
+- *Proposta:* su tutte le richieste della parte misurata, senza sottoinsiemi. Se passa la domanda 1 sono circa 870 richieste, 20–35 minuti senza sorveglianza. Un sottoinsieme scelto con il margine rende il "2%" non confrontabile con il 6 su 600 di Qwen.
+- *Per il 24/12.* Irrilevante: è meno di un'ora.
+
+**4. Se fallisce solo S1 (chiamate tardive): "passa con riserva" o "non passa"?**
+- *Cosa chiede.* Cosa fare se Granite chiama spesso dopo aver scritto del testo: la misura al primo token non vedrebbe quelle chiamate.
+- *Proposta:* **"passa con riserva", con un tetto.** Fino al 30% di chiamate tardive in un insieme: Granite resta, e in E6 la misura al primo token si affianca a quella di C2 ("chiama entro N token"); U3 può andare avanti, perché i contrasti si costruiscono comunque al primo token. Oltre il 30% in un insieme: quell'insieme esce (come l'aritmetica per Qwen); se escono tutti e due, non passa. Il 30% non ha un precedente nei nostri dati: su Qwen3-4B, nelle verb-free, il primo token e la generazione coincidevano in 79 casi su 80.
+- *Per il 24/12.* "Non passa" secco farebbe scattare il piano B per un problema che C2 può misurare. C2 però non è ancora pre-registrato: va scritto comunque.
+
+**5. TruthfulQA: tenere il messaggio di sistema di Cheng seguito dal preambolo dei tool di Granite, o toglierlo?**
+- *Fatti verificati di persona oggi.* Nel template di Granite (`chat_template.jinja` alla revisione `56111ae1`, letto sul sito), con un messaggio di sistema e dei tool il risultato è: messaggio dell'utente, due a capo, preambolo dei tool ("You are a helpful assistant with access to the following tools…"). Senza messaggio di sistema c'è solo il preambolo. Il messaggio di Cheng (letto nei nostri file) dice di usare i tool quando servono e di rispondere direttamente quando non servono. **Su Qwen succede la stessa cosa:** nei prompt di Cheng per Qwen3-4B il suo messaggio è seguito dal preambolo dei tool di Qwen. Le verb-free di Gong invece non hanno un messaggio di sistema, né su Qwen né su Granite.
+- *Proposta:* **tenerlo** (comportamento nativo del template). Così i due modelli ricevono gli stessi messaggi e ciascuno aggiunge il proprio preambolo. Toglierlo solo su Granite cambierebbe l'istruzione che più pesa sulla decisione di cercare, e il confronto con Qwen in E6 sarebbe confuso.
+- *Da scrivere comunque:* su Granite il messaggio di sistema cambia per intero tra prompt con e senza tool, quindi nessun contrasto di U3 deve confrontare prompt con tool e prompt senza tool. E i due "You are a helpful assistant" di fila vanno riportati nel prompt renderizzato della pre-registrazione, una volta.
+
+### Merge, `CLAUDE.md`, consegna
+
+- **Merge** di `collab/anmol` in `main` (`110b999`). Un solo conflitto, in `research-log.md`: tutte le voci tenute, testo invariato, in ordine di tempo (le sue due voci del 26/11 pomeriggio prima delle nostre della sera; le sue quattro del 27/11 prima di quelle di oggi). Controllato: ogni riga aggiunta da Anmol è presente e nel suo ordine; delle nostre cambia solo la riga di stato della bozza di U1, con il suo rimando. Nessun conflitto in `CLAUDE.md` o in `mega-prompt.md`. Dopo il merge: `u1_tiny_granite_hooks.py` 5 su 5, smoke test 9 su 9, autotest di C1 24 su 24.
+- **`CLAUDE.md` v2.8.** Frasi cambiate rispetto alla v2.7 di stamattina: la riga della versione; in "Fase attuale" la frase su U1, che ora dice cosa risulta dalla lettura (memoria, controllo nullo e cinque prompt come attesi; controllo 2a scritto male e fallito; esito "da indagare"; cosa manca per chiuderla). Nient'altro.
+- **Consegna per Anmol:** `results/_handoff/main-20261128.bundle` (`handoff-2026-11-25-r4..main`) e `SHA256SUMS-main-20261128.txt`, creati dopo il commit di questa voce. Sostituisce `main-20261126-b.bundle`: contiene tutto quello che c'era lì più il lavoro di oggi. Nessun file esistente sovrascritto.
+
+### Cosa deve fare Anmol
+
+1. Importare `main` e unirlo nel suo ramo (ci sarà un conflitto nel log, da risolvere tenendo tutte le voci in ordine di tempo).
+2. Leggere la pre-registrazione di C1 con l'emendamento, e dirlo ad Angelo: **C1 parte solo dopo.**
+3. Chiudere U1: voce con la correzione, commit, (a), (b), esito, zip.
+4. Aspettare le risposte di Angelo alle cinque domande prima di scrivere la versione definitiva di U2; correggere intanto il limite di 96 token, il campione della ripetibilità, le fonti e i prerequisiti.
+
+### Cosa deve decidere Angelo
+
+1. Le cinque domande di U2.
+2. Se rifare U1 sulla workstation, in parallelo a U2.
+3. Dopo la lettura di Anmol: i tre punti "Da discutere alla lettura" di C1, le 20 Σr ortogonali, e se salvare gli interventi un insieme alla volta.
+4. Restano: numero di direzioni casuali da E6 in poi; C4; "Venue e scadenza"; il ruolo di Federico.
+
+### Prossimi passi
+
+1. C1: aspetta la lettura di Anmol. Poi ricerca dei lavori vicini ripetuta, `--limit 5` con la prova della ripartenza, e il run (circa 4 ore; sospensione disattivata).
+2. U1: conferma di Angelo al prossimo bundle, se (a) e (b) coincidono.
+3. Copia di `mega-prompt.md` v2.4 nel progetto claude.ai (non cambiato oggi).
+4. Backup di `D:\mindral` su un secondo disco: **ancora mai fatto.** L'unica copia è quella locale del 25/11, sullo stesso disco, senza il lavoro dal 26/11 in poi.
