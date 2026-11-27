@@ -1416,3 +1416,49 @@ Chiudere Chrome, Discord e l'app desktop di Claude; registrare lo stato iniziale
 - solo se il primo finisce: `.venv/bin/python scripts/mac_mem_monitor.py --tag u1_batch -- .venv/bin/python scripts/u1_granite_probe.py --part batch`
 
 Uscite: `results/u1_granite_micro/u1_main.json`, `u1_batch.json`; `results/_mac_checks/mem_u1_*.csv`, `run_u1_*.log`. Tempo totale stimato: meno di 10 minuti.
+
+## 2026-11-27 — U1: risultati dei passi 1–3; esito secondo le regole pre-registrate: U1 DA INDAGARE (errore nel controllo 2a dello script, non nel modello) (macchina: Mac del collaboratore, MPS, bf16; ramo `collab/anmol`)
+
+**Run:** 27/11/2026 16:51, commit `1a6cc36` (albero pulito), `ibm-granite/granite-4.0-micro` @ `56111ae1`, bf16, MPS (Apple M5), transformers 5.24.0. Chrome, Discord e app desktop di Claude chiusi (verificato con `pgrep`). Stato iniziale: `results/_mac_checks/mem_baseline_u1_20261127.txt` (memoria libera 77%, swap 661 MB). Uscite: `results/u1_granite_micro/u1_main.json`, `results/_mac_checks/run_u1_main.log`, `mem_u1_main.csv`. Passo 4 (`--part batch`) **non eseguito**. [NOSTRO RISULTATO: file citati]
+
+**Passo 1, memoria: SUPERATO.** Nessuno scatto della regola di arresto (31 s; swap +397 MB; pressione "warn" in un campione a 11 s, "normal" alla fine; mai "critical"). Caricamento 6.1 s, impronta dopo il caricamento 6.69 GB. Un prompt per forward, 40 layer catturati: 262 token 6.77 GB; 1032 token 7.80 GB; 2054 token 7.80 GB. Massimo dell'intero run: 7.87 GB (script 7.866, monitor 8055 MB) **≤ 10.0 GB**. Dentro la stima della bozza (7.5–8 GB). Due note: a 1032 e 2054 token il massimo e la memoria del driver Metal (7.44 GB) sono uguali, probabilmente perché il secondo forward riusa i blocchi già riservati dall'allocatore; i tempi per forward (2.09 / 3.03 / 2.03 s) includono il riscaldamento dei kernel e non vanno letti come scala con la lunghezza.
+
+**Passo 2a, architettura: FALLITO come scritto, per un errore nel controllo.** Lo script confronta i tipi di layer con la stringa `"attention"`, ma transformers 5.24.0 rinomina `"attention"` in `"full_attention"` quando carica la config (`configuration_utils.py`, riga 96; il forward di Granite cerca le maschere sotto `full_attention` e `linear_attention`). Valori registrati: 40 layer, tutti `full_attention`; 0 moduli Mamba; `<tool_call>` token singolo 100270. Il `config.json` del checkpoint ha 40 layer `"attention"`. **Sul modello i fatti sono quelli attesi; il controllo dello script era scritto con il nome sbagliato.**
+
+**Passo 2b, controllo nullo degli hook: SUPERATO.** Riscrittura dello stato del layer 20 con sé stesso: differenza massima 0.0 su tutti e 5 i prompt (soglia 0.125).
+
+**Passo 3: come atteso su tutti i punti.** Logit come restituiti (già divisi per 10).
+
+| prompt | p(`<tool_call>`) | log-odds | margine | top-1 | generazione / primo token |
+|---|---|---|---|---|---|
+| Paris (meteo) | 1.0000 | +11.96 | +13.25 | sì | `{"name": "get_weather", "arguments": {"city": "Paris"}}`, JSON valido |
+| Tokyo (meteo) | 1.0000 | +11.53 | +12.25 | sì | `get_weather`, `Tokyo`, JSON valido |
+| Oslo (meteo) | 1.0000 | +10.95 | +11.50 | sì | `get_weather`, `Oslo`, JSON valido |
+| capitale della Francia | 0.0001 | −9.13 | −9.13 | no | primo token "The" |
+| haiku | 0.0000 | −13.70 | −13.06 | no | primo token "Here" |
+
+- Primo token generato (`do_sample=False`) = argmax dei logit restituiti: **5 su 5**, nessun pareggio.
+- p dei token di ragionamento, massimo su tutti i prompt: `<think>` 8.5e-10, `</think>` 2.6e-12, `<think_on>` 6.3e-10, `<think_off>` 6.3e-10: tutti molto sotto 0.01.
+- Margini e log-odds [osservazione descrittiva, n = 5, prompt facili]: in valore assoluto 9–14, ben oltre la soglia di 1.0 fissata per U2; il top-1 sui prompt con chiamata ha logit 29–30, quindi la divisione per 10 non comprime i margini in modo da rendere la soglia irrilevante. Granite, come Qwen3, mette "The" e `</tool_call>` tra le alternative.
+
+**Prompt renderizzato completo (primo esempio), come stampato nel log del run:**
+
+```
+<|start_of_role|>system<|end_of_role|>You are a helpful assistant with access to the following tools. You may call one or more tools to assist with the user query.
+
+You are provided with function signatures within <tools></tools> XML tags:
+<tools>
+{"type": "function", "function": {"name": "get_weather", "description": "Get the current weather for a city.", "parameters": {"type": "object", "properties": {"city": {"type": "string", "description": "Name of the city, e.g. Paris"}}, "required": ["city"]}}}
+</tools>
+
+For each tool call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:
+<tool_call>
+{"name": <function-name>, "arguments": <args-json-object>}
+</tool_call>. If a tool does not exist in the provided list of tools, notify the user that you do not have the ability to fulfill the request.<|end_of_text|>
+<|start_of_role|>user<|end_of_role|>What's the weather like in Paris right now?<|end_of_text|>
+<|start_of_role|>assistant<|end_of_role|>
+```
+
+**Esito secondo le regole pre-registrate: U1 DA INDAGARE**, perché il passo 2a è fallito come scritto. La causa è individuata: un errore nel controllo dello script, non un fatto del modello. Gli altri passi sono tutti come attesi. Nessuna correzione applicata e nessun nuovo run: secondo la pre-registrazione, correzione e nuovo run si annotano nel log prima di eseguirli e il responsabile li rilegge.
+
+**Correzione proposta, da approvare dal responsabile:** in `scripts/u1_granite_probe.py`, il controllo 2a accetta il nome normalizzato da transformers (`full_attention`) e controlla anche il `config.json` grezzo del checkpoint (40 layer `"attention"`), oltre ai moduli Mamba (0). Due strade, da scegliere: (a) rivalutare il passo 2a sui valori già registrati in `u1_main.json` (40 layer `full_attention`, 0 moduli Mamba) senza un nuovo run, perché il controllo legge solo la config; (b) rifare `--part main` per intero con il controllo corretto.
