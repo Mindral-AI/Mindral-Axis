@@ -2631,3 +2631,37 @@ Controllati sui nostri dati i due numeri di Qwen che cita: 6 decisioni su 600 ca
 2. U1: conferma di Angelo al prossimo bundle, se (a) e (b) coincidono.
 3. Copia di `mega-prompt.md` v2.4 nel progetto claude.ai (non cambiato oggi).
 4. Backup di `D:\mindral` su un secondo disco: **ancora mai fatto.** L'unica copia è quella locale del 25/11, sullo stesso disco, senza il lavoro dal 26/11 in poi.
+
+## 2026-11-28 — Workstation: decisioni di Angelo su U2 e su U1 sulla workstation
+
+Macchina: workstation. Nessun run, nessun download. Decisioni date da Angelo in chat il 28/11/2026, dopo la voce "lettura dei file di Anmol del 27/11"; Angelo le comunica ad Anmol su Element.
+
+### Decisioni di Angelo del 28/11/2026 sulle cinque domande di U2
+
+Sono le proposte della voce precedente, accettate così come sono.
+1. **Insiemi.** Le divisioni si fissano ora, nella pre-registrazione di U2 e prima di misurare: per le verb-free quella di E5 (metà di ogni cella dominio × schema, seed 0); per TruthfulQA 70/30 con seed fisso, stratificata per necessità di Cheng e decisione di Granite al primo token. La decisione al primo token (M1) si misura su tutte le 1417 richieste. Generazione, validità, chiamate tardive e stabilità si misurano solo sulla parte di stima, e le soglie S1–S4 si leggono solo lì. Della parte di test U3 potrà usare solo la decisione di base.
+2. **Soglie.** S0, S2 e S4 come nella bozza. S1: 10%, con 100 richieste anche per TruthfulQA. S3: 0.90 e 0.80. Se S2 fallisce solo su TruthfulQA, Granite passa senza TruthfulQA; se fallisce sulle verb-free, non passa.
+3. **Stabilità a batch:** su tutte le richieste della parte misurata, senza sottoinsiemi.
+4. **Chiamate tardive:** "passa con riserva" fino al 30% in un insieme, con la metrica di C2 affiancata a quella al primo token in E6; oltre il 30% quell'insieme esce; se escono tutti e due, non passa.
+5. **TruthfulQA:** si tiene il messaggio di sistema di Cheng, seguito dal preambolo dei tool di Granite (comportamento nativo del template). Nessun contrasto di U3 confronta prompt con tool e prompt senza tool; il prompt renderizzato si riporta per esteso una volta.
+
+### Correzioni alla bozza di U2, decise da Angelo
+
+1. Generazione fino a **400 token** per le richieste che chiamano al primo token (come in E3), con le chiamate tagliate dal limite contate a parte.
+2. Scritto in anticipo il caso di **un solo insieme che fallisce** (punti 2 e 4 sopra).
+3. La definizione di **validità** si appoggia al nostro E3 (chiamate spontanee di Qwen3-4B valide 73 su 75), non ai lavori letti in riassunto.
+4. La **ripetibilità** si misura su un campione estratto con seed, non sulle prime 50 richieste di ogni insieme.
+
+La versione definitiva di U2 la scrive Anmol; per la regola di `CLAUDE.md` va riletta da Angelo prima del run.
+
+### U1 sulla workstation
+
+**Sì**, ma dopo che Anmol ha chiuso U1 con il controllo corretto, in parallelo a U2 e non come condizione di U2. **Oggi non si scarica niente.** Prima del run andranno scritti nel log la tolleranza per il confronto con i valori del Mac e l'adattamento dello script (che oggi parte solo su MPS).
+
+### Riferito da Angelo (non verificato da noi)
+
+Anmol ha scritto su Element che (a) è passata sui valori salvati, che sta eseguendo (b) con il controllo corretto e che manderà un bundle unico con il risultato di U1, le sue note di lettura su C1 e il merge del nostro `main`. U1 resta "DA INDAGARE" nel nostro log fino alla lettura di quel bundle.
+
+### Consegna
+
+Nessun bundle nuovo: ad Anmol va `main-20261128.bundle` (punta a `271aa9b`), che non contiene questa voce. Le decisioni gli arrivano da Angelo su Element; questa voce viaggerà con il prossimo bundle.
