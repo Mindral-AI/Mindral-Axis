@@ -1462,3 +1462,23 @@ For each tool call, return a json object with function name and arguments within
 **Esito secondo le regole pre-registrate: U1 DA INDAGARE**, perché il passo 2a è fallito come scritto. La causa è individuata: un errore nel controllo dello script, non un fatto del modello. Gli altri passi sono tutti come attesi. Nessuna correzione applicata e nessun nuovo run: secondo la pre-registrazione, correzione e nuovo run si annotano nel log prima di eseguirli e il responsabile li rilegge.
 
 **Correzione proposta, da approvare dal responsabile:** in `scripts/u1_granite_probe.py`, il controllo 2a accetta il nome normalizzato da transformers (`full_attention`) e controlla anche il `config.json` grezzo del checkpoint (40 layer `"attention"`), oltre ai moduli Mamba (0). Due strade, da scegliere: (a) rivalutare il passo 2a sui valori già registrati in `u1_main.json` (40 layer `full_attention`, 0 moduli Mamba) senza un nuovo run, perché il controllo legge solo la config; (b) rifare `--part main` per intero con il controllo corretto.
+
+## 2026-11-27 — U1: passo 4, misura di memoria a batch, solo descrittiva (macchina: Mac del collaboratore, MPS, bf16; ramo `collab/anmol`)
+
+**Eseguito mentre il passo 2a attende la decisione del responsabile** (voce precedente: esito U1 DA INDAGARE, correzione proposta non applicata). Il passo 4 è **solo descrittivo**: nessuna soglia, nessun effetto sull'esito di U1, non dipende dal passo 2a. Deciso dal collaboratore il 27/11/2026.
+
+**Run:** 27/11/2026 16:55, commit `74f24f5` (albero pulito), stesso modello e revisione, bf16, MPS (Apple M5), processo separato sotto il monitor (tag `u1_batch`). Stato iniziale: `results/_mac_checks/mem_baseline_u1_batch_20261127.txt` (memoria libera 80%, swap 1026 MB). Uscite: `results/u1_granite_micro/u1_batch.json`, `results/_mac_checks/run_u1_batch.log`, `mem_u1_batch.csv`. [NOSTRO RISULTATO: file citati]
+- **Nota sulle app:** Chrome, Discord e app di Claude chiusi, ma `pgrep` ha trovato un processo `chrome_crashpad_handler` (il servizio di Chrome che raccoglie i crash, che può restare attivo dopo la chiusura del browser). Era già terminato quando si è provato a misurarne la memoria; è un processo piccolo e non cambia la lettura.
+
+**Risultati.** Nessuno scatto della regola di arresto (30 s, swap +183 MB, pressione "normal"). Caricamento 5.7 s, 6.69 GB. Prompt di 304 token, 3 forward per dimensione, 40 layer catturati:
+
+| righe per forward | token per forward | tempo per forward | impronta massima | driver Metal |
+|---|---|---|---|---|
+| 8 | 2432 | 2.36–3.01 s (il primo include il riscaldamento) | 7.709 GB | 7.349 GB |
+| 16 | 4864 | 4.74–4.88 s | 7.711 GB | 7.351 GB |
+
+Massimo del monitor: 7892 MB (7.71 GB).
+
+**Come si legge.**
+- **Con 16 righe di ~300 token per forward l'impronta massima è ≤ 7.71 GB**, cioè ~1.0 GB oltre il modello caricato e ~2.3 GB sotto il budget di 10 GB. Il tempo cresce in modo circa lineare con le righe (~0.3 s per riga).
+- **La misura non distingue 8 da 16 righe** (differenza 2 MB, mentre le attivazioni temporanee dovrebbero crescere di ~0.1 GB). [IPOTESI] L'allocatore di MPS riserva memoria a blocchi grandi e li riusa, quindi l'impronta del processo sale a gradini: lo stesso era successo al passo 1 tra 1032 e 2054 token (7.80 GB in entrambi). Il valore resta un tetto valido per entrambe le dimensioni, ma **non serve a stimare il costo per riga**. Se servirà (U3, E6), la misura andrà fatta con la memoria allocata dai tensori (`torch.mps.current_allocated_memory()` durante il forward) invece che con l'impronta del processo.
