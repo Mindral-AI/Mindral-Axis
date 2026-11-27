@@ -2360,3 +2360,42 @@ Nella voce "U1: risposte del responsabile" la soglia "margine ≥ 1.0" è indica
 3. **Costo di M3(a):** 8 righe su tutte le 1417 richieste (~35–60 minuti) o su un sottoinsieme fisso (per esempio 300 a caso più tutte quelle con |margine| ≤ 2)?
 4. **Chiamate tardive:** se fallisce solo S1, "PASSA CON RISERVA" (si aspetta C2) o "NON PASSA"?
 5. **TruthfulQA:** tenere il messaggio di sistema di Cheng seguito dal preambolo dei tool di Granite (comportamento nativo del template, proposta), oppure togliere quello di Cheng?
+
+## 2026-11-27 — C1: note di lettura di Anmol sulla pre-registrazione, l'emendamento e il codice (macchina: Mac di Anmol; nessun run; ramo `collab/anmol`)
+
+**Cosa è stato letto.** Dopo il merge di `main-20261126-b` (commit `7674bc0`): la voce "C1: pre-registrazione definitiva" (`f371f11`), la voce "decisioni di Angelo su C1 ed emendamento" (`b46dff9`), `scripts/c1_run.py` e `configs/c1_qwen3_4b_gradient.yaml` (versione di `b46dff9`). Letti con Claude Code; nessun modello caricato, nessuno script eseguito, config e codice non modificati.
+
+**Stato: tutto quello che segue è una proposta di Anmol. Decide Angelo, prima del run.** Nessuna soglia, nessun esito e nessuna riga di codice cambiano con questa voce.
+
+### Quattro osservazioni sul codice e sul config
+
+1. **Commento superato nel config.** In `configs/c1_qwen3_4b_gradient.yaml` (riga 39) il commento di `coherence.floor` dice ancora "below, in at least one set: not interpretable". Dopo il punto b dell'emendamento, sotto 0.4 l'esito è il 3, non "non interpretabile"; inoltre il valore confrontato è il più basso tra i cinque R_s e i dieci coseni tra insiemi, non un valore per insieme. Il codice (`coherence_band` e `decide`) segue già l'emendamento: è solo il commento. **Proposta:** correggere il commento prima del run.
+2. **Quale ordine di forza vale per 1(ii).** La pre-registrazione scrive l'ordine di E5 con i suoi valori (`v_nat` 21.05, `v_pair` 19.15, `v_act_tqa` 14.82, `v_prop` 10.91, `v_need_tqa` 4.57, `v_need_arith` 4.07, `v_act_late` 1.30). Lo script invece lo ricalcola (`c1_run.py`, righe 411–414) sulle richieste tenute in questo run: quelle ancora silenziose alla riga di base di questo run, senza le quattro escluse. `v_need_tqa` e `v_need_arith` distano 0.50 logit: su un sottoinsieme diverso possono scambiarsi, e uno scambio di due posizioni vicine cambia Σd² di 2, cioè ρ di 0.036, abbastanza per passare da una parte all'altra della soglia. **Proposta:** vedi la posizione 2 sotto.
+3. **Se il controllo delle àncore fallisce, lo script non si ferma.** La pre-registrazione dice: "Se non torna, i confronti con E5 delle misure (c) e degli esiti non valgono: ci si ferma e si cerca la causa." Lo script calcola e stampa comunque un esito, con un avviso accanto (`c1_run.py`, righe 495–496). **Proposta:** con il controllo fallito, `summary.json` non contiene un'etichetta di esito ma uno stato di arresto ("anchor check failed: no outcome"); le misure si salvano lo stesso, per cercare la causa.
+4. **Denominatore minimo per le quote di (D2).** Le quote della parte lungo ĝ e del resto si calcolano dividendo per lo spostamento del vettore intero nelle righe di E5 a α = 0.25 (`c1_run.py`, riga 470), senza un minimo. Se in un insieme quello spostamento è piccolo, le quote diventano instabili o cambiano segno, e la lettura "asse condiviso / assi distinti / misto" non ha senso. **Proposta:** le quote non si calcolano (si riportano come "non definite", con gli spostamenti grezzi) quando lo spostamento del vettore intero è sotto una soglia fissata prima del run; come valore propongo 1.0 logit, cioè quattro volte la tolleranza delle àncore (0.25). Il numero è una proposta senza precedente.
+
+### Posizioni di Anmol sui tre punti "da discutere alla lettura" di Angelo
+
+**1. Caso nuovo "asse medio che prevede gli effetti, senza coerenza tra richieste" (coerenza sotto 0.4).**
+- **Posizione:** usare l'affidabilità a metà campione di ĝ (mediana su 100 divisioni, già calcolata dallo script, oggi solo descrittiva) per decidere questo caso. Se l'affidabilità è alta **e** P_globale soddisfa 2(i), l'esito è quello dell'esito 1 o 2 (secondo le condizioni che valgono) **con riserva** ("asse medio stabile, richieste eterogenee"). Altrimenti esito 3, come nell'emendamento.
+- **Perché:** una coerenza bassa non distingue "nessun asse comune" da "un asse comune con molta variazione tra richieste". E6 confronta effetti medi: se la direzione media è stabile e prevede gli effetti medi, serve come riferimento per E6 anche se i gradienti delle singole richieste divergono. Il risultato non è improbabile: la predizione di Angelo stessa mette la coerenza tra 0.4 e 0.7, e in arXiv 2608.22985 servono ranghi 4–16 per descrivere i gradienti dei singoli prompt.
+- **Soglia di affidabilità: da fissare prima del run [DA DECIDERE].** Nota di Claude Code [IPOTESI: approssimazione con residui isotropi]: l'affidabilità di una media cresce con il numero di prompt anche quando R è basso. Per un insieme con n gradienti unitari e coerenza R, il coseno tra le medie di due metà vale circa R² / (R² + 2(1 − R²)/n). Con n = 220 (verb-free, l'insieme di stima silenzioso più piccolo dopo le coppie) e R = 0.2 vale circa 0.82; con R = 0.1 circa 0.53. Quindi una soglia come 0.9 è meno severa di quanto sembri, e va scelta tenendo conto delle n reali; altrimenti questo criterio passa quasi sempre.
+
+**2. Soglia 1(ii): ρ ≥ 0.79 ammette di fatto solo ρ ≥ 0.821.**
+- **Posizione:** scrivere **ρ ≥ 0.786**, il valore critico bilaterale al 5% per n = 7 che la bozza citava come origine. Con sette valori senza pari merito ρ = 1 − Σd²/56: la soglia ammette Σd² ≤ 12.
+- **E fissare l'ordine di forza ai valori pre-registrati** (quelli elencati nell'esito 1(ii), dalle righe salvate di E5), non a quello ricalcolato nel run. Così la soglia non dipende da quali richieste restano silenziose in questo run. Da dichiarare: quei valori sono calcolati sulle 300 richieste del multi-tool, prima dell'esclusione delle quattro (punto a dell'emendamento); per la soglia conta solo l'ordine, e l'esclusione cambia le celle al più di 0.12 logit.
+
+**3. 1(iii) e 2(ii) confrontano stime puntuali.**
+- **Posizione:** decidere 1(iii) e 2(ii) con un **bootstrap appaiato della differenza per richiesta**. Le due misure sono sulle stesse richieste con gli stessi stati di base (riga di questo run per ĝ, riga salvata di E5 per le direzioni di E5), quindi per ogni richiesta i si può calcolare la differenza e ricampionare le richieste. È più stretto e più corretto che confrontare due intervalli separati. Il confronto attraversa due run: lo copre il controllo delle àncore (osservazione 3).
+- Forma proposta:
+  - 1(iii), forza: d_i = spostamento_i(ĝ, α = 1) − 0.60 × spostamento_i(migliore direzione di E5 sull'insieme, α = 1); la migliore direzione si sceglie sulla media, come oggi.
+  - 1(iii), casuali: d_i = spostamento_i(ĝ, α = 1) − spostamento_i(direzione casuale con la media più alta sull'insieme).
+  - 2(ii): per ognuna delle sette direzioni, d_i = spostamento_i(ĝ, α = 0.25) − spostamento_i(direzione, α = 0.25).
+  - Stessa ricetta degli altri intervalli: 10 000 ricampionamenti, intervallo al 95%.
+- **Da decidere [DA DECIDERE]: quale estremo dell'intervallo.** "Supera" (1(iii), casuali) si legge naturalmente come estremo inferiore > 0. "Almeno il 60%" e "almeno pari" (2(ii)) si possono leggere in due modi: estremo inferiore ≥ 0 (ĝ è dimostrato almeno pari: più severo) oppure estremo superiore ≥ 0 (ĝ non è dimostrato inferiore: più permissivo). Proposta: estremo inferiore per tutti, sapendo che rende gli esiti 1 e 2 più difficili da ottenere. Le stime puntuali si riportano comunque accanto.
+- Da dichiarare: in 2(ii) i confronti sono 7 direzioni × 5 insiemi, senza correzione per confronti multipli.
+
+### Cosa serve prima del run
+
+1. Angelo decide i punti sopra (accettati, cambiati o respinti) e li scrive nel log; le modifiche a config e codice seguono la sua decisione, con la prova sul modello minuscolo rifatta.
+2. Restano le soglie [DA DECIDERE] di questa voce: affidabilità minima (posizione 1), denominatore minimo di (D2) (osservazione 4), estremo dell'intervallo (posizione 3).
