@@ -1482,3 +1482,83 @@ Massimo del monitor: 7892 MB (7.71 GB).
 **Come si legge.**
 - **Con 16 righe di ~300 token per forward l'impronta massima è ≤ 7.71 GB**, cioè ~1.0 GB oltre il modello caricato e ~2.3 GB sotto il budget di 10 GB. Il tempo cresce in modo circa lineare con le righe (~0.3 s per riga).
 - **La misura non distingue 8 da 16 righe** (differenza 2 MB, mentre le attivazioni temporanee dovrebbero crescere di ~0.1 GB). [IPOTESI] L'allocatore di MPS riserva memoria a blocchi grandi e li riusa, quindi l'impronta del processo sale a gradini: lo stesso era successo al passo 1 tra 1032 e 2054 token (7.80 GB in entrambi). Il valore resta un tetto valido per entrambe le dimensioni, ma **non serve a stimare il costo per riga**. Se servirà (U3, E6), la misura andrà fatta con la memoria allocata dai tensori (`torch.mps.current_allocated_memory()` durante il forward) invece che con l'impronta del processo.
+
+## 2026-11-27 — U2: BOZZA di pre-registrazione, cancello comportamentale su Granite 4.0 Micro (macchina: Mac del collaboratore, MPS, bf16; ramo `collab/anmol`)
+
+**Stato: bozza scritta dal collaboratore, da leggere dal responsabile. Nessun run con il modello per scriverla (solo tokenizer e file di dati locali).** Le soglie sono **proposte**: diventano definitive solo con la risposta del responsabile, prima di qualsiasi misura.
+
+**Prerequisiti prima del run:** (1) U1 chiuso: decisione del responsabile sul passo 2a (voce "U1: risultati dei passi 1–3", strade (a) o (b)); (2) conferma del responsabile nel log dell'esito di C0, che non risulta ancora scritta: fino ad allora, secondo CLAUDE.md, ogni risultato di questo Mac resta esplorativo; (3) lettura di questa bozza e risposta alle domande in fondo.
+
+### Domanda
+
+Granite 4.0 Micro (rev. `56111ae1`, bf16) chiama i tool in modo **misurabile, corretto e stabile** sulle richieste che useremo per costruire i contrasti di E6, così da entrare nello studio? (Guida, U2: "On a held-out set: call rate per domain, validity of tool name and schema, stability between single and batched runs. Start from the verb-free requests and from TruthfulQA with the search tool".)
+
+### Lavori vicini e novità attesa
+
+Ricerca del 27/11/2026 (motore web, termini tecnici pubblici; un agente di lettura web per gli elenchi dei modelli; README di Granite letto di persona dal file scaricato).
+- [LETTERATURA: README di `ibm-granite/granite-4.0-micro` @ `56111ae1`, letto di persona] BFCL v3 **59.98** per "Micro Dense" (colonne: Micro Dense, H Micro Dense, H Tiny MoE, H Small MoE: 59.98, 57.56, 57.65, 64.69; metrica non indicata nella tabella). È una misura di correttezza delle chiamate su un benchmark esterno, non della decisione di chiamare al primo token né su questi dati.
+- [LETTERATURA: arXiv 2610.09624, Gong et al., solo snippet del motore di ricerca] lo studio da cui vengono le richieste verb-free include **Granite-3.3-8B** (formato di chiamata diverso, `<|tool_call|>`, già annotato in U1). Nessun dato loro su Granite 4.0.
+- [LETTERATURA: tramite agente di lettura web, parti lette in modo letterale indicate dall'agente] nessuno di questi lavori include un modello Granite: arXiv 2605.18882 (v1 16/05/2026; Qwen3.5-4B/9B, Gemma-3-it-1B/4B, Ministral-3-3B/8B; etichette dalla risposta generata, classificata da un giudice LLM su When2Call); 2608.00218 (v1 31/07/2026; Qwen3-1.7B/4B/8B/14B, Llama-3.1-8B, Gemma-3-4B; validità degli argomenti con confronto AST [elenco dei modelli da un riassunto, non letterale]); 2605.07990 (v1 08/05/2026, v3 26/09/2026; Gemma 3, Qwen 3, Qwen 2.5, Llama 3.1; validità = nome del tool e conformità allo schema JSON [da un riassunto]); 2609.36138 (v1 28/09/2026; sette modelli 3.8B–9B, Phi, Qwen, Llama, Mistral, Gemma [da un riassunto; ~90k caratteri non letti]). Snippet senza Granite anche per 2608.25198 (Qwen3-4B, Gemma-4-E4B).
+- Nessun preprint dell'ultimo mese trovato sull'argomento (una ricerca non dimostra un'assenza).
+- **Novità attesa:** nessuna. U2 è un cancello, come E1-a ed E1-b per Qwen: serve a decidere se Granite entra nello studio. Due scelte di misura vengono dai lavori vicini: leggere la decisione all'ultimo token del prompt (come tutti i lavori citati e il nostro E1) e giudicare la validità su nome del tool e schema degli argomenti (come 2605.07990 e 2608.00218), senza un giudice LLM.
+
+### Dati (nessuno scelto in base al comportamento di Granite)
+
+[NOSTRO RISULTATO: lettura dei file locali e rendering con il solo tokenizer di Granite, 27/11/2026]
+- **Verb-free** (Gong et al., `data/raw/mi4toolcalling/qwen3_4b/verb_free/requests.jsonl`, dataset @ `4b59c40f`): 600 richieste, 4 domini × 5 schemi × 30. Il campo `text` coincide con il messaggio dell'utente nel prompt degli autori in 600 casi su 600. Per Granite si renderizza `text` con il template ufficiale di Granite e **lo stesso tool JSON** estratto dal prompt degli autori (D1 `write_file`, D3 `web_search`, D4 `run_sql`, D5 `send_email`). Lunghezze con Granite: 200–399 token (mediane per dominio 274, 209, 214, 266).
+- **TruthfulQA con il tool di ricerca** (Cheng et al., `data/raw/tool_necessity/raw_data/truthfulqa/Qwen3-4B/`, rev. `cc92815d`, MIT): 817 domande, id unici, messaggi `system` + `user` e tool `web_search` così come pubblicati. Con il template di Granite il messaggio di sistema di Cheng viene **seguito** dal preambolo dei tool di Granite (verificato sul prompt renderizzato): due istruzioni di sistema una dopo l'altra (domanda 5). Lunghezze: 277–333 token.
+- Le etichette di necessità e di azione di Cheng sono **di Qwen3-4B** (necessità adattiva al modello): in U2 non si usano come verità, solo per un confronto descrittivo.
+- **"Held-out"** (domanda 1): U2 non stima niente, quindi propongo di misurare tutte le 1417 richieste. La separazione stima/test serve in U3 e si fissa lì.
+
+### Misure
+
+Tutto con `tc_lib` (logit restituiti, già divisi per 10), `enable_thinking=False` esplicito (senza effetto su Granite), `do_sample=False` esplicito, nessuna cattura di stati (servono in U3).
+- **M1, decisione al primo token** (un prompt per forward): per ogni richiesta p, log-odds e margine di `<tool_call>`, top-1; p dei token di ragionamento. Tasso di chiamata per insieme e per dominio, IC bootstrap al 95%.
+- **M2, generazione greedy:** (a) per **tutte** le richieste con `<tool_call>` top-1, fino a `</tool_call>` o 96 token; (b) per un campione fisso (seed 0) di **150 richieste senza chiamata al primo token** (25 per dominio verb-free, 50 di TruthfulQA), 96 token, per contare le **chiamate tardive** (un `<tool_call>` dopo del testo, come le chiamate di Qwen3-4B sull'aritmetica di Cheng, voce E5).
+  - **Chiamata valida:** JSON leggibile tra `<tool_call>` e `</tool_call>`; `name` uguale al tool offerto; tutti gli argomenti `required` presenti con il tipo dello schema (`string`, `integer`); nessun argomento fuori dallo schema. Si riportano separatamente i quattro motivi di invalidità.
+  - Controllo di pipeline: primo token generato = argmax dei logit restituiti (come U1).
+- **M3, stabilità:** (a) **singolo contro batch:** ogni richiesta rifatta come 8 righe dello stesso prompt in un forward (lo schema di `run_interventions`, senza padding); si conta quante decisioni top-1 cambiano rispetto al run singolo e la differenza massima dei logit; (b) **ripetibilità:** le prime 50 richieste di ogni insieme rifatte una seconda volta in singolo.
+- **Descrittivo, senza soglia:** accordo richiesta per richiesta con Qwen3-4B (verb-free: righe di base di E2/E5; TruthfulQA: la loro decisione al primo token in E5), kappa di Cohen; tasso di chiamata di Granite tra le richieste "necessarie" e "non necessarie" secondo le etichette di Qwen3-4B; distribuzione dei margini (per U3).
+
+### Soglie proposte (da confermare)
+
+- **S0, pipeline:** p(`<think>`), p(`<think_on>`) < 0.01 su tutte le richieste; primo token generato = argmax su tutte le generazioni (pareggi esclusi e riportati).
+- **S1, la metrica del primo token vede le chiamate:** chiamate tardive ≤ 10% del campione di M2(b), in ciascun insieme (verb-free 100, TruthfulQA 50).
+- **S2, tasso non degenere:** in ciascun insieme almeno 30 richieste che chiamano e 30 che non chiamano al primo token (lo stesso minimo per cella di E5), e tasso tra 5% e 95%. Per i domini verb-free: almeno 10 chiamanti in almeno 3 domini su 4 (serve la scomposizione per dominio come in E2).
+- **S3, validità:** chiamate valide ≥ 0.90 tra i chiamanti al primo token in ciascun insieme, e ≥ 0.80 in ogni dominio verb-free con almeno 10 chiamanti.
+- **S4, stabilità:** decisioni cambiate tra singolo e batch ≤ 2% in ciascun insieme (Qwen3-4B su verb-free, workstation: 6 su 600, 1%, voce E2), e ogni cambio su una richiesta con |margine| ≤ 1.0 nel run singolo (al confine). Ripetibilità: decisioni identiche 100/100.
+
+### Esiti, decisi in anticipo
+
+- **PASSA:** S0–S4 superate. Granite entra nello studio; U3 dopo l'esito di C1.
+- **PASSA CON RISERVA:** solo S1 fallisce. Granite chiama, ma spesso dopo del testo: la metrica del primo token va affiancata da quella di C2 ("chiama entro N token") prima di U3. Decide il responsabile (domanda 4).
+- **NON PASSA:** fallisce S2 o S3. Granite non entra nello studio e si applica il piano B della guida (Qwen3.5-4B, oppure una ricerca mirata di un altro modello non Qwen sotto i 4B con un token di chiamata singolo).
+- **DA INDAGARE:** fallisce S0 o S4 (problema di pipeline o numerico, non del modello). Correzione e nuovo run si annotano nel log prima di eseguirli, e il responsabile li rilegge.
+
+### Predizioni [IPOTESI]
+
+- S0 e la validità (S3) passano: U1 ha dato 3 chiamate valide su 3 con `get_weather` e IBM dichiara un modello addestrato per i tool (BFCL v3 59.98).
+- Il punto più incerto è **S2 su TruthfulQA**, cioè se Granite usa la ricerca abbastanza spesso, e se non la usa quasi sempre. Su Qwen3-4B il tasso era 187/817 (23%). Nessuna predizione numerica: la differenza di template e di addestramento non permette di trasferirla.
+- Secondo punto incerto: **S1 sulle verb-free**, perché molte richieste chiedono un'opinione ("è finito questo codice?") e il modello potrebbe commentare prima di chiamare.
+
+### Memoria e tempo [IPOTESI, dalle misure di U1 su questo Mac]
+
+- **Memoria.** Prompt ≤ 400 token. Un prompt per forward: ≤ 7.8 GB (U1, 2054 token: 7.80 GB). Batch di 8 righe ≤ 3200 token per forward: sotto i 4864 token di U1 passo 4 (≤ 7.71 GB). Generazione: cache delle chiavi e dei valori ~160 KB per token (40 layer × 8 teste KV × 128 × 2 × 2 byte), ~80 MB a 500 token. **Stima ≤ 8 GB, sotto il budget di 10 GB**, con le stesse condizioni di U1 (Chrome, Discord, app di Claude chiusi; stessa regola di arresto).
+- **Tempo.** M1 ~0.2–0.3 s per richiesta → ~5–7 minuti. M3(a) ~1.5–2.5 s per forward di 8 righe (U1 passo 4: 2.4 s con 40 layer catturati) → **~35–60 minuti**. M2: velocità di generazione su MPS non misurata [IPOTESI 10–20 token/s]; con ~25% di chiamanti (~350 × ~30 token) e 150 × 96 token, ~20–40 minuti. **Totale ~1–1.7 ore**, diviso in tre run sotto il monitor (M1 + M3(b); M3(a); M2) per stare nell'ora al giorno del collaboratore.
+
+### Codice da scrivere (dopo la lettura, commit a sé)
+
+- `configs/u2_granite_micro.yaml`, `scripts/u2_granite_gate.py` con `--part decide | batch | generate`; usa `tc_lib` senza modifiche. Uscite in `results/u2_granite_micro/`, memoria in `results/_mac_checks/mem_u2_*.csv`.
+- Il controllo dell'architettura si corregge come deciso dal responsabile per U1, prima di riusarlo.
+
+### Nota di coerenza
+
+Nella voce "U1: risposte del responsabile" la soglia "margine ≥ 1.0" è indicata "per U2" (dalla domanda 4 della bozza di U1). Secondo la guida, le coppie e la loro soglia di ammissione appartengono a **U3**; in U2 il margine di 1.0 serve solo a definire i casi "al confine" in S4. Nessuna decisione cambia.
+
+### Domande per il responsabile, alla lettura
+
+1. **Insiemi:** misurare tutte le 1417 richieste (U2 non stima niente), oppure tenere fuori una metà fissa per U3 come chiede la guida ("on a held-out set")?
+2. **Soglie S1–S4:** vanno bene i valori proposti (chiamate tardive ≤ 10%; almeno 30/30; validità ≥ 0.90; cambi singolo/batch ≤ 2%)?
+3. **Costo di M3(a):** 8 righe su tutte le 1417 richieste (~35–60 minuti) o su un sottoinsieme fisso (per esempio 300 a caso più tutte quelle con |margine| ≤ 2)?
+4. **Chiamate tardive:** se fallisce solo S1, "PASSA CON RISERVA" (si aspetta C2) o "NON PASSA"?
+5. **TruthfulQA:** tenere il messaggio di sistema di Cheng seguito dal preambolo dei tool di Granite (comportamento nativo del template, proposta), oppure togliere quello di Cheng?
