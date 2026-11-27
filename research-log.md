@@ -2157,3 +2157,76 @@ Il suo ramo ha commit che noi non abbiamo (l'esportazione degli stati, il downlo
 2. Angelo scrive le decisioni; poi ricerca dei lavori vicini ripetuta, `c1_run.py --limit 5`, e il run di C1.
 3. Copia di `mega-prompt.md` v2.4 nel progetto claude.ai.
 4. Backup di `D:\mindral` su un secondo disco: **ancora mai fatto**; la copia locale del 25/11 non contiene il lavoro del 26/11. Disco D: circa 62 GB liberi.
+
+## 2026-11-28 — Workstation: dichiarazioni e decisioni di Angelo, scritte prima della lettura dei file di Anmol del 27/11 sulla workstation
+
+Macchina: workstation. Voce scritta e committata prima di qualsiasi altro passo della sessione: prima di verificare, importare o leggere `collab-anmol-20261127b.bundle` e `u1-mac-results-20261127.zip`. Il contenuto viene da Angelo (file `results/_handoff/PROMPT-workstation-2026-11-28.txt`, che Angelo ha chiesto in chat di eseguire). Dove è scritto "riferito" non è stato verificato da noi. I fatti del 26 e del 27/11 sono scritti qui come fatti di quei giorni: nessuna voce vecchia è stata toccata.
+
+**Da sapere prima di tutto.** I file di Anmol del 27/11 **sono già stati aperti e letti dalla chat del progetto** (il bundle con git in una copia a parte, lo zip estratto in una cartella a parte, niente eseguito). [riferito da Angelo] Quindi i criteri con cui si leggerà U1, scritti più sotto in questa sessione, **non sono scritti alla cieca**: Angelo conosce già il contenuto dei file. Sono comunque i criteri della pre-registrazione di U1 con le cinque correzioni del 26/11. La lettura sulla workstation si fa per intero e in modo indipendente.
+
+### a. Decisioni di Angelo sulle quattro domande di U1
+
+Sono le proposte della voce del 26/11 pomeriggio, accettate:
+1. **Criterio di memoria:** accettato (regola di arresto non scattata e al più 10.0 GB a 2048 token). In più una misura senza soglia: il picco con più righe per forward (per esempio 8 e 16 righe di un prompt di 300 token).
+2. **Per E6 è confermato Granite 4.0 Micro**, revisione `56111ae135df9c53a78c99028e7bc24035a9e979`. Granite 4.2-3B resta una possibile estensione, da valutare solo dopo C2. Motivo: ha il ragionamento attivo per default e il suo template ammette testo prima della chiamata, quindi la misura al primo token lì è a rischio.
+3. **Download dei pesi:** il permesso c'era già (deroga dichiarata il 26/11). Angelo ha chiesto ad Anmol la voce di log che documenta il download.
+4. **Soglia di ammissione delle coppie:** resta "margine ≥ 1.0" sui logit restituiti, con le log-odds riportate accanto. Riguarda le coppie, quindi U3: su questo ha ragione la "nota di coerenza" che Anmol ha scritto nella bozza di U2. [l'esistenza e il contenuto di quella nota: riferiti]
+
+Angelo le ha comunicate ad Anmol la sera del 26/11, dopo la chiusura della sessione e prima che Anmol eseguisse U1. **Il messaggio era su Discord**, come scrive Anmol nel suo log [riferito]: prima si usava Discord, ora si usa Element. Per la regola dei canali scritta il 26/11 Discord non si usava già più: quel messaggio è partito sul canale vecchio. Conteneva decisioni e correzioni di testo, non codice, numeri o risultati. [dichiarato da Angelo]
+
+### b. Le cinque correzioni e il via libera a U1: una deroga
+
+Nello stesso messaggio Angelo ha mandato ad Anmol le cinque correzioni alla bozza di U1 e **il via libera a eseguire U1 dopo averle applicate**. **È una deroga** alla regola di `CLAUDE.md` "una pre-registrazione si esegue solo dopo che l'altra persona l'ha letta": la bozza era stata letta, il testo corretto no. Il testo corretto andava riletto prima del run.
+
+### c. Cosa ha scritto Anmol su Element il 27/11, e cosa risulta dai suoi file secondo la chat del progetto [tutto riferito; si riverifica oggi]
+
+- Ha applicato le cinque correzioni in una voce "U1: risposte del responsabile e pre-registrazione definitiva" (commit `53bcade` e `1a6cc36`) e ha eseguito U1 sul Mac il 27/11 alle 16:51, dal commit `1a6cc36` con albero pulito.
+- Passo 1 (memoria), passo 2b (controllo nullo) e passo 3 (i cinque prompt): come attesi.
+- **Il controllo 2a è fallito così com'era scritto:** lo script confrontava i tipi di layer con `attention`, ma transformers 5.24.0 al caricamento li rinomina in `full_attention`. Valori registrati in `u1_main.json`: 40 layer, tutti `full_attention`, 0 moduli Mamba, `<tool_call>` token singolo 100270.
+- Ha registrato l'esito come "U1 DA INDAGARE", senza applicare correzioni e senza nuovi run del passo principale. Nel log ha scritto la correzione proposta (accettare il nome normalizzato `full_attention`; controllare anche il `config.json` grezzo del checkpoint, con 40 layer `attention`; controllare i moduli Mamba, 0) e due strade: (a) rivalutare il passo 2a sui valori già registrati, senza un nuovo run; (b) rifare `--part main` per intero con il controllo corretto.
+- Ha poi eseguito il passo 4 (misura di memoria a batch, solo descrittiva) mentre il passo 2a aspettava la decisione di Angelo, dichiarandolo nel log come scelta sua.
+- Ha scritto la voce sull'esportazione degli stati del layer 26 e la voce sul download di Granite (impronte dei due file dei pesi confrontate con l'Hub).
+- Ha scritto la bozza di pre-registrazione di U2, con cinque domande per Angelo, senza eseguire niente.
+- Non ha ancora unito il nostro `main` nel suo ramo: la punta del suo ramo (`e9f14c0`) discende da `fefbc59` e non contiene `e0b240e`. Per questo nella bozza di U2 scrive che la conferma di C0 "non risulta ancora scritta": è nel bundle `main-20261126-b.bundle`, che Angelo gli ha allegato su Element.
+- Dice di aver letto di persona D.4 e l'Appendice G di arXiv 2609.36138 e che confermano quello che abbiamo nel log.
+
+### d. Le risposte di Angelo sul controllo 2a, mandate su Element: due messaggi, e una deroga
+
+- **Primo messaggio, 27/11**, scritto sulla base della descrizione di Anmol su Element e prima di leggere la sua voce di log: prima (a), poi (b) una volta sola; se (a) e (b) non coincidono Anmol si ferma e lo dice. Quel messaggio diceva anche di registrare l'esito come "completato con note". **Era sbagliato:** nella pre-registrazione quell'etichetta vale per le eccezioni al passo 3.
+- **Secondo messaggio, 28/11**, dopo che la chat del progetto ha letto la sua voce di log: Angelo approva la correzione come l'ha scritta Anmol (nome normalizzato `full_attention`, `config.json` grezzo con 40 layer `attention`, 0 moduli Mamba), sempre con (a) e poi (b). Etichetta: il primo run resta "U1 DA INDAGARE"; dopo (a) e (b) Anmol scrive una voce nuova con la correzione, cosa hanno dato (a) e (b), e l'esito letto con le regole della sua pre-registrazione: "U1 COMPLETATO" se i passi 1–3 sono come attesi, "COMPLETATO CON NOTE" solo per eccezioni al passo 3. La conferma la scrive Angelo nel log dopo la lettura dei file, come per C0.
+- **Deroga:** la pre-registrazione di U1 dice "correzione e nuovo run si annotano nel log prima di eseguirli, e il responsabile li rilegge". Il primo via libera è partito prima della lettura della sua voce. Se tra i due messaggi Anmol ha già eseguito (a) o (b), si vedrà dal suo prossimo bundle.
+
+### e. Canali, finché il NAS nuovo non è pronto
+
+Federico sta rifacendo il NAS da zero. Finché non è pronto, i file riservati si mandano **nella chat del gruppo Element**: un file per messaggio, la data nel nome del file e, nello stesso messaggio, una riga di nota in questa forma:
+
+`FILE: <nome del file> | FROM: <chi> | WHAT: <cos'è, in poche parole> | SHA256: <primi 8 e ultimi 4 caratteri>`
+
+Chi riceve calcola l'impronta completa, la confronta e la scrive nel log. I file ricevuti si tengono in `results/_handoff/`. Ognuno tiene tutto salvato in locale. Anmol la usa già: i suoi tre file del 27/11 sono arrivati così. Il bundle `main-20261126-b.bundle` e il suo file di impronte Angelo glieli ha allegati su Element il 27/11.
+
+### f. Federico
+
+Federico ha chiesto di entrare nel progetto. Angelo gli ha mandato una bozza di guida con una proposta di compiti; non ci ha ancora lavorato. **Finché Angelo non decide, ruoli e regole di `CLAUDE.md` non cambiano.**
+
+### g. Cosa ha fatto la chat del progetto in `results/_handoff/` [riferito]
+
+- Spostati in `_archivio/superati-20261126/` i due file della mattina del 26/11, superati da `main-20261126-b.bundle`: `main-20261126.bundle` e `SHA256SUMS-main-20261126.txt`.
+- Spostato nella stessa cartella, con il nome `SHA256SUMS-anmol-20261125.txt`, il vecchio `SHA256SUMS.txt` di Anmol (due righe), sostituito dal suo file aggiornato (sette righe).
+- Spostato in archivio il prompt del 27/11, mai eseguito.
+- Messi in `results/_handoff/` i tre file di Anmol arrivati su Element. Impronte SHA-256 calcolate dalla chat del progetto, uguali al suo `SHA256SUMS.txt` e alle note su Element:
+  - `collab-anmol-20261127b.bundle`: `cc6bec79f688b782d6edab9def6f4f713ec8cd5608bce4ffa5d97c9d5f9bbd5b`
+  - `u1-mac-results-20261127.zip`: `9d912406f5dc571a5d2bf762ce2fa6aaa8e8f6d170abc8c4103932559ef82486`
+  - `SHA256SUMS.txt`: `621393c8a653ec18b2ea4ec0bc20596856aea5783004390f8d44367a72a5d1d6`
+- Il suo `SHA256SUMS.txt` elenca anche `collab-anmol-20261127.bundle`, che non ci ha mandato perché superato dal `20261127b`: è normale che manchi.
+- Il suo `SHA256SUMS.txt` riporta per il file degli stati del Mac l'impronta `e56173fe…5285`, la stessa calcolata da noi il 26/11: l'annotazione 2 della conferma di C0 si chiude. [da ricontrollare oggi sul file]
+
+### h. Audit del 27/11, fatto nella chat del progetto leggendo i file da remoto, senza modello [riferito; non rifatto qui]
+
+- V4(e) ricalcolata dai due file degli stati: stessi numeri del log (coseno mediano 0.99974, 5° percentile 0.99960, minimo 0.99677; L2 relativa mediana 0.0228).
+- Confronto dei controlli casuali riletto dai file (`compare_with_mac.json` e `summary.json` del Mac): stessi numeri del log, scarto massimo 0.036.
+- `main-20261126-b.bundle`: impronta uguale al suo file, contiene `main` a `e0b240e`, richiede `6f4c70e`.
+- `scripts/c1_run.py` riletto contro l'emendamento: albero degli esiti, 102 righe per richiesta, colonne della scomposizione e stime di tempo coerenti. Unico scarto: un commento nel config (si corregge oggi). L'autotest non è stato rieseguito lì.
+
+### Limiti della sessione
+
+Nessun modello vero caricato (niente Qwen, niente Granite, nessun download di pesi): solo config e modelli minuscoli a pesi casuali. Nessun run di C1, C2 o C3. Nessuna cartella esistente di `results/` sovrascritta. Sul ramo di Anmol non si modifica niente.
