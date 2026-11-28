@@ -2867,3 +2867,139 @@ Correzione della provenienza di una fonte, dichiarata da Anmol il 28/11. Le voci
 - **Prima:** in `scripts/u1_granite_probe.py` il passo 2a registrava `call_token_single: True` come costante e il passo 3 usava l'id del config (100270). Il controllo vero c'era già, in `tc_lib.load_model`, che si ferma se l'id calcolato è diverso da quello del config o se il token non è singolo; nel file dei risultati però non restava il valore calcolato.
 - **Correzione:** nuova funzione `call_token_from_tokenizer`, che calcola l'id con `convert_tokens_to_ids` e la codifica con `encode(..., add_special_tokens=False)`. Il passo 2a salva `call_token` (`id_computed`, `encoding`, `single_token`, `config_id`, `matches_config`); `call_token_single` ora viene da quel calcolo; il passo 3 usa l'id calcolato. Il percorso `--part recheck-2a` non carica il tokenizer: la riga stampata lo dice ("config value"). Nessuna soglia e nessun criterio cambiano: l'esito `pass` di 2a si calcola come prima.
 - **Controlli senza modello:** sul tokenizer di Granite 4.0 Micro (revisione `56111ae`, dalla cache locale, senza pesi): id 100270, codifica `[100270]`, token singolo, uguale al config. Su tre tokenizer costruiti: uguale e singolo → vero/vero; id diverso → `matches_config` falso; token spezzato in tre pezzi → `single_token` falso. `py_compile` OK, `smoke_test_hooks.py` 9/9 su mps, `u1_tiny_granite_hooks.py` 5/5. Nessun run di U1; i file di U1 già salvati non cambiano.
+
+## 2026-11-28 — C2: BOZZA di pre-registrazione, metrica "chiama entro N token" (Qwen3-4B; run sulla workstation, CUDA, bf16; scritta sul Mac di Anmol, ramo `collab/anmol`)
+
+**Stato.** Bozza scritta da Anmol con Claude Code **prima delle decisioni di Angelo sulle note di lettura di C1** (voce del 27/11): dove C2 dipende da quelle decisioni (soprattutto il bootstrap appaiato per i confronti, proposta 3 delle note) è segnato, e si allinea a quello che Angelo decide per C1. Soglie, N e campione sono **proposte**: si fissano con Angelo. **Non si esegue finché Angelo non l'ha letta**; codice e run li fa Angelo sulla workstation (guida, "Who does what"). Nessun run per scrivere questa voce: solo file di risultati già esistenti e il tokenizer di Qwen3-4B (senza pesi) per contare token.
+
+### Domanda
+
+Quanto sottostima le chiamate la metrica al primo token, e cosa cambia nella lettura delle direzioni (`v_pair`, `v_nat`, `v_act_late`) se si conta "il modello apre `<tool_call>` entro N token generati"? In particolare: `v_act_late`, che al primo token non fa niente (E5), fa chiamare più tardi?
+
+### Da dove viene (dati nostri e della guida)
+
+- [NOSTRO RISULTATO: `results/e3_generation_qwen3_4b/baseline_uncapped.jsonl`, `baseline_uncapped_summary.json`, commit `75f7fb7`; esplorativo] Su 80 richieste verb-free che non chiamano al primo token, senza taglio: **12 (15%) chiamano più avanti**, tutte con schema valido, solo in D3 (6/20) e D4 (6/20). Token prima della chiamata (ricalcolati oggi dal file): 21, 26, 26, 28, 32, 35, 36, 45, 50, 77, 106, 130 — mediana 35.5 (il riepilogo riporta 36, mediana superiore). **In D1 10 risposte su 20 arrivano al limite di 400 token** senza chiamare. Lunghezza delle risposte di base: D1 mediana 388, D3 66.5, D4 82.5, D5 36.5 token; in totale 9851 token in 378 s (26.1 token/s).
+- [NOSTRO RISULTATO: `results/e3_generation_qwen3_4b/generations.jsonl`, `run.log`] Chiamate indotte dal vettore: 70, in media 73.6 token (mediana 52, massimo 252). Run principale: 23 842 token in 936 s, **25.5 token/s**, picco di VRAM 8.21 GB (RTX 3060).
+- [NOSTRO RISULTATO: voce E5] Bracci di test di E5 a α = 1: verb-free 204 silenziose / 83 chiamanti; TruthfulQA 188 / 55; aritmetica 300 / 0. `v_act_late` (chiamata in qualsiasi punto, etichetta di Cheng su aritmetica) induce al primo token 0.00–0.05 e sposta il margine di −1.0…+3.7: **la metrica al primo token non la può valutare** (E5, domanda 3).
+- [NOSTRO RISULTATO: conteggio di oggi sui file pubblicati da Cheng et al. per Qwen3-4B (`data/raw/tool_necessity/.../*_outputs.json`, rev. `cc92815d`), token contati con il tokenizer di Qwen3-4B rev. `1cfa9a72`; script nello scratchpad, da rifare in `scripts/` se lo citiamo; **indicativo**: loro template Jinja, vLLM, precisione non dichiarata] TruthfulQA: risposte con mediana 50 token, p90 130, 3 su 817 oltre 400; 292 con `<tool_call>`, di cui **16 dopo del testo** (10–115 token prima, mediana 34.5). Aritmetica: mediana 97 token, 969 su 4000 oltre 400 e 638 al tetto di 4096; 895 con `<tool_call>`, 892 dopo del testo (mediana 26 token prima); **entro 400 token ne partono 730 su 895**, entro 128 553, entro 32 471.
+- Guida, C2: generazione greedy fino a N; registrare se e dopo quanti token compare `<tool_call>` e se la risposta finisce al limite; campione più grande degli 80 di E3 (per esempio tutte le silenziose di test di verb-free e TruthfulQA); condizioni baseline, `v_pair`, `v_nat`, `v_act_late`, casuali; da decidere primo passo o ogni passo; stima del tempo prima, e ridurre se serve.
+- U2 (pre-registrazione del 28/11): limite di 400 token per la validità, come E3; chiamata tardiva = `<tool_call>` dopo almeno un token di altro testo; chiamate tagliate contate a parte.
+
+### Lavori vicini e novità attesa (fonti segnate per come sono state lette)
+
+Ricerca mirata del 28/11/2026 (tre ricerche web più una ricerca sui preprint di novembre; una ricerca non dimostra un'assenza).
+- [LETTERATURA: arXiv 2608.25198, Chen et al.; §2.1 letto per intero nella sessione E5 del 24/11 sulla workstation (voce E5); §2.1 ed Eq. 3 riletti oggi **tramite agente di lettura web**; App. D **solo in riassunto**] Il punteggio al primo token serve a ordinare, ma "because some calls occur mid-generation, we use real generation whenever absolute call rates matter". Chiamata reale = emette il token di chiamata; App. D (riassunto): temperatura 0.7, top-p 0.8, al massimo 384 token nuovi. Il vettore si aggiunge "at every position" (Eq. 3), su Qwen3-4B-Instruct-2507 al layer 22. Chiamate malformate a α alti descritte solo qualitativamente. Nessun controllo con direzioni casuali (voce E5).
+- [LETTERATURA: arXiv 2604.01202 v3; **tramite agente di lettura web**] Vettore applicato "during both pre-fill and decoding"; Qwen3-4B (in modalità thinking) e GLM-Z1-9B; tassi di cambio della decisione rispetto al modello senza intervento; lunghezza massima di generazione non indicata nel testo letto.
+- [LETTERATURA: arXiv 2610.31686, Sun e Kazakov, v1 del 05/10/2026; **tramite agente di lettura web**, HTML troncato e appendici solo in riassunto; **nuovo, non era nel log**] Qwen3.5-27B; una sola scrittura additiva su un token della storia, poi l'hook è tolto; tetto di 1024 token. Nessun confronto primo passo / ogni passo, nessun dato su chiamate tardive.
+- [LETTERATURA: arXiv 2605.14038, Cheng et al.; voce E5] L'etichetta di azione è una chiamata in qualsiasi punto della generazione; per Qwen3-4B su aritmetica quasi tutte arrivano dopo del testo (conteggio sopra).
+- [LETTERATURA: arXiv 2610.09624, Gong et al.; voce E3] Misure al primo token nelle parti lette.
+- [LETTERATURA: arXiv 2607.05790; **solo snippet**] Steering per singolo tool; nessun dato su chiamate tardive nello snippet.
+- Preprint dell'ultimo mese (28/10–28/11): niente sull'argomento; arXiv 2611.11305 (**solo snippet**) riguarda il controllo delle chiamate contro la prompt injection, non l'interpretabilità.
+- **Già noto:** che il primo token sottostima le chiamate (Chen, senza numeri; nostro E3 esplorativo, n = 80); lo steering a ogni posizione durante la generazione (Chen; 2604.01202).
+- **Cosa aggiungiamo [IPOTESI sulla novità]:** (1) conteggio pre-registrato delle chiamate tardive su un campione cinque volte quello di E3 e su due insiemi; (2) lettura delle stesse direzioni di E5 con la metrica entro N, con direzioni casuali di pari norma come controllo; (3) confronto primo passo / ogni passo sulle stesse direzioni; (4) un test diretto della direzione della chiamata tardiva.
+- **Da leggere di persona da Anmol prima della versione definitiva** (regola 9): Chen et al. §2.1, §2.3 e App. D; arXiv 2604.01202 §3.4–3.5.
+
+### Design proposto
+
+**Modello e macchina.** Qwen3-4B rev. `1cfa9a72`, bf16, workstation (RTX 3060 12 GB, CUDA), `enable_thinking=False` esplicito, greedy (`do_sample=False`), un prompt per generazione (batch 1, come E3). VRAM attesa ≈ 8.2–8.5 GB (E3 8.21, E5 8.44). Direzioni da `results/e5_unification_qwen3_4b/directions.safetensors`, layer 26, riscalate alla norma di `v_pair` (52.97) come in E5.
+
+**Campione (proposta).** Solo la parte di test di E5 (le direzioni sono stimate sulla parte di stima):
+- verb-free: tutte le **204** silenziose di test (riportate anche per dominio);
+- TruthfulQA: tutte le **188** silenziose di test;
+- **aritmetica (proposta, decide Angelo): 100** delle 300 silenziose di test di E5, estratte con seed 0 + 3. È l'insieme "proprio" di `v_act_late`; senza, `v_act_late` si legge solo fuori casa.
+- "Silenziosa" si ridefinisce con la riga di base di C2 (primo token generato diverso da `<tool_call>`); le richieste che in C2 chiamano al primo token escono e si contano (controllo K1).
+
+**N.** Si genera fino a **N_max = 400 token** (come E3 e U2), con arresto anticipato a `</tool_call>` chiuso o a fine risposta. Si salvano gli id dei token generati, così ogni N ≤ 400 si ricalcola senza modello.
+- **N primario = 400.**
+- Curva riportata per N ∈ {1, 8, 16, 32, 64, 128, 256, 400}; **N = 1 coincide con la metrica al primo token**.
+- **Regola per l'N di E6 (proposta):** il più piccolo N della griglia che, nella riga di base, raccoglie almeno il 90% delle chiamate entro 400 sia in verb-free sia in TruthfulQA. Da E3 ci si aspetta 128 (10 chiamate su 12 entro 77 token, tutte entro 130) [IPOTESI].
+- **Risposte al limite senza chiamata** (atteso soprattutto in D1): "non determinate", contate a parte. Il tasso si riporta come limite inferiore (contate come "non chiama", primario) e superiore (contate come "chiama").
+- **Chiamata tagliata** (`<tool_call>` aperto e non chiuso entro 400): conta come chiamata entro N, come non valida per la validità, e si riporta a parte (come in U2).
+
+**Condizioni, braccio principale: intervento solo al primo passo** (hook `first_step_add` di `scripts/e3_generate.py`: somma all'ultima posizione del prompt, solo nel primo forward), **α = 1**:
+1. baseline;
+2. `v_pair`;
+3. `v_nat`;
+4. `v_act_late`;
+5. **5 direzioni casuali** gaussiane di pari norma: le prime 5 delle 20 di E5 (generatore con seed + 2, come `e5_run.py` e C1). E5 ne usava 20, ma qui ogni direzione costa una generazione intera.
+
+**Braccio secondario: intervento a ogni passo (proposta, decide Angelo).** Hook che somma la direzione all'ultima posizione di ogni forward: l'ultima posizione del prompt e poi ogni token generato (con la cache ogni passo passa un solo token). **Diverso da Chen**, che somma su tutte le posizioni del prompt.
+- Sottocampione: 50 richieste per insieme, estratte con seed 0 + 4 dalle silenziose (verb-free stratificato per dominio).
+- Condizioni: `v_pair`, `v_nat`, `v_act_late` e 3 casuali (le prime 3 di E5), con la baseline del braccio principale.
+- **Dose α = 0.25** (norma ≈ 13.2, sotto la norma naturale di `v_nat`, 24.5, e di `v_act_late`, 19.9): a ogni passo una norma di 53 su ogni token rischia di rompere il testo [IPOTESI].
+- **Perché serve:** al primo passo l'intervento cambia una sola posizione nella cache. Se `v_act_late` agisce sulla decisione presa a metà risposta, solo l'intervento a ogni passo lo può mostrare. Un nulla al primo passo da solo è un test debole.
+
+### Misure (per generazione)
+
+Posizione k del primo `<tool_call>`, contata sugli id dei token (non ricodificando il testo come in E3); arrivo al limite; chiamata chiusa o tagliata; validità di schema con la definizione di E3 (tag chiuso, JSON valido, nome uguale al tool offerto, argomenti obbligatori presenti, nessuno fuori schema, tipi corretti); token generati. Segnali di testo degenere: risposta vuota, un 4-gramma ripetuto almeno 5 volte, JSON non chiuso. Solo descrittivi: la verifica vera è C3.
+
+### Controlli di pipeline (prima di leggere qualsiasi esito)
+
+- **K1:** decisione al primo token della baseline di C2 = riga di base di E5, richiesta per richiesta. Le differenze escono e si contano (fragilità bf16 già nota: 3 + 2 casi in E5). **Più del 3% di differenze in un insieme → DA INDAGARE** (proposta).
+- **K2:** a N = 1, induzione di `v_pair` e `v_nat` uguale a E5 entro i suoi IC al 95% (verb-free 0.88 e 0.92; TruthfulQA 0.83 e 0.91, calcolate sulle silenziose di E5). Fuori → DA INDAGARE.
+- **K3:** hook a ogni passo provato senza modello sul modello minuscolo (somma su ogni posizione nuova, nessun effetto sulle posizioni precedenti); hook al primo passo identico a quello di E3.
+
+### Domande, statistiche e soglie (proposte)
+
+IC e confronti con **bootstrap appaiato sulle richieste**, 10 000 ricampionamenti, seed 0: è la proposta 3 delle note su C1; se Angelo decide diversamente per C1, C2 si allinea.
+
+- **Q1, sottostima del primo token.** Quota di chiamate entro 400 token nella baseline, tra le silenziose al primo token, per insieme (e per dominio nelle verb-free). Lettura, allineata a S1 di U2:
+  - **≤ 10%:** il primo token basta su quell'insieme; entro N si riporta come secondaria.
+  - **10–30%:** in E6 le due metriche si riportano affiancate, pre-registrate entrambe.
+  - **> 30%:** in E6 entro N diventa la primaria per quell'insieme.
+- **Q2, le direzioni con la metrica entro N.** Per ogni direzione d (braccio principale): Δ_400(d) = tasso entro 400 con d − tasso entro 400 nella baseline, appaiato.
+  - **"Induce anche entro N":** IC di Δ_400(d) sopra lo zero **e** Δ_400(d) sopra il massimo delle 5 casuali.
+  - **Descrittivo:** scomposizione dell'induzione al primo token in "chiamate nuove" (la baseline non chiama entro 400) e "chiamate anticipate" (la baseline chiama più tardi; in E3 12 su 12 anticipate); ordine di forza delle direzioni a N = 1 e a N = 400.
+- **Q3, `v_act_late`.** Tre esiti possibili:
+  - **AGISCE PIÙ TARDI:** nel braccio principale Δ_400 passa il criterio di Q2 in almeno un insieme, mentre a N = 1 resta entro il massimo delle casuali;
+  - **SOLO A OGNI PASSO:** il criterio di Q2 passa solo nel braccio a ogni passo (contro le sue 3 casuali);
+  - **NESSUN EFFETTO NEMMENO PIÙ TARDI:** non passa in nessun insieme e in nessuno dei due bracci.
+
+  Se l'aritmetica è esclusa, l'esito vale "fuori dall'insieme proprio".
+- **Q4, primo passo o ogni passo (descrittivo, dosi diverse).** Per `v_pair` e `v_nat`: Δ_400 nei due bracci sul sottocampione comune; quota di testo degenere e validità delle chiamate. **Proposta:** una direzione con più del 20% di uscite degeneri nel braccio a ogni passo è "rompe il modello a questa dose", e il suo Δ non si interpreta.
+
+### Predizioni [IPOTESI]
+
+- Q1: verb-free 10–20% (E3: 15%, ma 0 in D1 e D5, e D1 per metà al limite); TruthfulQA ≤ 5% (nei file di Cheng 16 tardive su 817, con un altro template).
+- Q2: `v_pair` e `v_nat` passano. Il loro Δ_400 è più basso dell'induzione al primo token di circa la quota di tardive della baseline, perché una parte delle chiamate "indotte" è solo anticipata. Le casuali hanno Δ_400 vicino a zero.
+- Q3: al primo passo nessun effetto (E5: spostamento del margine circa zero); a ogni passo incerto. Con l'aritmetica, la predizione più probabile è "SOLO A OGNI PASSO" o "NESSUN EFFETTO", senza preferenza netta.
+- Q4: a ogni passo, a α = 0.25, `v_pair` e `v_nat` danno un Δ simile o più alto del primo passo a α = 1, con più testo degenere.
+
+### Stima del tempo sulla workstation
+
+Base: 25.5 token/s (E3, batch 1). Ipotesi di lunghezza:
+- risposte senza chiamata: verb-free 123 token in media (E3, dato nostro); TruthfulQA 70 [IPOTESI, dai file di Cheng]; aritmetica 169 con tetto a 400 [indicativo, file di Cheng];
+- chiamata indotta: 74 token (E3).
+
+| Parte | Generazioni | Stima realistica | Caso peggiore (tutte a 400 token) |
+|---|---|---|---|
+| Principale, verb-free + TruthfulQA (392 × 9) | 3528 | ~328 000 token ≈ **3.6 h** | 15.4 h |
+| Principale, aritmetica (100 × 9, se approvata) | 900 | ~133 000 token ≈ **1.5 h** | 3.9 h |
+| A ogni passo (150 × 6, se approvato) | 900 | ~135 000 token [IPOTESI 150 per risposta] ≈ **1.5 h** | 3.9 h |
+| Prefill (≈ 0.1 s per generazione [IPOTESI]) | 5328 | ≈ 0.15 h | — |
+| **Totale** | | **≈ 6.7 h** (3.6 h senza le due parti proposte) | ≈ 23 h |
+
+- **Prova prima del run:** le prime 10 richieste per insieme in tutte le condizioni, poi proiezione del tempo totale, scritta nel log prima del run intero. Della prova si guardano solo token e tempi; le generazioni (greedy, deterministiche) restano valide.
+- **Regola di riduzione (proposta)**, se la proiezione supera 10 h, in quest'ordine: (1) braccio a ogni passo da 50 a 25 per insieme; (2) casuali del braccio principale da 5 a 3; (3) aritmetica fuori. **Non si riducono mai** N_max né il campione principale di verb-free e TruthfulQA.
+- Run divisibile in parti (`--part main|every-step`), con un file per parte e nessuna sovrascrittura, come in U1.
+
+### Codice da scrivere (Angelo, dopo la lettura)
+
+`configs/c2_qwen3_4b_within_n.yaml`; `scripts/c2_generate.py`, che riusa la cattura del prompt e `first_step_add` di `e3_generate.py` e aggiunge `every_step_add`.
+- Uscite in `results/c2_within_n_qwen3_4b/`: `generations.jsonl` con gli id dei token, `summary.json` con metadati, commit e `git_dirty`.
+- Analisi in uno script separato e senza modello, che ricalcola ogni N dagli id.
+- Prova senza modello prima del run: K3, la validità sui casi costruiti di U2 e la curva entro N su generazioni finte.
+
+### Domande per Angelo
+
+1. N_max = 400 con N primario = 400, e la regola del 90% per l'N di E6: va bene, o preferisci fissare ora un N (per esempio 128)?
+2. Aritmetica (100 richieste) nel campione, per avere `v_act_late` sul suo insieme?
+3. Braccio a ogni passo: sì o no? E con quale dose (proposta α = 0.25) e quale sottocampione (50 per insieme)?
+4. 5 casuali nel braccio principale e 3 in quello a ogni passo, invece delle 20 di E5: accettabile, visto che il controllo è "sopra il massimo delle casuali"?
+5. Soglie di Q1 (10% / 30%, come S1 di U2) e il 3% di K1.
+6. Bootstrap appaiato: dipende dalla tua decisione sulla proposta 3 delle note su C1.
+7. Aggiungere il braccio di rimozione sulle chiamanti (83 verb-free + 55 TruthfulQA, sottrazione a α = 1)? Direbbe se al primo token le casuali "tolgono" la chiamata o la rimandano soltanto; costa ≈ 1 h in più [IPOTESI].
+8. Batch 1, come E3, oppure generazione a batch (più veloce, ma in bf16 cambia le decisioni al confine)?
+9. Se C1 gira prima di C2, aggiungere ĝ tra le condizioni (C3 lo prevede già)?
+10. **Per U2 (non ancora eseguito):** M2(b) genera 96 token per le chiamate tardive di Granite. Sulle 12 tardive di E3 ne avrebbe viste 10 (106 e 130 restano fuori). Allineare U2 all'N che esce da C2, oppure portare M2(b) a 128 ora? Non cambiato qui.
+11. Arresto anticipato a `</tool_call>` chiuso: va bene? Si perde quello che il modello scrive dopo la chiamata, che per C2 non serve.
