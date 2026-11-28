@@ -3,7 +3,8 @@
 --part main  (steps 1-3, the pre-registered check)
   1. memory: load the model, then one forward at a time (no batch, all 40 layers captured,
      as in e1_gate.py) on prompts of ~256, ~1024 and ~2048 tokens; peak footprint and time.
-     Criterion: peak <= memory_limit_gb at 2048 tokens (and the monitor's stop rule does not trigger).
+     Criterion: peak <= memory_limit_gb at 2048 tokens (and the monitor's stop rule does not trigger). The JSON
+     field pass_script_sampler_only is the script's half only; the monitor's half is in its log.
   2. (a) config: 40 layers, loaded layer_types all "full_attention" (transformers 5.24.0 renames "attention"),
          raw config.json of the checkpoint with 40 "attention", no Mamba module; <tool_call> = 100270 single
          token (checked by tc_lib.load_model). Corrected on 2026-11-27: the first version compared the loaded
@@ -190,10 +191,15 @@ def part_main(cfg, out_name="u1_main.json"):
               f"MPS driver {mps_driver_gb():.2f} GB")
     at_max = rows[-1]["peak_footprint_gb"]
     ok1 = at_max <= cfg["memory_limit_gb"]
+    # Only the script's own half of the step-1 criterion (renamed on 2026-11-28, audit S5): the monitor's peak and stop
+    # rule are known only when the monitor exits, so they are read from results/_mac_checks/run_<tag>.log, not here.
     out["step1"] = {"rows": rows, "criterion": f"peak footprint at {rows[-1]['tokens']} tokens <= {cfg['memory_limit_gb']} GB "
-                    "(and no stop by the monitor)", "pass_in_script": ok1}
-    print(f"  criterion (script part): {at_max:.2f} GB <= {cfg['memory_limit_gb']} GB -> {'PASS' if ok1 else 'FAIL'}"
-          " (the monitor's stop rule is the other half)")
+                    "(and no stop by the monitor)",
+                    "pass_script_sampler_only": ok1,
+                    "not_in_this_file": "the monitor's peak process memory and stop rule: read results/_mac_checks/run_<tag>.log; "
+                                        "step 1 passes only if this field is true and the monitor did not stop the run"}
+    print(f"  criterion, script sampler only: {at_max:.2f} GB <= {cfg['memory_limit_gb']} GB -> {'PASS' if ok1 else 'FAIL'}"
+          " (not the step-1 result: the monitor's peak and stop rule are in its log)")
 
     # Step 2a: architecture (check corrected on 2026-11-27, see the log: transformers renames "attention" to "full_attention").
     print("\nstep 2a: architecture")
