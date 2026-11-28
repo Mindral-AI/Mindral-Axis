@@ -1,6 +1,7 @@
 """C1: test of the margin-gradient direction (Qwen3-4B, layer 26, last token).
 
-Pre-registration: research-log.md, entry "C1: pre-registrazione definitiva" of 2026-11-26.
+Pre-registration: research-log.md, entry "C1: pre-registrazione definitiva" of 2026-11-26, as amended
+the same day (entry "decisioni di Angelo su C1 ed emendamento").
 Every threshold lives in configs/c1_qwen3_4b_gradient.yaml and is fixed there.
 
 Vocabulary:
@@ -312,7 +313,10 @@ def passes_outcome2_i(stats, cfg):
 
 
 def decide(m, cfg):
-    """The pre-registered decision tree. m holds only numbers computed before; nothing is tuned here.
+    """The pre-registered decision tree, as amended on 2026-11-26. m holds only numbers computed before; nothing is tuned here.
+
+    Not interpretable only if the gradient is not validated. Coherence below the floor: outcomes 1 and 2 are
+    not declared and the outcome is 3 (with its own name when the conditions of 1 or 2 would hold).
 
     m: validation_passed, coherence_band, cos {direction: cosine with g_hat}, max_abs_cos_controls,
        spearman_strength, shift_g {alpha: {set: shift}}, best_e5 {alpha: {set: shift}},
@@ -879,7 +883,7 @@ def self_test(device):
     states = {s: fit[s]["state"] for s in sets}
     sigma = sigma_times(states, torch.cat([agg["g_hat"][None], randoms.double()]))
     columns = build_columns(cfg, dirs, target, agg["g_hat"], agg_lo["g_hat"], sigma[0], randoms, sigma[1:])
-    report("columns: 9 + 4 + 20 + 20, all at alpha times the target norm", len(columns) == 101 and all(abs(v.norm().item() - a * target.item()) < 1e-6 for _, a, v in columns[:53]))
+    report("columns: 101 in all; the first 9 + 4 + 20 + 20 at alpha times the target norm", len(columns) == 101 and all(abs(v.norm().item() - a * target.item()) < 1e-6 for _, a, v in columns[:53]))
     by_name = {(n, a): v for n, a, v in columns}
     g32 = unit(agg["g_hat"].float())
     whole_ok = all((by_name[(f"{n} along g_hat", 0.25)] + by_name[(f"{n} rest", 0.25)] - unit(dirs[n]) * target * 0.25).abs().max().item() < 1e-6 for n in cfg["decomposition"]["directions"])
