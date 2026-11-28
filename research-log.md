@@ -2839,3 +2839,10 @@ Granite entra nello studio con PASSA o PASSA CON RISERVA; U3 dopo l'esito di C1.
 8. Prerequisiti aggiornati: C0 confermato.
 9. Stima della cache delle chiavi e dei valori corretta (head_dim 64).
 10. Aggiunte di Anmol: regola di precedenza tra i criteri; lettura delle chiamate tagliate in S3.
+
+## 2026-11-28 — Correzione: come è stato letto arXiv 2609.36138 (nota; ramo `collab/anmol`)
+
+Correzione della provenienza di una fonte, dichiarata da Anmol il 28/11. Le voci precedenti restano come sono.
+- **Fatto:** il 27/11/2026 Anmol ha letto **di persona l'Appendice D (compresa la D.4) e l'Appendice G** di arXiv 2609.36138, dalla versione HTML su arXiv, **con un assistente AI che gli spiegava il testo**. Il resto del paper non è stato letto di persona da Anmol.
+- **Cosa corregge:** nella bozza di U2 (27/11) e nella pre-registrazione definitiva di U2 (28/11) il lavoro è segnato come letto "tramite agente di lettura web o da riassunti". Per le Appendici D e G vale ora: [LETTERATURA: arXiv 2609.36138, App. D (con D.4) e G, lette di persona da Anmol il 27/11 dall'HTML di arXiv, con la spiegazione di un assistente AI]. Per le altre parti resta l'indicazione di prima. Coincide con quanto Angelo ha riportato nella voce del 28/11 ("Dice di aver letto di persona D.4 e l'Appendice G").
+- **Cosa non cambia:** l'affermazione di U2 su questo lavoro (nessun modello Granite tra quelli usati) resta appoggiata a un riassunto, perché questa voce non dice se le Appendici D e G riportano l'elenco dei modelli. Nessuna scelta di misura di U2 si appoggia a questo lavoro, quindi nessuna soglia e nessun esito cambiano.
