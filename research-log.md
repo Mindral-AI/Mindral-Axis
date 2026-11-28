@@ -3012,3 +3012,9 @@ Base: 25.5 token/s (E3, batch 1). Ipotesi di lunghezza:
 - **Ramo predefinito:** il repository era vuoto, quindi per ora il ramo predefinito è `collab/anmol`. Resta così finché Angelo non fa il push di `main`.
 - **Verificato in locale, senza rete:** il remote `mindral` punta a quell'indirizzo; `refs/remotes/mindral/collab/anmol` punta a `c5b6287` (bozza di C2), cioè all'ultimo commit prima di questa voce. **Questa voce non è inviata:** nessun push fatto con Claude Code.
 - **Per Angelo, al rientro:** CLAUDE.md v2.8 ("Canali", "Rami git") descrive ancora lo scambio solo con `git bundle` e "nessun push su repository remoti". Se il server Forgejo diventa un canale stabile, quelle righe vanno aggiornate da lui.
+
+## 2026-11-28 — Push di `collab/anmol` su Forgejo: dove è stata data l'approvazione (nota; ramo `collab/anmol`)
+
+- Precisazione della voce precedente ("Push del ramo `collab/anmol` sul server Forgejo di Mindral"), che resta com'è. Dichiarato da Anmol: **Federico ha approvato il push su Discord**, il 28/11/2026. Per il resto vale la voce precedente: repository `mindral-ai/Mindral-Axis`, remote `mindral`; Angelo rivedrà il push al rientro; `collab/anmol` è per ora il ramo predefinito, perché il repository era vuoto.
+- **Da notare:** CLAUDE.md v2.8 ("Canali") dice che Discord non si usa più per il progetto e che i messaggi passano dal gruppo Element. Va bene riportare dove è arrivata l'approvazione, ma conviene che Federico la confermi anche su Element, così che resti nel canale del progetto. Decide Angelo, al rientro.
+- Nessun push fatto con Claude Code.
