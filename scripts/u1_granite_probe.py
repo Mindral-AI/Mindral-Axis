@@ -125,10 +125,20 @@ def check_architecture(n_layers, layer_types, n_mamba, raw):
             "checks": checks, "pass": all(checks.values())}
 
 
-def print_step2a(r, call_id):
+def call_token_from_tokenizer(tok, cfg):
+    """The call token's id as computed from the tokenizer (Angelo's suggestion, 2026-11-28); the config value is only
+    compared with it. tc_lib.load_model already stops when they differ or the token is not a single token."""
+    token = cfg["call_token"]
+    computed = tok.convert_tokens_to_ids(token)
+    encoding = tok.encode(token, add_special_tokens=False)
+    return {"token": token, "id_computed": computed, "encoding": encoding, "single_token": encoding == [computed],
+            "config_id": cfg["call_token_id"], "matches_config": computed == cfg["call_token_id"]}
+
+
+def print_step2a(r, call_desc):
     print(f"  {r['num_hidden_layers']} layers, loaded types {sorted(set(r['layer_types']))} x {len(r['layer_types'])}, "
           f"raw config.json {r['raw_config']['layer_types_distinct']} x {r['raw_config']['layer_types_len']}, "
-          f"Mamba modules {r['mamba_modules']}, <tool_call> single token {call_id} -> {'PASS' if r['pass'] else 'FAIL'}")
+          f"Mamba modules {r['mamba_modules']}, {call_desc} -> {'PASS' if r['pass'] else 'FAIL'}")
     for name, ok in r["checks"].items():
         print(f"    {'PASS' if ok else 'FAIL'}  {name}")
 
@@ -149,7 +159,7 @@ def part_recheck_2a(cfg):
                         "saved_layer_types": distinct, "saved_pass_with_old_check": s["pass"],
                         "limit": "the first run saved only the distinct layer types; the full list is assumed to have num_hidden_layers entries"}
     print(f"step 2a re-checked on {result['source']['file']} (first run, commit {saved['meta']['git_commit'][:7]}); no model loaded")
-    print_step2a(result, cfg["call_token_id"])
+    print_step2a(result, f"<tool_call> {cfg['call_token_id']} (config value; no tokenizer loaded on this path)")
     save(cfg, "u1_recheck_2a.json", {"meta": {"git_commit": lib.git_commit(), "model_loaded": False}, "step2a": result})
 
 
@@ -172,7 +182,9 @@ def load(cfg, sampler):
 def part_main(cfg, out_name="u1_main.json"):
     sampler = PeakSampler().start()
     tok, model, meta, load_info = load(cfg, sampler)
-    n_layers, call_id = model.config.num_hidden_layers, cfg["call_token_id"]
+    n_layers = model.config.num_hidden_layers
+    call_token = call_token_from_tokenizer(tok, cfg)
+    call_id = call_token["id_computed"]  # used in step 3
     out = {"meta": meta, "load": load_info}
 
     # Step 1: memory, one forward at a time.
@@ -206,8 +218,10 @@ def part_main(cfg, out_name="u1_main.json"):
     types = list(getattr(model.config, "layer_types", []))
     mamba_modules = [name for name, _ in model.named_modules() if "mamba" in name.lower()]
     out["step2a"] = check_architecture(n_layers, types, len(mamba_modules), raw_config(cfg))
-    out["step2a"]["call_token_single"] = True  # tc_lib.load_model stops before this point otherwise
-    print_step2a(out["step2a"], call_id)
+    out["step2a"]["call_token"] = call_token
+    out["step2a"]["call_token_single"] = call_token["single_token"]
+    print_step2a(out["step2a"], f"{call_token['token']} id from tokenizer {call_id}, encoding {call_token['encoding']}, "
+                                f"single token {call_token['single_token']}, matches config {call_token['matches_config']}")
 
     # Prompts for steps 2b and 3.
     texts = [render(tok, cfg, p["text"]) for p in cfg["prompts"]]
