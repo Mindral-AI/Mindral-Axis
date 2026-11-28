@@ -3018,3 +3018,12 @@ Base: 25.5 token/s (E3, batch 1). Ipotesi di lunghezza:
 - Precisazione della voce precedente ("Push del ramo `collab/anmol` sul server Forgejo di Mindral"), che resta com'è. Dichiarato da Anmol: **Federico ha approvato il push su Discord**, il 28/11/2026. Per il resto vale la voce precedente: repository `mindral-ai/Mindral-Axis`, remote `mindral`; Angelo rivedrà il push al rientro; `collab/anmol` è per ora il ramo predefinito, perché il repository era vuoto.
 - **Da notare:** CLAUDE.md v2.8 ("Canali") dice che Discord non si usa più per il progetto e che i messaggi passano dal gruppo Element. Va bene riportare dove è arrivata l'approvazione, ma conviene che Federico la confermi anche su Element, così che resti nel canale del progetto. Decide Angelo, al rientro.
 - Nessun push fatto con Claude Code.
+
+## 2026-11-28 — Server Forgejo: risposte di Federico (riferite da Anmol; ramo `collab/anmol`)
+
+Risposte di Federico su Discord, il 28/11/2026, riportate da Anmol. Le voci precedenti sul push restano come sono.
+- **Lavoro di Angelo:** Angelo fa da sé il merge e il push del proprio lavoro. I suoi `.bundle` non li unisce né li invia Anmol.
+- **Accesso:** tutte le persone del progetto avranno accesso al repository `mindral-ai/Mindral-Axis` e faranno il push del proprio lavoro.
+- **Collegamento:** il server si raggiunge attraverso un tunnel di playit.gg (dominio `internal-host.invalid`). Secondo Federico il traffico è tutto cifrato e playit fa solo da tunnel. **È una sua dichiarazione e una sua approvazione, non una verifica nostra:** non abbiamo controllato se la cifratura TLS termina sul server Forgejo o su playit.
+- **Nota per Angelo:** le sezioni di CLAUDE.md v2.8 che descrivono lo scambio solo con `git bundle` e "nessun push su repository remoti" vanno aggiornate per il server Forgejo, con chi fa il push di cosa e il tunnel playit approvato da Federico. Riguarda "Canali" nel profilo, "Rami git" in "Macchine e persone" e la riga sui push in "Sicurezza e riservatezza Mindral". Non le ho cambiate: CLAUDE.md lo versiona Angelo.
+- Nessun push fatto con Claude Code.
