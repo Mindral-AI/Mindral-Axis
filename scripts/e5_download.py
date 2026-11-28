@@ -7,8 +7,16 @@ Run from D:\\mindral:
 """
 
 import os
+import sys
 
-os.environ.setdefault("HF_HOME", r"D:\hf")
+# Must be set before transformers / huggingface_hub are imported.
+# Windows (the workstation): default to its cache D:\hf, unchanged. Any other machine: HF_HOME must be set in the
+# environment (path in machine.md); without it the model would be downloaded to a wrong folder, so stop here.
+if os.name == "nt":
+    os.environ.setdefault("HF_HOME", r"D:\hf")
+elif not os.environ.get("HF_HOME"):
+    sys.exit("HF_HOME is not set. On this machine set it before running any script (path in machine.md), "
+             "e.g. export HF_HOME=~/hf")
 
 from pathlib import Path
 
