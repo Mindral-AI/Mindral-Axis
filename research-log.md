@@ -3003,3 +3003,12 @@ Base: 25.5 token/s (E3, batch 1). Ipotesi di lunghezza:
 9. Se C1 gira prima di C2, aggiungere ĝ tra le condizioni (C3 lo prevede già)?
 10. **Per U2 (non ancora eseguito):** M2(b) genera 96 token per le chiamate tardive di Granite. Sulle 12 tardive di E3 ne avrebbe viste 10 (106 e 130 restano fuori). Allineare U2 all'N che esce da C2, oppure portare M2(b) a 128 ora? Non cambiato qui.
 11. Arresto anticipato a `</tool_call>` chiuso: va bene? Si perde quello che il modello scrive dopo la chiamata, che per C2 non serve.
+
+## 2026-11-28 — Push del ramo `collab/anmol` sul server Forgejo di Mindral (macchina: Mac di Anmol; ramo `collab/anmol`)
+
+- **Fatto, dichiarato da Anmol:** il 28/11/2026 Anmol ha fatto il push del ramo `collab/anmol` sul server Forgejo di Mindral: repository `mindral-ai/Mindral-Axis`, remote `mindral`, `https://internal-host.invalid`.
+- **Approvazione:** di Federico, il 28/11/2026, come riferito da Anmol. È l'approvazione interna richiesta da CLAUDE.md ("nessun push su repository remoti … senza approvazione interna").
+- **Angelo** è assente e rivedrà il push al suo rientro.
+- **Ramo predefinito:** il repository era vuoto, quindi per ora il ramo predefinito è `collab/anmol`. Resta così finché Angelo non fa il push di `main`.
+- **Verificato in locale, senza rete:** il remote `mindral` punta a quell'indirizzo; `refs/remotes/mindral/collab/anmol` punta a `c5b6287` (bozza di C2), cioè all'ultimo commit prima di questa voce. **Questa voce non è inviata:** nessun push fatto con Claude Code.
+- **Per Angelo, al rientro:** CLAUDE.md v2.8 ("Canali", "Rami git") descrive ancora lo scambio solo con `git bundle` e "nessun push su repository remoti". Se il server Forgejo diventa un canale stabile, quelle righe vanno aggiornate da lui.
