@@ -3248,3 +3248,28 @@ La lettura del blocco è condizionata ai token già emessi dalla rete completa. 
 ```text
 python scripts/jspace_generation_readout.py --model-dir <snapshot-Qwen3-0.6B> --out results/jspace_pilot/block14-full-generation.json
 ```
+
+## 2026-11-30 — Pilota su una variabile latente leggibile prima del compito
+
+Il test riguarda l’accesso funzionale a informazione interna. Il [lavoro sul J-space](https://arxiv.org/abs/2607.15495) collega lettura delle rappresentazioni e uso flessibile in computazioni successive. [Butlin e colleghi](https://arxiv.org/abs/2308.08708) distinguono indicatori operativi derivati dalle teorie della coscienza. Gli esperimenti su [Othello-GPT](https://arxiv.org/abs/2210.13382) mostrano come abbinare la lettura di uno stato interno a interventi per misurarne l’uso.
+
+Qwen3-0.6B riceve una cifra da ricordare e, indipendentemente, una figura. Si legge lo stato all’ingresso dei blocchi 7, 14, 21 e 27 su un token neutro prima della domanda finale. Una direzione lineare per blocco distingue le cifre sotto 5 da quelle pari o superiori a 5, con cifre, scene e compiti di stima separati dalla valutazione. I due compiti usano un confronto numerico oppure una tabella. Le risposte A e B si invertono. Un terzo compito chiede della figura e controlla se l’intervento sulla cifra lascia intatta un’informazione distinta.
+
+Si confrontano cinque condizioni per ricevente: originale nello stesso batch, trasferimento della proiezione sulla direzione, direzione casuale di pari norma, trasferimento della parte ortogonale e dell’intero stato. Donatore e ricevente differiscono in una sola cifra. Si verifica che le domande successive non cambino l’attivazione nel punto precedente al compito. I cambi della risposta si interpretano sui casi con risposta originale corretta. Si misura anche quali teste e canali MLP del blocco 13 scrivono più fortemente lungo la direzione osservata al blocco 14, usando i pesi effettivi e i cambi delle attivazioni. Questa scomposizione localizza contributi candidati. La selettività e il trasferimento causale sono misure funzionali del pilota.
+
+**Esito numerico.** Il modello risolve 10/16 confronti di soglia, 8/16 consultazioni della tabella e 12/16 domande sulla figura. In ciascuno dei quattro blocchi la direzione classifica 4/8 stati distinti tenuti da parte. Il trasferimento della componente stimata non cambia alcuna risposta corretta. Il trasferimento completo cambia una risposta nel confronto di soglia al blocco 7. I risultati non sostengono una direzione condivisa per questa variabile. La consultazione della tabella parte da un’accuratezza pari al caso. La scomposizione al blocco 13 chiude con errore massimo 5,2 × 10⁻⁷, ma riguarda una direzione con classificazione al caso e resta una validazione numerica del metodo.
+
+**Secondo pilota con fatti familiari.** Nelle scene tenute da parte, Qwen deve ricordare un animale e una figura. L’animale è un mammifero o un uccello, ma il testo della scena contiene il nome specifico. I due compiti chiedono se sia un mammifero e se abbia normalmente le ali. La stessa informazione porta a risposte opposte nei due compiti. Il controllo indipendente chiede se la figura sia una stella. Si procede con gli interventi solo se il modello risponde correttamente ad almeno tre casi su quattro in ciascun compito sull’animale. L’asse, quando stimato, usa altri nomi di animali e altri template.
+
+Qwen3-0.6B emette `Yes` in tutti i 12 casi, con 2/4 corrette per ciascun compito. Il controllo di competenza arresta il test causale. Si ripete lo stesso protocollo sull’istantanea locale Qwen3-1.7B `70d244cc`. Dopo l’interruzione durante il caricamento FP32, il modello completa il run in BF16 su CPU. Le domande, la soglia e i blocchi restano quelli fissati.
+
+**Esito sugli animali e replica CUDA.** Qwen3-1.7B risponde correttamente a 3/4 domande sui mammiferi, 4/4 sulle ali e 4/4 sulla figura sia su CPU sia su RTX 5060. In ogni blocco la direzione classifica 2/4 stati tenuti da parte su entrambi i backend. Passando dalla direzione stimata, dalla casuale, dal resto o dall’intero stato, nessuna delle risposte native corrette cambia nei due compiti sull’animale. Il test riguarda il solo token neutro misurato, mentre la parola dell’animale rimane nel contesto precedente. La scomposizione dei contributi dei pesi al blocco 13 chiude entro 0,0154 sul run CUDA, ma la direzione decodifica al livello del caso. I singoli pesi con allineamento elevato sono quindi candidati geometrici privi di verifica funzionale in questo test.
+
+**Esecuzione.** La prima sessione ha usato il Python predefinito con PyTorch solo CPU. La replica usa il Python di `.venvs/comrad-gpu`, PyTorch `2.14.1+cu130`, e le dipendenze di Transformers nella cartella locale isolata `.venvs/axis-hf-cuda312`. La RTX 5060 ha completato la prova con picco allocato di 3,79 GiB. Su CUDA le misure sono effettuate tutte con batch 1, poiché la prima prova BF16 in batch non riproduceva la misura nativa. L’opzione `--device cuda` richiede esplicitamente CUDA. Il report CUDA è stato scritto nella cartella temporanea e poi copiato e verificato nel repository. Il run CPU è conservato come controllo tra backend.
+
+```text
+python scripts/latent_state_access.py --model-dir <snapshot-Qwen3-0.6B> --device cpu --out results/jspace_pilot/latent-state-access.json
+python scripts/latent_animal_access.py --model-dir <snapshot-Qwen3-0.6B> --device cpu --out results/jspace_pilot/latent-animal-access.json
+python scripts/latent_animal_access.py --model-dir <snapshot-Qwen3-1.7B> --device cpu --out results/jspace_pilot/latent-animal-access-1.7b.json
+<python-cuda> scripts/latent_animal_access.py --model-dir <snapshot-Qwen3-1.7B> --device cuda --out <report-temporaneo.json>
+```
