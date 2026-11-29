@@ -62,7 +62,7 @@ class StopAtClose(StoppingCriteria):
 
 
 @torch.no_grad()
-def generate(model, tokenizer, ids, shift, call_id, close_id, prompt):
+def generate(model, tokenizer, ids, shift, call_id, close_id, prompt, schema=None):
     applications = 0
 
     def patch(_block, args):
@@ -92,7 +92,8 @@ def generate(model, tokenizer, ids, shift, call_id, close_id, prompt):
     first_call = tokens.index(call_id) + 1 if call_id in tokens else None
     return {
         "token_ids": tokens, "text": text, "first_call_position": first_call, "hook_applications": applications,
-        "schema": analyse(text, TOOLS[0]["function"], prompt, "") if first_call is not None else None,
+        "schema": analyse(text, schema if schema is not None else TOOLS[0]["function"], prompt, "")
+        if first_call is not None else None,
     }
 
 

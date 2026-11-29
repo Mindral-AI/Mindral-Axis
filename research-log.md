@@ -3157,3 +3157,39 @@ Separando le 16 teste tramite i blocchi di colonne di `o_proj`, le variazioni de
 ```text
 python scripts/jspace_block_trace.py --model-dir <snapshot-Qwen3-0.6B> --manual-report results/jspace_pilot/manual-block14.json --out results/jspace_pilot/block14-trace.json
 ```
+
+## 2026-11-29 — Ripristino di attenzione e MLP dentro il blocco 14
+
+Si fissa Qwen3-0.6B `c1899de2`, CPU FP32, ingresso del blocco 14, dose −0,1 e ultima posizione del prompt. Sul prompt di Bologna le condizioni di riferimento devono riprodurre la chiamata valida senza perturbazione e la perdita della chiamata valida con la perturbazione. Poi si esaminano le 48 richieste nuove costruite nel codice. La selezione usa il solo margine senza intervento: il token di chiamata deve essere primo e il margine maggiore di zero e al massimo 2 logit. Le richieste fuori soglia restano nel report.
+
+Per i prompt selezionati si genera in cinque condizioni: originale, perturbato, ripristino nell’MLP, ripristino nell’attenzione e controllo casuale nell’MLP. Nel ripristino si sostituisce il vettore scritto dal sottoblocco con quello dell’esecuzione originale, solo all’ultimo token del prompt. Se si ripristina l’attenzione, l’MLP ricalcola il proprio contributo sul residuo così ottenuto. Il controllo casuale nell’MLP ha la stessa norma della correzione effettiva. Le generazioni sono greedy, fino alla chiusura della prima chiamata o a 64 token. La misura principale è il recupero di una chiamata completa e valida per lo schema atteso, tra le richieste che avevano una chiamata valida e la perdono con la perturbazione. Si riportano anche i margini e i cambiamenti del primo token. Le chiamate sono simulate.
+
+### Risultati del ripristino dei sottoblocchi
+
+| Caso | Originale | Perturbato | Ripristino MLP | Ripristino attenzione | Casuale nell’MLP |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Bologna, riferimento | +0,679 | −0,057 | +0,291 | −0,393 | −0,003 |
+| Condizioni all’aperto a Ferrara | +1,521 | +0,708 | +0,904 | +0,361 | +0,635 |
+| 46 tavoli da 19 sedie | +1,633 | +0,479 | +0,633 | +0,010 | +0,202 |
+| Prezzo di 27 articoli da 19 dollari | +1,632 | +0,529 | +0,789 | −0,044 | +0,967 |
+| 17% di 320 | +1,564 | +0,209 | +0,636 | −0,280 | −0,160 |
+
+A Bologna il ripristino dell’MLP recupera la chiamata valida originale. Tra le 48 richieste nuove, quattro rientrano nella fascia di margine. La perturbazione abbassa il margine in tutte e quattro ma ciascuna conserva una chiamata valida. Il denominatore dell’esito primario di recupero sulle richieste nuove è quindi zero. Il ripristino dell’MLP alza il margine rispetto alla perturbazione in tutte e quattro le richieste. Ripristinare l’attenzione lo riduce in tutte e quattro e fa perdere due chiamate complete. Il controllo casuale nell’MLP fa perdere una chiamata.
+
+### Follow-up delle teste
+
+Dato il segno coerente dell’effetto dell’attenzione, si riesaminano le quattro richieste selezionate e Bologna. Si ripristinano le uscite originali delle teste 13, 10 e 7 all’ultima posizione, prima di `o_proj`, con la perturbazione ancora attiva. L’MLP si ricalcola. Si confrontano tre terne casuali estratte dalle altre teste con seed 73. Si misurano il cambio di margine rispetto alla condizione perturbata e le chiamate valide generate entro lo stesso limite. Le terne sono appaiate per numero di teste.
+
+Sulle quattro richieste nuove, ripristinare la terna 13, 10 e 7 riduce il margine in tutti i casi, in media di 0,394 logit, e fa perdere la chiamata completa nel caso del 17% di 320. Le terne casuali danno Δ medi di −0,184, +0,158 e +0,076, e conservano le quattro chiamate. A Ferrara la prima terna casuale ha un effetto maggiore della terna mirata. Per misurare la provenienza del segnale, si scompone l’uscita delle tre teste nella somma dei valori pesati per posizione e si ripristinano separatamente i termini precedenti al testo utente, quelli dentro il testo utente e quelli successivi. La somma delle tre regioni deve riprodurre il test della terna. Questa misura localizza i contributi all’uscita dell’attenzione, con il resto della rete che si ricalcola.
+
+### Provenienza del contributo delle tre teste
+
+Il ripristino dei soli addendi provenienti dal prefisso prima del testo utente cambia il margine in media di −0,407 logit sulle quattro richieste nuove. Gli addendi del testo utente danno −0,006 e quelli successivi +0,018. Ripristinare tutti gli addendi insieme dà −0,394 e riproduce il ripristino delle tre teste entro 0,001. Sul caso del 17% di 320 la sola regione precedente al testo utente porta il primo token sotto soglia, da +0,209 a −0,182. La traccia individua come contributi di norma elevata i token iniziali e delimitatori del template, e per la testa 10 parole come `call` e `tools`. La regione con il maggiore effetto contiene sia istruzioni sia struttura del template. Isolare il significato delle istruzioni richiede contrastare template con struttura e lunghezza confrontabili.
+
+Tutti i run usano lo stesso checkpoint e la stessa perturbazione. Lo script delle posizioni espone i pesi di attenzione con il backend eager e verifica l’uguaglianza dei margini di riferimento con quelli del run SDPA. Superati i 14 test del repository. Verificato separatamente che l’hook modifichi solo l’ultima posizione della prima passata e conservi le uscite ausiliarie.
+
+```text
+python scripts/jspace_restore.py --model-dir <snapshot-Qwen3-0.6B> --manual-report results/jspace_pilot/manual-block14.json --out results/jspace_pilot/block14-restoration.json
+python scripts/jspace_restore.py --model-dir <snapshot-Qwen3-0.6B> --manual-report results/jspace_pilot/manual-block14.json --heads-follow-up results/jspace_pilot/block14-restoration.json --out results/jspace_pilot/block14-head-restoration.json
+python scripts/jspace_head_sources.py --model-dir <snapshot-Qwen3-0.6B> --head-report results/jspace_pilot/block14-head-restoration.json --out results/jspace_pilot/block14-head-source-positions.json
+```
