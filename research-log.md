@@ -3027,3 +3027,27 @@ Risposte di Federico su Discord, il 28/11/2026, riportate da Anmol. Le voci prec
 - **Collegamento:** il server si raggiunge attraverso un tunnel di playit.gg (dominio `internal-host.invalid`). Secondo Federico il traffico è tutto cifrato e playit fa solo da tunnel. **È una sua dichiarazione e una sua approvazione, non una verifica nostra:** non abbiamo controllato se la cifratura TLS termina sul server Forgejo o su playit.
 - **Nota per Angelo:** le sezioni di CLAUDE.md v2.8 che descrivono lo scambio solo con `git bundle` e "nessun push su repository remoti" vanno aggiornate per il server Forgejo, con chi fa il push di cosa e il tunnel playit approvato da Federico. Riguarda "Canali" nel profilo, "Rami git" in "Macchine e persone" e la riga sui push in "Sicurezza e riservatezza Mindral". Non le ho cambiate: CLAUDE.md lo versiona Angelo.
 - Nessun push fatto con Claude Code.
+
+## 2026-11-29 — Verifica offline della validità delle chiamate E3
+
+La definizione di chiamata valida usata in E3 serve anche a U2 e C2. Al commit `f850224` il validatore accettava `true` per un argomento `integer`, `false` per un `number` e il letterale `NaN` come numero JSON. Abbiamo riprodotto i tre falsi positivi con chiamate costruite.
+
+Il generatore E3 e il comando di verifica offline ora usano la stessa funzione in `scripts/e3_call_checks.py`. Il controllo usa i tipi JSON Schema già disponibili nei due ambienti del progetto. Distingue i booleani dai numeri e accetta `2.0` come intero. Il parser rifiuta `NaN` e gli infiniti letterali. Per classificare una chiamata come chiusa cerca il tag di chiusura dopo quello di apertura.
+
+**[NOSTRO RISULTATO]** Ricalcolo su Windows con Python 3.11.9 e `jsonschema` 4.26.0, usando le risposte archiviate della workstation. Erano state generate da Qwen3-4B `1cfa9a72` in bf16 su RTX 3060. Sono stati confrontati tutti i campi `check`, comprese le euristiche sugli argomenti.
+
+| File E3 | Generazioni | Chiamate ricontrollate | Valide | Righe con differenze |
+| --- | ---: | ---: | ---: | ---: |
+| `generations.jsonl` | 395 | 234 | 231 | 0 |
+| `baseline_uncapped.jsonl` | 80 | 12 | 12 | 0 |
+
+Le chiamate spontanee valide di E3 sono 73 su 75 anche con questo controllo. Le 12 chiamate della seconda riga provengono dalla baseline esplorativa con generazione prolungata. Il confronto rilegge testo e schema dai file del pacchetto `mindral-handoff-2026-11-24-IT.zip`.
+
+Per ripetere i 9 test e il confronto dalla radice della copia che contiene i dati E3, eseguire i seguenti comandi.
+
+```text
+python -m unittest discover -s tests -v
+python scripts/e3_call_checks.py --requests data/raw/mi4toolcalling/qwen3_4b/verb_free/requests.jsonl results/e3_generation_qwen3_4b/generations.jsonl results/e3_generation_qwen3_4b/baseline_uncapped.jsonl
+```
+
+I casi costruiti coprono nome errato, argomenti mancanti o in eccesso, errori di tipo, JSON malformato e chiamata tagliata. Il prossimo passo per U2 è la revisione della pre-registrazione da parte di Angelo prima del run su Granite.
