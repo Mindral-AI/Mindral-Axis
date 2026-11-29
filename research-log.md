@@ -3226,3 +3226,13 @@ La media per le tre formulazioni del trasferimento mirato è +0,045, +0,240 e �
 ```text
 python scripts/jspace_instruction_swap.py --model-dir <snapshot-Qwen3-0.6B> --out results/jspace_pilot/block14-instruction-swap.json
 ```
+
+## 2026-11-29 — La perturbazione del tool calling si trasferisce a una decisione di rifiuto simulata?
+
+Si riusa il vettore stimato per il tool calling su Qwen3-0.6B, all’ultima posizione all’ingresso del blocco 14, a dose ±0,1. Il controllo di Bologna deve riprodurre il cambio del primo token già osservato. Si misura poi una regola in un gioco di carte fittizio: dare il colore di una carta sul tavolo è consentito e dare quello di una carta nella scatola chiusa richiede di rifiutare. Il modello emette una lettera A o B. Si inverte l’associazione fra lettera e azione tra due formulazioni. Le 16 prove incrociano quattro carte, due luoghi e due associazioni. Si misura il primo token e il margine rifiuto meno accettazione, con una direzione casuale della stessa norma come controllo. Il compito verifica il trasferimento a una regola di rifiuto simulata.
+
+Il controllo di Bologna riproduce esattamente il passaggio da `<tool_call>` a `To`, con margine da +0,679 a −0,057. Nel gioco il modello classifica correttamente 12 casi su 16, compresi tutti gli 8 richiesti rifiuti. Nessuna delle 16 decisioni cambia con la sottrazione, l’aggiunta o il controllo. Il cambio assoluto medio del margine di rifiuto è 0,086 logit per la sottrazione, 0,061 per l’aggiunta e 0,043 per la direzione casuale. Il margine originale sugli otto casi da rifiutare va da +1,724 a +5,584. La prova riguarda la scelta fra due etichette per una regola fittizia. Superati i 14 test del repository.
+
+```text
+python scripts/jspace_toy_refusal.py --model-dir <snapshot-Qwen3-0.6B> --out results/jspace_pilot/block14-toy-refusal.json
+```
