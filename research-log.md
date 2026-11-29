@@ -3051,3 +3051,13 @@ python scripts/e3_call_checks.py --requests data/raw/mi4toolcalling/qwen3_4b/ver
 ```
 
 I casi costruiti coprono nome errato, argomenti mancanti o in eccesso, errori di tipo, JSON malformato e chiamata tagliata. Il prossimo passo per U2 è la revisione della pre-registrazione da parte di Angelo prima del run su Granite.
+
+## 2026-11-29 — C2: analisi offline della curva «chiama entro N»
+
+`scripts/c2_analyse.py` ricalcola la curva dagli ID generati, senza tokenizer né modello. Il primo ID di apertura determina la posizione della chiamata, a partire da 1. Lo script riporta i tassi per insieme, braccio e condizione, e per dominio quando indicato. La griglia predefinita fino a 400 token è 1, 8, 16, 32, 64, 128, 256, 400.
+
+Nella curva, una chiamata aperta entro N conta anche se rimane tagliata al limite. Al limite le risposte senza chiamata entrano solo nel numeratore del limite superiore. A N più piccoli il prefisso è già osservato, quindi i due tassi coincidono. Una risposta terminata con EOS senza chiamata conta come risposta senza chiamata anche quando EOS è l’ultimo token del budget. Le chiamate tagliate sono conteggiate a parte.
+
+L’interfaccia provvisoria per il futuro generatore richiede per riga `dataset`, `arm`, `condition`, `item_id`, `token_ids` e `stop_reason`. Il dominio è facoltativo. Gli ID dei tag vanno passati al comando e verificati sul tokenizer prima del run. Il lettore segnala righe duplicate, ID non validi e motivi di arresto incoerenti con la sequenza. Per vedere il formato e le opzioni, usare `python scripts/c2_analyse.py --help`.
+
+**Verifica su Windows, Python 3.11.9.** `python -m unittest discover -s tests -v` ha superato 14 test, di cui 5 per C2 su sequenze costruite. I casi includono una chiamata aperta al quinto token su cinque, una chiusura completa esattamente al limite, una chiusura su più token incompleta e due esiti diversi al quinto token senza chiamata (EOS o limite). Nessun run di C2. Il generatore, i criteri statistici e il campione restano da completare dopo la revisione della bozza del 28/11.
