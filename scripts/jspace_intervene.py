@@ -154,19 +154,7 @@ def transfer_sweep(model, tokenizer, directions, scale, dose, call_id):
     return groups
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--model-dir", type=Path, required=True)
-    parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--threads", type=int, default=4)
-    parser.add_argument("--follow-up-dose", type=float, choices=sorted(dose for dose in DOSES if dose > 0),
-                        help="Test both signs of this dose on all transfer prompts after the manual sweep")
-    args = parser.parse_args()
-    if args.out.exists():
-        parser.error(f"output already exists: {args.out}")
-    torch.set_num_threads(args.threads)
-    tokenizer, model = load_qwen(args.model_dir)
-    call_id, close_id = single_token_ids(tokenizer, (CALL_OPEN, CALL_CLOSE))
+def calibrate_component(model, tokenizer):
     weights = model.lm_head.weight[single_token_ids(tokenizer, SEMANTIC_TOKENS)].detach()
     estimates = []
     for index, prompt in enumerate(CALIBRATION, start=1):
@@ -180,13 +168,30 @@ def main():
         delta = states[0] - states[1]
     semantic, _, labels = sparse_projection(delta, dictionary)
     unembedding, _, _ = sparse_projection(delta, weights)
+    return semantic, unembedding, float(delta.norm()), labels
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--model-dir", type=Path, required=True)
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--threads", type=int, default=4)
+    parser.add_argument("--follow-up-dose", type=float, choices=sorted(dose for dose in DOSES if dose > 0),
+                        help="Test both signs of this dose on all transfer prompts after the manual sweep")
+    args = parser.parse_args()
+    if args.out.exists():
+        parser.error(f"output already exists: {args.out}")
+    torch.set_num_threads(args.threads)
+    tokenizer, model = load_qwen(args.model_dir)
+    call_id, close_id = single_token_ids(tokenizer, (CALL_OPEN, CALL_CLOSE))
+    _, required, direct = PAIRS[0]
+    semantic, unembedding, scale, labels = calibrate_component(model, tokenizer)
     rng = torch.Generator().manual_seed(31)
     directions = {"semantic": semantic, "unembedding": unembedding,
-                  "random": torch.randn(delta.shape, generator=rng)}
+                  "random": torch.randn(semantic.shape, generator=rng)}
     if any(vector.norm().item() == 0 for vector in directions.values()):
         raise RuntimeError("a control or intervention is zero")
     directions = {name: unit_rows(vector) for name, vector in directions.items()}
-    scale = float(delta.norm())
     natural_fraction = float(semantic.norm()) / scale
     doses = sorted({*DOSES, -natural_fraction, natural_fraction})
     report = {
@@ -209,7 +214,7 @@ def main():
         report.update({"dose_fractions": doses, "boundary_unmodified_margins": boundary_scores,
                        "max_new_tokens": MAX_NEW_TOKENS, "runs": runs})
     else:
-        directions.update({f"random_{index}": unit_rows(torch.randn(delta.shape, generator=rng))
+        directions.update({f"random_{index}": unit_rows(torch.randn(semantic.shape, generator=rng))
                            for index in range(2, 4)})
         groups = transfer_sweep(model, tokenizer, directions, scale, args.follow_up_dose, call_id)
         report.update({"dose_fraction": args.follow_up_dose, "transfer": groups})

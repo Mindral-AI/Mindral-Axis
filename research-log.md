@@ -3134,3 +3134,26 @@ Con la sottrazione, una richiesta aritmetica passa da +0,677 a −0,491, perdend
 python scripts/jspace_intervene.py --model-dir <snapshot-Qwen3-0.6B> --out results/jspace_pilot/manual-block14.json
 python scripts/jspace_intervene.py --model-dir <snapshot-Qwen3-0.6B> --out results/jspace_pilot/manual-block14-transfer.json --follow-up-dose 0.1
 ```
+
+## 2026-11-29 — Traccia dell’intervento dentro il blocco 14 di Qwen3-0.6B
+
+Stesso modello, prompt vicino alla soglia e dose −0,1 dell’intervento manuale. Il [blocco Qwen3](https://github.com/huggingface/transformers/blob/v4.57.6/src/transformers/models/qwen3/modeling_qwen3.py) aggiunge al residuo prima l’uscita dell’attenzione e poi quella dell’MLP. Si misurano le differenze tra le esecuzioni con e senza intervento per ciascun addendo all’ultima posizione. Ogni combinazione di differenze viene poi iniettata nel ramo senza intervento all’ingresso del blocco 15, a partire dal suo residuo originale. La somma riproduce l’uscita del blocco 14 con errore massimo di circa 1,2 × 10⁻⁶ e il margine del run perturbato entro 0,001 logit.
+
+| Differenze reinserite all’ingresso del blocco 15 | Margine di chiamata |
+| --- | ---: |
+| Nessuna | +0,679 |
+| Residuo in ingresso | −0,193 |
+| Attenzione | +1,335 |
+| MLP | +0,530 |
+| Residuo + attenzione | +0,291 |
+| Residuo + MLP | −0,462 |
+| Attenzione + MLP | +1,173 |
+| Tutte e tre | −0,057 |
+
+Per questo prompt la differenza nel residuo in ingresso basta a ribaltare il primo token. La differenza dell’attenzione contrasta lo spostamento e riporta la decisione sopra soglia. La differenza dell’MLP, aggiunta a entrambe, riporta il margine sotto soglia. L’effetto del vettore sul margine dipende dalle altre componenti reinserite.
+
+Separando le 16 teste tramite i blocchi di colonne di `o_proj`, le variazioni delle teste 13, 10 e 7 aumentano maggiormente il margine quando reinserite singolarmente (+0,225, +0,214 e +0,183 logit). Quella della testa 6 dà la riduzione maggiore (−0,098). Nessuna testa isolata cambia il primo token. Per l’MLP, le 16 colonne di `down_proj` con la differenza di contributo di norma maggiore, considerate insieme, abbassano il margine di 0,301. Gli altri canali lo alzano di 0,129 quando reinseriti da soli. I due raggruppamenti dipendono dal prompt e la misura è un intervento all’uscita del blocco. Per localizzare da quali posizioni arrivano i segnali serve tracciare le letture dell’attenzione su più prompt.
+
+```text
+python scripts/jspace_block_trace.py --model-dir <snapshot-Qwen3-0.6B> --manual-report results/jspace_pilot/manual-block14.json --out results/jspace_pilot/block14-trace.json
+```
