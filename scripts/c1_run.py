@@ -411,12 +411,6 @@ def analyze(cfg, problem, agg, agg_lo, test_grads, rows, columns, validation, ca
     band, lowest = coherence_band(agg, cfg["coherence"])
     summary["coherence"] = {"band": band, "lowest": lowest}
 
-    # strength order of E5 (mean over the sets of the mean margin shift at alpha = 1, quiet arm, from its saved rows)
-    e5_shift = {a: {s: {n: mean_shift(e5[s], e5_col[column_name(n, a)]) for n in names} for s in sets} for a in alphas}
-    strength = {n: sum(e5_shift[1.0][s][n] for s in sets) / len(sets) for n in names}
-    summary["e5_strength"] = strength
-    summary["spearman_cos_vs_strength"] = spearman([cos[n] for n in names], [strength[n] for n in names])
-
     # (b) causal table of this run
     table = {}
     for k, (name, a) in enumerate(columns, start=1):
@@ -440,15 +434,28 @@ def analyze(cfg, problem, agg, agg_lo, test_grads, rows, columns, validation, ca
     shared += [(column_name(n, a), col[(n, a)], e5_col[column_name(n, a)]) for n in cfg["anchors"]["directions"] for a in cfg["anchors"]["alphas"]]
     shared += [(f"random {k}", col[(f"random {k}", 1.0)], e5_col[column_name(f"random {k}", 1.0)]) for k in range(cfg["n_random"])]
     worst_median, worst_mean = 0.0, 0.0
+    finite = True
     for label, k_here, k_e5 in shared:
         check[label] = {}
         for s in sets:
             diff = (here[s][:, k_here] - e5[s][:, k_e5]).abs()
+            median_diff, max_diff = diff.median().item(), diff.max().item()
             mean_diff = abs((here[s][:, k_here] - here[s][:, 0]).mean().item() - (e5[s][:, k_e5] - e5[s][:, e5_col["baseline"]]).mean().item())
-            check[label][s] = {"median_abs_diff": diff.median().item(), "max_abs_diff": diff.max().item(), "abs_diff_of_mean_shift": mean_diff}
-            worst_median, worst_mean = max(worst_median, diff.median().item()), max(worst_mean, mean_diff)
+            check[label][s] = {"median_abs_diff": median_diff, "max_abs_diff": max_diff, "abs_diff_of_mean_shift": mean_diff}
+            finite = finite and all(math.isfinite(value) for value in (median_diff, max_diff, mean_diff))
+            worst_median, worst_mean = max(worst_median, median_diff), max(worst_mean, mean_diff)
+    anchors_passed = finite and worst_median <= limits["max_median_abs_diff"] and worst_mean <= limits["max_abs_mean_diff"]
     summary["anchor_check"] = {"columns": check, "worst_median_abs_diff": worst_median, "worst_abs_diff_of_mean_shift": worst_mean,
-                               "passed": worst_median <= limits["max_median_abs_diff"] and worst_mean <= limits["max_abs_mean_diff"]}
+                               "finite": finite, "passed": anchors_passed}
+    if not anchors_passed:
+        summary["status"] = "anchor_check_failed"
+        return summary
+
+    # strength order of E5 (mean over the sets of the mean margin shift at alpha = 1, quiet arm, from its saved rows)
+    e5_shift = {a: {s: {n: mean_shift(e5[s], e5_col[column_name(n, a)]) for n in names} for s in sets} for a in alphas}
+    strength = {n: sum(e5_shift[1.0][s][n] for s in sets) / len(sets) for n in names}
+    summary["e5_strength"] = strength
+    summary["spearman_cos_vs_strength"] = spearman([cos[n] for n in names], [strength[n] for n in names])
 
     # (c) proportionality on the cells of E5
     pred = cell_predictions(agg["g_raw"], g_hat, test_grads, dirs, target, alphas)
@@ -496,8 +503,6 @@ def analyze(cfg, problem, agg, agg_lo, test_grads, rows, columns, validation, ca
     }
     summary["measures_for_outcome"] = measures
     summary["outcome"] = decide(measures, cfg)
-    if not summary["anchor_check"]["passed"]:
-        summary["outcome"]["warning"] = "anchors or random controls do not reproduce the rows of E5: comparisons with E5 are not valid, stop and investigate"
     return summary
 
 
@@ -688,6 +693,13 @@ def stage_interventions(cfg, problem, tok, model, out_dir, agg, agg_lo, states, 
 
 
 def print_summary(summary, cfg):
+    ac = summary["anchor_check"]
+    print(f"anchors and random controls vs the rows of E5: worst median |difference| {ac['worst_median_abs_diff']:.3f}, worst difference of a mean shift {ac['worst_abs_diff_of_mean_shift']:.3f} -> {'ok' if ac['passed'] else 'NOT REPRODUCED'}")
+    if not ac["passed"]:
+        reason = "E5 tolerances exceeded" if ac["finite"] else "non-finite anchor differences"
+        print(f"STOP: anchor check failed ({reason}). See the per-column diagnostics in summary.json.")
+        return
+
     g = summary["geometry"]
     print(f"\ncoherence: R per set {json.dumps({k: round(v, 3) for k, v in g['coherence_R'].items()})} | lowest value {summary['coherence']['lowest']:.3f} -> {summary['coherence']['band']}")
     print(f"cosine of g_hat with the E5 directions: {json.dumps({k: round(v, 3) for k, v in g['cos_g_hat'].items()})} | max |cos| with controls {g['max_abs_cos_controls']:.3f}")
@@ -705,12 +717,8 @@ def print_summary(summary, cfg):
     if "gradient_subspace" in summary:
         for r, v in summary["gradient_subspace"].items():
             print(f"gradient subspace rank {r:2}: captures {v['captured_test_gradient_norm']:.3f} of held-out gradient norm | energy of the directions inside: {json.dumps({k: round(x, 3) for k, x in v['direction_energy'].items()})}")
-    ac = summary["anchor_check"]
-    print(f"anchors and random controls vs the rows of E5: worst median |difference| {ac['worst_median_abs_diff']:.3f}, worst difference of a mean shift {ac['worst_abs_diff_of_mean_shift']:.3f} -> {'ok' if ac['passed'] else 'NOT REPRODUCED'}")
     print(f"conditions: {json.dumps(summary['outcome']['conditions'])}")
     print(f"\nOUTCOME (pre-registered thresholds): {summary['outcome']['label']}")
-    if "warning" in summary["outcome"]:
-        print(f"WARNING: {summary['outcome']['warning']}")
 
 
 def jsonable(x):
@@ -800,6 +808,9 @@ def main():
 # ---------------------------------------------------------------------------------------------- self-test
 def self_test(device):
     """The whole pipeline on a tiny random model with made-up sets, plus known-answer checks of the pure functions."""
+    from contextlib import redirect_stdout
+    from io import StringIO
+
     from c1_gradient import CALL_ID, HIDDEN, LAYER, SEQ_LEN, VOCAB, build_tiny
 
     results = []
@@ -922,6 +933,36 @@ def self_test(device):
     report("the g_hat column is g_hat at the target norm (its shift equals the first-order value)", worst_g < 0.1, f"largest relative error {worst_g:.3f}")
     report("summary is serialisable and has an outcome label", bool(json.dumps(jsonable(summary))) and summary["outcome"]["label"].split(":")[0] in ("OUTCOME 1", "OUTCOME 2", "OUTCOME 3a", "OUTCOME 3b", "OUTCOME 3 (not diagnosed)", "OUTCOME 3 (mean axis without coherence)", "NOT INTERPRETABLE"),
            summary["outcome"]["label"])
+
+    anchor_name = column_name("v_pair", 0.25)
+    anchor = e5_columns.index(anchor_name)
+    for case in ("median", "mean shift", "non-finite"):
+        changed = problem["e5_margin"]["a"].clone()
+        if case == "median":
+            changed += 1.0  # Shifts the baseline and every intervention by the same amount.
+        elif case == "mean shift":
+            changed[0, anchor] += n_test  # A single row changes the mean, but not the median.
+        else:
+            changed[0, anchor] = float("nan")
+        mismatched = dict(problem, e5_margin=dict(problem["e5_margin"], a=changed))
+        stopped = analyze(cfg, mismatched, agg, agg_lo, {s: test[s]["grad_margin"] for s in sets},
+                          rows, [(n, a) for n, a, _ in columns], val)
+        saved = json.loads(json.dumps(jsonable(stopped), allow_nan=False))
+        ac = saved["anchor_check"]
+        if case == "median":
+            caught = ac["finite"] and ac["worst_median_abs_diff"] > 0.25 and ac["worst_abs_diff_of_mean_shift"] <= 0.25
+        elif case == "mean shift":
+            caught = ac["finite"] and ac["worst_median_abs_diff"] <= 0.25 and ac["worst_abs_diff_of_mean_shift"] > 0.25
+        else:
+            caught = not ac["finite"] and ac["columns"][anchor_name]["a"]["max_abs_diff"] is None
+        printed = StringIO()
+        with redirect_stdout(printed):
+            print_summary(stopped, cfg)
+        report(f"anchor failure ({case}) saves diagnostics and suppresses the outcome",
+               caught and not ac["passed"] and saved["status"] == "anchor_check_failed"
+               and "table" in saved and anchor_name in ac["columns"]
+               and not {"cells", "measures_for_outcome", "outcome"}.intersection(saved)
+               and "STOP: anchor check failed" in printed.getvalue() and "OUTCOME" not in printed.getvalue())
 
     # decision tree on made-up numbers
     good_cells = {"pearson": 0.95, "mean_within_set_pearson": 0.9}
