@@ -3067,3 +3067,41 @@ L’interfaccia provvisoria per il futuro generatore richiede per riga `dataset`
 Applicata l’osservazione 3 della revisione di Anmol del 27/11, che riprende la regola già pre-registrata. Se baseline, àncore o direzioni casuali non riproducono E5 entro le tolleranze, `scripts/c1_run.py` scrive `status: anchor_check_failed` in `summary.json` e omette l’esito. Il report conserva le misure di C1 e le differenze per insieme e colonna. La console mostra il motivo dell’arresto. L’analisi si ferma prima della proporzionalità e della scomposizione rispetto a E5. Anche una differenza non finita invalida il controllo.
 
 **Verifica su Windows, CPU, Qwen3 minuscolo con pesi casuali, FP32.** `python scripts/c1_run.py --self-test --device cpu` ha superato 27 controlli su 27. Tre nuovi casi alterano le righe E5 simulate per far fallire separatamente la mediana, lo spostamento medio e il controllo dei valori finiti. In ciascun caso il report serializzato conserva la diagnostica e il codice omette l’esito dal report e dalla console. Superati anche i 14 test di E3 e C2. Il prossimo passo prima del run completo di C1 è fissare le decisioni rimaste aperte nella revisione del 27/11.
+
+## 2026-11-29 — Pilota esplorativo J-lens e circuiti del tool calling
+
+[LETTERATURA] Nel [lavoro sul J-space](https://transformer-circuits.pub/2026/workspace), Anthropic stima un Jacobiano medio dal residuo intermedio al residuo finale e lo combina con la matrice di uscita. Il J-space è definito tramite combinazioni sparse e non negative delle direzioni associate ai token. L’analisi del gradiente del margine di C1 fornisce una misura complementare, mirata alla sola decisione di chiamata.
+
+[IPOTESI] Una piccola banca di direzioni ottenute dal Jacobiano può ricostruire e trasferire parte del contrasto tra una richiesta di usare un tool e una che chiede una spiegazione. Primo controllo esplorativo su Qwen3-0.6B `c1899de2`, Windows CPU FP32, con pesi nella cache locale. Per contenere il costo si usa l’ultima posizione del prompt e si osserva l’input dei blocchi 0, 7, 14, 21 e 27. Sei prompt di calibrazione di testo comune sono separati dai quattro contrasti costruiti di valutazione. Le direzioni semantiche di otto token vengono confrontate con le righe della matrice di uscita e con 16 dizionari casuali di uguale dimensione, usando fino a tre direzioni con coefficienti non negativi. Il token di apertura è tenuto fuori dalla ricostruzione semantica e serve come controllo positivo negli interventi a norma uguale sui blocchi 14 e 27.
+
+Per collegare attivazioni e pesi, si selezionano le 16 colonne di uscita dell’MLP del blocco 26 con la più alta affinità assoluta alla direzione di apertura stimata al blocco 27. Si azzerano i canali selezionati all’ultima posizione e si confronta la variazione del margine con tre gruppi casuali della stessa dimensione. Il report include anche la norma del contributo rimosso. Una differenza finita verifica la derivata su un prompt di calibrazione prima di leggere i risultati.
+
+Questo pilota misura una versione a vocabolario ristretto della lente alla stessa posizione. Una verifica del J-space richiede una calibrazione più ampia, stima su posizioni causali successive, più domini tenuti da parte e interventi che misurino anche testo e completamento della chiamata. Qwen3-0.6B è denso. Il confronto sugli esperti richiede un checkpoint MoE e interventi separati sulla scelta del router e sui contributi degli esperti selezionati.
+
+### Risultati esplorativi su Qwen3-0.6B
+
+Run sul checkpoint originale, Windows CPU, FP32, PyTorch 2.14.1, Transformers 4.57.6. Il controllo della derivata sul blocco 14 ha dato errore relativo 0,0099%. Il margine è il logit di `<tool_call>` meno il massimo degli altri logit. Tutti i quattro prompt che chiedono un tool hanno margine positivo (+9,15 a +11,15) e i quattro prompt di risposta diretta hanno margine negativo (−25,70 a −23,23). Gli interventi si applicano a una sola posizione e i valori sotto sono medie descrittive.
+
+| Input del blocco | Quota ricostruita dalla J-lens | Quota dalla matrice di uscita | Quota casuale | Δ margine, componente semantica | Δ margine, resto |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 7 | 0,32% | 0,74% | 0,34% | | |
+| 14 | 0,83% | 1,40% | 0,42% | +1,19 | +0,07 |
+| 21 | 1,32% | 0,68% | 0,41% | | |
+| 27 | 1,10% | 1,50% | 0,32% | −0,42 | +2,52 |
+
+Al blocco 0 il residuo all’ultima posizione è identico nei due prompt di ogni coppia. Al blocco 14 la componente semantica aumenta il margine in quattro casi su quattro, ma questo aumento non cambia il token top-1. Al blocco 27 il segno della componente semantica varia tra le coppie e il resto aumenta il margine in quattro su quattro. Il confronto con la matrice di uscita nella tabella riguarda la ricostruzione. Serve anche un confronto causale a norma uguale con il suo vettore ricostruito.
+
+I 16 canali dell’MLP del blocco 26 scelti per allineamento abbassano il margine di 0,59 logit in media quando se ne rimuove il contributo. I gruppi casuali con lo stesso numero di canali e contributo rimosso riscalato alla stessa norma lo abbassano di 0,07 in media. Il controllo a norma uguale è stato aggiunto dopo la prima lettura, quindi resta esplorativo. Il riscalamento dei controlli può sottrarre più del contributo originale dei loro canali.
+
+### Pesi reali di router ed esperti su Granite MoE
+
+Su [Granite 3.1 1B A400M Instruct](https://huggingface.co/ibm-granite/granite-3.1-1b-a400m-instruct/blob/0da7a48b0276d500ce5922fd2b33944091fc6c09/config.json) si leggono le 24 matrici dei router e tutte le matrici di uscita degli esperti dei blocchi 0, 11 e 23. Ogni blocco ha 32 esperti e ne seleziona 8 per token. Si sottrae dai vettori del router la loro media, poiché una direzione condivisa aggiunge lo stesso logit a tutti gli esperti. Il rango effettivo così misurato varia da 10,47 (blocco 15) a 22,76 (blocco 2). L’energia media proiettata delle matrici di uscita degli esperti lungo il loro vettore del router è 2,65, 2,24 e 1,53 volte quella lungo le direzioni di routing degli altri esperti dello stesso blocco, rispettivamente. La misura descrive i pesi. Per stabilire se il legame viene usato nel tool calling, occorrono tracce per token e interventi sul router e sugli esperti.
+
+### Riproduzione e seguito
+
+```text
+python scripts/jspace_pilot.py --model-dir <snapshot-Qwen3-0.6B> --out results/jspace_pilot/qwen3-0.6b-fp32-norm-control.json
+python scripts/jspace_moe_weights.py --out results/jspace_pilot/granite-router-weights-centered.json
+```
+
+Le due analisi producono report JSON locali. La ricostruzione sparsa e la geometria del router sono state verificate anche su casi sintetici a soluzione nota. Superati i 14 test del repository. Per proseguire, usare coppie con formulazioni più vicine alla soglia e più domini tenuti da parte. Su Granite, confrontare gli esperti attivi a parità di input e intervenire prima sui contributi a routing fissato, poi sul routing stesso.
