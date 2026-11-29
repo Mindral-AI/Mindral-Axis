@@ -3193,3 +3193,36 @@ python scripts/jspace_restore.py --model-dir <snapshot-Qwen3-0.6B> --manual-repo
 python scripts/jspace_restore.py --model-dir <snapshot-Qwen3-0.6B> --manual-report results/jspace_pilot/manual-block14.json --heads-follow-up results/jspace_pilot/block14-restoration.json --out results/jspace_pilot/block14-head-restoration.json
 python scripts/jspace_head_sources.py --model-dir <snapshot-Qwen3-0.6B> --head-report results/jspace_pilot/block14-head-restoration.json --out results/jspace_pilot/block14-head-source-positions.json
 ```
+
+## 2026-11-29 — Lettura diretta del vocabolario nel blocco 14
+
+Su Qwen3-0.6B `c1899de2` si applicano la RMSNorm finale e la testa di uscita al residuo intermedio. A Bologna il primo token della lettura è `###` all’ingresso e all’uscita del blocco 14. All’uscita lo seguono `s`, `yes`, `-` e `1`. Il token `<tool_call>` è al posto 118.514. Il modello completo lo mette al primo posto con margine +0,679. Con la perturbazione −0,1 il primo token alla lettura dell’uscita del blocco diventa `s`. Alla fine della rete il primo token è `To` e `<tool_call>` è secondo, con margine −0,057. Nel caso aritmetico del 17% di 320, alla lettura dell’uscita del blocco il token di chiamata è al posto 125.354. Alla fine è primo e rimane primo anche con la perturbazione, con margine ridotto a +0,209. La lettura usa una proiezione diagnostica dello stato intermedio. La generazione usa i logit finali della rete.
+
+```text
+python scripts/jspace_block_readout.py --model-dir <snapshot-Qwen3-0.6B> --out results/jspace_pilot/block14-token-readout.json
+```
+
+## 2026-11-29 — Trasferimento delle istruzioni d’uso dei tool tra prompt
+
+Si fissano tre coppie inglesi che invertono una preferenza riordinando lo stesso insieme di token e quattro domande nuove, due di meteo e due di aritmetica. Il codice verifica per ogni coppia lo stesso numero di token e le stesse posizioni modificate. Tutti gli ID fuori dalla frase di istruzione devono coincidere, inclusi gli schemi, i delimitatori e la domanda. Nessuna selezione per margine.
+
+Si trasferisce in entrambe le direzioni la differenza dei termini di attenzione dal donatore al ricevente, solo all’ultima posizione del prompt, all’ingresso di `o_proj` nel blocco 14. Si confrontano le istruzioni nelle teste 13, 10 e 7 con gli stessi termini sui delimitatori precedenti la domanda, con i delimitatori riscalati alla stessa norma dopo la proiezione e con tre terne predefinite di controllo. Si confronta il margine finale con quello del ricevente. L’effetto previsto è un abbassamento quando il donatore scoraggia la chiamata e un aumento quando la incoraggia. Si generano le risposte native e quelle con trasferimento da istruzioni, delimitatori, delimitatori a norma uguale e prima terna di controllo. Le chiamate sono valutate entro 64 token sullo schema atteso. Il trasferimento dei delimitatori riguarda i loro contributi all’attenzione tra due contesti con delimitatori identici.
+
+### Risultati
+
+Tutte le 12 coppie superano il confronto degli ID e dell’inventario di token. L’istruzione che incoraggia la chiamata aumenta il margine nativo in 12 coppie su 12, di 3,388 logit in media. Entrambe le condizioni native producono 8 chiamate valide su 12.
+
+| Contributo trasferito | Δ medio orientato come il donatore | Verso atteso |
+| --- | ---: | ---: |
+| Istruzioni, teste 13, 10 e 7 | +0,057 | 15/24 |
+| Delimitatori, stesse teste | −0,00024 | 15/24 |
+| Delimitatori a norma uguale | −0,00019 | 16/24 |
+| Istruzioni, prima terna casuale | +0,035 | 18/24 |
+| Istruzioni, seconda terna casuale | +0,081 | 18/24 |
+| Istruzioni, terza terna casuale | +0,012 | 14/24 |
+
+La media per le tre formulazioni del trasferimento mirato è +0,045, +0,240 e −0,114. Nella terza formulazione l’effetto va nella direzione opposta in tutti gli otto trasferimenti. Nessuna delle condizioni generate cambia l’esito valido/non valido rispetto al ricevente. Il risultato mostra sensibilità del modello all’ordine delle istruzioni. Con questo intervento le tre teste non spiegano un trasporto robusto della preferenza tra formulazioni. I controlli di norma, allineamento e accordo del primo token sono passati. Il campione è di quattro domande ripetute con tre coppie.
+
+```text
+python scripts/jspace_instruction_swap.py --model-dir <snapshot-Qwen3-0.6B> --out results/jspace_pilot/block14-instruction-swap.json
+```

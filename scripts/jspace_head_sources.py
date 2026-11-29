@@ -2,7 +2,7 @@
 
 import argparse
 import json
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager
 from pathlib import Path
 
 import torch
@@ -49,17 +49,31 @@ def head_terms(model, ids, call_id, shift=None):
     return terms, saved["probabilities"], score
 
 
-def measure_sources(model, ids, call_id, shift, correction):
+@contextmanager
+def add_head_correction(model, correction):
+    applications = 0
+
     def patch(_module, args):
+        nonlocal applications
+        if applications:
+            return None
         state = args[0].clone()
         state[:, -1, :] += correction.flatten()
+        applications += 1
         return (state, *args[1:])
 
     handle = model.model.layers[LAYER].self_attn.o_proj.register_forward_pre_hook(patch)
     try:
-        return measure(model, ids, call_id, shift)
+        yield
+        if applications != 1:
+            raise RuntimeError(f"expected one attention correction, saw {applications}")
     finally:
         handle.remove()
+
+
+def measure_sources(model, ids, call_id, shift, correction):
+    with add_head_correction(model, correction):
+        return measure(model, ids, call_id, shift)
 
 
 def inspect_prompt(model, tokenizer, saved, call_id, shift):
