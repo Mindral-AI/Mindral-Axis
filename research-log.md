@@ -3273,3 +3273,20 @@ python scripts/latent_animal_access.py --model-dir <snapshot-Qwen3-0.6B> --devic
 python scripts/latent_animal_access.py --model-dir <snapshot-Qwen3-1.7B> --device cpu --out results/jspace_pilot/latent-animal-access-1.7b.json
 <python-cuda> scripts/latent_animal_access.py --model-dir <snapshot-Qwen3-1.7B> --device cuda --out <report-temporaneo.json>
 ```
+
+## 2026-11-30 — Mappa per parametro durante una generazione completa
+
+Qwen3-1.7B `70d244cc` ha risposto a «Perché le foglie sono verdi? Rispondi in una sola frase breve.» sulla RTX 5060, in BF16. Il run comprende 30 token di prefill e 38 passi di generazione, incluso `<|im_end|>`. La sequenza acquisita coincide token per token con `model.generate` in greedy. Il picco allocato è 3,785 GiB.
+
+`results/parameter-map.zip` indicizza tutti i 1.720.574.976 parametri unici dei 28 blocchi e dei moduli condivisi. Ogni blocco ha 50.336.000 parametri. Il report associa ciascuna coordinata al nome del tensore, allo shard originale e agli operandi di tutti i passi osservati. I 310 tensori unici corrispondono a 311 moduli tracciati, perché l’embedding e la testa di uscita usano gli stessi pesi. Gli hash dei 310 tensori caricati sulla GPU coincidono con quelli del checkpoint. L’archivio misura 60.581.616 byte.
+
+Per una proiezione lineare si ricostruisce `peso × input` dalla coordinata e dall’operando registrato. Per RMSNorm si usa l’input già normalizzato. Per l’embedding si identifica la riga realmente selezionata. Le somme ricostruite partono dai numeri BF16 memorizzati e possono differire dall’arrotondamento del kernel. Il controllo su un’uscita di ciascun modulo nel prefill ha prodotto 249 corrispondenze esatte su 311. Lo scarto assoluto massimo è 0,25 su un prodotto scalare con uscita osservata 53,5. La misura è il contributo all’operazione locale del parametro. Per stimare l’influenza sul token finale servono interventi o derivate che attraversino il resto della rete.
+
+Esempio al passo 10, indici da zero, per la coordinata `[0, 0]` di `model.layers.14.self_attn.q_proj.weight`. Il peso è 0,024169921875, l’operando −2,59375 e il contributo a quella coordinata di uscita −0,06269073486328125.
+
+```text
+<python-cuda> scripts/parameter_map.py trace --model-dir <snapshot-Qwen3-1.7B> --out <archive.zip>
+python scripts/parameter_map.py audit --model-dir <snapshot-Qwen3-1.7B> --archive results/parameter-map.zip
+python scripts/parameter_map.py list --archive results/parameter-map.zip --block 14
+python scripts/parameter_map.py inspect --model-dir <snapshot-Qwen3-1.7B> --archive results/parameter-map.zip --tensor model.layers.14.self_attn.q_proj.weight --coordinate 0 0 --step 10
+```
