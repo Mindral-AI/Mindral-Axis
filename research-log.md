@@ -3105,3 +3105,32 @@ python scripts/jspace_moe_weights.py --out results/jspace_pilot/granite-router-w
 ```
 
 Le due analisi producono report JSON locali. La ricostruzione sparsa e la geometria del router sono state verificate anche su casi sintetici a soluzione nota. Superati i 14 test del repository. Per proseguire, usare coppie con formulazioni più vicine alla soglia e più domini tenuti da parte. Su Granite, confrontare gli esperti attivi a parità di input e intervenire prima sui contributi a routing fissato, poi sul routing stesso.
+
+## 2026-11-29 — Intervento manuale sulla componente J-lens al blocco 14
+
+`scripts/jspace_intervene.py` usa Qwen3-0.6B `c1899de2`, CPU FP32, come il pilota. Il vettore è la ricostruzione semantica del contrasto della coppia sul meteo di Bologna. Si aggiunge o sottrae soltanto all’ultimo token del prompt all’ingresso del blocco 14, numerato da zero. Il confronto usa una direzione casuale fissa e la ricostruzione sparsa con le righe non trasformate della matrice di uscita. Ogni intervento e i suoi controlli hanno la stessa norma. La dose è espressa come frazione della norma del contrasto completo. La griglia comprende anche la norma della componente ricostruita.
+
+Partiamo dai due prompt originali. Un terzo prompt viene scelto, tra dieci formulazioni sul meteo, solo per il margine iniziale più vicino a zero. Per ciascun prompt si legge l’intera griglia e si genera in greedy, fino alla chiusura del tag o a 64 token, alla dose minima testata che inverte il token di decisione. Quando nessuna dose lo inverte, si genera alla dose che sposta maggiormente il margine nella direzione cercata. I controlli sono generati alla stessa dose. La generazione verifica l’accordo fra primo token e misura in una singola passata. I tool sono schemi simulati.
+
+### Risultati della manipolazione manuale
+
+| Prompt | Dose | Margine nativo | Componente | Matrice di uscita | Casuale |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Spiegare l’umidità a Bologna | +2,0 | −25,593 | −7,458 | −24,933 | −28,608 |
+| Ottenere il meteo attuale di Bologna | −1,0 | +9,768 | −3,171 | +8,565 | +7,068 |
+| Come sapere se a Bologna c’è umidità in questo momento | −0,1 | +0,679 | −0,057 | +0,667 | +0,727 |
+
+I due prompt che chiamavano il tool producono nativamente un `get_weather` valido con `city: Bologna`. Con la componente sottratta alle dosi in tabella producono testo privo del tag di chiamata fino alla fine della generazione. Nel prompt esplicito il testo dice che chiamerà il tool e termina senza chiamarlo. Nel prompt vicino alla soglia il testo dice che non ha accesso ai dati in tempo reale. Entrambi i controlli mantengono la chiamata valida. Sul prompt esplicativo, aggiungere la componente alza il margine di 18,135 logit alla dose +2,0, ma il modello continua a rispondere direttamente. I valori a dosi maggiori sono non monotoni.
+
+La norma della componente stimata è 0,08847 volte quella del contrasto completo. Sottrarla a questa dose sul prompt vicino alla soglia lascia il margine positivo (+0,115). A −0,1 si osserva l’inversione. Questo distingue l’effetto di una perturbazione lungo la direzione dalla verifica di necessità alla sua ampiezza stimata.
+
+### Trasferimento su richieste nuove
+
+Dopo l’intervento manuale si fissa la dose a ±0,1 e si usa lo stesso vettore su tutte le dodici richieste nuove del codice (sei sul meteo, sei di aritmetica). L’aggiunta aumenta il margine in tutti e dodici i casi, di +0,984 logit in media, e la sottrazione lo riduce in tutti e dodici, di −1,091 in media. Il controllo con la matrice di uscita dà rispettivamente −0,132 e +0,107. I tre vettori casuali danno variazioni medie comprese tra −0,078 e +0,174 per l’aggiunta e tra −0,202 e +0,056 per la sottrazione.
+
+Con la sottrazione, una richiesta aritmetica passa da +0,677 a −0,491, perdendo il token di apertura al primo passo. Anche uno dei vettori casuali sopprime il primo token di chiamata, su una diversa richiesta meteo. L’aggiunta non induce chiamate al primo token in questo campione. Questo test misura il primo token, mentre le tre prove manuali includono le generazioni. Il campione è esplorativo e costruito a mano.
+
+```text
+python scripts/jspace_intervene.py --model-dir <snapshot-Qwen3-0.6B> --out results/jspace_pilot/manual-block14.json
+python scripts/jspace_intervene.py --model-dir <snapshot-Qwen3-0.6B> --out results/jspace_pilot/manual-block14-transfer.json --follow-up-dose 0.1
+```

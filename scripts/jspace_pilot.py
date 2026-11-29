@@ -230,6 +230,23 @@ def check_derivative(model, ids, layer, output_weight, gradient):
             "relative_error": relative_error}
 
 
+def load_qwen(model_dir):
+    if model_dir.name != REVISION or not (model_dir / "model.safetensors").is_file():
+        raise ValueError(f"expected the complete local Qwen3-0.6B snapshot {REVISION}")
+    tokenizer = AutoTokenizer.from_pretrained(model_dir, local_files_only=True, trust_remote_code=False)
+    model = AutoModelForCausalLM.from_pretrained(
+        model_dir, local_files_only=True, trust_remote_code=False, use_safetensors=True, dtype=torch.float32,
+    ).requires_grad_(False).eval()
+    return tokenizer, model
+
+
+def single_token_ids(tokenizer, tokens):
+    encodings = [tokenizer.encode(token, add_special_tokens=False) for token in tokens]
+    if any(len(ids) != 1 for ids in encodings):
+        raise ValueError(f"each probe must encode to one token, got {dict(zip(tokens, encodings))}")
+    return [ids[0] for ids in encodings]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model-dir", type=Path, required=True, help="Local Qwen3-0.6B snapshot directory")
@@ -238,19 +255,11 @@ def main():
     args = parser.parse_args()
     if args.out.exists():
         parser.error(f"output already exists: {args.out}")
-    if args.model_dir.name != REVISION or not (args.model_dir / "model.safetensors").is_file():
-        parser.error(f"expected the complete local Qwen3-0.6B snapshot {REVISION}")
     torch.set_num_threads(args.threads)
     rng = torch.Generator().manual_seed(SEED)
-    tokenizer = AutoTokenizer.from_pretrained(args.model_dir, local_files_only=True, trust_remote_code=False)
-    model = AutoModelForCausalLM.from_pretrained(
-        args.model_dir, local_files_only=True, trust_remote_code=False, use_safetensors=True, dtype=torch.float32,
-    ).requires_grad_(False).eval()
+    tokenizer, model = load_qwen(args.model_dir)
     tokens = (*SEMANTIC_TOKENS, "<tool_call>")
-    encodings = [tokenizer.encode(token, add_special_tokens=False) for token in tokens]
-    if any(len(ids) != 1 for ids in encodings):
-        raise ValueError(f"each probe must encode to one token, got {dict(zip(tokens, encodings))}")
-    token_ids = [ids[0] for ids in encodings]
+    token_ids = single_token_ids(tokenizer, tokens)
     output_weights = model.lm_head.weight[token_ids].detach()
     rows = []
     for index, prompt in enumerate(CALIBRATION, start=1):
