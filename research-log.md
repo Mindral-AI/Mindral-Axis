@@ -3236,3 +3236,15 @@ Il controllo di Bologna riproduce esattamente il passaggio da `<tool_call>` a `T
 ```text
 python scripts/jspace_toy_refusal.py --model-dir <snapshot-Qwen3-0.6B> --out results/jspace_pilot/block14-toy-refusal.json
 ```
+
+## 2026-11-29 — Lettura del blocco 14 durante una generazione completa
+
+Domanda in italiano, senza tool e senza perturbazione: «Perché il cielo è blu? Rispondi in due frasi.» Qwen3-0.6B `c1899de2`, CPU FP32, greedy con cache, thinking disabilitato. Si salva lo stato all’uscita del blocco 14 per ciascun passo della stessa generazione. Si legge lo stato con RMSNorm finale e testa di uscita, registrando i cinque candidati e il rango del token emesso. Per ogni passo si verifica il token contro i punteggi greedy della rete completa.
+
+Il modello emette 55 token di testo e termina con `<|im_end|>` al passo 56. I primi candidati letti nel blocco sono `<|endoftext|>`, ` most`, `ave`, `bill`, ` because`, `ometry`, `inary`, `ഫ` e ` light`. I token effettivi nei primi passi ricompongono «Il cielo è blu perché la luce». Fra i 55 token, il primo candidato del blocco coincide 0 volte e il token effettivo appare fra i primi cinque una volta. Il suo rango mediano è 12.259. Al passo 9 la lettura mette ` light` al primo posto mentre la rete emette ` l`, l’inizio di «luce». L’allineamento semantico di questo singolo passo è descrittivo. Il testo finale attribuisce il cielo blu agli ultravioletti, con una spiegazione fisica sbagliata.
+
+La lettura del blocco è condizionata ai token già emessi dalla rete completa. Il report contiene la risposta completa, i token per passo e la lettura intermedia. Superati i 14 test del repository.
+
+```text
+python scripts/jspace_generation_readout.py --model-dir <snapshot-Qwen3-0.6B> --out results/jspace_pilot/block14-full-generation.json
+```
