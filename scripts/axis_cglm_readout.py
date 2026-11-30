@@ -141,19 +141,57 @@ def explicit_signing(tokenizer, model, prior):
 
 
 
+@torch.inference_mode()
+def restoration(tokenizer, model, prior, late_report):
+    cfg = prior["config"]
+    early = tuple(prior["chosen"]["mlp"])
+    late = tuple(late_report["signature_sites"]["attention"])
+    if early[0] >= late[0]:
+        raise ValueError("signature readout must be downstream of the title intervention")
+    cases = prior["data"]["confirmation"]
+    modules = block_modules(model)
+    records = {k: [] for k in ("native", "title_donor", "restored", "matched_noise")}
+    for start in range(0, len(cases), cfg["batch_size"]):
+        batch = cases[start:start + cfg["batch_size"]]
+        packed = pack(model, tokenizer, batch, distance=0)
+        native, cached = score_paths(model, packed, modules, selection=(early, late))
+        seed = cfg["seed"] + start
+        edit = (early, cached, "donor", seed)
+        patched, downstream = score_paths(model, packed, modules, selection=(late,), edit=edit)
+        source = {late: (downstream[late][0], cached[late][0])}
+        paths = {"native": native, "title_donor": patched}
+        for key, mode in (("restored", "donor"), ("matched_noise", "noise")):
+            paths[key], _ = score_paths(model, packed, modules, edit=edit,
+                                        extra_edits=((late, source, mode, seed),))
+        for key, probs in paths.items():
+            records[key].extend(contrasts(batch, probs, 0))
+    return {"restoration_sites": {"early": early, "late": late}, "restoration_rows": records,
+            "restoration_summary": {k: summarize(v) | {"toward_donor_log_odds": effect(records["native"], v)}
+                                    for k, v in records.items()}}
+
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model-dir", type=Path, required=True)
     parser.add_argument("--prior", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--explicit-signing", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--explicit-signing", action="store_true")
+    mode.add_argument("--restore-from", type=Path, help="use the calibrated late attention site from a readout report")
     args = parser.parse_args()
     prior = json.loads(args.prior.read_text(encoding="utf-8"))
     if args.out.exists() or args.model_dir.name != LARGER_REVISION or prior["revision"] != LARGER_REVISION:
         parser.error("use the recorded pinned checkpoint and a new output path")
     tokenizer, model = load_frozen_model(args.model_dir)
-    experiment = explicit_signing if args.explicit_signing else run
-    data = experiment(tokenizer, model, prior)
+    if args.restore_from:
+        late_report = json.loads(args.restore_from.read_text(encoding="utf-8"))
+        if late_report["parent_commit"] != prior["git_commit"] or late_report["revision"] != prior["revision"]:
+            parser.error("late readout must derive from the same frozen comparison")
+        data = restoration(tokenizer, model, prior, late_report)
+    else:
+        experiment = explicit_signing if args.explicit_signing else run
+        data = experiment(tokenizer, model, prior)
     write_report(args.out, {"model": prior["model"], "revision": LARGER_REVISION,
                             "parent_commit": prior["git_commit"], **execution_metadata(model),
                             "git_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(), **data})

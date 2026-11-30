@@ -217,7 +217,7 @@ def add_edit(stack, modules, points, key, cached, mode, seed):
     stack.callback(modules[key[:2]].register_forward_hook(patch).remove)
 
 
-def score_paths(model, packed, modules, *, selection=(), edit=None):
+def score_paths(model, packed, modules, *, selection=(), edit=None, extra_edits=()):
     inputs, points, width, paths = packed
     found = {}
     count = max(map(len, paths))
@@ -226,6 +226,8 @@ def score_paths(model, packed, modules, *, selection=(), edit=None):
         add_capture(hooks, modules, points, selection, found)
         if edit is not None:
             add_edit(hooks, modules, points, *edit)
+        for additional in extra_edits:
+            add_edit(hooks, modules, points, *additional)
         logits = model(**inputs, use_cache=False, logits_to_keep=index).logits.float()
     ids = torch.tensor([p + [0] * (count - len(p)) for p in paths], device=model.device)
     logprobs = (logits.gather(-1, ids.unsqueeze(-1)).squeeze(-1) - logits.logsumexp(dim=-1)).tolist()
