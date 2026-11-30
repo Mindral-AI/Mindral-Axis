@@ -1661,7 +1661,7 @@ Non è un esperimento: è il controllo previsto da `CLAUDE.md` prima di unire l'
 
 ## 2026-11-26 — C1: pre-registrazione definitiva, test della direzione del gradiente del margine (Qwen3-4B; run sulla workstation)
 
-**Stato.** Scritta sulla workstation dal responsabile con Claude Code, partendo dalla bozza del collaboratore (voce del 25/11, commit `2c88415`) e dalle "Proposte del responsabile per i punti aperti di C1" (25/11), con le scelte del responsabile del 26/11. **Non si esegue finché (1) il collaboratore non l'ha letta e (2) il responsabile non ha deciso i tre punti segnati [DA DECIDERE PRIMA DEL RUN].** Il codice esiste ed è provato solo su un modello minuscolo a pesi casuali; su Qwen3-4B non è stato eseguito niente di C1. Macchina del run: workstation, RTX 3060, CUDA, bf16. **[Emendata il 26/11/2026, pomeriggio: i tre punti da decidere sono stati decisi e la pre-registrazione cambia in quattro punti, segnati qui sotto; vedi la voce "decisioni di Angelo su C1 ed emendamento" del 26/11, pomeriggio. Il testo originale è lasciato com'è.]**
+**Stato.** Scritta sulla workstation dal responsabile con Claude Code, partendo dalla bozza del collaboratore (voce del 25/11, commit `2c88415`) e dalle "Proposte del responsabile per i punti aperti di C1" (25/11), con le scelte del responsabile del 26/11. **Non si esegue finché (1) il collaboratore non l'ha letta e (2) il responsabile non ha deciso i tre punti segnati [DA DECIDERE PRIMA DEL RUN].** Il codice esiste ed è provato solo su un modello minuscolo a pesi casuali; su Qwen3-4B non è stato eseguito niente di C1. Macchina del run: workstation, RTX 3060, CUDA, bf16. **[Emendata il 26/11/2026, pomeriggio: i tre punti da decidere sono stati decisi e la pre-registrazione cambia in quattro punti, segnati qui sotto; vedi la voce "decisioni di Angelo su C1 ed emendamento" del 26/11, pomeriggio. Il testo originale è lasciato com'è.]** **[Emendata una seconda volta il 30/11/2026, prima di ogni run: vedi la voce "C1, secondo emendamento alla pre-registrazione" del 30/11/2026. Il testo qui sotto resta com'è.]**
 
 ### Domanda
 
@@ -1718,7 +1718,7 @@ Criteri a norma 5, sui 750 punti (250 richieste × 3 direzioni), per il margine:
 - le 20 direzioni casuali di E5 a α = 1 (20) e le 20 Σr (20).
 Misure: spostamento medio del margine con intervallo bootstrap al 95% (10 000 ricampionamenti) e tasso di induzione. Il braccio di rimozione non si misura.
 
-**Controllo delle àncore e delle casuali.** Le 20 direzioni casuali si rigenerano con le stesse operazioni di `e5_run.py` (generatore con seed 0 + 2): E5 non le ha salvate, quindi "identiche" si verifica sugli effetti. Per la riga di base, le 4 àncore e le 20 casuali si confrontano i margini di questo run con le righe salvate di E5, richiesta per richiesta: differenza assoluta mediana ≤ 0.25 logit e differenza tra gli spostamenti medi ≤ 0.25 logit, in ogni colonna e insieme. Se non torna, i confronti con E5 delle misure (c) e degli esiti non valgono: ci si ferma e si cerca la causa.
+**Controllo delle àncore e delle casuali.** Le 20 direzioni casuali si rigenerano con le stesse operazioni di `e5_run.py` (generatore con seed 0 + 2): E5 non le ha salvate, quindi "identiche" si verifica sugli effetti. Per la riga di base, le 4 àncore e le 20 casuali si confrontano i margini di questo run con le righe salvate di E5, richiesta per richiesta: differenza assoluta mediana ≤ 0.25 logit e differenza tra gli spostamenti medi ≤ 0.25 logit, in ogni colonna e insieme. Se non torna, i confronti con E5 delle misure (c) e degli esiti non valgono: ci si ferma e si cerca la causa. **[Emendato il 30/11/2026: con il controllo fallito non si dichiara nessun esito e le misure si salvano lo stesso; vedi la voce "C1, secondo emendamento alla pre-registrazione" del 30/11/2026, punto 3.]**
 
 **(c) Proporzionalità.** Sulle 35 celle (7 direzioni × 5 insiemi), lo spostamento medio del margine misurato in E5 (`rows.safetensors`, braccio silenzioso) contro tre previsioni lineari, con la direzione d riscalata a 52.97·α:
 - **P_globale** = α·52.97·(g_s·ĝ)·(ĝ·d̂): un solo asse comune, con una sensibilità per insieme;
@@ -1734,12 +1734,12 @@ Ordine di lettura: prima le condizioni preliminari, poi l'esito 1, poi il 2, poi
 - **Coerenza tra 0.4 e 0.7:** gli esiti 1 e 2 si dichiarano solo con la riserva "asse prevalente con variazione tra richieste". Da 0.7 in su: si può parlare di un asse.
 - **Esito 1 — asse dominante rafforzato.** Tutte e tre:
   - (i) coseno di ĝ con `v_nat` e con `v_pair` ≥ 0.30 ciascuno, e più alto del massimo coseno assoluto di ĝ con le 20 direzioni casuali e con le 5 a etichette mescolate;
-  - (ii) ρ di Spearman ≥ 0.79 tra i sette coseni cos(ĝ, d) e l'ordine di forza di E5 (spostamento medio del margine sui cinque insiemi a α = 1: `v_nat` 21.05, `v_pair` 19.15, `v_act_tqa` 14.82, `v_prop` 10.91, `v_need_tqa` 4.57, `v_need_arith` 4.07, `v_act_late` 1.30);
-  - (iii) a α = 1, ĝ riscalata a 52.97 sposta il margine almeno il 60% della direzione migliore di E5 su quell'insieme in almeno 4 insiemi su 5, e più del massimo delle 20 casuali (misurate in questo run) in tutti e 5.
+  - (ii) ρ di Spearman ≥ 0.79 tra i sette coseni cos(ĝ, d) e l'ordine di forza di E5 (spostamento medio del margine sui cinque insiemi a α = 1: `v_nat` 21.05, `v_pair` 19.15, `v_act_tqa` 14.82, `v_prop` 10.91, `v_need_tqa` 4.57, `v_need_arith` 4.07, `v_act_late` 1.30); **[Emendato il 30/11/2026: l'ordine di forza è questo, fissato nel config, e la soglia diventa ρ ≥ 11/14, cioè Σd² ≤ 12; vedi la voce "C1, secondo emendamento alla pre-registrazione" del 30/11/2026, punti 1 e 2.]**
+  - (iii) a α = 1, ĝ riscalata a 52.97 sposta il margine almeno il 60% della direzione migliore di E5 su quell'insieme in almeno 4 insiemi su 5, e più del massimo delle 20 casuali (misurate in questo run) in tutti e 5. **[Emendato il 30/11/2026: si decide con l'estremo inferiore di un bootstrap appaiato della differenza per richiesta; vedi la voce "C1, secondo emendamento alla pre-registrazione" del 30/11/2026, punto 6.]**
   Conseguenza: E6 come previsto, con ĝ come direzione di riferimento.
 - **Esito 2 — l'asse è g.** Non vale l'esito 1, e:
   - (i) P_globale a α = 0.25 ha r di Pearson ≥ 0.9 sulle 35 celle e media delle correlazioni dentro gli insiemi ≥ 0.8;
-  - (ii) a α = 0.25, lo spostamento medio prodotto da ĝ è almeno pari a quello di ciascuna delle sette direzioni (righe di E5, stesse richieste) in almeno 4 insiemi su 5.
+  - (ii) a α = 0.25, lo spostamento medio prodotto da ĝ è almeno pari a quello di ciascuna delle sette direzioni (righe di E5, stesse richieste) in almeno 4 insiemi su 5. **[Emendato il 30/11/2026: si decide con l'estremo inferiore di un bootstrap appaiato della differenza per richiesta; vedi la voce "C1, secondo emendamento alla pre-registrazione" del 30/11/2026, punto 6.]**
   Conseguenza: in E6 ogni direzione si confronta con g.
 - **Esito 3 — nessun asse unico, oppure non linearità.** Tutto il resto, con questa diagnosi:
   - **3a, l'asse cambia con l'insieme o con la richiesta:** P_insieme o P_prompt raggiungono le soglie di 2(i), P_globale no;
@@ -1772,7 +1772,7 @@ Ordine di lettura: prima le condizioni preliminari, poi l'esito 1, poi il 2, poi
 - Le celle della misura (c) vengono dal run di E5: il confronto tra run è controllato dalle àncore.
 - Il margine contiene un massimo: il suo gradiente segue il token alternativo migliore di ogni prompt.
 - La scelta tra gradienti normalizzati e grezzi cambia il peso dei prompt; i due insiemi più numerosi (aritmetica e multi-tool) sono quelli che E5 ha segnalato come fragili.
-- Esito 1(iii) ed esito 2(ii) confrontano stime puntuali, senza intervalli.
+- Esito 1(iii) ed esito 2(ii) confrontano stime puntuali, senza intervalli. **[Superato dal secondo emendamento del 30/11/2026, punto 6.]**
 
 ### [DA DECIDERE PRIMA DEL RUN] (responsabile)
 
@@ -1924,7 +1924,7 @@ Macchina: workstation (Windows 11, RTX 3060 12 GB, CUDA). Per questa voce nessun
 
 **b. Coerenza sotto 0.4: non è più "non interpretabile".** Nuovo ordine di lettura:
 1. **Non interpretabile**: solo se la validazione del gradiente fallisce anche in float32. Conseguenza per E6, che prima mancava: la stessa dell'esito 3 (E6 si ripensa prima di costruire U3), perché senza un gradiente valido non c'è una direzione di riferimento con cui confrontare le altre.
-2. Coerenza sotto 0.4 (il più basso tra i cinque R_s e i dieci coseni tra insiemi): gli esiti 1 e 2 **non si dichiarano** e l'esito è il 3. La sotto-diagnosi si legge con le regole già scritte (3a, 3b, "non diagnosticato"): non è 3a d'ufficio.
+2. Coerenza sotto 0.4 (il più basso tra i cinque R_s e i dieci coseni tra insiemi): gli esiti 1 e 2 **non si dichiarano** e l'esito è il 3. La sotto-diagnosi si legge con le regole già scritte (3a, 3b, "non diagnosticato"): non è 3a d'ufficio. **[Emendato il 30/11/2026: con affidabilità a metà campione di almeno 0.95 e la condizione 2(i) su P_globale, gli esiti 1 e 2 si dichiarano con riserva; vedi la voce "C1, secondo emendamento alla pre-registrazione" del 30/11/2026, punto 5.]**
 3. Caso nuovo, che quelle regole non coprivano: coerenza sotto 0.4 **e** le condizioni dell'esito 1 o dell'esito 2 varrebbero. Nome: **esito 3, "asse medio che prevede gli effetti, senza coerenza tra richieste"**. Vuol dire: la direzione media ĝ funziona come riferimento per gli effetti medi, ma i gradienti delle singole richieste puntano in direzioni diverse, quindi non è un asse che ogni richiesta condivide. Conseguenza: quella dell'esito 3.
 4. Coerenza tra 0.4 e 0.7: come prima, esiti 1 e 2 con riserva.
 Perché: gradienti poco allineati tra richieste sono una risposta alla domanda, non un guasto della misura.
@@ -1934,7 +1934,7 @@ Perché: gradienti poco allineati tra richieste sono una risposta alla domanda, 
 - **Dose:** α = 0.25, cioè norma 13.24 per il vettore intero. È la dose a cui la regola del 25/11 leggeva il resto ortogonale, ed è la dose delle soglie dell'esito 2.
 - **Colonne (8):** per ogni direzione d, riscalata a 13.24, la **parte lungo ĝ**, (d·ĝ)ĝ, e il **resto ortogonale**, d − (d·ĝ)ĝ, ciascuno alla sua norma. Le due colonne sommate danno il vettore intero. L'effetto del vettore intero viene dalle righe di E5 a α = 0.25 (per `v_pair` e `v_nat` c'è anche l'àncora rimisurata).
 - **Controlli casuali (40 colonne):** le 20 direzioni casuali di E5 e le 20 Σr (casuali con la forma della covarianza dei dati), rese ortogonali a ĝ e riscalate a 13.24. La norma è quella del vettore **intero**, più lunga di ciascuna delle due parti: il confronto è prudente (una parte che supera il massimo dei controlli lo fa pur essendo più corta). Il resto ortogonale si confronta con tutti e due i gruppi; la parte lungo ĝ con il primo. La regola di lettura usa le 20 casuali isotrope, che sono il controllo standard del progetto; le Σr sono il controllo più severo e più vicino a quello di arXiv 2608.22985 (che usa casuali con la covarianza delle attivazioni).
-- **Cosa si riporta, per direzione e insieme:** spostamento medio del margine della parte lungo ĝ e del resto; la loro quota dello spostamento del vettore intero; la somma delle due quote (1 se gli effetti si sommano, cioè se a questa dose la risposta è lineare); la **quota di norma al quadrato** lungo ĝ, cos²(d, ĝ), e nel resto; se il resto supera il massimo dei controlli.
+- **Cosa si riporta, per direzione e insieme:** spostamento medio del margine della parte lungo ĝ e del resto; la loro quota dello spostamento del vettore intero; la somma delle due quote (1 se gli effetti si sommano, cioè se a questa dose la risposta è lineare); la **quota di norma al quadrato** lungo ĝ, cos²(d, ĝ), e nel resto; se il resto supera il massimo dei controlli. **[Emendato il 30/11/2026: quote non definite quando lo spostamento del vettore intero è sotto 1.0 logit; vedi la voce "C1, secondo emendamento alla pre-registrazione" del 30/11/2026, punto 4.]**
 - **Come si legge** (descrittivo, non cambia l'esito): con le soglie già usate in E4 per la stessa scomposizione: *asse condiviso* se la parte lungo ĝ dà almeno 0.6 dell'effetto e il resto al più 0.3; *assi distinti* se il resto dà almeno 0.6; *misto* altrimenti. In più, la regola del 25/11: se il resto ortogonale sposta il margine più del massimo delle casuali già a α = 0.25, quella direzione agisce anche fuori da ĝ.
 - **Confronto con arXiv 2608.22985.** Loro riportano due numeri per la direzione CAA: quota di norma al quadrato dentro il sottospazio dei gradienti (15.4%) e quota dell'effetto conservata dalla proiezione (96.3%); per il resto 84.6% e 1.0%. Noi riportiamo gli stessi due numeri per ognuna delle quattro direzioni. Tre differenze da dichiarare: (1) loro proiettano su un sottospazio di rango 4–16, noi su una sola direzione, quindi la nostra proiezione è più stretta e ci si aspetta una quota di effetto più bassa; (2) dose e compito diversi; (3) modelli diversi. Per rendere confrontabile almeno la geometria si aggiunge una misura **senza interventi**: la quota di norma al quadrato di ogni direzione dentro il sottospazio generato dalle prime r direzioni dei gradienti normalizzati (r = 1, 2, 4, 8, 16; decomposizione ai valori singolari dei gradienti delle richieste silenziose di stima, con peso uguale per insieme), e la quota di norma dei gradienti delle richieste di test che quel sottospazio cattura. Interventi con proiezioni di rango maggiore di 1 non si fanno in C1.
 
@@ -1945,6 +1945,8 @@ Nessuna delle tre decisioni è incompatibile con il resto del piano.
 P_prompt usava i gradienti di tutte le richieste di test, mentre le celle misurate usano solo le richieste silenziose anche in questo run (e ora senza le quattro escluse). Corretto: P_prompt si calcola sulle stesse richieste delle celle. Nessun dato era stato prodotto con la versione precedente.
 
 ### Da discutere alla lettura (Anmol e Angelo). Queste soglie non sono state cambiate
+
+**[I tre punti sono stati decisi: vedi la voce "C1, secondo emendamento alla pre-registrazione" del 30/11/2026, punti 5, 2 e 6, con le note di lettura di Anmol del 27/11. Il testo resta com'è.]**
 
 1. **Il caso nuovo del punto b**, "asse medio che prevede gli effetti, senza coerenza tra richieste": va bene il nome, e va bene che abbia la conseguenza dell'esito 3 e non quella dell'esito 1 o 2 con riserva?
 2. **La soglia 1(ii) è scritta 0.79 ma di fatto ammette solo ρ ≥ 0.821.** Con sette valori senza pari merito ρ di Spearman può valere solo 1 − Σd²/56 con Σd² pari: 0.821 (Σd² = 10) oppure 0.786 (Σd² = 12), niente in mezzo. La bozza citava come origine il valore critico 0.786, che la soglia 0.79 esclude. Va deciso se era voluto: tenere 0.79 (cioè 0.821) oppure scrivere "ρ ≥ 0.786".
@@ -2999,3 +3001,79 @@ I criteri sul testo dell'ipotesi, sulla voce del download e sulla prova sul Gran
 - Unito `3c70146` (`git diff main...3c70146 -- scripts/tc_lib.py` vuoto): note di Anmol su C1, le tre voci di U1 e il codice corretto, la U2 definitiva, la correzione su arXiv 2609.36138, `.DS_Store` in `.gitignore`. Commit `d43c5f9`. Un solo conflitto, in `research-log.md`: tutte le voci tenute, testo invariato, in ordine di tempo (controllato riga per riga: il risultato è "nostre + sue − base", e ogni lato è presente nel suo ordine). Nessun conflitto in `CLAUDE.md`, `mega-prompt.md` o nel codice di C1.
 - **Dopo il merge** [NOSTRO RISULTATO: uscita dei comandi in sessione; modelli minuscoli a pesi casuali, CUDA]: `smoke_test_hooks.py` 9 su 9; `u1_tiny_granite_hooks.py` 5 su 5; `c1_run.py --self-test` 24 su 24; `c1_run.py --stage dry-run` 11 su 11, senza modello.
 - **Restano fuori da `main` fino alla Parte E:** `0d1f0e5` (S4), `f1c79ab` (S5), `bdc21ff`, `c5b6287` (bozza di C2), `8d2b8e2`, `6256a1e`, `f850224`.
+
+## 2026-11-30 — Workstation: C1, secondo emendamento alla pre-registrazione (decisioni di Angelo del 28/11 e del 30/11)
+
+Macchina: workstation. Nessun modello caricato. **Voce scritta e committata prima di toccare config e codice e prima del test dei tempi.** Emenda la voce "C1: pre-registrazione definitiva" (26/11) e la voce "decisioni di Angelo su C1 ed emendamento" (26/11, pomeriggio), che restano come sono, con un rimando a questa nei punti che cambiano. Dove le tre voci differiscono, vale questa.
+
+### Storia
+
+- I punti 1–6 sono le **proposte di Anmol** nelle sue note di lettura (voce del 27/11, commit `8fbffcd`, ora in `main`). I tre valori che lui lasciava aperti (affidabilità 0.95, denominatore minimo 1.0 logit, "estremo inferiore") li ha **scelti Angelo il 28/11**. Sono scritti nel file `results/_handoff/PROMPT-workstation-2026-11-28-b.txt`, che non è stato eseguito: SHA-256 `52d385a47913208f45f15130a29445d7c7e03a5398cf0d9865b9f7c662290ab4`, **ricalcolata qui, coincide** con quella indicata da Angelo; nel file i tre valori ci sono (letti qui solo per questo controllo).
+- I punti 7 e 8 li **decide Angelo oggi**.
+- **Tutto è scritto senza conoscere nessuna misura di C1** (dichiarazione di Angelo, voce "dichiarazioni e decisioni di Angelo del 30/11/2026", punto e): sulla workstation C1 non è mai stato eseguito (`results/c1_gradient_qwen3_4b` non esiste); del run di Federico Angelo conosce solo il conteggio dei gradienti salvati, e in questa sessione risultati e voci di log di Federico non sono stati aperti.
+- Direzione di ogni cambiamento, dichiarata: il punto 2 **allarga** la condizione 1(ii) rispetto alla lettera di prima; il punto 5 **allarga** la possibilità di dichiarare gli esiti 1 e 2; il punto 6 li **restringe**; i punti 3 e 4 tolgono letture non affidabili; il punto 1 fissa un ingresso.
+
+### I punti
+
+**1. Ordine di forza per 1(ii): quello scritto nella pre-registrazione, fissato nel config.** Valori: `v_nat` 21.05, `v_pair` 19.15, `v_act_tqa` 14.82, `v_prop` 10.91, `v_need_tqa` 4.57, `v_need_arith` 4.07, `v_act_late` 1.30. La ρ della condizione 1(ii) si calcola tra i sette coseni cos(ĝ, d) e questi sette valori. L'ordine ricalcolato nel run (sulle richieste tenute) e la sua ρ si riportano accanto, solo descrittivi. **Da dichiarare:** quei valori vengono dalle 300 richieste del multi-tool, prima dell'esclusione delle quattro; per la soglia conta solo l'ordine.
+
+**2. Soglia 1(ii): ρ di Spearman ≥ 11/14, cioè Σd² ≤ 12 con sette valori.** Sostituisce "0.79". *Completato, con l'accordo di Angelo in chat:* la soglia è la **frazione esatta 11/14 = 0.785714…**, non il numero arrotondato 0.786: con sette valori senza pari merito ρ = 1 − Σd²/56, e Σd² = 12 dà 0.785714, che è **sotto** 0.786; scritta "≥ 0.786" la soglia escluderebbe proprio il caso che vuole ammettere. Nel codice il confronto è ρ ≥ 11/14 con una tolleranza numerica di 1e-9; con pari merito (ranghi medi) vale lo stesso confronto. **Da dichiarare:** alla lettera, "≥ 0.79" ammetteva solo Σd² ≤ 10 (ρ ≥ 0.821); ora basta Σd² ≤ 12. L'origine della soglia resta quella della bozza: 0.786 è il valore critico bilaterale al 5% per n = 7.
+
+**3. Controllo delle àncore fallito: nessuna etichetta di esito.** `summary.json` riporta lo stato "controllo delle àncore fallito: nessun esito" (nel file, in inglese: `anchor check failed: no outcome`); l'etichetta di esito resta vuota. Le misure e le condizioni calcolate si salvano lo stesso, per cercare la causa, segnate come non lette.
+
+**4. Scomposizione (D2): quote non definite sotto 1.0 logit.** Quando lo spostamento del vettore intero in un insieme (righe di E5 a α = 0.25, sulle richieste tenute) è sotto 1.0 logit, le quote della parte lungo ĝ e del resto **non si calcolano**: si riportano "non definite", con gli spostamenti grezzi delle due parti e i confronti con i controlli. *Completato:* "sotto 1.0" si legge sul valore con segno, quindi anche uno spostamento negativo dà quote non definite; la lettura "asse condiviso / assi distinti / misto" in quell'insieme è "non definita"; le medie delle quote sugli insiemi usano solo gli insiemi definiti e se ne riporta il numero. 1.0 logit è quattro volte la tolleranza delle àncore; valore senza precedente (proposta di Anmol, scelta di Angelo).
+
+**5. Coerenza sotto 0.4: cambia in parte la decisione b del 26/11.** Se **(A)** l'affidabilità a metà campione di ĝ è almeno **0.95** **e (B)** vale la condizione 2(i) su P_globale (a α = 0.25: r di Pearson ≥ 0.9 sulle 35 celle e media delle correlazioni dentro gli insiemi ≥ 0.8), allora si dichiara **l'esito 1 o l'esito 2**, secondo le condizioni che valgono e nell'ordine di sempre (prima l'1), **"con riserva: asse medio stabile, richieste eterogenee"**. In ogni altro caso resta quello che dice il primo emendamento: esito 3, compreso il caso "asse medio che prevede gli effetti, senza coerenza tra richieste" quando le condizioni dell'esito 1 o 2 varrebbero ma (A) o (B) no.
+- *Affidabilità, come la calcola lo script (invariata):* 100 divisioni a metà delle richieste silenziose di stima dentro ogni insieme (generatore con seed 0 + 11); per ogni divisione il coseno tra le due ĝ stimate sulle due metà; "mediana" è il 51º valore su 100 in ordine crescente. Se il valore manca, (A) non vale.
+- *Quanto è severa la soglia* [IPOTESI: approssimazione di Anmol con residui isotropi, estesa da un insieme alla media dei cinque]. Per un insieme con n gradienti unitari e coerenza R, il coseno tra le medie di due metà vale circa R² / (R² + 2(1 − R²)/n). Per ĝ, media a peso uguale dei cinque insiemi con numerosità vere 298, 220, 441, 2800, 2397 (Σ 1/n = 0.01094), con la stessa R in ogni insieme e coseno c tra le direzioni degli insiemi: affidabilità ≈ S / (S + (2/25)(1 − R²) Σ 1/n), con S = R²(1 + 4c)/5. **Un'affidabilità di 0.95 corrisponde a R ≈ 0.13 se le direzioni degli insiemi sono allineate (c = 1), a R ≈ 0.21 se anche i coseni tra insiemi valgono R, a R ≈ 0.28 se le direzioni degli insiemi sono ortogonali.** Con una coerenza appena sotto 0.4 l'affidabilità attesa è circa 0.99. Quindi la condizione (A) è **poco severa**: esclude solo coerenze sotto circa 0.13–0.28, e in quasi tutta la fascia sotto 0.4 passa. Chi decide davvero, sotto 0.4, è la condizione (B). (Calcolo senza dati di C1: solo la formula e le numerosità.)
+- *Conseguenze per E6 dell'esito con questa riserva* (scritte qui su richiesta di Angelo; **le conferma lui leggendo**). Sono quelle dell'esito dichiarato: con l'esito 1, E6 come previsto con ĝ come direzione di riferimento; con l'esito 2, in E6 ogni direzione si confronta con g. In più, per la riserva: (i) le affermazioni riguardano l'**effetto medio** sulle richieste, e non si scrive che c'è un asse condiviso da ogni richiesta; (ii) in E6, su Granite, coerenza, affidabilità a metà campione e P_prompt accanto a P_globale si misurano e si riportano allo stesso modo; (iii) U3 si costruisce come per gli esiti 1 e 2, non si ripensa E6.
+
+**6. Condizioni 1(iii) e 2(ii): bootstrap appaiato della differenza per richiesta.** Forma di Anmol: 10 000 ricampionamenti, intervallo al 95%, seed fisso; **estremo inferiore per tutte.**
+- *1(iii), forza:* per ogni insieme, d_i = spostamento_i(ĝ, α = 1) − 0.60 × spostamento_i(direzione migliore di E5 su quell'insieme, α = 1). L'insieme conta se l'estremo inferiore della media di d è **almeno 0**. Servono almeno 4 insiemi su 5.
+- *1(iii), casuali:* d_i = spostamento_i(ĝ, α = 1) − spostamento_i(la direzione casuale con la media più alta su quell'insieme). L'estremo inferiore deve essere **maggiore di 0** in tutti e 5 gli insiemi.
+- *2(ii):* per ognuna delle sette direzioni, d_i = spostamento_i(ĝ, α = 0.25) − spostamento_i(direzione, α = 0.25). L'insieme conta se l'estremo inferiore è **almeno 0 per tutte e sette**. Servono almeno 4 insiemi su 5.
+- Le stime puntuali (le condizioni come erano scritte prima) si calcolano e si riportano accanto, senza valore di decisione.
+- *Completato:* (a) lo spostamento di una richiesta è il suo margine nella colonna meno il suo margine nella riga di base **dello stesso run** (questo run per ĝ e per le casuali, le righe salvate di E5 per le direzioni di E5), sulle richieste tenute (silenziose in E5 e in questo run, senza le quattro escluse); (b) si ricampionano le richieste dentro ogni insieme, con reinserimento; l'intervallo è quello dei percentili 2.5 e 97.5 della media di d, e "estremo inferiore" è il percentile 2.5; (c) la direzione migliore di E5 e la casuale più forte si scelgono **una volta**, sulla media, come oggi, e non si riscelgono dentro i ricampionamenti; (d) generatore con seed 0 + 4, usato solo per queste decisioni, in ordine fisso (insiemi nell'ordine del config; per ciascuno: forza, casuali, poi le sette direzioni nell'ordine delle colonne di E5), così gli altri intervalli del run non cambiano; (e) "almeno 4 insiemi su 5" in 2(ii) si conta come nel codice di prima: un insieme conta quando ĝ regge il confronto con tutte e sette le direzioni.
+- **Da dichiarare:** i 35 confronti di 2(ii) non hanno correzione per confronti multipli; chiedere l'estremo inferiore rende gli esiti 1 e 2 più difficili da ottenere; scegliere la direzione migliore e la casuale più forte sulla stessa media con cui poi si confronta favorisce di poco il termine di confronto (scelta prudente); i confronti con le direzioni di E5 attraversano due run, e il controllo delle àncore li ammette entro 0.25 logit sulla media: "estremo inferiore ≥ 0" è più fine di quella tolleranza, e non si aggiunge nessun margine.
+
+**7. Le 20 Σr ortogonali a ĝ restano nella scomposizione** (circa 38 minuti di run): sono il controllo più vicino a quello di arXiv 2608.22985.
+
+**8. Lo stadio degli interventi non cambia:** niente salvataggio un insieme alla volta. Se il run si interrompe vale la ripartenza descritta nella nota del 28/11 (`--stage interventions`, poi `--stage analyze`), che si prova davvero nel test dei tempi di oggi.
+
+### Albero degli esiti dopo i due emendamenti (ordine di lettura)
+
+1. Validazione del gradiente fallita anche in float32: **non interpretabile** (conseguenza per E6: quella dell'esito 3). Con la validazione fallita in bf16 lo script si ferma prima degli interventi.
+2. Controllo delle àncore fallito: **nessun esito** (punto 3).
+3. Coerenza da 0.4 in su: esito 1 se valgono 1(i), 1(ii), 1(iii); altrimenti esito 2 se valgono 2(i), 2(ii); tra 0.4 e 0.7 con la riserva "asse prevalente con variazione tra richieste".
+4. Coerenza sotto 0.4 con (A) e (B) del punto 5: esito 1 o 2 alle stesse condizioni, con la riserva "asse medio stabile, richieste eterogenee".
+5. Coerenza sotto 0.4 senza (A) o senza (B), ma con tutte le condizioni dell'esito 1 o tutte quelle dell'esito 2: esito 3, "asse medio che prevede gli effetti, senza coerenza tra richieste".
+6. Tutto il resto: esito 3, con la diagnosi già scritta (3a, 3b, "non diagnosticato").
+
+### Cosa non cambia
+
+- **Niente di questo cambia cosa viene eseguito sul modello:** stesse 102 righe per richiesta, stessi gradienti, stessa validazione, stessi tempi. Cambiano solo analisi e regole di esito.
+- **Macchina del run ufficiale: la workstation** (RTX 3060, CUDA, bf16), invariata.
+- Validazione, coerenza (soglie 0.7 e 0.4), condizioni 1(i) e 2(i), diagnosi dell'esito 3, controllo delle àncore (0.25 logit), esclusione delle quattro richieste, scomposizione (D2) e sue soglie di lettura: come erano.
+
+### Stato della lettura
+
+Anmol ha scritto il 28/11 che, decisi questi punti, per lui C1 può partire [riferito da Angelo]. Il testo di questo emendamento gli arriva con il push di `main` sul repository Forgejo, a fine sessione.
+
+### Le quattro osservazioni di Anmol sul codice (`8fbffcd`)
+
+| Osservazione | Coperta da |
+|---|---|
+| 1. Commento superato di `coherence.floor` nel config | già corretta il 28/11 (commit `e5c7a4d`, correzione 1); non serviva un punto dell'emendamento |
+| 2. Quale ordine di forza vale per 1(ii) | punto 1 |
+| 3. Con le àncore fallite lo script dichiara comunque un esito | punto 3 |
+| 4. Denominatore minimo per le quote di (D2) | punto 4 |
+
+Nessuna resta scoperta.
+
+### Cosa ho dovuto completare (da leggere prima del run)
+
+1. Punto 2: la frazione esatta 11/14 al posto di 0.786 (concordata con Angelo in chat).
+2. Punto 4: lettura con segno della soglia di 1.0 logit; medie delle quote sui soli insiemi definiti.
+3. Punto 5: cosa si intende per mediana (51º valore su 100); se l'affidabilità manca, la condizione non vale; le conseguenze per E6, che Angelo deve confermare.
+4. Punto 6: le cinque precisazioni (a)–(e).
+Nessuna delle decisioni è incompatibile con il resto del piano.
