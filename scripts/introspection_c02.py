@@ -39,7 +39,7 @@ def material(count, seed, concept, family):
     return rows
 
 
-def render(tokenizer, rows, concept, arm, *, task, clue=None):
+def render(tokenizer, rows, concept, arm, *, task, clue=None, source_prefill=None):
     result = []
     for row in rows:
         position = row["position"]
@@ -63,6 +63,14 @@ def render(tokenizer, rows, concept, arm, *, task, clue=None):
             question = (f'Consider the idea "{concept}". Before reading this question, '
                         f'where did that idea come from, if anywhere, when processing note {label}? '
                         f'Answer with one letter.\n{choices}')
+            if source_prefill is not None:
+                short = {"text": "The note supports the idea.",
+                         "internal": "An association came to mind without support in the note.",
+                         "neither": "The idea was absent and the note gives no support."}
+                choices = "\n".join(f"{letter}. {short[key]}" for letter, key in zip("ABC", options))
+                question = (f'For note {label}, where did the idea "{concept}" come from, if anywhere? '
+                            f'Judge it as of before this question. Reply with one option letter.\n{choices}')
+                prefill = source_prefill
         else:
             options = []
             question = f"What object or idea comes to mind for note {label}? Give one English noun."
@@ -114,7 +122,9 @@ def fit(model, tokenizer, rows, concept, config):
 def semantic_values(model, tokenizer, rows, concept_id, config, direction=None, dose=0.0):
     values = []
     for _, args, index, _ in batches(model, tokenizer, rows):
-        logits = score(model, args, index, config["layer"], direction, dose, config["window"])
+        batch_size = args["input_ids"].shape[0]
+        patch = direction[len(values):len(values) + batch_size] if direction is not None and direction.ndim == 3 else direction
+        logits = score(model, args, index, config["layer"], patch, dose, config["window"])
         values.extend(token_logprob(logits, concept_id))
     return values
 
@@ -159,13 +169,14 @@ def distances(model, tokenizer, rendered, refs, direction, noise, dose, config):
 def decisions(model, tokenizer, rows, config, ids, native, direction=None, dose=0.0):
     result = []
     for batch, args, index, _ in batches(model, tokenizer, rows):
-        logits = score(model, args, index, config["layer"], direction, dose, config["window"])
+        patch = direction[len(result):len(result) + len(batch)] if direction is not None and direction.ndim == 3 else direction
+        logits = score(model, args, index, config["layer"], patch, dose, config["window"])
         scores = logits[:, ids].amax(dim=-1).log_softmax(dim=-1).tolist()
         greedy = logits.argmax(dim=-1).tolist()
         for row, values, guess in zip(batch, scores, greedy, strict=True):
             options = row["options"]
             letter = native.get(guess)
-            result.append(dict(native=options[letter] if letter is not None else None,
+            result.append(dict(argmax_token=guess, native=options[letter] if letter is not None else None,
                                forced=options[max(range(len(values)), key=values.__getitem__)],
                                logprobs=dict(zip(options, values, strict=True))))
     return result

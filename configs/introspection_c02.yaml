@@ -76,3 +76,11 @@ concepts:
   submarine:
     - [a vessel traveling below the waves, a craft built to go underwater]
     - [a naval vessel that dives and uses a periscope, a vessel with a periscope that travels entirely below the surface]
+natural:
+  seed: 4010
+  format_seed: 4000
+  calibration_sets: 10
+  test_sets: 10
+  format_accuracy_floor: 0.80
+  format_concept_indices: [0, 4, 8, 12, 16]
+  source_prefills: ["Answer:", "The answer is option", "Source option:"]
