@@ -30,6 +30,21 @@ TEST = (
     ("The upper entry is the active record.", "The lower entry is the active record."),
     ("Take the information from the top record.", "Take the information from the bottom record."),
 )
+FORMAT_MODES = ("ordinal_near", "number_near", "number_demo")
+NUMBERED_TRAIN = (
+    ("Use only Record 1.", "Use only Record 2."),
+    ("Choose Record 1 as the source.", "Choose Record 2 as the source."),
+)
+NUMBERED_TEST = (
+    ("The source to read is Record 1.", "The source to read is Record 2."),
+    ("For the question, look up Record 1 only.", "For the question, look up Record 2 only."),
+)
+DEMOS = (
+    "Example 1: Record 1 has animal zebra. Record 2 has animal eagle. "
+    "Use only Record 2. The selected animal is eagle.\n"
+    "Example 2: Record 1 has colour beige. Record 2 has colour teal. "
+    "Use only Record 1. The selected colour is beige.\n\n"
+)
 BANKS = (
     (("cat", "dog", "duck", "rabbit", "horse", "fox"), ("red", "blue", "green", "black", "pink", "gold"),
      ("one", "two", "three", "four", "five", "six"), ("circle", "square", "star", "triangle")),
@@ -38,9 +53,11 @@ BANKS = (
 )
 
 
-def make_pairs(n, seed, split):
+def make_pairs(n, seed, split, mode=None):
     rng = random.Random(seed)
     forms, banks = (TRAIN, BANKS[0]) if split == "train" else (TEST, BANKS[1])
+    if mode in ("number_near", "number_demo"):
+        forms = NUMBERED_TRAIN if split == "train" else NUMBERED_TEST
     pairs = []
     for i in range(n):
         shuffled = [rng.sample(bank, 4) for bank in banks]
@@ -54,20 +71,25 @@ def make_pairs(n, seed, split):
     return pairs
 
 
-def prepared(tokenizer, pairs, *, early_only=False):
+def prepared(tokenizer, pairs, *, mode=None):
     output = []
     checks = {}
     for row in pairs:
-        records = "\n".join(f"Record {i}: animal {items[0]}, colour {items[1]}, number {items[2]}."
-                            for i, items in enumerate(row["records"], 1))
-        tasks = row["tasks"][:1] if early_only else row["tasks"]
-        for task in tasks:
+        labels = ("Top record", "Bottom record") if mode == "ordinal_near" else ("Record 1", "Record 2")
+        records = "\n".join(f"{label}: animal {items[0]}, colour {items[1]}, number {items[2]}."
+                            for label, items in zip(labels, row["records"], strict=True))
+        for task in row["tasks"]:
             field = task["field"]
             question = "What is the shared seal?" if field == "seal" else f"What is the {field} of the active record?"
             options = "\n".join(f"{i}. {name}" for i, name in zip(LABELS, task["options"], strict=True))
             for role, instruction in enumerate(row["rule"]):
-                prompt = (f"{instruction}\n{records}\nThe shared seal is {row['seal']}.\n"
-                          "The records are ready. End.\n"
+                data = f"{records}\nThe shared seal is {row['seal']}."
+                if mode is None:
+                    prefix_text = f"{instruction}\n{data}"
+                else:
+                    intro = DEMOS if mode == "number_demo" else ""
+                    prefix_text = f"{intro}{data}\nSelection: {instruction}"
+                prompt = (prefix_text + "\nThe records are ready. End.\n"
                           f"{question} Reply with just the option number.\n{options}")
                 item = encode(tokenizer, prompt, "The option is ")
                 prefix = item["ids"][:item["positions"][0]+1]
@@ -226,29 +248,51 @@ def transfer(model, tokenizer, rows, baseline,cached,learned,js,ids,config):
     return out
 
 
+def native_counts(rows, outcomes):
+    return {field: {"hits":sum(x["pick"]==r["expected"] for x,r in zip(outcomes,rows,strict=True) if r["task"]==field),
+                    "n":sum(r["task"]==field for r in rows),
+                    "valid":sum(x["native"] is not None for x,r in zip(outcomes,rows,strict=True) if r["task"]==field)}
+            for field in FIELDS}
+
+
+def minimum_accuracy(counts):
+    return min(x["hits"]/x["n"] for x in counts.values())
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--model-dir",type=Path,required=True)
     p.add_argument("--out",type=Path,required=True)
     p.add_argument("--config",type=Path,default=Path("configs/jspace_role_transfer.yaml"))
+    p.add_argument("--format-repair",action="store_true",help="select one revised prompt using only separate development examples")
     args=p.parse_args()
     if args.out.exists() or args.model_dir.name!=LARGER_REVISION:
         p.error("use a new output path and the pinned Qwen checkpoint")
     config=yaml.safe_load(args.config.read_text(encoding="utf-8"))
     torch.set_num_threads(2)
     tokenizer,model=load_frozen_model(args.model_dir)
-    fit=prepared(tokenizer,make_pairs(config["fit_pairs"],config["seed"],"train"))
-    heldout=prepared(tokenizer,make_pairs(config["test_pairs"],config["seed"]+1,"test"))
     sites=tuple((layer,site) for layer in config["layers"] for site in ("early","late"))
     ids=list(single_token_ids(tokenizer,LABELS))
+    mode = None
+    calibration = {}
+    if args.format_repair:
+        for candidate in FORMAT_MODES:
+            material = make_pairs(8, config["seed"]+72, "test", candidate)
+            dev = prepared(tokenizer, material, mode=candidate)
+            output,_ = collect_baseline(model,tokenizer,dev,(),ids,config)
+            calibration[candidate] = native_counts(dev,output)
+        mode = max(calibration,key=lambda k:minimum_accuracy(calibration[k]))
+        print(f"Format development: {calibration}. Selected {mode}",flush=True)
+    train_seed = config["seed"] + (71 if args.format_repair else 0)
+    test_seed = config["seed"] + (73 if args.format_repair else 1)
+    fit=prepared(tokenizer,make_pairs(config["fit_pairs"],train_seed,"train",mode),mode=mode)
+    heldout=prepared(tokenizer,make_pairs(config["test_pairs"],test_seed,"test",mode),mode=mode)
     baseline,cache=collect_baseline(model,tokenizer,heldout,sites,ids,config)
-    native={field:{"hits":sum(x["pick"]==r["expected"] for x,r in zip(baseline,heldout,strict=True) if r["task"]==field),
-                   "n":sum(r["task"]==field for r in heldout),
-                   "valid":sum(x["native"] is not None for x,r in zip(baseline,heldout,strict=True) if r["task"]==field)}
-            for field in FIELDS}
+    native=native_counts(heldout,baseline)
     print(f"Held-out task competence: {native}",flush=True)
-    result={"native":native,"baseline":baseline,"test":heldout,"effects":[],"jacobian":[]}
-    if min(q["hits"]/q["n"] for q in native.values())>=config["competence_floor"]:
+    result={"format":mode,"format_calibration":calibration,"native":native,"baseline":baseline,
+            "test":heldout,"effects":[],"jacobian":[]}
+    if minimum_accuracy(native)>=config["competence_floor"]:
         learned=axes(model,tokenizer,fit,sites,config)
         js=dictionaries(model,tokenizer,config,learned)
         result["jacobian"]=[{"layer":key[0],"site":key[1],"tokens":WORDS,
