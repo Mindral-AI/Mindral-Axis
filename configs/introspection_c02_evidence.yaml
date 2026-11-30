@@ -1,0 +1,11 @@
+layer: 11
+window: 3
+seed: 22110
+format_lists: 4
+gate_lists: 8
+test_lists: 12
+source_floor: 0.80
+formats:
+  - {examples: true, prefill: "Answer: "}
+  - {examples: false, prefill: "Answer: "}
+  - {examples: true, prefill: "The answer is "}
