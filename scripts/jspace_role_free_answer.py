@@ -299,6 +299,7 @@ def main():
                  plan["late_layer"]: tuple(plan["late_heads"])}
     if prior["revision"] != LARGER_REVISION or old_heads != HEADS:
         raise ValueError("historical head plan differs from the frozen transfer plan")
+    revision = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
     torch.set_num_threads(2)
     tokenizer, model = load_frozen_model(args.model_dir)
     cfg = prior["config"]
@@ -321,8 +322,7 @@ def main():
                       "matched": evaluate(model, tokenizer, matched, SEED + 2, step=args.batch_size)}
     write_report(args.out, {"model": prior["model"], "revision": LARGER_REVISION, **execution_metadata(model),
                            "head_groups": HEADS, "seed": SEED, "max_new_tokens": MAX_NEW_TOKENS,
-                           "git_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
-                           **scopes})
+                           "git_commit": revision, **scopes})
 
 
 if __name__ == "__main__":
