@@ -87,7 +87,7 @@ def forward(model, args, network, masks, *, capture=(), edits=(), seed=0):
                 handle = network[key].register_forward_pre_hook(pre)
             else:
                 def post(_module, _parts, value, apply=apply):
-                    return apply(value)
+                    return (apply(value[0]), *value[1:]) if isinstance(value, tuple) else apply(value)
                 handle = network[key].register_forward_hook(post)
             stack.callback(handle.remove)
         for key in capture:
@@ -97,7 +97,7 @@ def forward(model, args, network, masks, *, capture=(), edits=(), seed=0):
                 handle = network[key].register_forward_pre_hook(keep_resid)
             else:
                 def keep_proj(_module, _parts, value, key=key):
-                    seen[key] = value.clone()
+                    seen[key] = (value[0] if isinstance(value, tuple) else value).clone()
                 handle = network[key].register_forward_hook(keep_proj)
             stack.callback(handle.remove)
         logits = model(**args).logits[:, -1, :].float()
