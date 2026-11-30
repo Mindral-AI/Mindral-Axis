@@ -2665,3 +2665,67 @@ Anmol ha scritto su Element che (a) è passata sui valori salvati, che sta esegu
 ### Consegna
 
 Nessun bundle nuovo: ad Anmol va `main-20261128.bundle` (punta a `271aa9b`), che non contiene questa voce. Le decisioni gli arrivano da Angelo su Element; questa voce viaggerà con il prossimo bundle.
+
+## 2026-11-30 — Workstation: dichiarazioni e decisioni di Angelo del 30/11/2026
+
+Macchina: workstation. Nessun run, nessun download. Voce scritta e committata prima di ogni altro passo della sessione, dal prompt `results/_handoff/PROMPT-workstation-2026-11-30.txt` (preparato dalla chat del progetto su richiesta di Angelo, dato da Angelo in chat). Quello che è marcato "riferito" non è verificato da noi. Nessuna voce precedente è stata toccata.
+
+### a. Stato della workstation (dichiarato da Angelo, controllato qui)
+
+Dopo il commit `2f6e966` (28/11/2026, 00:48) sulla workstation non è stato fatto niente. Il file `PROMPT-workstation-2026-11-28-b.txt`, preparato il 28/11 con le decisioni di Angelo sulle note di lettura di Anmol su C1, **non è stato eseguito**. Quindi: **U1 non è confermato nel log, il secondo emendamento di C1 non è scritto, C1 non è mai stato eseguito sulla workstation.**
+
+Controllato qui prima di scrivere: `main` è a `2f6e966`, albero pulito, nessun remoto configurato; `results/c1_gradient_qwen3_4b` non esiste; gli unici file del progetto più recenti di quel commit sono in `results/_handoff/` (non tracciata): `collab-anmol-20261127d.bundle` e `u1-rerun-mac-results-20261127.zip` (28/11, 00:51), `PROMPT-workstation-2026-11-28-b.txt` (28/11, 00:55), i tre prompt del 30/11 (22:37). `SHA256SUMS.txt` ha ora dieci righe (erano sette): due sono per `collab-anmol-20261127.bundle` e `collab-anmol-20261127c.bundle`, che in `results/_handoff/` non ci sono. Nessuno di questi file era stato aperto prima di questa voce, a parte il prompt di oggi.
+
+### b. Forgejo
+
+[Riferito da Anmol nel suo brief del 30/11.] Il 28/11 Anmol ha fatto il push di `collab/anmol` sul repository `mindral-ai/Mindral-Axis`, sul server Forgejo di Mindral, con l'approvazione di Federico. Le risposte di Federico sono nel log di Anmol (commit `f850224`): ognuno fa il push del proprio lavoro. Finché non c'è `main`, lì il ramo predefinito è `collab/anmol`.
+
+**Decisione di Angelo, con Federico:** da oggi codice e log si scambiano su quel repository; i `git bundle` restano come ripiego. Regole: push solo su quel repository; Angelo su `main`, Anmol su `collab/anmol`, Federico sui suoi rami; niente force push; nessun altro remoto. Server e tunnel sono infrastruttura di Mindral, gestita e approvata da Federico: per questo progetto non sono un punto aperto.
+
+Questa decisione sostituisce, per quel solo repository, la regola "nessun push su repository remoti" di `CLAUDE.md` (che si aggiorna al passo C4 di oggi). L'URL lo dà Angelo in chat; l'autenticazione la fa Angelo; nessun token in file, log, commit o comandi.
+
+### c. Messaggi e file grandi
+
+Si usa Element; Discord è ammesso quando capita (le approvazioni di Federico del 28/11 sono arrivate lì [riferito]). **Decisione di Angelo, con Federico:** sostituisce "Discord non si usa più" del 26/11. I file grandi (attivazioni, zip di risultati) non vanno su git: NAS quando è pronto; intanto il canale lo sceglie Federico, oppure la chat Element con la riga di nota del 28/11, oppure a mano.
+
+### d. Federico nel progetto
+
+Federico è entrato nel progetto e lavora sul suo PC (RTX 5060 da 8 GB) [riferito]. Dal suo brief del 30/11 [riferito, non verificato]:
+- sta eseguendo C1 sul suo PC: alle 22:02 del 30/11 aveva salvato 2060 gradienti su 7860; per chiudere il confronto chiede le attivazioni originali di E1-b ed E5 della workstation;
+- ha tre linee sue, fuori dal piano di questo progetto: circuiti interni su Qwen3-1.7B, introspezione (sigle C01 e C02), confronto con CGLM (sigla R33).
+
+**Fatti nostri, scritti accanto** [NOSTRO RISULTATO: codice e log di questo repository].
+1. `scripts/c1_run.py` legge all'avvio file di E1-b e di E5 che non sono in git, perché `results/` è ignorata (`.gitignore`): `states.safetensors` della cartella del cancello, e `rows_meta.json`, `rows.safetensors`, `states_<insieme>.safetensors`, `directions.safetensors`, `explore.json` della cartella di E5. Da dove vengono quelli di Federico non lo sappiamo. (Dal pacchetto r4 esistono copie della workstation solo dentro `results/_workstation_ref/`.)
+2. Sulla workstation il picco di C1 è 8.79 GB allocati (controllo tecnico del 25/11: pesi 8.10 GB, 8.88 GB riservati), più degli 8 GB di quella scheda: come è caricato il modello sul suo PC non lo sappiamo.
+3. 7860 è il numero di gradienti della nostra pre-registrazione (6668 prompt di stima più 1192 di test, voce del 26/11): il conteggio riferito è coerente con lo stesso problema, e non dice altro.
+
+Le prime due cose le chiede Angelo a Federico.
+
+### e. Decisioni di Angelo del 30/11/2026 su C1
+
+Angelo dichiara di prenderle **senza conoscere nessuna misura di C1**: sulla workstation C1 non è mai stato eseguito, e del run di Federico conosce solo il conteggio dei gradienti salvati.
+
+1. **Il run ufficiale di C1 è quello della workstation**, come scrive la pre-registrazione (RTX 3060, CUDA, bf16). Gli esiti di C1 si leggono solo lì.
+2. **Il run di Federico è una replica su una seconda macchina e non entra negli esiti di C1.** Conta come replica solo se: (i) la sua macchina supera la verifica, con i controlli e le soglie di C0 (V1, V3, V4, V5) scritti nel suo log prima di eseguirli; (ii) il modello è per intero sulla GPU in bf16, senza quantizzazione e senza parti su CPU; (iii) commit, stato dell'albero e provenienza dei file di E1-b ed E5 sono dichiarati; (iv) l'analisi è fatta con il codice del secondo emendamento. Con quali file di E5 si fa la replica e come si confronta con il run ufficiale lo scriviamo nel log prima di aprire i suoi risultati.
+3. **Deroga da annotare:** il run di Federico è partito prima che il secondo emendamento fosse nel log e senza la lettura prevista dalla regola sulle pre-registrazioni. Per il run ufficiale non cambia niente.
+
+Conseguenza per questa sessione (dal prompt): non si aprono risultati né voci di log di Federico su C1; dei suoi rami si elencano solo punta e data.
+
+### f. Decisioni di Angelo sul resto
+
+1. Le tre linee di Federico restano fuori dal paper di questo progetto almeno fino alla fine di E6. Stanno su un suo ramo e in un suo file di log, con sigle che non si confondono con le nostre (C0–C4, U1–U3, E1–E6). I numeri del suo brief su quelle linee non entrano nel nostro log.
+2. Compiti di Federico in questo progetto, oltre alla replica: sede e scadenza del paper, endorser arXiv, autori e affiliazione, approvazione alla pubblicazione; NAS e backup. C3 e C4 restano da assegnare.
+3. La divisione tra Angelo e Anmol non cambia: i run su Qwen3-4B li fa Angelo sulla workstation; Anmol prepara Granite sul Mac (U2, poi U3) e scrive le pre-registrazioni; il run finale di E6 è di Angelo.
+4. Percorso verso il 24/12: C1, U2, U3, E6, con C2 in parallelo.
+
+### g. Prompt del 30/11 in `results/_handoff/`
+
+La chat del progetto ha messo in `results/_handoff/` il prompt di questa sessione e i prompt per Anmol e per Federico [riferito]. Impronte SHA-256 calcolate qui:
+
+| file | SHA-256 |
+|---|---|
+| `PROMPT-workstation-2026-11-30.txt` | `c2ce343b30c061aa63e0f26adf629320354f3988ab61116e6bea67d68a3d3012` |
+| `PROMPT-anmol-2026-11-30.txt` | `ff2830205e383459204d1c32a8e15d9e2459f62dece8694b8dd2c0482406ecd2` |
+| `PROMPT-federico-2026-11-30.txt` | `7a96331da81d8963ef008f05efbd69a929a74dcc0136126385623d9bbf460176` |
+
+La copia del prompt della workstation che Angelo ha dato in chat (dalla sua cartella dei download) ha la stessa impronta di quella in `results/_handoff/`. I prompt per Anmol e per Federico non sono stati letti qui: se ne registra solo l'impronta.
