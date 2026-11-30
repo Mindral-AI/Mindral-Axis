@@ -586,6 +586,8 @@ def load_problem(cfg):
     layer = cfg["layer"]
     if layer != e5cfg["layer"] or cfg["seed"] != e5cfg["seed"] or cfg["n_random"] != e5cfg["n_random"] or cfg["revision"] != e5cfg["revision"]:
         sys.exit("layer, seed, revision and number of random directions must be those of E5")
+    if cfg.get("dataset_revision") != e5cfg["dataset_revision"]:
+        sys.exit("dataset_revision must be written in the config and be that of E5 (C1 reads the E5 splits; tc_lib.run_metadata records it)")
     splits = e5_splits(e5cfg)
     failed = [text for text, ok, _ in verify(e5cfg, splits) if not ok]
     if failed:
@@ -666,6 +668,11 @@ def dry_run(cfg, problem):
         n_columns += 2 * len(cfg["decomposition"]["directions"]) + 2 * cfg["n_random"]
         checks.append(("decomposition: its directions are E5 directions and its dose is one of the E5 doses",
                        all(n in DIRECTIONS for n in cfg["decomposition"]["directions"]) and cfg["decomposition"]["alpha"] in cfg["alphas"], json.dumps(cfg["decomposition"]["directions"])))
+    try:   # the run records this right after loading the model: a missing key must show here, without a model
+        meta, detail = lib.run_metadata(cfg), ""
+    except KeyError as error:
+        meta, detail = None, f"missing key {error}"
+    checks.append(("run metadata can be built from the config (model, revision, dtype, seed, dataset revision, commit)", meta is not None, detail))
     for text, ok, detail in checks:
         print(f"  [{'PASS' if ok else 'FAIL'}] {text}" + (f"  ({detail})" if detail else ""))
     print(f"design: {sum(n_fit.values())} fit gradients + {sum(n_test.values())} test gradients; validation {cfg['validation']['per_set'] * len(SETS)} requests x "

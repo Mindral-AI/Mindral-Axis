@@ -7,6 +7,7 @@ model_id: Qwen/Qwen3-4B
 revision: 1cfa9a7208912126459214e8b04321603b3df60c
 dtype: bfloat16
 seed: 0
+dataset_revision: 4b59c40f081a876b06ad718af2e92e29c7a0f108   # as in the E5 config: C1 reads the E5 splits; recorded in the run metadata
 
 call_token: "<tool_call>"
 call_token_id: 151657
