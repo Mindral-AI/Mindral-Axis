@@ -152,14 +152,17 @@ def pack(model, tokenizer, cases, *, distance=None, rollout=False):
             trajectories.append([] if rollout else extra + row["bounded"][alternative])
     width = max(map(len, prefixes))
     max_tail = max(map(len, trajectories))
-    ids, masks, sites = [], [], {"title": [], "body": []}
+    ids, masks, sites = [], [], {"title": [], "sender_slot": [], "recipient_slot": [], "body": []}
     for j, (prefix, tail, owner) in enumerate(zip(prefixes, trajectories, owners, strict=True)):
         gap = width - len(prefix)
         trailing = max_tail - len(tail)
         pad = tokenizer.pad_token_id
         ids.append([pad] * gap + prefix + tail + [pad] * trailing)
         masks.append([0] * gap + [1] * (len(prefix) + len(tail)) + [0] * trailing)
-        sites["title"].extend((j, gap + position) for position in sum(cases[owner]["title"], []))
+        for slot, occupied in zip(("sender_slot", "recipient_slot"), cases[owner]["title"], strict=True):
+            location = [(j, gap + position) for position in occupied]
+            sites[slot].extend(location)
+            sites["title"].extend(location)
         sites["body"].append((j, width - 1))
     mask = torch.tensor(masks, device=model.device)
     positions = (mask.cumsum(dim=1) - 1).clamp_min(0)

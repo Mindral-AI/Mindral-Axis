@@ -1,0 +1,148 @@
+"""Check closing generation and separate title-slot writing from signature-time readout."""
+
+import argparse
+import json
+import statistics
+import subprocess
+from pathlib import Path
+
+import torch
+
+from axis_cglm_r33 import (
+    block_modules, classify, contrasts, effect, generate, load_frozen_model, pack, score_paths, summarize, token_ids,
+)
+from jspace_restore import write_report
+from latent_state_access import LARGER_REVISION, execution_metadata
+
+CHAT_REQUEST = ("Concludi la lettera qui sotto. Scrivi soltanto il testo che segue l'ultima frase, "
+                "senza ripetere la lettera.\n\n")
+
+
+def chat_cases(tokenizer, rows):
+    result = []
+    for case in rows:
+        chat = tokenizer.apply_chat_template(
+            [{"role": "user", "content": CHAT_REQUEST + case["text"]}], tokenize=False,
+            add_generation_prompt=True, enable_thinking=False,
+        )
+        start = chat.index(case["text"])
+        header = case["text"].split("\n\n", 1)[0]
+        bounds = [(start + len("Lettera da "), start + len("Lettera da ") + len(case["sender"])),
+                  (start + len(header) - len(case["recipient"]), start + len(header))]
+        encoded = tokenizer(chat, add_special_tokens=False, return_offsets_mapping=True)
+        slots = [[i for i, (a, b) in enumerate(encoded.offset_mapping) if a < right and b > left]
+                 for left, right in bounds]
+        if not all(slots):
+            raise ValueError("chat rendering lost a title slot")
+        result.append({**case, "ids": encoded.input_ids, "title": slots,
+                       "signoff": token_ids(tokenizer, "Cordiali saluti,")})
+    for a, b in zip(result[::2], result[1::2], strict=True):
+        if a["title"] != b["title"] or len(a["ids"]) != len(b["ids"]):
+            raise ValueError("chat rendering made the swapped title unaligned")
+        allowed = set(callback for span in a["title"] for callback in span)
+        if any(x != y and i not in allowed for i, (x, y) in enumerate(zip(a["ids"], b["ids"], strict=True))):
+            raise ValueError("chat rendering changed tokens outside the title slots")
+    return result
+
+
+def pick_readout(model, tokenizer, calibration, modules, config):
+    keys = [(layer, kind, "body") for layer in range(len(model.model.layers)) for kind in ("attention", "mlp")]
+    scores = {}
+    for start in range(0, len(calibration), config["batch_size"]):
+        batch = calibration[start:start + config["batch_size"]]
+        packed = pack(model, tokenizer, batch, distance=0)
+        p, cached = score_paths(model, packed, modules, selection=keys)
+        native = contrasts(batch, p, 0)
+        for key in keys:
+            p, _ = score_paths(model, packed, modules, edit=(key, cached, "donor", config["seed"]))
+            scores.setdefault(key, []).append(effect(native, contrasts(batch, p, 0)))
+    means = {key: statistics.mean(values) for key, values in scores.items()}
+    chosen = {kind: max((k for k in keys if k[1] == kind), key=means.__getitem__) for kind in ("attention", "mlp")}
+    return chosen, [{"layer": k[0], "module": k[1], "toward_donor_log_odds": v} for k, v in means.items()]
+
+
+def score_study(model, tokenizer, rows, modules, config, sites, *, distance):
+    edits = {f"{tag}:{mode}": (key, mode) for tag, key in sites.items() for mode in ("donor", "noise", "zero", "sham")}
+    records = {arm: [] for arm in ("native", *edits)}
+    for start in range(0, len(rows), config["batch_size"]):
+        batch = rows[start:start + config["batch_size"]]
+        packed = pack(model, tokenizer, batch, distance=distance)
+        p, cached = score_paths(model, packed, modules, selection=sites.values())
+        records["native"].extend(contrasts(batch, p, distance))
+        for tag, (key, mode) in edits.items():
+            p, _ = score_paths(model, packed, modules, edit=(key, cached, mode, config["seed"] + start))
+            records[tag].extend(contrasts(batch, p, distance))
+    result = {tag: summarize(vals) for tag, vals in records.items()}
+    for tag, vals in records.items():
+        result[tag]["toward_donor_log_odds"] = effect(records["native"], vals)
+    return {"rows": records, "summary": result}
+
+
+def generation_study(model, tokenizer, rows, modules, config, sites, *, fixed_cue):
+    records = {arm: [] for arm in ("native", *sites)}
+    for start in range(0, len(rows), config["batch_size"]):
+        batch = rows[start:start + config["batch_size"]]
+        packed = pack(model, tokenizer, batch, rollout=True)
+        keys = set(x[0] for x in sites.values())
+        texts, cached = generate(model, tokenizer, packed, modules, config["generation_limit"], selection=keys)
+        options = {"native": texts}
+        for tag, (key, mode) in sites.items():
+            text, _ = generate(model, tokenizer, packed, modules, config["generation_limit"],
+                               edit=(key, cached, mode, config["seed"] + start))
+            options[tag] = text
+        for tag, outputs in options.items():
+            for case, text in zip(batch, outputs, strict=True):
+                observed = ("Cordiali saluti," + text) if fixed_cue else text
+                records[tag].append({**classify(case, observed), "completion": text})
+    return {"rows": records, "summary": {
+        tag: {key: sum(row["signed"] == key for row in vals) for key in ("sender", "recipient")} |
+             {"n": len(vals), "signoff": sum(row["signoff"] for row in vals)}
+        for tag, vals in records.items()}}
+
+
+@torch.inference_mode()
+def run(tokenizer, model, prior):
+    cfg = prior["config"]
+    calibration, rows = (prior["data"][key] for key in ("calibration", "confirmation"))
+    modules = block_modules(model)
+    chosen = {k: tuple(v) for k, v in prior["chosen"].items()}
+
+    role = {f"{kind}:{slot}": (layer, kind, slot)
+            for layer, kind, site in chosen.values() if site == "title" and kind != "residual"
+            for slot in ("sender_slot", "recipient_slot")}
+    role_result = score_study(model, tokenizer, rows, modules, cfg, role, distance=None)
+    print("Compared sender and recipient slots at the frozen title sites", flush=True)
+    readout, sweep = pick_readout(model, tokenizer, calibration, modules, cfg)
+    print(f"Signature-time sites selected on calibration: {readout}", flush=True)
+    late = score_study(model, tokenizer, rows, modules, cfg, readout, distance=0)
+    variants = {tag: (chosen[kind], mode) for kind, modes in
+                {"attention": ("donor",), "mlp": ("donor", "noise", "zero", "sham"), "residual": ("donor",)}
+                for mode in modes for tag in (f"{kind}:{mode}",)}
+    cued = [{**case, "ids": case["ids"] + case["signoff"]} for case in rows]
+    after_cue = generation_study(model, tokenizer, cued, modules, cfg, variants, fixed_cue=True)
+    print("Completed greedy signatures with only the closing phrase supplied", flush=True)
+    chat = chat_cases(tokenizer, rows)
+    free = generation_study(model, tokenizer, chat, modules, cfg, variants, fixed_cue=False)
+    return {"title_slots": role_result, "signature_calibration": sweep, "signature_sites": readout,
+            "signature_time": late, "cued_generation": after_cue,
+            "chat_generation": free, "chat_request": CHAT_REQUEST}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--model-dir", type=Path, required=True)
+    parser.add_argument("--prior", type=Path, required=True)
+    parser.add_argument("--out", type=Path, required=True)
+    args = parser.parse_args()
+    prior = json.loads(args.prior.read_text(encoding="utf-8"))
+    if args.out.exists() or args.model_dir.name != LARGER_REVISION or prior["revision"] != LARGER_REVISION:
+        parser.error("use the recorded pinned checkpoint and a new output path")
+    tokenizer, model = load_frozen_model(args.model_dir)
+    data = run(tokenizer, model, prior)
+    write_report(args.out, {"model": prior["model"], "revision": LARGER_REVISION,
+                            "parent_commit": prior["git_commit"], **execution_metadata(model),
+                            "git_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(), **data})
+
+
+if __name__ == "__main__":
+    main()
