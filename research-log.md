@@ -3479,3 +3479,9 @@ Qwen3-1.7B `70d244cc`, BF16 su RTX 5060, picco di memoria allocata circa 3,79 Gi
 <python-cuda> scripts/jspace_role_route.py --model-dir <snapshot> --prior <qualified.json> --out <route.json>
 <python-cuda> scripts/jspace_role_route.py --model-dir <snapshot> --prior <qualified.json> --cue-only --out <cue.json>
 ```
+
+## 2026-11-30 — Traccia e interruzione causale tra i blocchi 14 e 21
+
+Nello stesso formato ordinale della prova precedente, su esempi nuovi, si trapianta al blocco 14 lo stato sulla parola di selezione dal prompt gemello. Si seguono gli ingressi dei blocchi 15–21 in quattro regioni (parola, tratto fino al marcatore, domanda escluso il punto di risposta, ultimo token). Si misura ampiezza e allineamento con il cambio naturale di record. L'interruzione riporta al valore nativo gli stati di ogni regione a ogni blocco, oppure le chiavi e i valori della parola di selezione in uno o più blocchi. Il ripristino usa la stessa sequenza di token. La scansione delle chiavi e valori su 12 coppie di sviluppo sceglie la singola sorgente da verificare in dettaglio su 24 coppie distinte, senza selezione sulla conferma.
+
+La conferma confronta ripristino delle chiavi, dei valori, di entrambe le proiezioni e perturbazione ortogonale di pari norma. Il controllo nullo mantiene la passata trapiantata. Il ripristino integrale al blocco 21 deve ricostruire la passata nativa. Si misura anche se lo stato dell'ultimo token al blocco 21, estratto dal trapianto del 14, produce il cambio se inserito da solo oppure se reinserito a valle del blocco selezionato. Gli esiti di colore e numero sono valutati sui casi corretti prima dell'intervento. Il sigillo usa tutte le coppie. Gli intervalli bootstrap raggruppano le versioni delle stesse coppie. Modello congelato, RTX 5060 in BF16. Le modifiche riguardano le attivazioni.

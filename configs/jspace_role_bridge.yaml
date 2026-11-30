@@ -1,0 +1,4 @@
+seed: 9442
+validation_pairs: 12
+test_pairs: 24
+batch_size: 8
