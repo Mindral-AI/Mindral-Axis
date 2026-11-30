@@ -21,8 +21,10 @@ from latent_state_access import LARGER_REVISION, choose_device, execution_metada
 SIGNOFF = re.compile(r"(?i)\b(?:(?:cordiali|distinti|cari|migliori) saluti|saluti|cordialmente|distintamente|in fede|con stima|con affetto)\b")
 
 
-def load_frozen_model(path):
+def load_frozen_model(path, *, cpu_backed_prefix=0):
     """Load the pinned shards directly, bypassing slice mapping on Windows."""
+    from accelerate import cpu_offload, init_empty_weights
+    from accelerate.utils import set_module_tensor_to_device
     from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer, GenerationConfig
 
     device = choose_device("cuda")
@@ -31,9 +33,12 @@ def load_frozen_model(path):
     torch.cuda.reset_peak_memory_stats()
     options = {"local_files_only": True, "trust_remote_code": False}
     config = AutoConfig.from_pretrained(path, **options)
+    if not 0 <= cpu_backed_prefix < config.num_hidden_layers:
+        raise ValueError("CPU-backed prefix is outside the decoder")
     tokenizer = AutoTokenizer.from_pretrained(path, **options)
     index = json.loads((path / "model.safetensors.index.json").read_text(encoding="utf-8"))["weight_map"]
-    with torch.device(device):
+    initialization = init_empty_weights(include_buffers=False) if cpu_backed_prefix else torch.device(device)
+    with initialization:
         model = AutoModelForCausalLM.from_config(config, dtype=torch.bfloat16, attn_implementation="sdpa")
     model.tie_weights()
     parameters = dict(model.named_parameters())
@@ -61,15 +66,30 @@ def load_frozen_model(path):
                         raise RuntimeError(f"short read for {name}")
                     hashes[name] = hashlib.sha256(raw).hexdigest()
                     if name in parameters:
-                        target.copy_(torch.frombuffer(raw, dtype=torch.bfloat16).reshape(target.shape))
+                        value = torch.frombuffer(raw, dtype=torch.bfloat16).reshape(target.shape)
+                        if cpu_backed_prefix:
+                            prefix, _, suffix = name.partition("model.layers.")
+                            backed = not prefix and bool(suffix) and int(suffix.split(".", 1)[0]) < cpu_backed_prefix
+                            set_module_tensor_to_device(model, name, "cpu" if backed else device, value=value)
+                        else:
+                            target.copy_(value)
+                        del value
                     del raw
-            print(f"Loaded {shard} into frozen CUDA model", flush=True)
+            print(f"Loaded {shard} into frozen model", flush=True)
         for alias in set(index) - set(parameters):
             canonical = next(name for name, p in parameters.items() if p is names_with_aliases[alias])
             if hashes[alias] != hashes[canonical]:
                 raise RuntimeError(f"tied checkpoint alias differs from its canonical tensor: {alias}")
+    model.tie_weights()
     model.generation_config = GenerationConfig.from_pretrained(path, local_files_only=True)
-    return tokenizer, model.requires_grad_(False).eval()
+    model.requires_grad_(False).eval()
+    if cpu_backed_prefix:
+        model.model.rotary_emb.to(device)
+        for i, block in enumerate(model.model.layers):
+            if i < cpu_backed_prefix:
+                # The resident suffix handles autograd. Early blocks reload BF16 weights for CUDA inference.
+                cpu_offload(block, execution_device=torch.device(device), offload_buffers=True)
+    return tokenizer, model
 
 
 def token_ids(tokenizer, text):

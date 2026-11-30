@@ -28,7 +28,6 @@ import time
 
 import torch
 from safetensors.torch import load_file, save_file
-from sklearn.linear_model import LogisticRegression
 
 import tc_lib as lib
 from e1_vector import boot_mean, boot_ratio
@@ -97,6 +96,8 @@ def shuffled(labels, strata, idx, gen):
 
 
 def probe_direction(x0, x1, c):
+    from sklearn.linear_model import LogisticRegression
+
     x = torch.cat([x0, x1]).float()
     scale = x.norm(dim=-1).mean().item()
     y = [0] * len(x0) + [1] * len(x1)

@@ -28,10 +28,12 @@ Self-test on a tiny random model (no data, no download):
 """
 
 import argparse
+import hashlib
 import json
 import math
 import sys
 import time
+from pathlib import Path
 
 import torch
 from safetensors.torch import load_file, save_file
@@ -507,10 +509,13 @@ def analyze(cfg, problem, agg, agg_lo, test_grads, rows, columns, validation, ca
 
 
 # ---------------------------------------------------------------------------------------------- the E5 data
-def load_problem(cfg):
-    """Everything C1 reads from E1-b and E5, with prompts as text. No model."""
+def load_problem(cfg, reference_root=lib.ROOT, *, with_states=True):
+    """Read the E5 design and, for intervention runs, its original states."""
     e5cfg = lib.load_config(lib.ROOT / cfg["e5_config"])
-    e5_dir = lib.ROOT / e5cfg["output_dir"]
+    for key in ("pair_root", "output_dir"):
+        e5cfg[key] = str(reference_root / e5cfg[key])
+    e5cfg["gate"]["output_dir"] = str(reference_root / e5cfg["gate"]["output_dir"])
+    e5_dir = Path(e5cfg["output_dir"])
     layer = cfg["layer"]
     if layer != e5cfg["layer"] or cfg["seed"] != e5cfg["seed"] or cfg["n_random"] != e5cfg["n_random"] or cfg["revision"] != e5cfg["revision"]:
         sys.exit("layer, seed, revision and number of random directions must be those of E5")
@@ -527,19 +532,32 @@ def load_problem(cfg):
 
     meta = json.loads((e5_dir / "rows_meta.json").read_text(encoding="utf-8"))
     saved_rows = load_file(str(e5_dir / "rows.safetensors"))
-    gate_states = load_file(str(lib.ROOT / e5cfg["gate"]["output_dir"] / "states.safetensors"))["corrupt"][:, layer].float()
+    state_paths = {"pairs": Path(e5cfg["gate"]["output_dir"]) / "states.safetensors",
+                   **{s: e5_dir / f"states_{'multi_test' if s == 'multi' else s}.safetensors"
+                      for s in SETS if s != "pairs"}}
+    if with_states:
+        missing = [path for path in state_paths.values() if not path.is_file()]
+        if missing:
+            raise SystemExit("Missing original E1-b/E5 states required for interventions:\n"
+                             + "\n".join(f"  {path}" for path in missing))
     n_multi_fit = len(splits["multi"]["fit"])
     test = {}
     for s in SETS:
         indices = [m["index"] for m in meta["requests"][s]["quiet"]]
         if s == "pairs":
-            requests = [{"index": i, "prompt": splits[s]["items"][2 * i + 1]["prompt"], "state": gate_states[i]} for i in indices]
+            requests = [{"index": i, "prompt": splits[s]["items"][2 * i + 1]["prompt"]} for i in indices]
             if any(splits[s]["items"][2 * i + 1]["side"] != "corrupt" or splits[s]["items"][2 * i + 1]["pair_index"] != i for i in indices):
                 sys.exit("pairs: item order is not (clean, corrupt) per pair")
         else:
-            primary = load_file(str(e5_dir / f"states_{'multi_test' if s == 'multi' else s}.safetensors"))["layer_primary"].float()
             offset = n_multi_fit if s == "multi" else 0
-            requests = [{"index": i, "prompt": splits[s]["items"][offset + i]["prompt"], "state": primary[i]} for i in indices]
+            requests = [{"index": i, "prompt": splits[s]["items"][offset + i]["prompt"]} for i in indices]
+        if with_states:
+            if s == "pairs":
+                states = load_file(str(state_paths[s]))["corrupt"][:, layer]
+            else:
+                states = load_file(str(state_paths[s]))["layer_primary"]
+            for request in requests:
+                request["state"] = states[request["index"]].float()
         test[s] = requests
         if saved_rows[f"{s}_quiet_margin"].shape != (len(requests), len(meta["columns"])):
             sys.exit(f"{s}: saved rows of E5 and their metadata do not have the same shape")
@@ -550,7 +568,8 @@ def load_problem(cfg):
     shares = {s: torch.tensor([r["prompt"] in fit_texts for r in test[s]]) for s in SETS}
     return {"sets": SETS, "fit": fit, "test": test, "shares_fit_text": shares, "directions": {n: saved_dirs[n] for n in DIRECTIONS},
             "shuffled": {n: saved_dirs[f"{n}_shuffled"] for n in SHUFFLED}, "target": target,
-            "e5_columns": meta["columns"], "e5_margin": {s: saved_rows[f"{s}_quiet_margin"] for s in SETS}, "e5_dir": e5_dir}
+            "e5_columns": meta["columns"], "e5_margin": {s: saved_rows[f"{s}_quiet_margin"] for s in SETS},
+            "e5_dir": e5_dir, "state_paths": state_paths, "dataset_revision": e5cfg["dataset_revision"]}
 
 
 def dry_run(cfg, problem):
@@ -591,7 +610,9 @@ def dry_run(cfg, problem):
         print(f"  [{'PASS' if ok else 'FAIL'}] {text}" + (f"  ({detail})" if detail else ""))
     print(f"design: {sum(n_fit.values())} fit gradients + {sum(n_test.values())} test gradients; validation {cfg['validation']['per_set'] * len(SETS)} requests x "
           f"{1 + 6 * len(cfg['validation']['norms'])} rows; interventions {sum(n_test.values())} requests x {1 + n_columns} rows")
-    print(f"{sum(ok for _, ok, _ in checks)}/{len(checks)} checks passed. No model was loaded.")
+    print(f"{sum(ok for _, ok, _ in checks)}/{len(checks)} design checks passed. No model was loaded.")
+    for name, path in problem["state_paths"].items():
+        print(f"  [{'FOUND' if path.is_file() else 'MISSING'}] original intervention states for {name}: {path}")
     return all(ok for _, ok, _ in checks)
 
 
@@ -604,25 +625,54 @@ def tensors_only(table):
     return {k: v.contiguous() for k, v in table.items()}
 
 
-def stage_gradients(cfg, problem, tok, model, out_dir, limit):
+def gradient_checkpoint(out_dir, cfg, meta, problem, limit):
+    """Bind partial files to the same inputs and computation before resuming."""
+    manifest_path = out_dir / "gradient_inputs.json"
+    index_path = out_dir / "gradients_index.json"
+    digests = {s: hashlib.sha256(json.dumps([problem["fit"][s], [
+        {k: r[k] for k in ("index", "prompt")} for r in problem["test"][s]
+    ]], sort_keys=True).encode()).hexdigest() for s in SETS}
+    manifest = {"settings": cfg, "execution": meta, "prompt_sha256": digests, "limit": limit}
+    if not manifest_path.exists():
+        if index_path.exists():
+            sys.exit("This output directory holds gradients from an earlier format. Use a new directory.")
+        manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    elif json.loads(manifest_path.read_text(encoding="utf-8")) != manifest:
+        sys.exit("Gradient restart does not match the saved inputs or execution settings.")
+    return index_path
+
+
+def stage_gradients(cfg, problem, tok, model, out_dir, limit, meta):
     layer, call_id = cfg["layer"], cfg["call_token_id"]
-    index = {}
+    index_path = gradient_checkpoint(out_dir, cfg, meta, problem, limit)
+    index = json.loads(index_path.read_text(encoding="utf-8")) if index_path.exists() else {}
     for s in SETS:
         for role, items in (("fit", problem["fit"][s]), ("test", problem["test"][s])):
+            key = f"{s}_{role}"
+            output = grad_path(out_dir, s, role)
+            if key in index and output.is_file():
+                print(f"  gradients {s:10} {role:4}: using {len(index[key])} saved prompts", flush=True)
+                continue
             if limit:
                 items = ([r for r in items if r["quiet"]][:limit] + [r for r in items if not r["quiet"]][:limit]) if role == "fit" else items[:limit]
             started = time.time()
             table = gradient_table(model, [lib.encode(tok, r["prompt"]) for r in items], layer, call_id, progress=f"{s} {role}")
-            save_file(tensors_only(table), str(grad_path(out_dir, s, role)))
-            index[f"{s}_{role}"] = [{"id": r.get("id"), "index": r.get("index"), "quiet": r.get("quiet", True), "e5_margin": r.get("e5_margin")} for r in items]
+            save_file(tensors_only(table), str(output.with_suffix(".tmp")))
+            output.with_suffix(".tmp").replace(output)
+            index[key] = [{"id": r.get("id"), "index": r.get("index"), "quiet": r.get("quiet", True), "e5_margin": r.get("e5_margin")} for r in items]
+            pending_index = index_path.with_suffix(".tmp")
+            pending_index.write_text(json.dumps(index), encoding="utf-8")
+            pending_index.replace(index_path)
             flipped = sum(1 for r, m in zip(items, table["full_margin"].tolist()) if r.get("quiet", True) and m > 0) if items else 0
             print(f"  gradients {s:10} {role:4}: {len(items):5} prompts in {time.time() - started:5.0f} s | max partial-vs-full logit gap {table['logit_gap'].max().item() if items else 0:.4f} | "
                   f"quiet by the E5 capture but calling here: {flipped}", flush=True)
-    (out_dir / "gradients_index.json").write_text(json.dumps(index), encoding="utf-8")
 
 
 def load_gradients(out_dir):
     index = json.loads((out_dir / "gradients_index.json").read_text(encoding="utf-8"))
+    missing = {f"{s}_{role}" for s in SETS for role in ("fit", "test")} - index.keys()
+    if missing:
+        sys.exit(f"Gradient stage is incomplete: {', '.join(sorted(missing))}")
     tables = {key: load_file(str(out_dir / f"gradients_{key}.safetensors")) for key in index}
     return index, tables
 
@@ -736,6 +786,12 @@ def jsonable(x):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--config")
+    parser.add_argument("--reference-root", type=Path, default=lib.ROOT,
+                        help="root of the original E1-b/E5 artifact tree")
+    parser.add_argument("--output-dir", type=Path, help="override the output location in the config")
+    parser.add_argument("--model-snapshot", type=Path, help="use the pinned local safetensors snapshot")
+    parser.add_argument("--cpu-backed-prefix", type=int, default=0,
+                        help="number of early blocks with weights stored in RAM and computed on CUDA")
     parser.add_argument("--stage", default="all", choices=["all", "dry-run"] + STAGES)
     parser.add_argument("--limit", type=int, default=0, help="at most N prompts per set and arm (timing test; files go to <output_dir>/_limit_test and are not results)")
     parser.add_argument("--self-test", action="store_true")
@@ -748,26 +804,50 @@ def main():
         parser.error("--config is required")
 
     cfg = lib.load_config(args.config)
-    problem = load_problem(cfg)
+    if args.cpu_backed_prefix < 0 or args.cpu_backed_prefix > cfg["layer"]:
+        parser.error("CPU-backed blocks must end before the gradient replay layer")
+    if args.cpu_backed_prefix and not args.model_snapshot:
+        parser.error("--cpu-backed-prefix requires --model-snapshot")
+    if args.model_snapshot and args.model_snapshot.name != cfg["revision"]:
+        parser.error("--model-snapshot must point to the pinned revision")
+    stages = STAGES if args.stage == "all" else [args.stage]
+    problem = load_problem(cfg, args.reference_root.resolve(), with_states="interventions" in stages)
     if args.stage == "dry-run":
         sys.exit(0 if dry_run(cfg, problem) else 1)
     if cfg.get("shared_text_policy") not in ("exclude", "keep"):
         sys.exit("shared_text_policy is not decided in the config (exclude or keep): see the pre-registration. Nothing was run.")
-    out_dir = lib.ROOT / cfg["output_dir"] / ("_limit_test" if args.limit else "")
+    out_dir = (args.output_dir or lib.ROOT / cfg["output_dir"]) / ("_limit_test" if args.limit else "")
     out_dir.mkdir(parents=True, exist_ok=True)
-    stages = STAGES if args.stage == "all" else [args.stage]
     if stages == STAGES and not args.limit and (out_dir / "summary.json").exists():
         sys.exit(f"{out_dir} already holds a finished run: C1 is run once. Move the folder away only after a written decision.")
+    if args.stage == "interventions" and not args.limit:
+        validation_path = out_dir / "validation.json"
+        if not validation_path.is_file() or not json.loads(validation_path.read_text(encoding="utf-8"))["summary"]["margin"]["passed"]:
+            sys.exit("A passing margin validation is required before interventions.")
 
     tok = model = None
     if set(stages) & {"gradients", "validate", "interventions"}:
-        tok, model = lib.load_model(cfg)
+        if args.model_snapshot:
+            from axis_cglm_r33 import load_frozen_model
+
+            tok, model = load_frozen_model(args.model_snapshot, cpu_backed_prefix=args.cpu_backed_prefix)
+            call_id = cfg["call_token_id"]
+            if tok.encode(cfg["call_token"], add_special_tokens=False) != [call_id]:
+                sys.exit("The pinned tokenizer does not reproduce the configured tool-call token.")
+        else:
+            tok, model = lib.load_model(cfg)
         freeze(model)
-    meta = lib.run_metadata(cfg)
+    meta = lib.run_metadata({**cfg, "dataset_revision": problem["dataset_revision"]})
+    if args.model_snapshot:
+        meta["cpu_backed_prefix"] = args.cpu_backed_prefix
     print(f"{meta['model_id']} @ {meta['revision'][:12]} | {meta['dtype']} | {meta['device']} | git {meta['git_commit'][:12]} dirty={meta['git_dirty']} | stages {stages}" + (f" | LIMIT {args.limit}: not a result" if args.limit else ""))
 
     if "gradients" in stages:
-        stage_gradients(cfg, problem, tok, model, out_dir, args.limit)
+        stage_gradients(cfg, problem, tok, model, out_dir, args.limit, meta)
+        if stages == ["gradients"]:
+            if torch.cuda.is_available():
+                print(f"peak VRAM {torch.cuda.max_memory_allocated() / 1e9:.2f} GB")
+            return
     index, tables = load_gradients(out_dir)
     agg, agg_lo, callers, states, quiet = aggregates(cfg, index, tables)
     band, lowest = coherence_band(agg, cfg["coherence"])
