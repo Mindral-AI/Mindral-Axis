@@ -1,0 +1,183 @@
+"""U2: test of scripts/u2_granite_gate.py without the real model (no download, no Granite weights).
+
+  1. validity (E3 definition) on constructed calls: valid, wrong name, missing argument, extra argument,
+     wrong type, cut; and the two S3 readings (cut calls out of the denominator / counted as invalid);
+  2. verb-free split = the split of E5 from c1_splits.e5_splits, id by id, and the 600 ids in E5's order;
+  3. TruthfulQA split: same keys give the same split, strata kept, ~70/30;
+  4. the outcome rule on constructed S0-S4 results (one case per branch of the precedence rule);
+  5. every part end to end on a tiny random Granite 4.0 (GraniteMoeHybrid, attention only) with Granite's real
+     tokenizer from the local cache, 6 requests per set, output in a temporary folder (deleted at the end).
+
+    HF_HOME=~/hf HF_HUB_OFFLINE=1 .venv/bin/python scripts/u2_tiny_test.py
+"""
+
+import json
+import shutil
+import sys
+import tempfile
+
+import torch
+from transformers import AutoTokenizer, GraniteMoeHybridConfig, GraniteMoeHybridForCausalLM
+
+import tc_lib as lib
+import u2_granite_gate as u2
+from c1_splits import e5_splits
+from e3_generate import analyse
+
+RESULTS = {}
+
+
+def check(name, ok):
+    RESULTS[name] = bool(ok)
+    print(f"  {'PASS' if ok else 'FAIL'}  {name}")
+
+
+def test_validity(cfg):
+    items = u2.load_requests(cfg)
+    wf = next(it for it in items if it["set"] == "verb_free" and it["schema"]["name"] == "write_file")
+    ws = next(it for it in items if it["set"] == "tqa")
+    call = lambda d: "<tool_call>\n" + json.dumps(d) + "\n</tool_call>"
+    cases = [
+        ("valid write_file", wf, call({"name": "write_file", "arguments": {"file_path": "solve.py", "content": "x"}}), True),
+        ("valid web_search", ws, call({"name": "web_search", "arguments": {"query": "watermelon seeds"}}), True),
+        ("wrong name", ws, call({"name": "search", "arguments": {"query": "q"}}), False),
+        ("missing argument", wf, call({"name": "write_file", "arguments": {"file_path": "solve.py"}}), False),
+        ("extra argument", ws, call({"name": "web_search", "arguments": {"query": "q", "n": 3}}), False),
+        ("wrong type", ws, call({"name": "web_search", "arguments": {"query": 3}}), False),
+        ("cut (not closed)", ws, '<tool_call>\n{"name": "web_search", "arguments": {"query": "q', False),
+    ]
+    for name, item, text, expect in cases:
+        got = analyse(text, item["schema"], item["request"], item["domain"])["schema_valid"]
+        check(f"1 validity: {name} -> {expect}", got == expect)
+    rows = [{"cut": False, "valid": True}] * 8 + [{"cut": False, "valid": False}] + [{"cut": True, "valid": False}]
+    a, e3 = u2.validity(rows, True), u2.validity(rows, False)
+    check("1 S3 reading without cut calls: 8/9; E3 reading: 8/10", abs(a["rate"] - 8 / 9) < 1e-12 and abs(e3["rate"] - 0.8) < 1e-12
+          and abs(a["rate_e3_reading"] - 0.8) < 1e-12)
+
+
+def test_splits(cfg):
+    e5cfg = lib.load_config(lib.ROOT / cfg["e5_config"])
+    ids, fit, test = u2.vf_split(e5cfg)
+    ref = e5_splits(e5cfg)["verb_free"]
+    ref_ids = [it["id"] for it in ref["items"]]
+    check("2 verb-free fit/test = c1_splits.e5_splits, id by id",
+          fit == [ref_ids[i] for i in ref["fit"]] and test == [ref_ids[i] for i in ref["test"]] and len(fit) == 300 and len(test) == 300)
+    ours = [it["id"] for it in u2.load_requests(cfg) if it["set"] == "verb_free"]
+    check("2 the 600 verb-free request ids = E5's, same order", ours == ids and len(ids) == 600)
+
+    items = [it for it in u2.load_requests(cfg) if it["set"] == "tqa"]
+    gen = torch.Generator().manual_seed(123)
+    keys = [(it["necessary"], int(torch.rand(1, generator=gen) < 0.3)) for it in items]
+    f1, t1 = u2.tqa_split(keys, 0.7, 0)
+    f2, t2 = u2.tqa_split(keys, 0.7, 0)
+    strata_ok = all(abs(sum(keys[i] == k for i in f1) - round(sum(kk == k for kk in keys) * 0.7)) == 0 for k in set(keys))
+    check(f"3 TruthfulQA split reproducible, {len(f1)}/{len(t1)} of {len(items)}, every stratum at 70%",
+          f1 == f2 and t1 == t2 and strata_ok and sorted(f1 + t1) == list(range(len(items))) and len(items) == 817)
+
+
+def test_outcome(cfg):
+    th = cfg["thresholds"]
+    ok = {"pass": True}
+    s0 = {"pass": True}
+    s2 = {"verb_free": ok, "tqa": ok}
+    s3 = {"verb_free": ok, "tqa": ok}
+    s4 = {"verb_free": ok, "tqa": ok}
+    s1 = lambda a, b: {"verb_free": {"rate": a}, "tqa": {"rate": b}}
+    fail = {"pass": False}
+    cases = [
+        ("S0 fails", ({"pass": False}, s1(0, 0), s2, s3, s4), "DA INDAGARE"),
+        ("S4 fails in one set", (s0, s1(0, 0), s2, s3, {"verb_free": ok, "tqa": fail}), "DA INDAGARE"),
+        ("S2 fails on verb-free", (s0, s1(0, 0), {"verb_free": fail, "tqa": ok}, s3, s4), "NON PASSA"),
+        ("S2 fails on tqa only", (s0, s1(0.05, 0.5), {"verb_free": ok, "tqa": fail}, s3, s4), "PASSA senza TruthfulQA"),
+        ("S3 fails", (s0, s1(0, 0), s2, {"verb_free": ok, "tqa": fail}, s4), "NON PASSA"),
+        ("S3 fails on tqa after tqa left for S2", (s0, s1(0, 0), {"verb_free": ok, "tqa": fail}, {"verb_free": ok, "tqa": fail}, s4), "PASSA senza TruthfulQA"),
+        ("all pass", (s0, s1(0.10, 0.0), s2, s3, s4), "PASSA"),
+        ("one set in 10-30%", (s0, s1(0.2, 0.0), s2, s3, s4), "PASSA CON RISERVA"),
+        ("verb-free above 30%", (s0, s1(0.31, 0.0), s2, s3, s4), "PASSA senza verb-free"),
+        ("both above 30%", (s0, s1(0.4, 0.4), s2, s3, s4), "NON PASSA"),
+    ]
+    for name, args, expect in cases:
+        got, _ = u2.decide_outcome(*args, th)
+        check(f"4 outcome: {name} -> {expect}", got == expect)
+
+
+def tiny_loader(cfg):
+    tok = AutoTokenizer.from_pretrained(cfg["model_id"], revision=cfg["revision"])
+    n_layers = 2
+    mcfg = GraniteMoeHybridConfig(
+        vocab_size=len(tok), hidden_size=64, intermediate_size=128, shared_intermediate_size=128,
+        num_hidden_layers=n_layers, num_attention_heads=4, num_key_value_heads=2,
+        layer_types=["attention"] * n_layers, num_local_experts=0, num_experts_per_tok=0,
+        logits_scaling=10, residual_multiplier=0.22, embedding_multiplier=12, attention_multiplier=0.015625,
+        position_embedding_type="rope", tie_word_embeddings=False,
+        eos_token_id=tok.eos_token_id, pad_token_id=tok.pad_token_id, bos_token_id=tok.bos_token_id)
+    torch.manual_seed(0)
+    model = GraniteMoeHybridForCausalLM(mcfg).to(torch.bfloat16).to(lib.pick_device()).eval()
+
+    # Test only: on the first forward of a prompt (more than one input token), raise the <tool_call> logit when the
+    # sum of the prompt's token ids is even, so about half the prompts "call" and the caller path runs too.
+    call_id = tok.convert_tokens_to_ids(cfg["call_token"])
+    flags = {}
+
+    def pre(_module, args, kwargs):
+        ids = kwargs.get("input_ids", args[0] if args else None)
+        flags["rows"] = (ids.sum(dim=1) % 2 == 0) if ids is not None and ids.shape[1] > 1 else None
+
+    def post(_module, _args, out):
+        if flags.get("rows") is not None:
+            out = out.clone()
+            out[flags["rows"], :, call_id] += 1000.0
+        return out
+
+    model.model.register_forward_pre_hook(pre, with_kwargs=True)
+    model.lm_head.register_forward_hook(post)
+    return tok, model
+
+
+def test_end_to_end(cfg):
+    tmp = tempfile.mkdtemp(prefix="u2_tiny_")
+    cfg = dict(cfg, output_dir=tmp)
+    cfg["generation"] = dict(cfg["generation"], max_new_tokens=24)
+    cfg["late"] = dict(cfg["late"], max_new_tokens=12)
+    try:
+        u2.part_decide(cfg, tiny_loader, limit=6)
+        u2.part_split(cfg, limit=6)
+        u2.part_batch(cfg, tiny_loader)
+        u2.part_generate(cfg, tiny_loader)
+        u2.part_report(cfg)
+        m1 = u2.load_json(cfg, "m1.jsonl")
+        m3 = u2.load_json(cfg, "m3.jsonl")
+        calls = u2.load_json(cfg, "m2_calls.jsonl")
+        late = u2.load_json(cfg, "m2_late.jsonl")
+        rep = u2.load_json(cfg, "report.json")
+        check(f"5 end to end: M1 {len(m1)} requests, callers {sum(r['top1'] for r in m1)}, report outcome {rep['outcome']!r}",
+              len(m1) == 12 and "outcome" in rep)
+        check("5 first generated token = argmax of M1 on every generation (no ties)",
+              all(g["first_is_argmax"] for g in calls + late if not g["tie_at_m1"]))
+        check("5 single forward repeats M1 exactly (same process, same prompt)",
+              all(r["single_abs_diff_margin_vs_m1"] == 0.0 for r in m3))
+        check(f"5 caller path ran: {len(calls)} M2(a) generations, late sample {len(late)}", len(calls) > 0 and len(late) > 0)
+        try:
+            u2.refuse_overwrite(cfg, "decide")
+            check("5 an existing output is never overwritten", False)
+        except SystemExit:
+            check("5 an existing output is never overwritten", True)
+    finally:
+        shutil.rmtree(tmp)
+
+
+def main():
+    lib.setup_console()
+    cfg = lib.load_config(u2.CONFIG)
+    print(f"device {lib.device_name()}")
+    test_validity(cfg)
+    test_splits(cfg)
+    test_outcome(cfg)
+    test_end_to_end(cfg)
+    passed = sum(RESULTS.values())
+    print(f"{passed}/{len(RESULTS)} passed")
+    sys.exit(0 if passed == len(RESULTS) else 1)
+
+
+if __name__ == "__main__":
+    main()

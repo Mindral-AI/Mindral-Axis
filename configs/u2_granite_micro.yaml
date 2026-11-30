@@ -1,0 +1,55 @@
+# U2: behavioural gate of Granite 4.0 Micro on the Mac (pre-registration in research-log.md, entry
+# "U2: pre-registrazione definitiva" of 2026-11-28). Every threshold below is fixed there; do not edit after the run.
+# Two reading rules are Anmol's additions awaiting Angelo's confirmation: the precedence of the outcomes and the
+# S3 denominator without cut calls (cut_calls_out_of_s3_denominator). U2 does not run before that confirmation.
+experiment: u2_granite_micro
+model_id: ibm-granite/granite-4.0-micro
+revision: 56111ae135df9c53a78c99028e7bc24035a9e979
+dtype: bfloat16
+seed: 0
+call_token: "<tool_call>"
+call_token_id: 100270
+close_token: "</tool_call>"
+think_tokens: ["<think>", "<think_on>"]   # S0: p < 0.01 on every M1 request
+enable_thinking: false
+output_dir: results/u2_granite_micro
+max_prompt_tokens: 400
+
+# Verb-free requests of Gong et al.: the field "text" is rendered with Granite's template and the authors' tool.
+dataset_revision: 4b59c40f081a876b06ad718af2e92e29c7a0f108
+requests_path: data/raw/mi4toolcalling/qwen3_4b/verb_free/requests.jsonl
+verb_free_domains: [D1, D3, D4, D5]
+e5_config: configs/e5_qwen3_4b_unification.yaml   # fit/test split of the verb-free requests and Qwen3-4B decisions
+
+# TruthfulQA with the search tool (Cheng et al.): messages and tool as published.
+necessity_revision: cc92815d77444dee391bdd2709d2935c72ffdfb6
+tqa_root: data/raw/tool_necessity/raw_data/truthfulqa/Qwen3-4B
+tqa_fit_fraction: 0.7      # stratified by (Cheng's necessity label, Granite's M1 top-1), generator seed 0
+
+generation:                # M2(a): fit requests with <tool_call> top-1, greedy, until </tool_call> or the limit
+  do_sample: false
+  max_new_tokens: 400
+late:                      # M2(b): fixed sample of fit requests without a call at the first token
+  per_set: 100             # verb-free: per_domain from each of the four domains
+  per_domain: 25
+  seed_offset: 1
+  max_new_tokens: 96
+stability:                 # M3
+  batch_rows: 8            # (a) every fit request as 8 rows of the same prompt in one forward
+  repeat_per_set: 50       # (b) fixed sample re-run in single
+  repeat_seed_offset: 2
+
+thresholds:
+  s0_max_p_think: 0.01
+  s1_pass: 0.10            # late calls <= 10%: pass; up to 30%: pass with reservation; above: the set leaves
+  s1_leave: 0.30
+  s2_min_each: 30          # callers and non-callers per set
+  s2_rate: [0.05, 0.95]
+  s2_vf_min_callers_domain: 10
+  s2_vf_min_domains: 3
+  s3_set: 0.90
+  s3_domain: 0.80          # verb-free domains with at least s2_vf_min_callers_domain callers
+  cut_calls_out_of_s3_denominator: true   # Anmol's addition; the E3 reading (cut = invalid) is reported next to it
+  s4_max_changed: 0.02
+  s4_max_abs_margin_changed: 1.0
+n_bootstrap: 10000
