@@ -1,0 +1,6 @@
+seed: 77001
+calibration_per_cell: 12
+test_per_cell: 40
+native_floor: 0.90
+batch_size: 8
+bootstrap: 5000

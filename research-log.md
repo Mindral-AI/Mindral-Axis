@@ -3410,3 +3410,9 @@ Qwen3-1.7B congelato, revisione `70d244cc`, RTX 5060, BF16, picco 3,79 GiB. Reim
 <python-cuda> scripts/introspection_c02_evidence.py --model-dir <snapshot> --out <natural.json>
 <python-cuda> scripts/introspection_c02_evidence.py --model-dir <snapshot> --steering --out <steering.json>
 ```
+
+## 2026-11-30 — Verifica selettiva della risposta provvisoria
+
+Qwen3-1.7B congelato sceglie una lettera per la propria risposta provvisoria e sulla stessa sequenza sceglie se consegnarla o chiedere verifica. Il modello riceve una regola con +1, −1 e +0,25 punti rispettivamente per consegna corretta, errata e verifica ideale al netto del costo. I due codici di azione sono assegnati casualmente. Il prefisso dopo la bozza è soltanto un delimitatore di formato. La soluzione è usata dall'analisi e non compare come feedback al modello. Nessun intervento sulle attivazioni.
+
+Sviluppo con 108 problemi e conferma con 360 problemi distinti, per nove celle da tre famiglie (aritmetica, giorni della settimana e scambi di scatole) per tre difficoltà. Il formato si sceglie sul minimo dei tassi di conformità dei due token nativi. Soglia 90%. Il risultato primario confronta la frequenza della verifica su bozze naturalmente errate e corrette. Si riportano il rischio fra le consegne e il punteggio rispetto alla consegna sistematica, alla domanda di verifica sulle bozze meno probabili e a una regola per difficoltà media, stimata sullo sviluppo. Le ultime due ricevono lo stesso numero di verifiche osservato sul test, senza usare le etichette del test per il ranking. IC bootstrap stratificato per famiglia e difficoltà. Diagnostica accessoria a domanda identica con bozza corretta e con alternativa errata più probabile. Quest'ultima può mostrare sensibilità al contenuto della bozza, anche tramite un controllo testuale.
