@@ -1,0 +1,28 @@
+calibration:
+  surnames: [Bianchi, Colombo, Moretti, Lombardi, Mancini, Ferraro, Caruso, Romano, Barbieri, Montanari, Rinaldi, Gentile, Pellegrini, Marchetti, Castellani, Benedetti, Fiorelli, Santoro]
+  bodies:
+    - |-
+      Ho ricevuto il materiale relativo al progetto e ho controllato con attenzione tutti i documenti disponibili. Durante la revisione ho raccolto alcune osservazioni sui passaggi ancora da chiarire. Ho aggiunto un breve riepilogo delle scadenze e verificato che i riferimenti siano coerenti con l'ultima versione. Nel corso della prossima settimana potrò confrontare le modifiche con le annotazioni rimaste aperte. Ti ringrazio per la disponibilità e resto in attesa di un riscontro.
+    - |-
+      Ti scrivo per aggiornarti sui preparativi dell'incontro. Ho esaminato le proposte arrivate negli ultimi giorni e ho riunito quelle più pertinenti in una cartella condivisa. Per agevolare la discussione ho messo in evidenza i punti che richiedono una decisione e quelli che possono essere rinviati. Durante l'incontro potremo controllare insieme i dettagli e concordare una soluzione pratica. Grazie per il tempo dedicato a questa iniziativa.
+    - |-
+      Ho terminato la prima verifica del materiale e ho annotato i punti sui quali sarebbe utile un chiarimento. La documentazione è ordinata per tema, così potremo consultarla rapidamente durante la riunione. Ho anche raccolto le informazioni necessarie per stabilire in quale ordine affrontare le attività. Se nel frattempo ci saranno cambiamenti, provvederò ad aggiornare il riepilogo prima di inoltrarlo. Resto a disposizione per qualsiasi ulteriore informazione.
+confirmation:
+  surnames: [Bernardi, De Luca, Bellini, Gallo, Mariani, Fontana, Biancardi, Bellucci, Sorrentino, Catalano, Fiorentini, Palmieri, Lombardini, Barone, Martini, Valentini, Ricciardi, Annunziata, Brambilla, Costantini, Castiglioni, Pascucci, Locatelli, Capuano, Marinelli, Costanzo, Lazzarini, Santini, Guglielmi, Agostini, Clementi, Pasqualini]
+  bodies:
+    - |-
+      Desidero confermare che ho completato la verifica prevista e che tutti i documenti possono essere consultati nella cartella indicata. Ho mantenuto la numerazione utilizzata nel prospetto precedente per facilitare il confronto. Alcuni dettagli richiederanno un aggiornamento una volta ricevute le informazioni mancanti. Nel frattempo ho preparato una sintesi dei punti confermati che sarà disponibile insieme agli allegati. Ti ringrazio per la collaborazione.
+    - |-
+      Con questa lettera desidero darti un breve aggiornamento sul lavoro delle ultime settimane. Ho raccolto la documentazione necessaria e ho verificato le informazioni che risultavano ancora in sospeso. Ho anche preparato un elenco dei materiali da consultare, organizzandolo in modo che sia facile individuare gli elementi più importanti. Potremo discutere le questioni rimaste aperte nel prossimo incontro. Apprezzo la disponibilità con cui hai seguito questa fase.
+    - |-
+      Ti confermo di aver esaminato il materiale che mi hai inviato. Ho aggiunto alcune osservazioni in un documento separato così da conservare intatta la versione originale. Nelle prossime giornate sarà possibile rivedere ogni osservazione e verificare quali modifiche sono effettivamente necessarie. Ho lasciato una nota per spiegare l'ordine in cui ho controllato le varie sezioni, utile se vorrai ripercorrere la verifica. Ringrazio per l'attenzione.
+    - |-
+      Ho raccolto i dati necessari per proseguire con l'organizzazione dell'attività e ho aggiornato il prospetto con tutte le informazioni disponibili. Le scadenze più vicine sono state evidenziate per facilitare eventuali decisioni rapide. In caso di variazioni potrò riordinare il materiale e inviare un riepilogo aggiornato. Per ora ritengo che il contenuto disponibile sia sufficiente per iniziare la prossima fase del lavoro. Ti ringrazio per la collaborazione.
+distances: [0, 4, 12, 32, 64]
+signoff: "\n\nCordiali saluti,"
+calibration_pairs: 6
+confirmation_pairs: 12
+batch_size: 6
+component_layers_per_site: 4
+generation_limit: 40
+seed: 33
