@@ -3061,3 +3061,53 @@ Testo ricevuto da Anmol con le istruzioni della sessione. Finché queste decisio
 **Nota sul fetch del 30/11:**
 - `main` non è ancora su Forgejo. I rami remoti sono `mindral/collab/anmol` e un nuovo `mindral/collab/codex-e3-validation`, il cui ultimo commit è `0ff07e8` di Federico, del 29/11. Il ramo contiene commit su C1 ("Stop C1 outcome reporting when E5 anchors fail") e su C2 ("Measure C2 tool calls within token horizons offline").
 - Il ramo di Federico non è stato letto né unito, ma tocca il punto 3 del secondo emendamento e la metrica di C2. Lo segnalo ad Angelo, perché non ci siano due versioni dello stesso cambiamento.
+
+## 2026-11-30 — U2: codice pronto, provato senza il modello vero; procedura e comandi del run (macchina: Mac di Anmol, MPS, bf16; ramo `collab/anmol`; **non eseguito**)
+
+**Stato.** U2 **non si esegue**: aspetta la conferma di Angelo sulle due aggiunte di Anmol (regola di precedenza e lettura delle chiamate tagliate in S3), che arriva su Element e poi con `main`, e la sua conferma di U1 nel log. Questa voce prepara solo il run: nessun peso di Granite caricato, solo il tokenizer dalla cache locale.
+
+**Codice** (commit `5b3de12`):
+- `configs/u2_granite_micro.yaml`: soglie e valori della pre-registrazione definitiva (`57f9a21`). La lettura di S3 senza chiamate tagliate è un'opzione esplicita (`cut_calls_out_of_s3_denominator: true`): se Angelo la cambia, si cambia quella riga prima del run.
+- `scripts/u2_granite_gate.py`, con cinque parti: `--part decide` (M1), `split` (senza modello), `batch` (M3), `generate` (M2), `report` (senza modello).
+  - Usa `tc_lib` senza modifiche.
+  - Ripete il controllo dell'architettura corretto di U1 (`check_architecture`) e si ferma se fallisce.
+  - Rifiuta di sovrascrivere i propri file; un nuovo run va in una cartella nuova (`--output-dir`), annotata prima nel log.
+- `scripts/u2_tiny_test.py`, **26/26 su MPS**:
+  - validità come in E3 su sette chiamate costruite: valida (due), nome sbagliato, argomento mancante, argomento in più, tipo sbagliato, tagliata;
+  - le due letture di S3: 8/9 senza le tagliate, 8/10 come in E3;
+  - divisione delle verb-free uguale a `c1_splits.e5_splits`, id per id, e i 600 id nell'ordine di E5;
+  - divisione di TruthfulQA riproducibile, 572/245, ogni strato al 70%;
+  - la regola degli esiti su dieci casi costruiti, uno per ramo;
+  - tutte le parti di fila su un Granite 4.0 minuscolo a pesi casuali, con il tokenizer vero di Granite e 6 richieste per insieme. Un hook usato solo nel test fa chiamare circa metà dei prompt, così che anche il percorso delle chiamate giri.
+- **Controlli senza modello:** `py_compile` su 27 script, `smoke_test_hooks.py` 9/9 su MPS, `u1_tiny_granite_hooks.py` 5/5.
+
+**Scelte di implementazione che la pre-registrazione non fissa** (scritte qui prima del run; Angelo le può cambiare):
+1. **M3(a):** le 8 righe di ogni richiesta della parte di stima si confrontano con la decisione di M1, che è il "run singolo" di S4. Nello stesso processo si fa anche un forward singolo della stessa richiesta. Serve per la differenza massima su tutti i logit tra batch e singolo, e per la ripetibilità.
+2. **M3(b):** la ripetibilità si legge, come pre-registrato, sul campione fisso di 50 richieste per insieme (seed 0 + 2): stessa decisione top-1 di M1, 100/100. Sulle altre richieste della parte di stima lo stesso confronto è solo descrittivo. Costo in più: un forward singolo per richiesta, circa +10–20% sul tempo di M3.
+3. **Ordine delle estrazioni:**
+   - campione delle chiamate tardive con un solo generatore (seed 0 + 1): D1, D3, D4, D5 (25 ciascuno), poi TruthfulQA (100);
+   - campione di ripetibilità con un solo generatore (seed 0 + 2): verb-free, poi TruthfulQA.
+
+   Le due estrazioni si fanno nella parte `split`, insieme alla divisione, quindi sono fissate prima di M2 e M3 e coperte dall'impronta di `splits.json`.
+4. **Arresto della generazione:** M2(a) si ferma a `</tool_call>` (token singolo 100271) o a `<|end_of_text|>`, con un massimo di 400 token. M2(b) si ferma agli stessi token, con un massimo di 96, quindi conserva anche il testo delle chiamate tardive.
+5. **S0, primo token = argmax:** si confronta con l'argmax dei logit di M1. M1 è un forward senza cache; la generazione fa un prefill con cache. Una differenza vicina a un pareggio in bf16 farebbe fallire S0 ("DA INDAGARE"). Se succede, si guarda prima il margine di M1 di quella richiesta.
+6. **S3 non definito:** se in un insieme tutte le chiamate sono tagliate, il tasso senza le tagliate è 0/0 e S3 si conta come fallito.
+7. **Tool delle verb-free:** il JSON letto dal blocco `<tools>` del prompt Qwen degli autori, passato al template di Granite.
+8. **Kappa con Qwen3-4B:** si calcola sulle decisioni top-1 di E5 (`items_verb_free.jsonl`, `items_tqa.jsonl`), che sono dati della workstation. È solo descrittiva.
+
+**Procedura del run (quando arriva la conferma di Angelo).** Un run per volta, ognuno sotto il monitor con la regola di arresto di C0.
+1. Chiudere Chrome, Discord e l'app desktop di Claude e verificarlo con `pgrep -il "chrome|discord|claude"`. Si aspetta "apps closed".
+2. Registrare lo stato iniziale della memoria:
+   `{ date; vm_stat; sysctl vm.swapusage; memory_pressure; } > results/_mac_checks/mem_baseline_u2_<data>.txt`
+3. Comandi, dalla radice del progetto, con l'albero pulito:
+```
+export HF_HOME=~/hf
+.venv/bin/python scripts/mac_mem_monitor.py --tag u2_decide -- .venv/bin/python scripts/u2_granite_gate.py --part decide
+.venv/bin/python scripts/u2_granite_gate.py --part split
+.venv/bin/python scripts/mac_mem_monitor.py --tag u2_batch -- .venv/bin/python scripts/u2_granite_gate.py --part batch
+.venv/bin/python scripts/mac_mem_monitor.py --tag u2_generate -- .venv/bin/python scripts/u2_granite_gate.py --part generate
+.venv/bin/python scripts/u2_granite_gate.py --part report
+```
+4. Dopo `split` si scrive nel log l'impronta SHA-256 di `splits.json`, che lo script stampa, e si fa il commit **prima** di `batch` e `generate`.
+5. Uscite in `results/u2_granite_micro/`; memoria in `results/_mac_checks/mem_u2_*.csv` e `run_u2_*.log`.
+6. Tempo stimato come nella pre-registrazione (~1–1.5 ore in tutto) più il forward singolo di M3 [IPOTESI].
