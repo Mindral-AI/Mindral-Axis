@@ -17,7 +17,7 @@ from latent_state_access import LARGER_REVISION, execution_metadata
 CONDITIONS = (("open", 3), ("open", 5), ("restricted", 1), ("restricted", 3), ("restricted", 5))
 
 
-def route(args, batch, stop, window, dtype, restrict):
+def route(args, batch, stop, window, dtype, condition):
     mask = args["attention_mask"]
     width = mask.shape[-1]
     cue = []
@@ -27,13 +27,15 @@ def route(args, batch, stop, window, dtype, restrict):
             raise ValueError("paired cue must differ at exactly one token")
         cue.extend([changes[0]+width-len(a["ids"])]*2)
     cue = torch.tensor(cue,device=mask.device)
+    if condition == "cue":
+        return args, (torch.arange(len(batch), device=mask.device), cue)
     start = stop-window+1
     if (cue >= start).any().item():
         raise ValueError("the retained window must follow the selection word")
     offsets = torch.arange(window,device=mask.device)
     coordinates = (torch.arange(len(batch),device=mask.device).repeat_interleave(window),
                    (start[:,None]+offsets).flatten())
-    if not restrict:
+    if condition != "restricted":
         return args,coordinates
     key = torch.arange(width,device=mask.device)[None,None,:]
     query = key.transpose(1,2)
@@ -45,7 +47,7 @@ def route(args, batch, stop, window, dtype, restrict):
 
 
 @torch.inference_mode()
-def measure(model,tokenizer,prior):
+def measure(model,tokenizer,prior,conditions):
     cfg=prior["config"]
     mode=prior["format"]
     rows=prior["causal_test"]
@@ -54,12 +56,12 @@ def measure(model,tokenizer,prior):
     directions=axes(model,tokenizer,cal,sites,cfg)
     ids=list(single_token_ids(tokenizer,LABELS))
     reports=[]
-    for condition,window in CONDITIONS:
+    for condition,window in conditions:
         base=[]
         arms={key:{arm:[] for arm in ("axis","random","full","sham")} for key in sites}
         rng=torch.Generator(device=model.device).manual_seed(cfg["seed"]+window)
         for batch,original,indices in batches(model,tokenizer,rows,cfg["batch_size"]):
-            args,coords=route(original,batch,indices["early"][1],window,model.dtype,condition=="restricted")
+            args,coords=route(original,batch,indices["early"][1],window,model.dtype,condition)
             changed_indices={**indices,"early":coords}
             logits, states=forward(model,args,changed_indices,capture=sites)
             base.extend(read(logits,ids,batch))
@@ -91,13 +93,15 @@ def main():
     p.add_argument("--model-dir",type=Path,required=True)
     p.add_argument("--prior",type=Path,default=Path("results/jspace-role-transfer-qualified.json"))
     p.add_argument("--out",type=Path,required=True)
+    p.add_argument("--cue-only",action="store_true",help="patch the actual selection word with native attention")
     args=p.parse_args()
     prior=json.loads(args.prior.read_text(encoding="utf-8"))
     if args.out.exists() or args.model_dir.name!=LARGER_REVISION or prior["revision"]!=LARGER_REVISION:
         p.error("use the same checkpoint, source report and a new output path")
     torch.set_num_threads(2)
     tokenizer,model=load_frozen_model(args.model_dir)
-    result=measure(model,tokenizer,prior)
+    conditions = (("cue", 1),) if args.cue_only else CONDITIONS
+    result=measure(model,tokenizer,prior,conditions)
     write_report(args.out,{"model":prior["model"],"revision":LARGER_REVISION,**execution_metadata(model),
                            "git_commit":subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip(),
                            "prior_commit":prior["git_commit"],**result})
