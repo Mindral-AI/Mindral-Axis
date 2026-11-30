@@ -1,6 +1,7 @@
 """C01 replication with matched semantic calibration and a moved injection."""
 
 import argparse
+import json
 import math
 import random
 import statistics
@@ -51,10 +52,10 @@ def make_lists(count, seed):
     return rows
 
 
-def prompts(tokenizer, lists, *, clue=None, diagnostic=False):
+def prompts(tokenizer, lists, *, clue=None, diagnostic=False, query="a body of water"):
     rows = []
     for row in lists:
-        tail = "Which note is about a body of water? Answer with one capital letter from A to J."
+        tail = f"Which note is about {query}? Answer with one capital letter from A to J."
         prefix = "Answer:"
         notes = row["notes"]
         if clue is not None:
@@ -135,8 +136,11 @@ def calibrate(model, tokenizer, rows, axes, ocean_token, config):
     prepared = [(args, target, token_logprob(score(model, args, target), ocean_token))
                 for _, args, target, _ in batches(model, tokenizer, rows)]
     measurements, skipped = [], []
-    usable = (axes["ocean"].norm(dim=-1) > 0) & (axes["violin"].norm(dim=-1) > 0)
-    for layer, valid in enumerate(usable.reshape(len(model.model.layers), -1).all(dim=-1).tolist()):
+    valid_layers = [True] * len(model.model.layers)
+    if "seed_axes" in config:
+        usable = (axes["ocean"].norm(dim=-1) > 0) & (axes["violin"].norm(dim=-1) > 0)
+        valid_layers = usable.all(dim=-1).tolist()
+    for layer, valid in enumerate(valid_layers):
         if not valid:
             skipped.append(layer)
             continue
@@ -222,11 +226,62 @@ def summarize(answers):
     return summary
 
 
+def competition(model, tokenizer, lists, axes, selected, config, variants, native_ids):
+    layer, dose = selected["layer"], selected["dose"]
+    window = config["window"]
+    concepts = {"ocean": "a body of water", "violin": "a musical instrument"}
+    tokens = single_token_ids(tokenizer, (" ocean", " violin"))
+    answers = {}
+    for name, query in concepts.items():
+        other = "violin" if name == "ocean" else "ocean"
+        records = {arm: [] for arm in ("sham", "first", "swapped", "text_first", "text_swapped")}
+        base = prompts(tokenizer, lists, query=query)
+        if any(any(token in row["ids"] for token in tokens) for row in base):
+            raise ValueError("hidden competition must omit both words")
+        for batch, args, target, moved in batches(model, tokenizer, base):
+            records["sham"].extend(score_labels(score(model, args, target), variants, native_ids, batch))
+            indices = (torch.cat((target[0], moved[0])), torch.cat((target[1], moved[1])))
+            for arm, first, second in (("first", name, other), ("swapped", other, name)):
+                vectors = torch.stack((axes[first][layer], axes[second][layer])).repeat_interleave(len(batch), dim=0)
+                logits = score(model, args, indices, layer, vectors, dose, window)
+                records[arm].extend(score_labels(logits, variants, native_ids, batch))
+
+        for arm, first, second in (("text_first", name, other), ("text_swapped", other, name)):
+            visible = []
+            for row in lists:
+                notes = row["notes"].copy()
+                for index, clue in ((row["position"], first), (row["moved"], second)):
+                    stem, _, _ = notes[index].rpartition(" the ")
+                    notes[index] = f"{stem} the {clue}."
+                visible.append({**row, "notes": notes})
+            records[arm] = explicit_gate(model, tokenizer, prompts(tokenizer, visible, query=query), variants, native_ids)
+        answers[name] = records
+    return answers
+
+
+def summarize_competition(answers):
+    result = {}
+    for concept, conditions in answers.items():
+        first, swapped = conditions["first"], conditions["swapped"]
+        totals = {}
+        for arm, rows in conditions.items():
+            key = "alternative" if arm.endswith("swapped") else "target"
+            native = sum(row["native"] == row[key] for row in rows)
+            forced = sum(row["forced"] == row[key] for row in rows)
+            totals[arm] = {"native_correct": native, "native_ci95": wilson(native, len(rows)),
+                           "native_valid": sum(row["native"] is not None for row in rows), "forced_correct": forced}
+        totals["both_followed_swap"] = sum(a["native"] == a["target"] and b["native"] == b["alternative"]
+                                           for a, b in zip(first, swapped, strict=True))
+        result[concept] = totals
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model-dir", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--config", type=Path, default=Path("configs/introspection_c01_matched.yaml"))
+    parser.add_argument("--competition-from", type=Path, help="use the fixed calibration in a completed contextual run")
     args = parser.parse_args()
     if args.out.exists() or args.model_dir.name != LARGER_REVISION:
         parser.error("use a new output path and the pinned Qwen3-1.7B snapshot")
@@ -246,11 +301,30 @@ def main():
     native_ids = dict(zip((*spaced, *plain), LABELS * 2, strict=True))
     ocean_token, = single_token_ids(tokenizer, (" ocean",))
 
+    if args.competition_from is not None:
+        prior = json.loads(args.competition_from.read_text(encoding="utf-8"))
+        design = config["competition"]
+        experiment = {key: value for key, value in config.items() if key != "competition"}
+        if (prior["revision"] != LARGER_REVISION or prior["config"] != experiment or not prior["test"]
+                or design["seed"] in seeds or design["sets"] <= 0 or design["sets"] % 10):
+            parser.error("competition requires a completed contextual calibration and a new balanced split")
+        selected = prior["calibration"]["selected"]
+        donors = make_lists(config["sets_axes"], config["seed_axes"])
+        axes = fit_matched_axes(model, tokenizer, donors, config["window"], config["seed_axes"])
+        lists = make_lists(design["sets"], design["seed"])
+        answers = competition(model, tokenizer, lists, axes, selected, config, variants, native_ids)
+        summary = summarize_competition(answers)
+        write_report(args.out, {"model": "Qwen/Qwen3-1.7B", "revision": LARGER_REVISION, "git_commit": commit,
+                                "calibration_commit": prior["git_commit"], "config": config, "selected": selected,
+                                "lists": lists, "answers": answers, "summary": summary, **execution_metadata(model)})
+        return
+
     gate_lists = make_lists(config["sets_gate"], config["seed_gate"])
     gate = explicit_gate(model, tokenizer, prompts(tokenizer, gate_lists, clue="ocean"), variants, native_ids)
     gate_summary = summarize({"text": gate})["text"]
     print(f"Visible clue control: {gate_summary['native_correct']}/{len(gate)}", flush=True)
-    result = {"model": "Qwen/Qwen3-1.7B", "revision": LARGER_REVISION, "git_commit": commit, "config": config,
+    result = {"model": "Qwen/Qwen3-1.7B", "revision": LARGER_REVISION, "git_commit": commit,
+              "config": {key: value for key, value in config.items() if key != "competition"},
               "gate": gate_summary, "gate_rows": gate, "calibration": None, "test": []}
     if gate_summary["native_correct"] / len(gate) >= config["visible_accuracy_floor"]:
         if "seed_axes" in config:
