@@ -36,3 +36,6 @@ machine.md
 
 # Local backups inside the project folder (same disk: not a substitute for a second disk)
 _backup/
+
+# macOS Finder metadata
+.DS_Store

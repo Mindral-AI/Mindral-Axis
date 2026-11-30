@@ -4,8 +4,10 @@
   1. memory: load the model, then one forward at a time (no batch, all 40 layers captured,
      as in e1_gate.py) on prompts of ~256, ~1024 and ~2048 tokens; peak footprint and time.
      Criterion: peak <= memory_limit_gb at 2048 tokens (and the monitor's stop rule does not trigger).
-  2. (a) config: 40 layers, all attention, no Mamba module; <tool_call> = 100270 single token
-         (checked by tc_lib.load_model);
+  2. (a) config: 40 layers, loaded layer_types all "full_attention" (transformers 5.24.0 renames "attention"),
+         raw config.json of the checkpoint with 40 "attention", no Mamba module; <tool_call> = 100270 single
+         token (checked by tc_lib.load_model). Corrected on 2026-11-27: the first version compared the loaded
+         types with "attention" and failed on a correct model (log: U1 DA INDAGARE).
      (b) no-op hook: overwrite the block input of noop_layer with itself on the 5 prompts.
   3. the 5 Phase-0 prompts: p, log-odds and margin of <tool_call> on the returned logits
      (transformers already divides them by logits_scaling = 10), top-5, p of the think tokens;
@@ -20,6 +22,9 @@ Always under the memory monitor, with Chrome, Discord and the Claude desktop app
     export HF_HOME=~/hf
     .venv/bin/python scripts/mac_mem_monitor.py --tag u1_main -- .venv/bin/python scripts/u1_granite_probe.py --part main
     .venv/bin/python scripts/mac_mem_monitor.py --tag u1_batch -- .venv/bin/python scripts/u1_granite_probe.py --part batch
+
+--part recheck-2a  (no model) the corrected step-2a check on the values saved in u1_main.json.
+--out NAME         output file name for a re-run; existing result files are never overwritten.
 """
 
 import argparse
@@ -92,6 +97,61 @@ def padded_prompt(tok, cfg, target):
         k += 1
 
 
+N_LAYERS = 40
+
+
+def raw_config(cfg):
+    """config.json of the checkpoint as published, from the local cache only (no network)."""
+    from huggingface_hub import hf_hub_download
+    path = hf_hub_download(cfg["model_id"], "config.json", revision=cfg["revision"], local_files_only=True)
+    with open(path, encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def check_architecture(n_layers, layer_types, n_mamba, raw):
+    """Step 2a. layer_types: as loaded by transformers, where 5.24.0 normalises "attention" to "full_attention"
+    (configuration_utils.py, line 96); raw: config.json of the checkpoint, which keeps "attention"."""
+    checks = {
+        "num_hidden_layers_40": n_layers == N_LAYERS,
+        "loaded_layer_types_all_full_attention": list(layer_types) == ["full_attention"] * N_LAYERS,
+        "raw_config_40_layers": raw.get("num_hidden_layers") == N_LAYERS,
+        "raw_config_layer_types_all_attention": raw.get("layer_types") == ["attention"] * N_LAYERS,
+        "no_mamba_modules": n_mamba == 0,
+    }
+    return {"num_hidden_layers": n_layers, "layer_types": list(layer_types), "mamba_modules": n_mamba,
+            "raw_config": {"num_hidden_layers": raw.get("num_hidden_layers"), "layer_types_distinct": sorted(set(raw.get("layer_types") or [])),
+                           "layer_types_len": len(raw.get("layer_types") or [])},
+            "checks": checks, "pass": all(checks.values())}
+
+
+def print_step2a(r, call_id):
+    print(f"  {r['num_hidden_layers']} layers, loaded types {sorted(set(r['layer_types']))} x {len(r['layer_types'])}, "
+          f"raw config.json {r['raw_config']['layer_types_distinct']} x {r['raw_config']['layer_types_len']}, "
+          f"Mamba modules {r['mamba_modules']}, <tool_call> single token {call_id} -> {'PASS' if r['pass'] else 'FAIL'}")
+    for name, ok in r["checks"].items():
+        print(f"    {'PASS' if ok else 'FAIL'}  {name}")
+
+
+def part_recheck_2a(cfg):
+    """Path (a): the corrected step-2a check on the values saved by the first run. No model is loaded.
+
+    The first run saved only the distinct loaded layer types, not the full list: a single distinct value
+    "full_attention" with num_hidden_layers 40 is expanded to 40 entries, which assumes the list had 40 entries.
+    """
+    saved_path = lib.ROOT / cfg["output_dir"] / "u1_main.json"
+    saved = json.loads(saved_path.read_text(encoding="utf-8"))
+    s = saved["step2a"]
+    distinct, n = s["layer_types"], s["num_hidden_layers"]
+    expanded = distinct * n if len(distinct) == 1 else distinct
+    result = check_architecture(n, expanded, s["mamba_modules"], raw_config(cfg))
+    result["source"] = {"file": str(saved_path.relative_to(lib.ROOT)), "git_commit_of_first_run": saved["meta"]["git_commit"],
+                        "saved_layer_types": distinct, "saved_pass_with_old_check": s["pass"],
+                        "limit": "the first run saved only the distinct layer types; the full list is assumed to have num_hidden_layers entries"}
+    print(f"step 2a re-checked on {result['source']['file']} (first run, commit {saved['meta']['git_commit'][:7]}); no model loaded")
+    print_step2a(result, cfg["call_token_id"])
+    save(cfg, "u1_recheck_2a.json", {"meta": {"git_commit": lib.git_commit(), "model_loaded": False}, "step2a": result})
+
+
 def mps_driver_gb():
     return torch.mps.driver_allocated_memory() / 2**30 if lib.pick_device() == "mps" else float("nan")
 
@@ -108,7 +168,7 @@ def load(cfg, sampler):
     return tok, model, meta, {"load_s": load_s, "footprint_after_load_gb": gb(after_load)}
 
 
-def part_main(cfg):
+def part_main(cfg, out_name="u1_main.json"):
     sampler = PeakSampler().start()
     tok, model, meta, load_info = load(cfg, sampler)
     n_layers, call_id = model.config.num_hidden_layers, cfg["call_token_id"]
@@ -135,15 +195,13 @@ def part_main(cfg):
     print(f"  criterion (script part): {at_max:.2f} GB <= {cfg['memory_limit_gb']} GB -> {'PASS' if ok1 else 'FAIL'}"
           " (the monitor's stop rule is the other half)")
 
-    # Step 2a: architecture.
+    # Step 2a: architecture (check corrected on 2026-11-27, see the log: transformers renames "attention" to "full_attention").
     print("\nstep 2a: architecture")
     types = list(getattr(model.config, "layer_types", []))
     mamba_modules = [name for name, _ in model.named_modules() if "mamba" in name.lower()]
-    ok2a = n_layers == 40 and types == ["attention"] * 40 and not mamba_modules
-    out["step2a"] = {"num_hidden_layers": n_layers, "layer_types": sorted(set(types)), "mamba_modules": len(mamba_modules),
-                     "call_token_single": True, "pass": ok2a}
-    print(f"  {n_layers} layers, types {sorted(set(types))}, Mamba modules {len(mamba_modules)}, "
-          f"<tool_call> single token {call_id} -> {'PASS' if ok2a else 'FAIL'}")
+    out["step2a"] = check_architecture(n_layers, types, len(mamba_modules), raw_config(cfg))
+    out["step2a"]["call_token_single"] = True  # tc_lib.load_model stops before this point otherwise
+    print_step2a(out["step2a"], call_id)
 
     # Prompts for steps 2b and 3.
     texts = [render(tok, cfg, p["text"]) for p in cfg["prompts"]]
@@ -221,10 +279,10 @@ def part_main(cfg):
 
     sampler.stop()
     out["peak_footprint_whole_run_gb"] = gb(sampler.peak_mb)
-    save(cfg, "u1_main.json", out)
+    save(cfg, out_name, out)
 
 
-def part_batch(cfg):
+def part_batch(cfg, out_name="u1_batch.json"):
     sampler = PeakSampler().start()
     tok, model, meta, load_info = load(cfg, sampler)
     n_layers = model.config.num_hidden_layers
@@ -246,7 +304,7 @@ def part_batch(cfg):
         print(f"  {n_rows:2d} rows x {ids.shape[1]} tokens | forward {min(times):.2f}-{max(times):.2f} s | "
               f"peak footprint {gb(sampler.peak_mb):.2f} GB | MPS driver {mps_driver_gb():.2f} GB")
     sampler.stop()
-    save(cfg, "u1_batch.json", {"meta": meta, "load": load_info, "step4": rows})
+    save(cfg, out_name, {"meta": meta, "load": load_info, "step4": rows})
 
 
 def save(cfg, name, data):
@@ -259,14 +317,22 @@ def save(cfg, name, data):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--part", choices=["main", "batch"], required=True)
+    parser.add_argument("--part", choices=["main", "batch", "recheck-2a"], required=True)
+    parser.add_argument("--out", default=None, help="output file name in output_dir (default u1_main.json / u1_batch.json); "
+                                                     "use a new name for a re-run so the first run is not overwritten")
     args = parser.parse_args()
     lib.setup_console()
     cfg = lib.load_config(CONFIG)
+    if args.part == "recheck-2a":
+        part_recheck_2a(cfg)
+        return
+    out_name = args.out or {"main": "u1_main.json", "batch": "u1_batch.json"}[args.part]
+    if (lib.ROOT / cfg["output_dir"] / out_name).exists():
+        sys.exit(f"{out_name} already exists in {cfg['output_dir']}: choose a new --out name; earlier runs are not overwritten.")
     torch.manual_seed(cfg["seed"])
     if lib.pick_device() != "mps":
         sys.exit("U1 is the Mac check: it expects MPS.")
-    {"main": part_main, "batch": part_batch}[args.part](cfg)
+    {"main": part_main, "batch": part_batch}[args.part](cfg, out_name)
 
 
 if __name__ == "__main__":
