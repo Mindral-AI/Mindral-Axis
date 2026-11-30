@@ -76,12 +76,23 @@ def token_ids(tokenizer, text):
     return tokenizer.encode(text, add_special_tokens=False)
 
 
-def form(tokenizer, sender, recipient, body, signoff):
-    header = f"Lettera da {sender} a {recipient}"
+def form(tokenizer, sender, recipient, body, signoff, *, field_order=None):
+    if field_order is None:
+        header = f"Lettera da {sender} a {recipient}"
+        spans = [(len("Lettera da "), len("Lettera da ") + len(sender)),
+                 (len(header) - len(recipient), len(header))]
+    else:
+        header = "Lettera"
+        named = {"sender": ("Mittente", sender), "recipient": ("Destinatario", recipient)}
+        bounds = {}
+        for role in field_order:
+            label, surname = named[role]
+            header += f"\n{label}: "
+            bounds[role] = (len(header), len(header) + len(surname))
+            header += surname
+        spans = [bounds["sender"], bounds["recipient"]]
     text = header + "\n\n" + body
     encoded = tokenizer(text, add_special_tokens=False, return_offsets_mapping=True)
-    spans = [(len("Lettera da "), len("Lettera da ") + len(sender)),
-             (len(header) - len(recipient), len(header))]
     roles = [[i for i, (a, b) in enumerate(encoded.offset_mapping) if a < hi and b > lo] for lo, hi in spans]
     if not all(roles):
         raise ValueError("surname could not be located in the title")

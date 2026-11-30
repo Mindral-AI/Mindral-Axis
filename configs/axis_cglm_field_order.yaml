@@ -1,0 +1,13 @@
+confirmation:
+  surnames: [Galliani, Ruggieri, Mazzanti, Malavasi, Vaccari, Travaglini, Iannucci, Ricciolini, Ferrari, Seccafieno, Pagliarini, Tarantino, Berlingeri, Brancacci, Fumagalli, Giacomelli, Longobardi, Nicoletti, Moscatelli, Roccaforte, Perrone, Baccarini, Sanfilippo, Gualtieri, Ravaglioli, Salvatore, Padovani, Volpicelli, Pellegrinelli, Michelangeli, Bonaccorsi, Stefanelli, Benvenuti, Granatelli, Cardinale, Venturini]
+  bodies:
+    - |-
+      Ti scrivo per confermare che il materiale è arrivato questa mattina e che ho potuto consultarlo senza difficoltà. Ho confrontato la versione ricevuta con l'elenco delle modifiche concordate e ho raccolto le domande ancora aperte in un documento a parte. Nei prossimi giorni controllerò i riferimenti mancanti e ti comunicherò eventuali aggiornamenti. Nel frattempo puoi usare la copia condivisa per preparare la riunione. Ti ringrazio per avermi segnalato la scadenza.
+    - |-
+      Ho completato il controllo dei dati relativi alle attività delle prossime settimane. Ho mantenuto separati i materiali da leggere subito e quelli che possiamo discutere più avanti, così sarà più semplice organizzare il lavoro. Alcuni dettagli dipendono ancora dalle informazioni che devono arrivare. Appena saranno disponibili aggiornerò il riepilogo e te ne invierò una copia. Spero che questa organizzazione renda più semplice il prossimo confronto.
+    - |-
+      La verifica dei materiali è terminata e vorrei condividere con te l'esito del controllo. Le note sono divise per argomento e riportano i riferimenti alle sezioni che dovremo discutere insieme. Ho anche aggiunto una breve sintesi delle scelte già concordate, utile per coordinare le prossime attività senza ripetere il lavoro svolto. Se ci saranno correzioni inserirò una versione aggiornata nella cartella comune. Rimango disponibile per chiarire i punti ancora aperti.
+signoff: "\n\nCordiali saluti,"
+pairs: 12
+batch_size: 6
+seed: 3302
