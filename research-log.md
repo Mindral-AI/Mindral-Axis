@@ -3316,3 +3316,11 @@ I report locali sono `results/c01.json` per il primo giro e `results/c01-window-
 <python-cuda> scripts/introspection_c01.py --model-dir <snapshot-Qwen3-1.7B> --out <report.json>
 <python-cuda> scripts/introspection_c01.py --model-dir <snapshot-Qwen3-1.7B> --out <follow-up.json> --follow-up
 ```
+
+## 2026-11-30 â€” C01, replica esplorativa con calibrazione sulle liste
+
+[IPOTESI] La localizzazione puÃ² dipendere dalla forza con cui il concetto arriva al punto di risposta. Nel primo C01 il controllo con testo esplicito raggiungeva il 32% e la trasmissione, calibrata su singole frasi, si riduceva nelle liste. Si modifica il compito chiedendo quale nota Ã¨ relativa a uno specchio d'acqua. La parola bersaglio `ocean` compare solo nel controllo esplicito. Si conserva l'identitÃ  dei token tra tutti i bracci senza indizio scritto.
+
+La replica esplorativa ha tre split per seed con configurazione in `configs/introspection_c01_matched.yaml`. Prima si richiede almeno l'80% di risposte corrette al primo token libero su 40 controlli espliciti. Su 20 liste distinte si indica la nota da interrogare e si misura la log-probabilitÃ  di ` ocean`. Si prova ogni blocco con quattro dosi nel residuo su cinque token. Si prende la dose minima per cui il guadagno mediano Ã¨ almeno 0,75 rispetto a ciascuno dei tre controlli (nessuna spinta, casuale e violino). A paritÃ  di dose si massimizza il guadagno minimo. La scelta del blocco non usa le risposte di localizzazione.
+
+Se i criteri sono soddisfatti, si misurano 300 nuove liste su tre seed con localizzazione, controllo della trasmissione e spostamento della stessa spinta su un'altra nota a testo invariato. La misura primaria Ã¨ l'accuratezza al primo token libero. Si riporta anche la scelta vincolata e il cambiamento nella log-probabilitÃ  normalizzata tra lettere. Un incremento rispetto ai controlli e la sensibilitÃ  alla posizione testano se la spinta puÃ² orientare la scelta verso una riga. La provenienza viene dopo. La distinzione fra informazione recuperabile e risposta del modello Ã¨ giÃ  studiata in [Rubin e colleghi](https://arxiv.org/html/2611.15267v1).

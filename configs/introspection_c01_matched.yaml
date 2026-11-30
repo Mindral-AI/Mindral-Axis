@@ -1,0 +1,10 @@
+seed_gate: 910
+seed_calibration: 911
+seeds_test: [912, 913, 914]
+sets_gate: 40
+sets_calibration: 20
+sets_per_test_seed: 100
+visible_accuracy_floor: 0.80
+delivery_logprob_floor: 0.75
+window: 5
+doses: [0.5, 1.0, 2.0, 4.0]
