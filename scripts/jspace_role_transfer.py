@@ -265,6 +265,7 @@ def main():
     p.add_argument("--out",type=Path,required=True)
     p.add_argument("--config",type=Path,default=Path("configs/jspace_role_transfer.yaml"))
     p.add_argument("--format-repair",action="store_true",help="select one revised prompt using only separate development examples")
+    p.add_argument("--qualified-only",action="store_true",help="test the fields that meet the fixed gate if two and the seal qualify")
     args=p.parse_args()
     if args.out.exists() or args.model_dir.name!=LARGER_REVISION:
         p.error("use a new output path and the pinned Qwen checkpoint")
@@ -292,7 +293,14 @@ def main():
     print(f"Held-out task competence: {native}",flush=True)
     result={"format":mode,"format_calibration":calibration,"native":native,"baseline":baseline,
             "test":heldout,"effects":[],"jacobian":[]}
-    if minimum_accuracy(native)>=config["competence_floor"]:
+    eligible = [field for field, obj in native.items() if obj["hits"]/obj["n"] >= config["competence_floor"]]
+    result["qualified_fields"] = eligible
+    if len(eligible) == 4 or (args.qualified_only and "seal" in eligible and len(eligible) >= 3):
+        if len(eligible) < 4:
+            heldout = [r for r in heldout if r["task"] in eligible]
+            baseline,cache=collect_baseline(model,tokenizer,heldout,sites,ids,config)
+        result["causal_test"] = heldout
+        result["causal_baseline"] = baseline
         learned=axes(model,tokenizer,fit,sites,config)
         js=dictionaries(model,tokenizer,config,learned)
         result["jacobian"]=[{"layer":key[0],"site":key[1],"tokens":WORDS,
