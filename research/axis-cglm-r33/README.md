@@ -47,7 +47,7 @@ La doppia riga per l'ID 7964672 mostra gli usi distinti del peso condiviso. La c
 
 ## Esperimento sulle lettere
 
-Il titolo è `Lettera da <mittente> a <destinatario>`. Ciascuna coppia scambia i due cognomi e mantiene il corpo identico. Gli ID fuori dalle due regioni del titolo coincidono anche dopo la tokenizzazione. Le coppie di calibrazione e conferma usano cognomi e corpi distinti. I cognomi hanno da due a quattro token. Il confronto riprende la domanda di R33 sul credito del mittente in base al contrasto specificato nella richiesta. Il rapporto originale e l'identificativo del candidato CGLM non sono stati reperiti nei materiali locali consultati.
+Il titolo è `Lettera da <mittente> a <destinatario>`. Ciascuna coppia scambia i due cognomi e mantiene il corpo identico. Gli ID fuori dalle due regioni del titolo coincidono anche dopo la tokenizzazione. Le coppie di calibrazione e conferma usano cognomi e corpi distinti. I cognomi hanno da due a quattro token. Il primo run riprendeva la domanda di R33 in base al contrasto indicato nella richiesta. Il pacchetto originale, ricevuto dopo il run, identifica il selettore congelato in `a9aa13e` e il rapporto prospettico in `4b19ae5`.
 
 La generazione libera parte dalla fine del corpo, con limite di 40 token e decodifica greedy. Si annotano una formula di saluto riconoscibile e il cognome immediatamente successivo. Sui percorsi fissi si sommano i logaritmi delle probabilità di tutti i token del cognome, si controlla il confine con il ritorno a capo e si misura anche la chiusura canonica intera. Le sonde a distanza appongono la stessa sequenza di token candidati nei punti indicati prima della firma di riferimento. Le loro probabilità assolute dipendono anche da quanto una firma è plausibile in quella posizione.
 
@@ -119,4 +119,32 @@ Il loader BF16 alternativo riproduce esattamente i 38 token dell'archivio, compr
 <python-cuda> scripts/axis_cglm_readout.py --model-dir <snapshot> --prior <main.json> --out <readout.json>
 <python-cuda> scripts/axis_cglm_readout.py --model-dir <snapshot> --prior <main.json> --explicit-signing --out <explicit.json>
 <python-cuda> scripts/axis_cglm_readout.py --model-dir <snapshot> --prior <main.json> --restore-from <readout.json> --out <restoration.json>
+```
+
+
+## Integrazione del pacchetto originale R33
+
+Archivio ricevuto `R33-confronto-Axis.zip`, SHA-256 `42c50bd53df68a8c9056cfcfb7a926fc3e40f84ed8e2eb5fc9d26b4b9835e8a9`. Tutti i membri superano il controllo CRC. Il pacchetto contiene `CONFRONTO_AXIS.md`, `RAPPORTO.md`, il codice `horizon_check33.py` e l'evidenza `teacher_forced_horizon.json`.
+
+Per ciascuna configurazione bilanciata R33, la selezione a posteriori di un singolo intervento offre **121/128** lettere riuscite nei due mondi. Il vincolo sul credito locale positivo riduce il totale a **32/128**, comprese le **5/128** risolte dal selettore. Questi sono esiti per documento e configurazione sotto una metrica di emissione del cognome in 64 byte. La metrica Axis richiede il cognome subito dopo il saluto. In Axis, il risultato teacher-forced di 23/24 orientamenti equivale a 11/12 coppie corrette in entrambe le direzioni. Le due percentuali misurano compiti diversi.
+
+La politica forte di R33 assegna 0,95 al ramo copia per una singola unità. Dopo l'unità, entrambe le politiche tornano al gate ordinario. Se lo stesso testo imposto porta i decoder alla stessa storia e allo stesso stato al confine, tutta la probabilità condizionale ulteriore è identica. Il log-rapporto sul percorso intero coincide con quello sulla sola unità trattata. Nel JSON originale ho ricalcolato **32 lettere, 59 interventi e 1.888 posizioni successive**, con differenza massima di probabilità **0 esatto**. È un audit degli esiti depositati. La rigenerazione richiede i decoder e i dati storici importati dallo script, assenti dal pacchetto e dai checkout consultati.
+
+In Axis il trapianto attiva stati del Transformer che possono avere conseguenze anche dopo lo stesso prefisso imposto. L'aumento locale di +0,18 nat e la perdita cumulativa di −11,62 nat descrivono quell'intervento persistente. In R33, per cercare un credito oltre l'unità mantenendo la stessa classe di azioni, il pacchetto propone di lasciare una lacuna libera e poi segnare lo stesso seguito in entrambi i rami. Se si campiona, la probabilità del seguito va mediata sui riempimenti prima di applicare il logaritmo. Questa prova riguarda il CGLM indipendente e qui rimane una proposta del pacchetto.
+
+### Controllo su ruolo e ordine dei campi
+
+Su 12 coppie nuove con nomi e corpi esclusi dai run precedenti ho incrociato lo scambio delle identità con l'ordine esplicito dei campi `Mittente:` e `Destinatario:`. Il corpo e la firma di riferimento sono identici. Il sito MLP 16 è quello scelto in calibrazione nel primo esperimento. In questo controllo non c'è una nuova selezione dei moduli.
+
+| Ordine del titolo | Preferenza nativa per il mittente | Margine nativo medio | Trapianto MLP 16 sul mittente, verso il donatore | Trapianto sul destinatario |
+|---|---:|---:|---:|---:|
+| Mittente poi destinatario | 23/24 | +6,23 nat | +12,74 nat | −8,39 nat |
+| Destinatario poi mittente | 24/24 | +5,64 nat | +13,37 nat | −7,29 nat |
+
+In 11/12 coppie il mittente prevale in tutti e quattro i mondi. La differenza accoppiata dei margini nativi fra i due ordini è +0,59 nat, IC bootstrap al 95% per coppia [−0,03; 1,11]. Sullo slot mittente i controlli casuali di pari norma spostano rispettivamente +0,51 e +0,73 nat. I trapianti nulli riproducono i punteggi esatti. L'effetto segue lo slot etichettato come mittente in entrambi gli ordini provati. Il disegno lascia aperte differenze minori fra ordini e l'estensione a titoli con etichette o formulazioni diverse.
+
+Run Qwen congelato in BF16 sulla RTX 5060, 3,79 GiB di picco allocato. [Dati e controlli sull'ordine dei campi](../../results/axis-cglm-field-order.json).
+
+```text
+<python-cuda> scripts/axis_cglm_field_order.py --model-dir <snapshot> --prior <main.json> --out <field-order.json>
 ```
