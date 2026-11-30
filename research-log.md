@@ -3027,3 +3027,37 @@ Risposte di Federico su Discord, il 28/11/2026, riportate da Anmol. Le voci prec
 - **Collegamento:** il server si raggiunge attraverso un tunnel di playit.gg (dominio `internal-host.invalid`). Secondo Federico il traffico è tutto cifrato e playit fa solo da tunnel. **È una sua dichiarazione e una sua approvazione, non una verifica nostra:** non abbiamo controllato se la cifratura TLS termina sul server Forgejo o su playit.
 - **Nota per Angelo:** le sezioni di CLAUDE.md v2.8 che descrivono lo scambio solo con `git bundle` e "nessun push su repository remoti" vanno aggiornate per il server Forgejo, con chi fa il push di cosa e il tunnel playit approvato da Federico. Riguarda "Canali" nel profilo, "Rami git" in "Macchine e persone" e la riga sui push in "Sicurezza e riservatezza Mindral". Non le ho cambiate: CLAUDE.md lo versiona Angelo.
 - Nessun push fatto con Claude Code.
+
+## 2026-11-30 — Decisioni di Angelo del 30/11/2026 (riferite da Angelo il 30/11/2026; ricevute sul Mac di Anmol prima che arrivino con `main`; ramo `collab/anmol`)
+
+Testo ricevuto da Anmol con le istruzioni della sessione. Finché queste decisioni non arrivano con `main`, valgono come **riferite da Angelo il 30/11/2026**. Nessun modello caricato, nessun download.
+
+1. **Stato della workstation.** Dopo il commit `2f6e966` (28/11) lì non è stato fatto nulla. Il prompt con le decisioni di Angelo sulle note di lettura di C1 (`8fbffcd`) era pronto dal 28/11 ma non era stato eseguito. Lo esegue ora una nuova sessione: conferma di U1, secondo emendamento di C1, lettura della pre-registrazione definitiva di U2 e della bozza di C2.
+2. **C1, secondo emendamento.** I sei punti delle note di lettura sono accettati come proposti:
+   1. l'ordine di forza per 1(ii) è quello scritto nella pre-registrazione, fissato nel config; l'ordine ricalcolato si riporta accanto, solo come dato descrittivo;
+   2. soglia di 1(ii): ρ di Spearman ≥ 0.786, cioè Σd² ≤ 12 con sette valori;
+   3. controllo delle àncore fallito: nessuna etichetta di esito, misure salvate comunque;
+   4. scomposizione (D2): quote "non definite" quando lo spostamento del vettore intero in un insieme è sotto 1.0 logit;
+   5. coerenza sotto 0.4: l'esito 1 o 2 si dichiara "con riserva" solo se l'affidabilità a metà campione di ĝ è almeno 0.95 **e** la condizione 2(i) vale su P_globale; altrimenti resta il primo emendamento;
+   6. condizioni 1(iii) e 2(ii): bootstrap appaiato della differenza per richiesta (10 000 ricampionamenti, intervallo al 95%, seed fisso), con l'estremo inferiore per tutte.
+
+   I tre valori lasciati aperti (0.95, 1.0 logit, estremo inferiore) li ha scelti Angelo il 28/11. Altre due decisioni del 30/11: i 20 controlli ortogonali Σ-r restano nella scomposizione; la fase degli interventi non cambia (nessun salvataggio per insieme; si prova invece il percorso di ripresa). Niente di tutto questo cambia ciò che si esegue sul modello: cambiano solo l'analisi e le regole di esito.
+3. **Quale run conta.** Il run ufficiale di C1 è quello della workstation, come dice la pre-registrazione; Angelo lo lancia dopo il commit e il push dell'emendamento. Federico sta eseguendo C1 sul suo PC (RTX 5060, 8 GB): quel run è una replica su una seconda macchina e non entra negli esiti di C1. Conta come replica solo se:
+   - la sua macchina supera i controlli di C0 con le soglie di C0;
+   - il modello è tutto sulla GPU in bf16;
+   - commit e file di ingresso sono dichiarati;
+   - l'analisi usa il codice emendato.
+
+   Angelo ha preso queste decisioni senza conoscere alcuna misura di C1.
+4. **Le altre tre linee di Federico** (circuiti su Qwen3-1.7B, introspezione, confronto con CGLM) restano fuori dal paper di questo progetto almeno finché E6 non è finito: ramo suo, file di log suo, etichette che non si possano confondere con le nostre.
+5. **Canali.** Codice e log passano ora dal repository Forgejo (`mindral-ai/Mindral-Axis`):
+   - Angelo fa il push di `main`, Anmol di `collab/anmol`, Federico dei propri rami;
+   - nessun force push;
+   - Element per i messaggi; Discord è ammesso quando capita;
+   - i file grandi (attivazioni, zip di risultati) non vanno in git.
+6. **Correzioni dall'audit di Anmol.** S4 (`0d1f0e5`) tocca `scripts/tc_lib.py`, quindi si unisce solo dopo il controllo di E1-b sulla workstation, che Angelo fa dopo C1. Oggi `main` prende il ramo di Anmol fino al commit prima di `0d1f0e5`; S4, S5 (`f1c79ab`), `bdc21ff` e `f850224` seguono dopo quel controllo.
+7. **Divisione del lavoro:** invariata. Percorso fino al 24/12: C1, U2, U3, E6, con C2 in parallelo.
+
+**Nota sul fetch del 30/11:**
+- `main` non è ancora su Forgejo. I rami remoti sono `mindral/collab/anmol` e un nuovo `mindral/collab/codex-e3-validation`, il cui ultimo commit è `0ff07e8` di Federico, del 29/11. Il ramo contiene commit su C1 ("Stop C1 outcome reporting when E5 anchors fail") e su C2 ("Measure C2 tool calls within token horizons offline").
+- Il ramo di Federico non è stato letto né unito, ma tocca il punto 3 del secondo emendamento e la metrica di C2. Lo segnalo ad Angelo, perché non ci siano due versioni dello stesso cambiamento.
