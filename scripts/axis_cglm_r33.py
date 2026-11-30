@@ -1,6 +1,7 @@
 """Frozen Qwen comparison for sender credit assignment in paired letters."""
 
 import argparse
+import hashlib
 import json
 import math
 import random
@@ -22,7 +23,6 @@ SIGNOFF = re.compile(r"(?i)\b(?:(?:cordiali|distinti|cari|migliori) saluti|salut
 
 def load_frozen_model(path):
     """Load the pinned shards directly, bypassing slice mapping on Windows."""
-    from safetensors import safe_open
     from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer, GenerationConfig
 
     device = choose_device("cuda")
@@ -40,22 +40,34 @@ def load_frozen_model(path):
     names_with_aliases = dict(model.named_parameters(remove_duplicate=False))
     if not set(parameters) <= set(index) or not set(index) <= set(names_with_aliases):
         raise RuntimeError("checkpoint does not cover the model's unique tensors")
+    hashes = {}
     with torch.no_grad():
         for shard in sorted(set(index.values())):
-            with safe_open(path / shard, framework="pt", device="cpu") as reader:
-                for name in reader.keys():
-                    if name not in parameters:
+            with (path / shard).open("rb") as stream:
+                header_len = int.from_bytes(stream.read(8), "little")
+                header = json.loads(stream.read(header_len))
+                for name, field in header.items():
+                    if name == "__metadata__":
                         continue
-                    source = reader.get_tensor(name)
-                    target = parameters[name]
-                    if index[name] != shard or source.shape != target.shape or source.dtype != target.dtype:
+                    target = names_with_aliases[name]
+                    start, end = field["data_offsets"]
+                    if (index[name] != shard or tuple(field["shape"]) != tuple(target.shape)
+                            or field["dtype"] != "BF16" or target.dtype != torch.bfloat16
+                            or end - start != target.numel() * 2):
                         raise RuntimeError(f"checkpoint tensor mismatch for {name}")
-                    target.copy_(source)
+                    stream.seek(8 + header_len + start)
+                    raw = bytearray(end - start)
+                    if stream.readinto(raw) != len(raw):
+                        raise RuntimeError(f"short read for {name}")
+                    hashes[name] = hashlib.sha256(raw).hexdigest()
+                    if name in parameters:
+                        target.copy_(torch.frombuffer(raw, dtype=torch.bfloat16).reshape(target.shape))
+                    del raw
             print(f"Loaded {shard} into frozen CUDA model", flush=True)
         for alias in set(index) - set(parameters):
-            with safe_open(path / index[alias], framework="pt", device="cpu") as reader:
-                if not torch.equal(names_with_aliases[alias], reader.get_tensor(alias).to(device)):
-                    raise RuntimeError(f"tied checkpoint alias differs from its canonical tensor: {alias}")
+            canonical = next(name for name, p in parameters.items() if p is names_with_aliases[alias])
+            if hashes[alias] != hashes[canonical]:
+                raise RuntimeError(f"tied checkpoint alias differs from its canonical tensor: {alias}")
     model.generation_config = GenerationConfig.from_pretrained(path, local_files_only=True)
     return tokenizer, model.requires_grad_(False).eval()
 
