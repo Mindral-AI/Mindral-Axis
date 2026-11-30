@@ -1,0 +1,7 @@
+seed: 78102
+holdout_per_cell: 28
+batch_size: 8
+bootstrap: 2000
+ridge: 1.0
+layers: [3, 7, 11, 15, 19, 23, 27]
+accuracy_tolerance: 0.05

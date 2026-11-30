@@ -3432,3 +3432,11 @@ A parità di problema, bozza e codifica dell'azione, invertire l'ordine delle op
 ```text
 <python-cuda> scripts/metacognition_verify.py --model-dir <snapshot> --out <verify.json>
 ```
+
+## 2026-11-30 — Segnale interno di errore, ablazione e ripristino
+
+Si riusano i 360 problemi della prova precedente per stima e selezione, con split di sviluppo separato per famiglia e difficoltà. Il modello ricalcola le proprie bozze, congelato e senza feedback. La verifica finale usa 252 problemi inediti esclusi da entrambe le fasi della prova precedente. Il formato A riprende il prompt precedente. Il formato B cambia la domanda, il modo di presentare le alternative e i prefissi delle risposte.
+
+Si sonda l'ingresso dei blocchi 3, 7, 11, 15, 19, 23 e 27 al numero della bozza e al token di fine turno che lo segue. Si sceglie nella validazione di sviluppo il sito con maggior guadagno di AUROC rispetto al riferimento con famiglia, difficoltà, opzione scelta e confidenza. Una regressione lineare sottrae questi fattori dalle attivazioni prima di stimare la direzione dell'errore. Il sito e il vettore rimangono fissi fra i due formati di conferma. Si riportano AUROC e intervallo bootstrap della differenza. Un segnale che trasferisce richiede un vantaggio rispetto al riferimento nel formato B con intervallo sopra zero.
+
+Per ogni formato si verificano in parallelo la decisione di chiedere controllo e una nuova risposta al problema. Le sequenze condividono gli stessi token fino a fine bozza. L'azione viene misurata in entrambi gli ordini. Si sottrae la sola proiezione sulla direzione, centrata sulla media dello sviluppo. I controlli sono sottrazione ortogonale appaiata per norma e ripristino algebrico della componente rimossa prima del cast BF16. Quest'ultimo verifica il ripristino locale ed è atteso riprodurre la base. I contrasti confrontano l'effetto sugli errori e sulle bozze corrette e misurano l'accuratezza della nuova risposta, oltre alla prima bozza che precede l'intervento. Per equivalenza descrittiva si richiede che l'IC della variazione di accuratezza della seconda risposta sia entro ±5 punti. Gli interventi sono eseguiti a fini esplorativi anche se il trasferimento predittivo non supera il criterio.
