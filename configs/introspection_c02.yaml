@@ -83,4 +83,4 @@ natural:
   test_sets: 10
   format_accuracy_floor: 0.80
   format_concept_indices: [0, 4, 8, 12, 16]
-  source_prefills: ["Answer:", "The answer is option", "Source option:"]
+  source_prefills: ["Answer: **", "The answer is option **", "Source option: **"]
