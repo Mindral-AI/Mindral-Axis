@@ -113,7 +113,7 @@ def responses(model, tokenizer, args, cache, scores):
     return out
 
 
-def run_batch(model, tokenizer, probe, net, batch, args, indices, seed, *, calibration):
+def run_batch(model, tokenizer, probe, net, batch, args, indices, seed, *, calibration, wide):
     regions = batch_regions(batch, args, indices)
     regions["post_marker"] = regions["query"] | regions["last"]
     branches = {}
@@ -129,6 +129,10 @@ def run_batch(model, tokenizer, probe, net, batch, args, indices, seed, *, calib
             raise RuntimeError("intervened prefix was not preserved in the generation cache")
         branches[name] = responses(model, tokenizer, args, cache, logits), states[PROJECTION][regions["last"]].float()
         return heads
+
+    if wide:
+        broader_test(probe, args, net, regions, batch, generate)
+        return endpoint_values(branches)
 
     _, native, cue, source_cut = refs(probe, args, net, regions, batch, reader=15)
     generate("native")
@@ -174,6 +178,36 @@ def run_batch(model, tokenizer, probe, net, batch, args, indices, seed, *, calib
     if not torch.equal(restored[1], shifted[1]) or any(
             a["ids"][0] != b["ids"][0] for a, b in zip(restored[0], shifted[0], strict=True)):
         raise RuntimeError("full writer restoration did not recover the first decision")
+    return endpoint_values(branches)
+
+
+def broader_test(probe, args, net, regions, batch, generate):
+    """Block the fixed groups jointly and test whether the original cue can be read later."""
+    _, native, cue, source_cut = refs(probe, args, net, regions, batch)
+    later_layers = range(15, LAST)
+    taps = [(15, "resid"), *((layer, part) for layer in later_layers for part in ("k", "v"))]
+    _, native_later, _ = probe.run(args, net, regions, capture=taps)
+    native.update(native_later)
+    base = generate("native", get=HEADS)
+    on = generate("cue_14", edits=cue, get=HEADS)
+    off_edits = [*cue, *source_cut]
+    generate("cue_kv_off", edits=off_edits)
+    generate("cue_resid_reset_15", edits=[*off_edits, ((15, "resid"), "cue", native[15, "resid"], "replace")])
+    generate("cue_kv_off_through_20", edits=[*off_edits, *(e for layer in later_layers for e in kv(native, layer, "cue"))])
+
+    active = regions["cue"] | regions["between"] | regions["post_marker"]
+    def fixed(layers, source, mode="replace"):
+        return [head_patch(layer, active, HEADS[layer], source[layer], mode) for layer in layers]
+
+    for layer in HEADS:
+        generate(f"wide_{layer}_blocked", edits=cue, patches=fixed((layer,), base))
+        generate(f"wide_{layer}_restored", patches=fixed((layer,), on))
+    generate("wide_joint_blocked", edits=cue, patches=fixed(HEADS, base))
+    generate("wide_joint_restored", patches=fixed(HEADS, on))
+    generate("wide_joint_noise", patches=fixed(HEADS, on, mode="noise"))
+
+
+def endpoint_values(branches):
     base = branches["native"][1]
     direction = branches["cue_14"][1] - base
     norm = direction.square().sum(-1).clamp_min(1e-8)
@@ -187,7 +221,7 @@ def correct(answer, word):
     return answer["completed"] and answer["value"] == value(word)
 
 
-def summarize(rows, arms, seed):
+def summarize(rows, arms, seed, *, wide):
     eligible = [i for i, row in enumerate(rows) if row["task"] in FIELDS
                 and correct(arms["native"][i], row["expected"])]
     donor = {name: [int(correct(run[i], rows[i]["donor"])) for i in eligible] for name, run in arms.items()}
@@ -205,15 +239,21 @@ def summarize(rows, arms, seed):
             "completed": sum(a["completed"] for a in run),
             "projection_21": statistics.mean(run[i]["projection_21"] for i in eligible) if eligible else None,
         }
-    comparisons = [("cue_14", "cue_kv_off"), ("cue_14", "query_kv_15_off"),
-                   ("series_17_restored", "series_17_blocked")]
-    for layer in HEADS:
-        comparisons.extend((("cue_14", f"heads_{layer}_blocked"),
-                            (f"heads_{layer}_restored", "cue_kv_off"),
-                            (f"heads_{layer}_restored", f"heads_{layer}_noise")))
-    comparisons += [("cue_14", "reader_15_query_cut_heads_blocked"),
-                    ("reader_15_query_cut_heads_restored", "query_kv_15_off"),
-                    ("reader_15_query_cut_heads_restored", "reader_15_query_cut_heads_noise")]
+    comparisons = [("cue_14", "cue_kv_off")]
+    if wide:
+        comparisons += [("cue_kv_off", "cue_resid_reset_15"), ("cue_kv_off", "cue_kv_off_through_20"),
+                        ("cue_14", "wide_joint_blocked"), ("wide_joint_restored", "wide_joint_noise")]
+        for layer in HEADS:
+            comparisons.extend((("cue_14", f"wide_{layer}_blocked"), (f"wide_{layer}_restored", "native")))
+    else:
+        comparisons += [("cue_14", "query_kv_15_off"), ("series_17_restored", "series_17_blocked")]
+        for layer in HEADS:
+            comparisons.extend((("cue_14", f"heads_{layer}_blocked"),
+                                (f"heads_{layer}_restored", "cue_kv_off"),
+                                (f"heads_{layer}_restored", f"heads_{layer}_noise")))
+        comparisons += [("cue_14", "reader_15_query_cut_heads_blocked"),
+                        ("reader_15_query_cut_heads_restored", "query_kv_15_off"),
+                        ("reader_15_query_cut_heads_restored", "reader_15_query_cut_heads_noise")]
     effects = {}
     for a, b in comparisons:
         diff = [x - y for x, y in zip(donor[a], donor[b], strict=True)]
@@ -226,19 +266,19 @@ def summarize(rows, arms, seed):
 
 
 @torch.inference_mode()
-def evaluate(model, tokenizer, cases, seed, *, step, calibration=False):
+def evaluate(model, tokenizer, cases, seed, *, step, calibration=False, wide=False):
     rows = free_rows(tokenizer, cases)
     print(f"{len(cases)} pairs, {len(rows)} prompts. First prompt:\n{rows[0]['prompt']}", flush=True)
     probe, net = Heads(model), modules(model)
     results = defaultdict(list)
     for i, (batch, args, indices) in enumerate(batches(model, tokenizer, rows, step)):
         arms = run_batch(model, tokenizer, probe, net, batch, args, indices, seed + i,
-                         calibration=calibration and i == 0)
+                         calibration=calibration and i == 0, wide=wide)
         for name, out in arms.items():
             results[name].extend(out)
         if i % 8 == 0:
             print(f"Processed {min((i + 1) * step, len(rows))}/{len(rows)} prompts", flush=True)
-    return {"summary": summarize(rows, results, seed), "items": rows, "generations": dict(results)}
+    return {"summary": summarize(rows, results, seed, wide=wide), "items": rows, "generations": dict(results)}
 
 
 def main():
@@ -248,7 +288,7 @@ def main():
     parser.add_argument("--prior", type=Path, default=Path("results/jspace-role-head-bridge.json"))
     parser.add_argument("--writer-prior", type=Path, default=Path("results/jspace-role-heads.json"))
     parser.add_argument("--batch-size", type=int, default=12)
-    parser.add_argument("--split", choices=("development", "confirmation"), required=True)
+    parser.add_argument("--split", choices=("development", "confirmation", "diagnostic"), required=True)
     args = parser.parse_args()
     if args.model_dir.name != LARGER_REVISION or args.out.exists() or args.batch_size < 2 or args.batch_size % 2:
         parser.error("provide the pinned checkpoint, a new output file and an even batch size")
@@ -274,8 +314,11 @@ def main():
         scopes = {"development": evaluate(model, tokenizer, development, SEED, step=args.batch_size, calibration=True)}
     else:
         test = fresh_pairs(TEST_PAIRS, SEED + 1, used)
-        scopes = {"fresh": evaluate(model, tokenizer, test, SEED + 1, step=args.batch_size),
-                  "matched": evaluate(model, tokenizer, matched, SEED + 2, step=args.batch_size)}
+        if args.split == "diagnostic":
+            scopes = {"diagnostic": evaluate(model, tokenizer, test, SEED + 1, step=args.batch_size, wide=True)}
+        else:
+            scopes = {"fresh": evaluate(model, tokenizer, test, SEED + 1, step=args.batch_size),
+                      "matched": evaluate(model, tokenizer, matched, SEED + 2, step=args.batch_size)}
     write_report(args.out, {"model": prior["model"], "revision": LARGER_REVISION, **execution_metadata(model),
                            "head_groups": HEADS, "seed": SEED, "max_new_tokens": MAX_NEW_TOKENS,
                            "git_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
