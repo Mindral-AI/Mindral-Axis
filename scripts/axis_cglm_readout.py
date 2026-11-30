@@ -115,9 +115,8 @@ def run(tokenizer, model, prior):
     readout, sweep = pick_readout(model, tokenizer, calibration, modules, cfg)
     print(f"Signature-time sites selected on calibration: {readout}", flush=True)
     late = score_study(model, tokenizer, rows, modules, cfg, readout, distance=0)
-    variants = {tag: (chosen[kind], mode) for kind, modes in
-                {"attention": ("donor",), "mlp": ("donor", "noise", "zero", "sham"), "residual": ("donor",)}
-                for mode in modes for tag in (f"{kind}:{mode}",)}
+    modes = {"attention": ("donor",), "mlp": ("donor", "noise", "zero", "sham"), "residual": ("donor",)}
+    variants = {f"{kind}:{mode}": (chosen[kind], mode) for kind, group in modes.items() for mode in group}
     cued = [{**case, "ids": case["ids"] + case["signoff"]} for case in rows]
     after_cue = generation_study(model, tokenizer, cued, modules, cfg, variants, fixed_cue=True)
     print("Completed greedy signatures with only the closing phrase supplied", flush=True)
