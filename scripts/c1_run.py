@@ -500,8 +500,10 @@ def analyze(cfg, problem, agg, agg_lo, test_grads, rows, columns, validation, ca
             mean_diff = abs((here[s][:, k_here] - here[s][:, 0]).mean().item() - (e5[s][:, k_e5] - e5[s][:, e5_col["baseline"]]).mean().item())
             check[label][s] = {"median_abs_diff": diff.median().item(), "max_abs_diff": diff.max().item(), "abs_diff_of_mean_shift": mean_diff}
             worst_median, worst_mean = max(worst_median, diff.median().item()), max(worst_mean, mean_diff)
-    summary["anchor_check"] = {"columns": check, "worst_median_abs_diff": worst_median, "worst_abs_diff_of_mean_shift": worst_mean,
-                               "passed": worst_median <= limits["max_median_abs_diff"] and worst_mean <= limits["max_abs_mean_diff"]}
+    # A margin that is not a number can neither reproduce E5 nor be compared with a tolerance: max() and <= would let it through.
+    all_finite = all(math.isfinite(x) for per_set in check.values() for v in per_set.values() for x in v.values())
+    summary["anchor_check"] = {"columns": check, "worst_median_abs_diff": worst_median, "worst_abs_diff_of_mean_shift": worst_mean, "all_finite": all_finite,
+                               "passed": all_finite and worst_median <= limits["max_median_abs_diff"] and worst_mean <= limits["max_abs_mean_diff"]}
 
     # (c) proportionality on the cells of E5
     pred = cell_predictions(agg["g_raw"], g_hat, test_grads, dirs, target, alphas)
@@ -1070,6 +1072,13 @@ def self_test(device):
            not summary_bad["anchor_check"]["passed"] and summary_bad["outcome"]["label"] is None and summary_bad["outcome"]["status"] == "anchor check failed: no outcome"
            and "conditions" not in summary_bad["outcome"] and "outcome1" in summary_bad["outcome"]["conditions_not_read"] and "table" in summary_bad and "cells" in summary_bad
            and "bootstrap_decisions" in summary_bad and bool(json.dumps(jsonable(summary_bad))), summary_bad["outcome"]["status"])
+    not_a_number = dict(problem, e5_margin={s: problem["e5_margin"][s].clone() for s in sets})
+    not_a_number["e5_margin"]["c"][0, e5_columns.index(column_name("v_nat", 0.25))] = float("nan")
+    summary_nan = analyze(cfg, not_a_number, agg, agg_lo, {s: test[s]["grad_margin"] for s in sets}, rows, [(n, a) for n, a, _ in columns], val, None, unit(sigma[0]),
+                          fit_grads={s: fit[s]["grad_margin"] for s in sets})
+    report("anchor check: a margin that is not a number fails the check (no outcome) instead of passing unnoticed",
+           not summary_nan["anchor_check"]["all_finite"] and not summary_nan["anchor_check"]["passed"] and summary_nan["outcome"]["label"] is None
+           and summary["anchor_check"]["all_finite"] and bool(json.dumps(jsonable(summary_nan))))
     # point 6: paired bootstrap on cases with a known answer
     gb = lambda: torch.Generator().manual_seed(7)   # noqa: E731
     base_shift = torch.linspace(1.0, 5.0, 60)
