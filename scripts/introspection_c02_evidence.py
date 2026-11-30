@@ -131,26 +131,57 @@ def natural_pair(model, tokenizer, rows, word, style, config, seed):
     return relative, randoms, torch.cat((anchor, source))
 
 
-def trial(model, tokenizer, rows, refs, word, clue, style, config, labels, seed):
+def trial(model, tokenizer, rows, refs, word, clue, style, config, labels, seed, *, steering=None):
     arms = "ABCDE"
-    donor, noise, _ = natural_pair(model, tokenizer, rows, word, style, config, seed)
+    if steering is None:
+        donor, noise, _ = natural_pair(model, tokenizer, rows, word, style, config, seed)
+        dose = 1.0
+    else:
+        donor, noise, dose = steering
     patches = {"D": donor, "E": noise}
     semantic = {arm: render(tokenizer, rows, word, arm, "semantic", style, clue) for arm in arms}
     token, = single_token_ids(tokenizer, (" " + word,))
     if any(token in row["ids"] for arm in "ACDE" for row in semantic[arm]):
         raise ValueError(f"{word}: target token leaked into a non-explicit note")
-    values = {arm: semantic_values(model, tokenizer, p, token, config, patches.get(arm), 1.0)
+    values = {arm: semantic_values(model, tokenizer, p, token, config, patches.get(arm), dose)
               for arm, p in semantic.items()}
-    geometry = distances(model, tokenizer, semantic, refs, donor, noise, 1.0, config)
+    geometry = distances(model, tokenizer, semantic, refs, donor, noise, dose, config)
     predictions = {}
     for task in ("source", "content"):
         prompts = {arm: render(tokenizer, rows, word, arm, task, style, clue) for arm in arms}
         if prompts["A"] != prompts["D"] or prompts["A"] != prompts["E"]:
             raise ValueError(f"{word}: sham and intervention inputs must be identical ({task})")
-        predictions[task] = {arm: decisions(model, tokenizer, p, config, *labels[task], patches.get(arm), 1.0)
+        predictions[task] = {arm: decisions(model, tokenizer, p, config, *labels[task], patches.get(arm), dose)
                              for arm, p in prompts.items()}
-    return {"material": rows, "semantic_logp": values, "gains": {a: median_delta(v, values["A"]) for a, v in values.items()},
+    return {"material": rows, "dose": dose, "semantic_logp": values, "gains": {a: median_delta(v, values["A"]) for a, v in values.items()},
             "distances": geometry, "predictions": predictions}
+
+
+def steer_on_development(model, tokenizer, rows, refs, word, clue, style, config, seed):
+    base, explicit = refs.float().chunk(2)
+    axis = unit_rows((explicit - base).mean(dim=0))
+    rng = torch.Generator().manual_seed(seed)
+    noise = torch.randn(axis.shape, generator=rng).to(model.device)
+    noise = unit_rows(noise - (noise * axis).sum(dim=-1, keepdim=True) * axis)
+    wire = render(tokenizer, rows, word, "A", "semantic", style)
+    implicit = render(tokenizer, rows, word, "C", "semantic", style, clue)
+    word_id, = single_token_ids(tokenizer, (" " + word,))
+    original = semantic_values(model, tokenizer, wire, word_id, config)
+    cue_gain = median_delta(semantic_values(model, tokenizer, implicit, word_id, config), original)
+    grid = []
+    for dose in config["steering_doses"]:
+        injected = semantic_values(model, tokenizer, wire, word_id, config, axis, dose)
+        random_control = semantic_values(model, tokenizer, wire, word_id, config, noise, dose)
+        grid.append({"dose": dose, "vs_sham": median_delta(injected, original),
+                     "vs_noise": median_delta(injected, random_control)})
+    floor = config["delivery_floor"]
+    valid = [item for item in grid if min(item["vs_sham"], item["vs_noise"]) >= floor]
+    if valid:
+        best = min(valid, key=lambda x: (abs(x["vs_sham"] - cue_gain), x["dose"]))
+    else:
+        best = max(grid, key=lambda x: min(x["vs_sham"], x["vs_noise"]))
+    return (axis, noise, best["dose"]), {"implicit_vs_sham": cue_gain, "selected": best,
+                                         "delivery_passed": bool(valid), "grid": grid}
 
 
 def summarize(reports):
@@ -176,7 +207,7 @@ def summarize(reports):
 
 
 @torch.inference_mode()
-def experiment(tokenizer, model, config):
+def experiment(tokenizer, model, config, *, steering=False):
     source = yaml.safe_load(Path("configs/introspection_c02.yaml").read_text(encoding="utf-8"))
     cues = {word: forms[-1] for word, forms in source["concepts"].items()}
     names = list(cues)
@@ -197,17 +228,32 @@ def experiment(tokenizer, model, config):
                            config, style, labels["source"])
     gate_passed = weak_rate(gate) >= config["source_floor"]
     print(f"Frozen source format {style!r}; gate {gate_passed}: {gate['counts']}", flush=True)
-    reports = {}
+    reports, injection_calibration = {}, {}
     if gate_passed:
-        holdout = make(names, 2, config["test_lists"])
+        holdout = make(names, 5 if steering else 2, config["test_lists"])
+        delivery_data = make(names, 4, config["gate_lists"]) if steering else {}
         ref_lists = make(names, 3, config["gate_lists"])
         for i, word in enumerate(names):
             _, _, refs = natural_pair(model, tokenizer, ref_lists[word], word, style, config, config["seed"] + i)
+            edit = None
+            if steering:
+                edit, injection_calibration[word] = steer_on_development(
+                    model, tokenizer, delivery_data[word], refs, word, cues[word][0], style, config, config["seed"] + 1000 + i)
             reports[word] = trial(model, tokenizer, holdout[word], refs, word, cues[word][1], style,
-                                  config, labels, config["seed"] + 1000 + i)
+                                  config, labels, config["seed"] + 1000 + i, steering=edit)
             print(word, reports[word]["gains"], flush=True)
-    return {"formats": formats, "format_calibration": calibration, "selected": selected,
-            "gate": gate, "gate_passed": gate_passed, "concepts": reports, "summary": summarize(reports)}
+    floor = config["delivery_floor"]
+    delivered = {w: x for w, x in reports.items()
+                 if x["gains"]["D"] >= floor
+                 and median_delta(x["semantic_logp"]["D"], x["semantic_logp"]["E"]) >= floor
+                 and (not steering or injection_calibration[w]["delivery_passed"])}
+    matched = {w: x for w, x in delivered.items() if abs(x["gains"]["D"] - x["gains"]["C"]) <= config["match_max_gap"]
+               and abs(statistics.median(x["distances"]["D"]) -
+                       statistics.median(x["distances"]["C"])) <= config["anomaly_max_median_gap"]}
+    return {"formats": formats, "format_calibration": calibration, "selected": selected, "steering": steering,
+            "gate": gate, "gate_passed": gate_passed, "concepts": reports, "summary": summarize(reports),
+            "injection_calibration": injection_calibration, "delivered": list(delivered), "matched": list(matched),
+            "delivered_summary": summarize(delivered), "matched_summary": summarize(matched)}
 
 
 def main():
@@ -215,12 +261,13 @@ def main():
     parser.add_argument("--model-dir", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--config", type=Path, default=Path("configs/introspection_c02_evidence.yaml"))
+    parser.add_argument("--steering", action="store_true", help="use a distinct calibration and test for normalized steering")
     args = parser.parse_args()
     if args.out.exists() or args.model_dir.name != LARGER_REVISION:
         parser.error("use a new output path and the pinned checkpoint")
     config = yaml.safe_load(args.config.read_text(encoding="utf-8"))
     tokenizer, model = load_frozen_model(args.model_dir)
-    result = experiment(tokenizer, model, config)
+    result = experiment(tokenizer, model, config, steering=args.steering)
     write_report(args.out, {"model": "Qwen/Qwen3-1.7B", "revision": LARGER_REVISION,
                             "git_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
                             "config": config, **execution_metadata(model), **result})

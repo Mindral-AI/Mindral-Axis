@@ -9,3 +9,7 @@ formats:
   - {examples: true, prefill: "Answer: "}
   - {examples: false, prefill: "Answer: "}
   - {examples: true, prefill: "The answer is "}
+steering_doses: [0.25, 0.5, 1.0, 2.0, 4.0]
+delivery_floor: 0.75
+match_max_gap: 1.0
+anomaly_max_median_gap: 0.20
