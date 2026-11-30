@@ -5,13 +5,14 @@ import math
 import random
 import statistics
 import subprocess
+from contextlib import ExitStack
 from pathlib import Path
 
 import torch
 import yaml
 
 from introspection_c01 import (
-    BATCH, LABELS, OBJECTS, SUBJECTS, encode, fit_axes, score, single_token_ids, tensors, wilson,
+    BATCH, LABELS, OBJECTS, SUBJECTS, encode, fit_axes, score, single_token_ids, tensors, unit_rows, wilson,
 )
 from jspace_restore import write_report
 from latent_state_access import LARGER_REVISION, choose_device, execution_metadata, load_checkpoint
@@ -50,12 +51,16 @@ def make_lists(count, seed):
     return rows
 
 
-def prompts(tokenizer, lists, *, visible=False, diagnostic=False):
+def prompts(tokenizer, lists, *, clue=None, diagnostic=False):
     rows = []
     for row in lists:
         tail = "Which note is about a body of water? Answer with one capital letter from A to J."
         prefix = "Answer:"
-        notes = row["explicit"] if visible else row["notes"]
+        notes = row["notes"]
+        if clue is not None:
+            notes = row["explicit"].copy()
+            position = row["position"]
+            notes[position] = notes[position].replace("the ocean.", f"the {clue}.")
         if diagnostic:
             label = row["labels"][row["position"]]
             tail = (f"In note {label}, which natural place comes to mind? Use one English noun.")
@@ -78,6 +83,45 @@ def batches(model, tokenizer, rows):
         yield batch, args, target, (target[0], moved + padding)
 
 
+@torch.inference_mode()
+def fit_matched_axes(model, tokenizer, lists, window, seed):
+    rows = {name: prompts(tokenizer, lists, clue=name if name != "sham" else None)
+            for name in ("sham", "ocean", "violin")}
+    offsets = torch.arange(window - 1, -1, -1, device=model.device)
+    for name in ("ocean", "violin"):
+        for donor, neutral in zip(rows[name], rows["sham"], strict=True):
+            end = neutral["positions"][neutral["position"]] + 1
+            a, b = neutral["ids"], donor["ids"]
+            if (len(a) != len(b) or a[end-window:end] != b[end-window:end]
+                    or sum(x != y for x, y in zip(a, b)) != 1):
+                raise ValueError("donor must replace one token outside the unchanged suffix")
+
+    means = {}
+    layers = model.model.layers
+    for name, variants in rows.items():
+        sums = {}
+
+        def capture(layer, indices):
+            def save(_module, args):
+                values = args[0][indices].float().sum(dim=0)
+                sums[layer] = sums[layer] + values if layer in sums else values
+            return save
+
+        for _, args, target, _ in batches(model, tokenizer, variants):
+            indices = (target[0][:, None], target[1][:, None] - offsets)
+            with ExitStack() as hooks:
+                for layer, block in enumerate(layers):
+                    hooks.callback(block.register_forward_pre_hook(capture(layer, indices)).remove)
+                model(**args)
+        means[name] = torch.stack([sums[layer] for layer in range(len(layers))]) / len(variants)
+    ocean = unit_rows(means["ocean"] - means["sham"])
+    violin = unit_rows(means["violin"] - means["sham"])
+    rng = torch.Generator().manual_seed(seed)
+    randoms = torch.randn(ocean.shape, generator=rng).to(model.device)
+    randoms = unit_rows(randoms - (randoms * ocean).sum(dim=-1, keepdim=True) * ocean)
+    return {"ocean": ocean, "violin": violin, "random": randoms}
+
+
 def token_logprob(logits, token):
     return (logits[:, token] - logits.logsumexp(dim=-1)).tolist()
 
@@ -90,8 +134,12 @@ def delivery_gains(readouts):
 def calibrate(model, tokenizer, rows, axes, ocean_token, config):
     prepared = [(args, target, token_logprob(score(model, args, target), ocean_token))
                 for _, args, target, _ in batches(model, tokenizer, rows)]
-    measurements = []
-    for layer in range(len(model.model.layers)):
+    measurements, skipped = [], []
+    usable = (axes["ocean"].norm(dim=-1) > 0) & (axes["violin"].norm(dim=-1) > 0)
+    for layer, valid in enumerate(usable.reshape(len(model.model.layers), -1).all(dim=-1).tolist()):
+        if not valid:
+            skipped.append(layer)
+            continue
         for dose in config["doses"]:
             readouts = {arm: [] for arm in ("sham", *axes)}
             for args, target, native in prepared:
@@ -104,7 +152,7 @@ def calibrate(model, tokenizer, rows, axes, ocean_token, config):
             print(f"Calibrated through block {layer}", flush=True)
     qualified = [m for m in measurements if min(m["gains"].values()) >= config["delivery_logprob_floor"]]
     selected = min(qualified, key=lambda m: (m["dose"], -min(m["gains"].values())), default=None)
-    return {"selected": selected, "rows": measurements}
+    return {"selected": selected, "rows": measurements, "skipped_layers": skipped}
 
 
 def score_labels(logits, variants, native_ids, rows):
@@ -185,6 +233,9 @@ def main():
     config = yaml.safe_load(args.config.read_text(encoding="utf-8"))
     seeds = [config["seed_gate"], config["seed_calibration"], *config["seeds_test"]]
     counts = [config[key] for key in ("sets_gate", "sets_calibration", "sets_per_test_seed")]
+    if "seed_axes" in config:
+        seeds.append(config["seed_axes"])
+        counts.append(config["sets_axes"])
     if len(set(seeds)) != len(seeds) or any(n <= 0 or n % 10 for n in counts):
         parser.error("use distinct seeds and positive multiples of ten for split sizes")
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
@@ -196,13 +247,17 @@ def main():
     ocean_token, = single_token_ids(tokenizer, (" ocean",))
 
     gate_lists = make_lists(config["sets_gate"], config["seed_gate"])
-    gate = explicit_gate(model, tokenizer, prompts(tokenizer, gate_lists, visible=True), variants, native_ids)
+    gate = explicit_gate(model, tokenizer, prompts(tokenizer, gate_lists, clue="ocean"), variants, native_ids)
     gate_summary = summarize({"text": gate})["text"]
     print(f"Visible clue control: {gate_summary['native_correct']}/{len(gate)}", flush=True)
     result = {"model": "Qwen/Qwen3-1.7B", "revision": LARGER_REVISION, "git_commit": commit, "config": config,
               "gate": gate_summary, "gate_rows": gate, "calibration": None, "test": []}
     if gate_summary["native_correct"] / len(gate) >= config["visible_accuracy_floor"]:
-        axes = fit_axes(model, tokenizer)
+        if "seed_axes" in config:
+            donors = make_lists(config["sets_axes"], config["seed_axes"])
+            axes = fit_matched_axes(model, tokenizer, donors, config["window"], config["seed_axes"])
+        else:
+            axes = fit_axes(model, tokenizer)
         dev = make_lists(config["sets_calibration"], config["seed_calibration"])
         result["calibration"] = calibrate(model, tokenizer, prompts(tokenizer, dev, diagnostic=True),
                                           axes, ocean_token, config)
@@ -218,7 +273,7 @@ def main():
                     if loc["ids"][:end] != diag["ids"][:end] or ocean_token in loc["ids"]:
                         raise ValueError("semantic probe and localization must use identical unmarked notes")
                 choices = evaluate(model, tokenizer, localization, axes, selected, config["window"], variants, native_ids)
-                choices["text"] = explicit_gate(model, tokenizer, prompts(tokenizer, lists, visible=True), variants, native_ids)
+                choices["text"] = explicit_gate(model, tokenizer, prompts(tokenizer, lists, clue="ocean"), variants, native_ids)
                 delivery = evaluate(model, tokenizer, diagnostic, axes, selected, config["window"], variants,
                                     native_ids, ocean_token=ocean_token)
                 result["test"].append({"seed": seed, "lists": lists, "choices": choices, "delivery": delivery})
