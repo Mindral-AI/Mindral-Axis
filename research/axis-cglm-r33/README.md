@@ -59,3 +59,64 @@ Tutti i calcoli e gli interventi riguardano il Qwen congelato. Il candidato CGLM
 <python-cuda> scripts/parameter_map.py audit --model-dir <snapshot-Qwen3-1.7B> --archive results/parameter-map.zip
 <python-cuda> scripts/axis_cglm_r33.py --model-dir <snapshot-Qwen3-1.7B> --out <result.json>
 ```
+
+## Risultati di conferma
+
+### Probabilità dei cognomi e distanza
+
+Le probabilità sono medie aritmetiche delle probabilità dei percorsi esatti di ciascun cognome, ottenute moltiplicando le probabilità condizionate dei suoi token. Il margine è la media di `log P(mittente) − log P(destinatario)` in nat. Il file JSON include anche il primo token, il cognome con delimitatore e la chiusura canonica intera.
+
+| Token prima della firma | P(mittente) | P(destinatario) | Margine medio | Mittente preferito |
+|---:|---:|---:|---:|---:|
+| 64 | 1,3490 × 10⁻⁷ | 1,8584 × 10⁻⁷ | −0,16 | 12/24 |
+| 32 | 9,3099 × 10⁻⁸ | 3,2314 × 10⁻⁸ | +0,30 | 13/24 |
+| 12 | 1,8803 × 10⁻⁸ | 2,1481 × 10⁻⁸ | +0,02 | 12/24 |
+| 4 | 1,2122 × 10⁻¹¹ | 1,0178 × 10⁻¹¹ | +0,11 | 12/24 |
+| 0, dopo la formula | 0,002773 | 0,000006911 | +5,20 | 23/24 |
+
+Le sonde lontane possono chiedere una firma in una posizione sintatticamente incompatibile. Una probabilità bassa in quei punti lascia aperta l'esistenza di una rappresentazione del ruolo prima che la firma diventi plausibile.
+
+### Chiusura prodotta dal modello
+
+| Prefisso | Formula riconosciuta | Cognome del mittente in firma | Cognome del destinatario in firma |
+|---|---:|---:|---:|
+| Lettera grezza, senza istruzione | 0/24 | 0/24 | 0/24 |
+| Chat, richiesta generica di concludere | 1/24 | 0/24 | 0/24 |
+| Chat, richiesta esplicita di saluto e firma | 0/24 | 0/24 | 0/24 |
+| Lettera grezza con formula già fornita | fornita in 24/24 | 9/24 | 0/24 |
+
+Nella richiesta esplicita appaiono anche risposte letterali come «Saluto di congedo» al posto del saluto. Contando il solo cognome come ultima riga si ottengono 9/24 mittenti e 10/24 destinatari. Con la formula già fornita, il patch dell'MLP 16 annulla le firme del mittente e produce 2/24 firme del destinatario. Il patch del residuo 16 produce 7/24 firme del destinatario. Questa misura usa il cognome esatto subito dopo la formula. Il testo libero e gli altri esiti restano nei report.
+
+### Trapianti e ablazioni
+
+Un numero positivo nella tabella indica uno spostamento del log-rapporto dei cognomi verso il donatore a ruoli invertiti. I siti sono indicizzati da zero. I trapianti nulli riproducono esattamente gli esiti di riferimento.
+
+| Sito | Trapianto | Rumore di pari norma | Azzeramento |
+|---|---:|---:|---:|
+| Attenzione 11, entrambi i cognomi del titolo | +1,49 | −0,04 | −0,59 |
+| MLP 16, entrambi i cognomi del titolo | +6,91 | +0,63 | −0,74 |
+| Residuo 16, entrambi i cognomi del titolo | +10,44 | +1,56 | +5,10 |
+| MLP 16, solo slot del mittente | +9,63 | +0,64 | −0,61 |
+| MLP 16, solo slot del destinatario | −4,54 | +0,28 | −0,22 |
+| Attenzione 21, ultimo token della formula | +4,78 | −0,04 | +2,06 |
+| MLP 22, ultimo token della formula | +0,85 | +0,06 | −0,90 |
+
+I siti tardivi, attenzione 21 e MLP 22, sono stati scelti sulle sei coppie di calibrazione in una scansione distinta dei 28 blocchi. Dopo il trapianto del titolo nell'MLP 16, ripristinare l'uscita nativa dell'attenzione 21 al punto della firma recupera **1,68 nat** del margine a favore del mittente. Il rumore di pari norma nel secondo intervento recupera **0,11 nat**. Il divario fra i due recuperi è **1,56 nat**, IC bootstrap 95% per coppia **[1,09; 2,14]**. Il ripristino è parziale. Il confronto localizza una dipendenza tra stati in questo protocollo. Il trapianto di uno slot può creare uno stato ibrido e la misura riguarda moduli interi. Il test lascia aperta l'implementazione precisa del legame tra ruolo e cognome.
+
+### Lettura del credit assignment
+
+Azzerare il residuo 16 nei due slot del titolo aumenta di **0,18 nat** il log-score del primo token della chiusura canonica, mentre riduce di **11,62 nat** il log-score della chiusura completa corretta. Inoltre, nella condizione nativa, la preferenza di **+5,20 nat** alla firma coesiste con **0/24** chiusure complete corrette senza formula fornita. La valutazione del credito deve quindi distinguere l'effetto sulla prossima predizione, l'identità del mittente in un contesto di firma e la comparsa dell'intera chiusura nella generazione. Queste sono osservazioni su Qwen. L'esperimento non identifica un operatore discreto di copia o un equivalente CGLM.
+
+Il loader BF16 alternativo riproduce esattamente i 38 token dell'archivio, compreso l'EOS. Picco allocato nei run delle lettere, 3,79 GiB. Tutti i file sperimentali sono locali.
+
+- [Archivio originale](../../results/parameter-map.zip) e [dieci righe in JSON](../../results/axis-cglm-archive-sample.json)
+- [Punteggi, scansione e generazioni grezze](../../results/axis-cglm-r33.json)
+- [Separazione degli slot e lettura alla firma](../../results/axis-cglm-r33-readout.json)
+- [Controllo con istruzione esplicita](../../results/axis-cglm-r33-explicit.json)
+- [Ripristino a valle](../../results/axis-cglm-r33-restoration.json)
+
+```text
+<python-cuda> scripts/axis_cglm_readout.py --model-dir <snapshot> --prior <main.json> --out <readout.json>
+<python-cuda> scripts/axis_cglm_readout.py --model-dir <snapshot> --prior <main.json> --explicit-signing --out <explicit.json>
+<python-cuda> scripts/axis_cglm_readout.py --model-dir <snapshot> --prior <main.json> --restore-from <readout.json> --out <restoration.json>
+```
