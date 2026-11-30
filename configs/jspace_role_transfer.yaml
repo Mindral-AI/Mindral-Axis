@@ -1,0 +1,7 @@
+seed: 9021
+layers: [7, 14, 21, 27]
+fit_pairs: 24
+test_pairs: 20
+jacobian_prompts: 4
+batch_size: 8
+competence_floor: 0.8
