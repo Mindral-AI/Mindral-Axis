@@ -1,6 +1,7 @@
 # C1: test of the margin-gradient direction on Qwen3-4B.
 # Pre-registration: research-log.md, entry "C1: pre-registrazione definitiva" of 2026-11-26, as amended the same
-# day (entry "decisioni di Angelo su C1 ed emendamento"). Every threshold below is fixed there; do not edit after the run.
+# day (entry "decisioni di Angelo su C1 ed emendamento") and on 2026-11-30 (entry "C1, secondo emendamento alla
+# pre-registrazione"). Every threshold below is fixed there; do not edit after the run.
 experiment: c1_margin_gradient
 model_id: Qwen/Qwen3-4B
 revision: 1cfa9a7208912126459214e8b04321603b3df60c
@@ -36,17 +37,34 @@ validation:
 
 coherence:
   axis: 0.7                        # at or above: one axis
-  floor: 0.4                       # below (lowest of the five R and the ten cosines between sets): outcomes 1 and 2 are not declared, the outcome is 3
+  floor: 0.4                       # below (lowest of the five R and the ten cosines between sets): outcome 3, unless the mean axis is stable (next line)
+  min_split_half_reliability: 0.95 # second amendment, point 5: below the floor, outcomes 1 and 2 are still declared ("stable mean axis,
+                                   # heterogeneous requests") when the split-half reliability of g_hat is at least this AND 2(i) holds for P_global
 
 outcome1:
   min_cosine: 0.30
-  min_spearman: 0.79
+  min_spearman: 0.7857142857142857 # = 11/14 exactly, i.e. sum of squared rank differences <= 12 with seven values (second amendment, point 2;
+                                   # written as the fraction because 0.786 would exclude 12). Compared with a tolerance of 1e-9.
+  strength_order:                  # second amendment, point 1: the E5 strength order of the pre-registration, fixed here (mean margin shift at
+    v_nat: 21.05                   # alpha = 1 over the five sets, from the 300 multi-tool requests, before the four were excluded). The order
+    v_pair: 19.15                  # recomputed in the run is reported next to it and decides nothing.
+    v_act_tqa: 14.82
+    v_prop: 10.91
+    v_need_tqa: 4.57
+    v_need_arith: 4.07
+    v_act_late: 1.30
   min_ratio_to_best: 0.60
   min_sets: 4
 outcome2:
   min_pearson_cells: 0.9
   min_mean_within_set_pearson: 0.8
   min_sets: 4
+
+# Second amendment, point 6: 1(iii) and 2(ii) are decided on the lower end of a paired bootstrap interval of the
+# per-request difference (requests resampled inside every set; 95% percentile interval). Point estimates are reported too.
+bootstrap_decisions:
+  n_boot: 10000
+  seed_offset: 4                   # its own generator (seed + 4), so the other intervals of the run do not change
 
 # Four multi-tool test requests of E5 have the same prompt text as a fit prompt (PopQA repeats questions).
 # Decision of Angelo, 2026-11-26: they are left out of every measure on the test side (296 requests instead
@@ -61,6 +79,7 @@ decomposition:
   shared_axis_min_parallel: 0.6
   shared_axis_max_rest: 0.3
   distinct_axes_min_rest: 0.6
+  min_whole_shift: 1.0             # logits; second amendment, point 4: below this whole-vector shift (E5 rows, signed) the shares are undefined
 subspace_ranks: [1, 2, 4, 8, 16]     # geometry only: share of each direction inside the leading gradient directions
 
 min_callers_reported: 30           # gradients of calling requests are reported apart, for sets with at least this many

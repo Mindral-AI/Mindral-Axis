@@ -1,7 +1,9 @@
 """C1: test of the margin-gradient direction (Qwen3-4B, layer 26, last token).
 
 Pre-registration: research-log.md, entry "C1: pre-registrazione definitiva" of 2026-11-26, as amended
-the same day (entry "decisioni di Angelo su C1 ed emendamento").
+the same day (entry "decisioni di Angelo su C1 ed emendamento") and on 2026-11-30 (entry "C1, secondo
+emendamento alla pre-registrazione": fixed strength order, rho >= 11/14, no outcome when the anchors fail,
+undefined shares below 1.0 logit, low coherence with a stable mean axis, paired bootstrap for 1(iii) and 2(ii)).
 Every threshold lives in configs/c1_qwen3_4b_gradient.yaml and is fixed there.
 
 Vocabulary:
@@ -83,6 +85,35 @@ def boot_mean(values, n_boot, gen):
     idx = torch.randint(0, values.shape[0], (n_boot, values.shape[0]), generator=gen)
     lo, hi = torch.quantile(values[idx].mean(dim=1), torch.tensor([0.025, 0.975])).tolist()
     return {"value": values.mean().item(), "ci95": [lo, hi]}
+
+
+def paired_lower_bound(a, b, n_boot, gen, factor=1.0):
+    """Paired bootstrap of the per-request difference a_i - factor * b_i (second amendment, point 6).
+
+    a, b: per-request margin shifts on the same requests, in the same order. Requests are resampled with
+    replacement; the interval is the 95% percentile interval of the mean difference and "lower" is its lower end.
+    """
+    r = boot_mean(a.double() - factor * b.double(), n_boot, gen)
+    return {"mean_difference": r["value"], "ci95": r["ci95"], "lower": r["ci95"][0]}
+
+
+def d2_shares(whole, along, rest, dec):
+    """Shares of the whole-vector effect carried by the part along g_hat and by the rest, with the E4 reading.
+
+    Second amendment, point 4: when the whole-vector shift (signed) is below dec["min_whole_shift"] the shares are
+    not computed: they would be unstable or change sign. The raw shifts are reported by the caller in any case.
+    """
+    if whole < dec.get("min_whole_shift", float("-inf")):
+        return {"share_along": None, "share_rest": None, "sum_of_shares": None, "reading": "undefined (whole-vector shift below the minimum)"}
+    share_along, share_rest = along / whole, rest / whole
+    reading = ("shared axis" if share_along >= dec["shared_axis_min_parallel"] and share_rest <= dec["shared_axis_max_rest"]
+               else "distinct axes" if share_rest >= dec["distinct_axes_min_rest"] else "mixed")
+    return {"share_along": share_along, "share_rest": share_rest, "sum_of_shares": share_along + share_rest, "reading": reading}
+
+
+def mean_defined(values):
+    values = [v for v in values if v is not None]
+    return sum(values) / len(values) if values else None
 
 
 # ---------------------------------------------------------------------------------------------- directions from gradients
@@ -313,39 +344,54 @@ def passes_outcome2_i(stats, cfg):
 
 
 def decide(m, cfg):
-    """The pre-registered decision tree, as amended on 2026-11-26. m holds only numbers computed before; nothing is tuned here.
+    """The pre-registered decision tree, as amended on 2026-11-26 and on 2026-11-30. m holds only numbers computed before; nothing is tuned here.
 
-    Not interpretable only if the gradient is not validated. Coherence below the floor: outcomes 1 and 2 are
-    not declared and the outcome is 3 (with its own name when the conditions of 1 or 2 would hold).
+    Not interpretable only if the gradient is not validated. Coherence below the floor: outcomes 1 and 2 are declared
+    (with their own reservation) only when the split-half reliability of g_hat reaches its minimum AND 2(i) holds for
+    P_global; otherwise the outcome is 3 (with its own name when the conditions of 1 or 2 would hold).
+    1(iii) and 2(ii) are decided on the lower ends of the paired bootstrap intervals in m["lower"]; the point-estimate
+    versions (the wording before 2026-11-30) are returned next to them and decide nothing.
+    The anchor check is read by the caller: when it fails no outcome is declared at all.
 
-    m: validation_passed, coherence_band, cos {direction: cosine with g_hat}, max_abs_cos_controls,
-       spearman_strength, shift_g {alpha: {set: shift}}, best_e5 {alpha: {set: shift}},
-       random_max {set: shift}, cells {kind: stats at the small dose}.
+    m: validation_passed, coherence_band, split_half_reliability, cos {direction: cosine with g_hat}, max_abs_cos_controls,
+       spearman_strength (against the fixed strength order), shift_g {alpha: {set: shift}}, best_e5 {alpha: {set: shift}},
+       random_max {set: shift}, cells {kind: stats at the small dose},
+       lower {"strength": {set: x}, "random": {set: x}, "steepest": {set: {direction: x}}}.
     """
     o1, o2, a_small = cfg["outcome1"], cfg["outcome2"], cfg["small_alpha"]
     sets = list(m["random_max"])
+    low = m["lower"]
     c1 = {
         "i_cosines": min(m["cos"]["v_nat"], m["cos"]["v_pair"]) >= o1["min_cosine"] and min(m["cos"]["v_nat"], m["cos"]["v_pair"]) > m["max_abs_cos_controls"],
-        "ii_order": m["spearman_strength"] >= o1["min_spearman"],
-        "iii_strength": sum(m["shift_g"][1.0][s] >= o1["min_ratio_to_best"] * m["best_e5"][1.0][s] for s in sets) >= o1["min_sets"]
-                        and all(m["shift_g"][1.0][s] > m["random_max"][s] for s in sets),
+        "ii_order": m["spearman_strength"] >= o1["min_spearman"] - 1e-9,
+        "iii_strength": sum(low["strength"][s] >= 0 for s in sets) >= o1["min_sets"] and all(low["random"][s] > 0 for s in sets),
     }
     c2 = {
         "i_proportional": passes_outcome2_i(m["cells"]["global"], o2),
-        "ii_steepest": sum(m["shift_g"][a_small][s] >= m["best_e5"][a_small][s] for s in sets) >= o2["min_sets"],
+        "ii_steepest": sum(all(x >= 0 for x in low["steepest"][s].values()) for s in sets) >= o2["min_sets"],
+    }
+    point = {   # the conditions as worded before the second amendment: reported, not used
+        "1iii_strength": sum(m["shift_g"][1.0][s] >= o1["min_ratio_to_best"] * m["best_e5"][1.0][s] for s in sets) >= o1["min_sets"]
+                         and all(m["shift_g"][1.0][s] > m["random_max"][s] for s in sets),
+        "2ii_steepest": sum(m["shift_g"][a_small][s] >= m["best_e5"][a_small][s] for s in sets) >= o2["min_sets"],
     }
     other = {kind: passes_outcome2_i(m["cells"][kind], o2) for kind in ("set", "prompt")}
-    conditions = {"outcome1": c1, "outcome2": c2, "set_or_prompt_proportional": other}
-    reserve = " (with reservation: coherence between the floor and the axis threshold)" if m["coherence_band"] == "reserve" else ""
-    incoherent = m["coherence_band"] == "fail"   # amendment of 2026-11-26: outcomes 1 and 2 are not declared, the outcome is 3
+    incoherent = m["coherence_band"] == "fail"
+    reliability = m.get("split_half_reliability")
+    stable = reliability is not None and reliability >= cfg["coherence"]["min_split_half_reliability"] and c2["i_proportional"]
+    eligible = not incoherent or stable          # second amendment, point 5
+    conditions = {"outcome1": c1, "outcome2": c2, "set_or_prompt_proportional": other, "point_estimate_versions_not_used": point,
+                  "low_coherence": {"below_floor": incoherent, "stable_mean_axis": stable if incoherent else None}}
+    reserve = (" (with reservation: stable mean axis, heterogeneous requests)" if incoherent
+               else " (with reservation: coherence between the floor and the axis threshold)" if m["coherence_band"] == "reserve" else "")
     if not m["validation_passed"]:
         label = "NOT INTERPRETABLE: the gradient is not validated (3c of the draft)"
+    elif eligible and all(c1.values()):
+        label = "OUTCOME 1: dominant axis reinforced" + reserve
+    elif eligible and all(c2.values()):
+        label = "OUTCOME 2: the axis is g" + reserve
     elif incoherent and (all(c1.values()) or all(c2.values())):
         label = "OUTCOME 3 (mean axis without coherence): the mean direction predicts the effects, but per-request gradients are not coherent"
-    elif all(c1.values()) and not incoherent:
-        label = "OUTCOME 1: dominant axis reinforced" + reserve
-    elif all(c2.values()) and not incoherent:
-        label = "OUTCOME 2: the axis is g" + reserve
     elif not c2["i_proportional"] and any(other.values()):
         label = "OUTCOME 3a: the axis changes with the set or the request"
     elif not c2["i_proportional"]:
@@ -353,8 +399,9 @@ def decide(m, cfg):
     else:
         label = "OUTCOME 3 (not diagnosed): proportional to the projection on g_hat, but g_hat is not the steepest direction at the small dose"
     if incoherent and label.startswith("OUTCOME 3") and "mean axis" not in label:
-        label += " [coherence below the floor: outcomes 1 and 2 were not eligible]"
-    return {"label": label, "conditions": conditions}
+        label += (" [coherence below the floor; the mean axis is stable, so outcomes 1 and 2 were eligible, but their conditions do not hold]" if stable
+                  else " [coherence below the floor: outcomes 1 and 2 were not eligible]")
+    return {"label": label, "status": "outcome declared", "conditions": conditions}
 
 
 def mean_shift(rows, column):
@@ -413,9 +460,15 @@ def analyze(cfg, problem, agg, agg_lo, test_grads, rows, columns, validation, ca
 
     # strength order of E5 (mean over the sets of the mean margin shift at alpha = 1, quiet arm, from its saved rows)
     e5_shift = {a: {s: {n: mean_shift(e5[s], e5_col[column_name(n, a)]) for n in names} for s in sets} for a in alphas}
-    strength = {n: sum(e5_shift[1.0][s][n] for s in sets) / len(sets) for n in names}
+    # Second amendment, point 1: condition 1(ii) uses the strength order written in the pre-registration and fixed in the
+    # config; the order recomputed here (on the requests kept in this run) is reported next to it and decides nothing.
+    recomputed = {n: sum(e5_shift[1.0][s][n] for s in sets) / len(sets) for n in names}
+    strength = {n: float(cfg["outcome1"]["strength_order"][n]) for n in names}
     summary["e5_strength"] = strength
+    summary["e5_strength_recomputed"] = recomputed
     summary["spearman_cos_vs_strength"] = spearman([cos[n] for n in names], [strength[n] for n in names])
+    summary["spearman_cos_vs_strength_recomputed"] = spearman([cos[n] for n in names], [recomputed[n] for n in names])
+    summary["strength_order_same_as_recomputed"] = sorted(names, key=lambda n: -strength[n]) == sorted(names, key=lambda n: -recomputed[n])
 
     # (b) causal table of this run
     table = {}
@@ -471,33 +524,57 @@ def analyze(cfg, problem, agg, agg_lo, test_grads, rows, columns, validation, ca
             for s in sets:
                 whole = e5_shift[a][s][name]
                 along, rest = mean_shift(here[s], col[(f"{name} along g_hat", a)]), mean_shift(here[s], col[(f"{name} rest", a)])
-                share_along, share_rest = along / whole, rest / whole
-                reading = ("shared axis" if share_along >= dec["shared_axis_min_parallel"] and share_rest <= dec["shared_axis_max_rest"]
-                           else "distinct axes" if share_rest >= dec["distinct_axes_min_rest"] else "mixed")
-                per_set[s] = {"whole_e5": whole, "along": along, "rest": rest, "share_along": share_along, "share_rest": share_rest, "sum_of_shares": share_along + share_rest,
+                per_set[s] = {"whole_e5": whole, "along": along, "rest": rest, **d2_shares(whole, along, rest, dec),
                               "rest_above_random_max": rest > control_max["random orth"][s], "rest_above_sigma_random_max": rest > control_max["sigma random orth"][s],
-                              "along_above_random_max": along > control_max["random orth"][s], "reading": reading}
+                              "along_above_random_max": along > control_max["random orth"][s]}
             d2["directions"][name] = {"energy_along": energy, "energy_rest": 1 - energy, "sets": per_set,
-                                      "mean_share_along": sum(v["share_along"] for v in per_set.values()) / len(sets),
-                                      "mean_share_rest": sum(v["share_rest"] for v in per_set.values()) / len(sets),
+                                      "n_sets_shares_defined": sum(v["share_along"] is not None for v in per_set.values()),   # the means below use these sets only
+                                      "mean_share_along": mean_defined([v["share_along"] for v in per_set.values()]),
+                                      "mean_share_rest": mean_defined([v["share_rest"] for v in per_set.values()]),
                                       "n_sets_rest_above_random_max": sum(v["rest_above_random_max"] for v in per_set.values())}
         summary["decomposition"] = d2
     if fit_grads is not None and cfg.get("subspace_ranks"):
         summary["gradient_subspace"] = gradient_subspace(fit_grads, test_grads, dirs, cfg["subspace_ranks"])
 
+    # Second amendment, point 6: 1(iii) and 2(ii) on the lower end of a paired bootstrap interval of the per-request
+    # difference. A request's shift is its margin in the column minus its margin at the baseline of the same run (this run
+    # for g_hat and the random directions, the saved rows of E5 for the E5 directions). The best E5 direction and the
+    # strongest random direction of a set are chosen once, on the mean, and are not chosen again inside the resamples.
+    bd, a_small, base_e5 = cfg["bootstrap_decisions"], cfg["small_alpha"], e5_col["baseline"]
+    gen_dec = torch.Generator().manual_seed(cfg["seed"] + bd["seed_offset"])   # its own generator: the other intervals do not change
+    decisions = {"strength": {}, "random": {}, "steepest": {}}
+    for s in sets:
+        g_full = here[s][:, col[("g_hat", 1.0)]] - here[s][:, 0]
+        best = max(names, key=lambda n: e5_shift[1.0][s][n])
+        k_best = e5_col[column_name(best, 1.0)]
+        decisions["strength"][s] = {"against": best, "factor": cfg["outcome1"]["min_ratio_to_best"],
+                                    **paired_lower_bound(g_full, e5[s][:, k_best] - e5[s][:, base_e5], bd["n_boot"], gen_dec, cfg["outcome1"]["min_ratio_to_best"])}
+        k_random = max(random_cols, key=lambda k: mean_shift(here[s], k))
+        decisions["random"][s] = {"against": columns[k_random - 1][0], **paired_lower_bound(g_full, here[s][:, k_random] - here[s][:, 0], bd["n_boot"], gen_dec)}
+        g_small = here[s][:, col[("g_hat", a_small)]] - here[s][:, 0]
+        decisions["steepest"][s] = {n: paired_lower_bound(g_small, e5[s][:, e5_col[column_name(n, a_small)]] - e5[s][:, base_e5], bd["n_boot"], gen_dec) for n in names}
+    summary["bootstrap_decisions"] = {"n_boot": bd["n_boot"], "seed": cfg["seed"] + bd["seed_offset"], "interval": "95% percentile interval of the mean per-request difference; decisions on its lower end",
+                                      "note": "the 35 comparisons of 2(ii) are not corrected for multiple comparisons", **decisions}
+
     # outcome
     measures = {
-        "validation_passed": validation["passed"], "coherence_band": band, "cos": cos,
+        "validation_passed": validation["passed"], "coherence_band": band, "split_half_reliability": agg.get("split_half_reliability_median"), "cos": cos,
         "max_abs_cos_controls": summary["geometry"]["max_abs_cos_controls"], "spearman_strength": summary["spearman_cos_vs_strength"],
         "shift_g": {a: {s: mean_shift(here[s], col[("g_hat", a)]) for s in sets} for a in alphas},
         "best_e5": {a: {s: max(e5_shift[a][s].values()) for s in sets} for a in alphas},
         "random_max": {s: summary["random"][s]["max_margin_shift"] for s in sets},
         "cells": {kind: summary["cells"][kind][cfg["small_alpha"]] for kind in KINDS},
+        "lower": {"strength": {s: decisions["strength"][s]["lower"] for s in sets}, "random": {s: decisions["random"][s]["lower"] for s in sets},
+                  "steepest": {s: {n: decisions["steepest"][s][n]["lower"] for n in names} for s in sets}},
     }
     summary["measures_for_outcome"] = measures
-    summary["outcome"] = decide(measures, cfg)
+    outcome = decide(measures, cfg)
     if not summary["anchor_check"]["passed"]:
-        summary["outcome"]["warning"] = "anchors or random controls do not reproduce the rows of E5: comparisons with E5 are not valid, stop and investigate"
+        # Second amendment, point 3: comparisons with E5 are not valid, so no outcome label is declared. Everything measured
+        # stays in the summary, to look for the cause; the conditions are kept, marked as not read.
+        outcome = {"label": None, "status": "anchor check failed: no outcome", "conditions_not_read": outcome["conditions"],
+                   "note": "anchors or random controls do not reproduce the rows of E5: comparisons with E5 are not valid; stop and look for the cause"}
+    summary["outcome"] = outcome
     return summary
 
 
@@ -574,6 +651,13 @@ def dry_run(cfg, problem):
     saved = {n: sum(explore[n][s]["mean"] for s in SETS) / len(SETS) for n in DIRECTIONS}
     checks.append(("E5 strength order recomputed from rows.safetensors = explore.json", all(abs(strength[n] - saved[n]) < 1e-3 for n in DIRECTIONS),
                    ", ".join(f"{n} {strength[n]:.2f}" for n in sorted(DIRECTIONS, key=lambda n: -strength[n]))))
+    fixed = cfg["outcome1"].get("strength_order") or {}
+    checks.append(("fixed strength order of the config (second amendment): the seven E5 directions, values equal to explore.json to two decimals",
+                   sorted(fixed) == sorted(DIRECTIONS) and all(abs(float(fixed[n]) - saved[n]) < 0.0051 for n in DIRECTIONS),
+                   ", ".join(f"{n} {float(fixed[n]):.2f}" for n in sorted(fixed, key=lambda n: -float(fixed[n])))))
+    checks.append(("thresholds of the second amendment are in the config (11/14, reliability 0.95, minimum whole shift 1.0, bootstrap of the decisions)",
+                   abs(cfg["outcome1"]["min_spearman"] - 11 / 14) < 1e-12 and cfg["coherence"].get("min_split_half_reliability") == 0.95
+                   and (cfg.get("decomposition") or {}).get("min_whole_shift") == 1.0 and (cfg.get("bootstrap_decisions") or {}).get("n_boot") == 10000, ""))
     randoms = e5_randoms(cfg["seed"], cfg["n_random"], problem["directions"]["v_pair"].shape[0], problem["target"])
     checks.append(("random directions: 20, norm of v_pair, nearly orthogonal to it", randoms.shape[0] == 20 and bool(((randoms.norm(dim=1) - problem["target"]).abs() < 1e-3).all()),
                    f"max |cos| with v_pair {cosine(randoms, problem['directions']['v_pair']).abs().max().item():.3f}"))
@@ -691,7 +775,10 @@ def print_summary(summary, cfg):
     g = summary["geometry"]
     print(f"\ncoherence: R per set {json.dumps({k: round(v, 3) for k, v in g['coherence_R'].items()})} | lowest value {summary['coherence']['lowest']:.3f} -> {summary['coherence']['band']}")
     print(f"cosine of g_hat with the E5 directions: {json.dumps({k: round(v, 3) for k, v in g['cos_g_hat'].items()})} | max |cos| with controls {g['max_abs_cos_controls']:.3f}")
-    print(f"margin direction vs log-odds direction: cosine {g['cos_margin_vs_log_odds_direction']:.3f} | Spearman of cosines with the E5 strength order {summary['spearman_cos_vs_strength']:.3f}")
+    print(f"margin direction vs log-odds direction: cosine {g['cos_margin_vs_log_odds_direction']:.3f} | Spearman of cosines with the fixed E5 strength order {summary['spearman_cos_vs_strength']:.4f} "
+          f"(with the order recomputed in this run, descriptive: {summary['spearman_cos_vs_strength_recomputed']:.4f}; same order: {summary['strength_order_same_as_recomputed']})")
+    reliability = g["split_half_reliability_median"]
+    print(f"split-half reliability of g_hat (median of the draws): {'not computed' if reliability is None else format(reliability, '.4f')}")
     for a in cfg["alphas"]:
         row = summary["table"][column_name("g_hat", a)]
         print(f"g_hat @ {a}: margin shift " + " | ".join(f"{s} {row[s]['margin_shift']['value']:+.2f}" for s in row) + "   induction " + " | ".join(f"{row[s]['induction']:.2f}" for s in row))
@@ -700,17 +787,27 @@ def print_summary(summary, cfg):
     if "decomposition" in summary:
         d2 = summary["decomposition"]
         for name, d in d2["directions"].items():
-            print(f"decomposition {name:10} @ {d2['alpha']}: energy along g_hat {d['energy_along']:.3f} | share of the effect along {d['mean_share_along']:.2f}, rest {d['mean_share_rest']:.2f} (means over the sets) | "
+            shares = (f"share of the effect along {d['mean_share_along']:.2f}, rest {d['mean_share_rest']:.2f} (means over the {d['n_sets_shares_defined']} sets where the shares are defined)"
+                      if d["n_sets_shares_defined"] else "shares undefined on every set (whole-vector shift below the minimum)")
+            print(f"decomposition {name:10} @ {d2['alpha']}: energy along g_hat {d['energy_along']:.3f} | {shares} | "
                   f"rest above the random maximum on {d['n_sets_rest_above_random_max']} sets of {len(d['sets'])}")
     if "gradient_subspace" in summary:
         for r, v in summary["gradient_subspace"].items():
             print(f"gradient subspace rank {r:2}: captures {v['captured_test_gradient_norm']:.3f} of held-out gradient norm | energy of the directions inside: {json.dumps({k: round(x, 3) for k, x in v['direction_energy'].items()})}")
     ac = summary["anchor_check"]
     print(f"anchors and random controls vs the rows of E5: worst median |difference| {ac['worst_median_abs_diff']:.3f}, worst difference of a mean shift {ac['worst_abs_diff_of_mean_shift']:.3f} -> {'ok' if ac['passed'] else 'NOT REPRODUCED'}")
-    print(f"conditions: {json.dumps(summary['outcome']['conditions'])}")
-    print(f"\nOUTCOME (pre-registered thresholds): {summary['outcome']['label']}")
-    if "warning" in summary["outcome"]:
-        print(f"WARNING: {summary['outcome']['warning']}")
+    b = summary["bootstrap_decisions"]
+    for s in b["strength"]:
+        worst = min(b["steepest"][s], key=lambda n: b["steepest"][s][n]["lower"])
+        print(f"paired bootstrap, lower ends {s:10}: g_hat - {b['strength'][s]['factor']} x {b['strength'][s]['against']} @ 1: {b['strength'][s]['lower']:+.3f} | "
+              f"g_hat - {b['random'][s]['against']} @ 1: {b['random'][s]['lower']:+.3f} | g_hat - each direction @ {cfg['small_alpha']}: lowest {b['steepest'][s][worst]['lower']:+.3f} ({worst})")
+    outcome = summary["outcome"]
+    if outcome["label"] is None:
+        print(f"conditions (NOT READ): {json.dumps(outcome['conditions_not_read'])}")
+        print(f"\nNO OUTCOME: {outcome['status']}. {outcome['note']}")
+    else:
+        print(f"conditions: {json.dumps(outcome['conditions'])}")
+        print(f"\nOUTCOME (pre-registered thresholds, as amended): {outcome['label']}")
 
 
 def jsonable(x):
@@ -850,10 +947,14 @@ def self_test(device):
     state_norm = torch.cat([fit[s]["state"] for s in sets]).norm(dim=-1).mean().item()
 
     cfg = {"seed": 0, "alphas": [0.25, 0.5, 1.0], "small_alpha": 0.25, "anchors": {"directions": ["v_pair", "v_nat"], "alphas": [0.25, 1.0]}, "n_random": 20,
-           "anchor_check": {"max_median_abs_diff": 0.25, "max_abs_mean_diff": 0.25}, "coherence": {"axis": 0.7, "floor": 0.4}, "n_bootstrap": 200,
-           "outcome1": {"min_cosine": 0.30, "min_spearman": 0.79, "min_ratio_to_best": 0.60, "min_sets": 4},
+           "anchor_check": {"max_median_abs_diff": 0.25, "max_abs_mean_diff": 0.25}, "coherence": {"axis": 0.7, "floor": 0.4, "min_split_half_reliability": 0.95}, "n_bootstrap": 200,
+           "outcome1": {"min_cosine": 0.30, "min_spearman": 11 / 14, "min_ratio_to_best": 0.60, "min_sets": 4,
+                        "strength_order": {"v_nat": 21.05, "v_pair": 19.15, "v_act_tqa": 14.82, "v_prop": 10.91, "v_need_tqa": 4.57, "v_need_arith": 4.07, "v_act_late": 1.30}},
            "outcome2": {"min_pearson_cells": 0.9, "min_mean_within_set_pearson": 0.8, "min_sets": 4}, "shared_text_policy": "exclude", "subspace_ranks": [1, 2, 4, 8, 16],
-           "decomposition": {"directions": ["v_pair", "v_nat", "v_prop", "v_act_tqa"], "alpha": 0.25, "shared_axis_min_parallel": 0.6, "shared_axis_max_rest": 0.3, "distinct_axes_min_rest": 0.6},
+           "bootstrap_decisions": {"n_boot": 200, "seed_offset": 4},
+           # the tiny pushes move the margin by much less than a logit: no minimum here, so that every share is defined (the minimum is tested apart)
+           "decomposition": {"directions": ["v_pair", "v_nat", "v_prop", "v_act_tqa"], "alpha": 0.25, "shared_axis_min_parallel": 0.6, "shared_axis_max_rest": 0.3, "distinct_axes_min_rest": 0.6,
+                             "min_whole_shift": float("-inf")},
            "validation": {"norms": [0.01, 0.02, 0.05], "criterion_norm": 0.05, "min_pearson": 0.9, "ratio_range": [0.8, 1.25], "min_abs_predicted": 1e-4, "min_sign_agreement": 0.95}}
     dirs = {n: torch.randn(HIDDEN, generator=gen) for n in DIRECTIONS}
     dirs["v_nat"] = agg["g_hat"].float() * 2 + 0.3 * dirs["v_nat"]   # one direction close to g_hat, so that the cells are not all noise
@@ -920,42 +1021,132 @@ def self_test(device):
     shift = summary["measures_for_outcome"]["shift_g"][1.0]
     worst_g = max(abs(shift[s] - first_order[s]) / abs(first_order[s]) for s in sets)
     report("the g_hat column is g_hat at the target norm (its shift equals the first-order value)", worst_g < 0.1, f"largest relative error {worst_g:.3f}")
-    report("summary is serialisable and has an outcome label", bool(json.dumps(jsonable(summary))) and summary["outcome"]["label"].split(":")[0] in ("OUTCOME 1", "OUTCOME 2", "OUTCOME 3a", "OUTCOME 3b", "OUTCOME 3 (not diagnosed)", "OUTCOME 3 (mean axis without coherence)", "NOT INTERPRETABLE"),
+    report("summary is serialisable and has an outcome label", bool(json.dumps(jsonable(summary))) and summary["outcome"]["status"] == "outcome declared"
+           and summary["outcome"]["label"].split(":")[0] in ("OUTCOME 1", "OUTCOME 2", "OUTCOME 3a", "OUTCOME 3b", "OUTCOME 3 (not diagnosed)", "OUTCOME 3 (mean axis without coherence)", "NOT INTERPRETABLE"),
            summary["outcome"]["label"])
+
+    # ---- second amendment (2026-11-30), point by point
+    # point 1: condition 1(ii) uses the strength order fixed in the config, not the one recomputed on this run's requests
+    fixed = cfg["outcome1"]["strength_order"]
+    cos_here = summary["geometry"]["cos_g_hat"]
+    report("fixed strength order: the Spearman of the decision uses the config values; the recomputed order is reported apart",
+           summary["e5_strength"] == fixed and abs(summary["spearman_cos_vs_strength"] - spearman([cos_here[n] for n in DIRECTIONS], [fixed[n] for n in DIRECTIONS])) < 1e-12
+           and summary["measures_for_outcome"]["spearman_strength"] == summary["spearman_cos_vs_strength"]
+           and max(abs(summary["e5_strength_recomputed"][n] - fixed[n]) for n in DIRECTIONS) > 1 and "spearman_cos_vs_strength_recomputed" in summary,
+           f"fixed {summary['spearman_cos_vs_strength']:.3f}, recomputed {summary['spearman_cos_vs_strength_recomputed']:.3f}")
+    # point 2: with seven values rho = 1 - sum(d^2) / 56; 12 gives exactly 11/14 and passes, 14 gives 0.75 and does not
+    rho12, rho14 = spearman([1, 2, 3, 4, 5, 6, 7], [3, 2, 1, 5, 4, 7, 6]), spearman([1, 2, 3, 4, 5, 6, 7], [3, 2, 1, 4, 6, 7, 5])
+    report("Spearman threshold: sum of squared rank differences 12 is 11/14 and 14 is 0.75", abs(rho12 - 11 / 14) < 1e-12 and abs(rho14 - 0.75) < 1e-12 and rho12 < 0.786,
+           f"{rho12:.6f}, {rho14:.6f}")
+    # point 4: shares of the decomposition are undefined below the minimum whole-vector shift (signed)
+    dec1 = dict(cfg["decomposition"], min_whole_shift=1.0)
+    below, at, negative = d2_shares(0.99, 0.6, 0.3, dec1), d2_shares(1.0, 0.7, 0.2, dec1), d2_shares(-3.0, -2.0, -1.0, dec1)
+    report("decomposition: shares undefined below 1.0 logit of whole-vector shift (also when it is negative), defined at 1.0",
+           below["share_along"] is None and below["sum_of_shares"] is None and below["reading"].startswith("undefined") and negative["share_rest"] is None
+           and abs(at["share_along"] - 0.7) < 1e-12 and at["reading"] == "shared axis" and mean_defined([None, 0.4, 0.6]) == 0.5 and mean_defined([None]) is None)
+    wholes = sorted(v["whole_e5"] for d in d2.values() for v in d["sets"].values())
+    cut = (wholes[len(wholes) // 2 - 1] + wholes[len(wholes) // 2]) / 2      # a minimum that leaves about half of the cells undefined
+    summary_cut = analyze(dict(cfg, decomposition=dict(cfg["decomposition"], min_whole_shift=cut)), problem, agg, agg_lo, {s: test[s]["grad_margin"] for s in sets}, rows,
+                          [(n, a) for n, a, _ in columns], val, None, unit(sigma[0]), fit_grads={s: fit[s]["grad_margin"] for s in sets})
+    cells_cut = [(v, d2[name]["sets"][s]) for name, d in summary_cut["decomposition"]["directions"].items() for s, v in d["sets"].items()]
+    report("decomposition in the pipeline: cells below the minimum keep their raw shifts and have no shares; the others are unchanged; the outcome does not move",
+           all((v["share_along"] is None) == (v["whole_e5"] < cut) and v["along"] == full["along"] and v["rest"] == full["rest"] and (v["share_along"] is None or v["share_along"] == full["share_along"])
+               for v, full in cells_cut) and 0 < sum(v["share_along"] is None for v, _ in cells_cut) < len(cells_cut)
+           and summary_cut["outcome"]["label"] == summary["outcome"]["label"] and bool(json.dumps(jsonable(summary_cut))),
+           f"{sum(v['share_along'] is None for v, _ in cells_cut)} of {len(cells_cut)} cells undefined")
+    # point 3: when the anchors do not reproduce the rows of E5 no outcome is declared, and the measures are still there
+    broken = dict(problem, e5_margin={s: problem["e5_margin"][s].clone() for s in sets})
+    broken["e5_margin"]["b"][:, e5_columns.index(column_name("v_pair", 1.0))] += 1.0
+    summary_bad = analyze(cfg, broken, agg, agg_lo, {s: test[s]["grad_margin"] for s in sets}, rows, [(n, a) for n, a, _ in columns], val, None, unit(sigma[0]),
+                          fit_grads={s: fit[s]["grad_margin"] for s in sets})
+    report("anchor check failed: no outcome label, the stop state is written, measures and conditions are saved",
+           not summary_bad["anchor_check"]["passed"] and summary_bad["outcome"]["label"] is None and summary_bad["outcome"]["status"] == "anchor check failed: no outcome"
+           and "conditions" not in summary_bad["outcome"] and "outcome1" in summary_bad["outcome"]["conditions_not_read"] and "table" in summary_bad and "cells" in summary_bad
+           and "bootstrap_decisions" in summary_bad and bool(json.dumps(jsonable(summary_bad))), summary_bad["outcome"]["status"])
+    # point 6: paired bootstrap on cases with a known answer
+    gb = lambda: torch.Generator().manual_seed(7)   # noqa: E731
+    base_shift = torch.linspace(1.0, 5.0, 60)
+    plus_one = paired_lower_bound(base_shift + 1.0, base_shift, 500, gb())                    # constant difference +1: the interval is the point +1
+    equal = paired_lower_bound(base_shift, base_shift, 500, gb())                             # no difference: lower end exactly 0 (">= 0" holds, "> 0" does not)
+    ratio_ok = paired_lower_bound(0.6 * base_shift, base_shift, 500, gb(), factor=0.6)        # exactly 60% of the reference: lower end 0
+    ratio_low = paired_lower_bound(0.59 * base_shift, base_shift, 500, gb(), factor=0.6)      # 59%: every difference is negative
+    noisy = paired_lower_bound(torch.linspace(-1.0, 1.1, 100), torch.zeros(100), 2000, gb())  # mean +0.05, wide spread: the point estimate passes, the lower end does not
+    report("paired bootstrap: known answers (constant difference, equality, the 60% factor, a positive mean that is not established)",
+           abs(plus_one["lower"] - 1) < 1e-6 and abs(plus_one["ci95"][1] - 1) < 1e-6 and equal["lower"] == 0 and abs(ratio_ok["lower"]) < 1e-6 and ratio_low["lower"] < 0 and ratio_low["ci95"][1] < 0
+           and noisy["mean_difference"] > 0 and noisy["lower"] < 0 < noisy["ci95"][1],
+           f"noisy case: mean {noisy['mean_difference']:+.3f}, interval [{noisy['ci95'][0]:+.3f}, {noisy['ci95'][1]:+.3f}]")
+    bdec = summary["bootstrap_decisions"]
+    low_m = summary["measures_for_outcome"]["lower"]
+    report("paired bootstrap in the pipeline: 5 + 5 + 35 comparisons, each interval contains its mean difference, the lower ends are what the decision reads; same seed, same numbers",
+           all(len(bdec["steepest"][s]) == 7 and low_m["strength"][s] == bdec["strength"][s]["lower"] and low_m["random"][s] == bdec["random"][s]["lower"]
+               and bdec["strength"][s]["against"] in DIRECTIONS and bdec["random"][s]["against"].startswith("random ")
+               and all(v["ci95"][0] <= v["mean_difference"] <= v["ci95"][1] for v in [bdec["strength"][s], bdec["random"][s], *bdec["steepest"][s].values()]) for s in sets)
+           and summary_cut["bootstrap_decisions"] == bdec)
 
     # decision tree on made-up numbers
     good_cells = {"pearson": 0.95, "mean_within_set_pearson": 0.9}
     bad_cells = {"pearson": 0.5, "mean_within_set_pearson": 0.2}
     names5 = sets
 
+    def lower(strength=3.0, random=13.0, steepest=1.0, **per_set):
+        """Lower ends of the paired intervals; per_set overrides, e.g. strength_a=-1.0 or steepest_b={"v_nat": -0.5}."""
+        out = {"strength": {s: strength for s in names5}, "random": {s: random for s in names5}, "steepest": {s: {n: steepest for n in DIRECTIONS} for s in names5}}
+        for key, value in per_set.items():
+            kind, s = key.rsplit("_", 1)
+            out[kind][s] = dict(out[kind][s], **value) if kind == "steepest" else value
+        return out
+
     def measures(**changes):
-        m = {"validation_passed": True, "coherence_band": "axis", "cos": {"v_nat": 0.5, "v_pair": 0.45}, "max_abs_cos_controls": 0.1, "spearman_strength": 0.9,
+        m = {"validation_passed": True, "coherence_band": "axis", "split_half_reliability": 0.99, "cos": {"v_nat": 0.5, "v_pair": 0.45}, "max_abs_cos_controls": 0.1, "spearman_strength": 0.9,
              "shift_g": {1.0: {s: 15.0 for s in names5}, 0.25: {s: 6.0 for s in names5}}, "best_e5": {1.0: {s: 20.0 for s in names5}, 0.25: {s: 5.0 for s in names5}},
-             "random_max": {s: 2.0 for s in names5}, "cells": {"global": good_cells, "set": good_cells, "prompt": good_cells}}
+             "random_max": {s: 2.0 for s in names5}, "cells": {"global": good_cells, "set": good_cells, "prompt": good_cells}, "lower": lower()}
         m.update(changes)
         return m
 
+    only_set = {"global": bad_cells, "set": good_cells, "prompt": bad_cells}
+    nothing = {"global": bad_cells, "set": bad_cells, "prompt": bad_cells}
+    not_steepest = lower(steepest_a={"v_nat": -0.5}, steepest_b={"v_pair": -0.1})   # 2(ii) holds on 3 sets only
+    stable = " (with reservation: stable mean axis, heterogeneous requests)"
     cases = [
         ("all conditions of outcome 1", measures(), "OUTCOME 1: dominant axis reinforced"),
-        ("coherence in the middle band", measures(coherence_band="reserve"), "OUTCOME 1: dominant axis reinforced (with reservation"),
+        ("coherence in the middle band", measures(coherence_band="reserve"), "OUTCOME 1: dominant axis reinforced (with reservation: coherence between"),
         ("cosine below 0.30 -> outcome 2", measures(cos={"v_nat": 0.5, "v_pair": 0.2}), "OUTCOME 2"),
         ("cosine not above the controls -> outcome 2", measures(max_abs_cos_controls=0.6), "OUTCOME 2"),
-        ("Spearman 0.786 is below 0.79 -> outcome 2", measures(spearman_strength=0.786), "OUTCOME 2"),
-        ("60% reached on 3 sets only -> outcome 2", measures(shift_g={1.0: dict({s: 15.0 for s in names5}, a=5.0, b=5.0), 0.25: {s: 6.0 for s in names5}}), "OUTCOME 2"),
-        ("a random direction beats g_hat on one set -> outcome 2", measures(random_max=dict({s: 2.0 for s in names5}, c=16.0)), "OUTCOME 2"),
-        ("neither 1 nor 2, P_set proportional", measures(spearman_strength=0.1, cells={"global": bad_cells, "set": good_cells, "prompt": bad_cells}), "OUTCOME 3a"),
-        ("neither 1 nor 2, nothing proportional", measures(spearman_strength=0.1, cells={"global": bad_cells, "set": bad_cells, "prompt": bad_cells}), "OUTCOME 3b"),
-        ("proportional but not the steepest at the small dose", measures(spearman_strength=0.1, shift_g={1.0: {s: 15.0 for s in names5}, 0.25: {s: 1.0 for s in names5}}), "OUTCOME 3 (not diagnosed)"),
+        ("sum of squared rank differences 12 (rho 11/14) passes 1(ii)", measures(spearman_strength=rho12), "OUTCOME 1"),
+        ("sum of squared rank differences 14 (rho 0.75) does not -> outcome 2", measures(spearman_strength=rho14), "OUTCOME 2"),
+        ("1(iii): lower end exactly 0 against 60% of the best direction passes", measures(lower=lower(strength=0.0)), "OUTCOME 1"),
+        ("1(iii): lower end below 0 on two sets -> outcome 2", measures(lower=lower(strength_a=-0.01, strength_b=-2.0)), "OUTCOME 2"),
+        ("1(iii): lower end below 0 on one set only still passes (4 of 5)", measures(lower=lower(strength_a=-0.01)), "OUTCOME 1"),
+        ("1(iii): lower end exactly 0 against the strongest random direction on one set does not pass -> outcome 2", measures(lower=lower(random_c=0.0)), "OUTCOME 2"),
+        ("1(iii): the point estimates would pass, the lower ends do not -> outcome 2", measures(lower=lower(strength=-0.3)), "OUTCOME 2"),
+        ("2(ii): one direction below 0 on one set still passes (4 of 5)", measures(spearman_strength=0.1, lower=lower(steepest_a={"v_nat": -0.5})), "OUTCOME 2"),
+        ("2(ii): lower end exactly 0 for every direction passes", measures(spearman_strength=0.1, lower=lower(steepest=0.0)), "OUTCOME 2"),
+        ("2(ii): a direction below 0 on two sets -> not the steepest", measures(spearman_strength=0.1, lower=not_steepest), "OUTCOME 3 (not diagnosed)"),
+        ("2(ii): the point estimates would pass (6 against 5), the lower ends do not", measures(spearman_strength=0.1, lower=lower(steepest=-0.2)), "OUTCOME 3 (not diagnosed)"),
+        ("neither 1 nor 2, P_set proportional", measures(spearman_strength=0.1, cells=only_set), "OUTCOME 3a"),
+        ("neither 1 nor 2, nothing proportional", measures(spearman_strength=0.1, cells=nothing), "OUTCOME 3b"),
         ("validation failed", measures(validation_passed=False), "NOT INTERPRETABLE: the gradient"),
         ("validation failed and coherence below the floor", measures(validation_passed=False, coherence_band="fail"), "NOT INTERPRETABLE: the gradient"),
-        ("coherence below the floor, conditions of outcome 1 hold", measures(coherence_band="fail"), "OUTCOME 3 (mean axis without coherence)"),
-        ("coherence below the floor, conditions of outcome 2 hold", measures(coherence_band="fail", spearman_strength=0.1), "OUTCOME 3 (mean axis without coherence)"),
-        ("coherence below the floor, P_set proportional", measures(coherence_band="fail", spearman_strength=0.1, cells={"global": bad_cells, "set": good_cells, "prompt": bad_cells}), "OUTCOME 3a"),
-        ("coherence below the floor, nothing proportional", measures(coherence_band="fail", spearman_strength=0.1, cells={"global": bad_cells, "set": bad_cells, "prompt": bad_cells}), "OUTCOME 3b"),
-        ("coherence below the floor, proportional but not the steepest", measures(coherence_band="fail", spearman_strength=0.1, shift_g={1.0: {s: 15.0 for s in names5}, 0.25: {s: 1.0 for s in names5}}), "OUTCOME 3 (not diagnosed)"),
+        ("low coherence, reliability 0.99, 2(i) holds, conditions of outcome 1", measures(coherence_band="fail"), "OUTCOME 1: dominant axis reinforced" + stable),
+        ("low coherence, reliability exactly 0.95, 2(i) holds, conditions of outcome 1", measures(coherence_band="fail", split_half_reliability=0.95), "OUTCOME 1: dominant axis reinforced" + stable),
+        ("low coherence, reliability 0.99, 2(i) holds, conditions of outcome 2", measures(coherence_band="fail", spearman_strength=0.1), "OUTCOME 2: the axis is g" + stable),
+        ("low coherence, reliability 0.94, conditions of outcome 1 -> outcome 3", measures(coherence_band="fail", split_half_reliability=0.94), "OUTCOME 3 (mean axis without coherence)"),
+        ("low coherence, reliability 0.94, conditions of outcome 2 -> outcome 3", measures(coherence_band="fail", split_half_reliability=0.94, spearman_strength=0.1), "OUTCOME 3 (mean axis without coherence)"),
+        ("low coherence, reliability not computed, conditions of outcome 1 -> outcome 3", measures(coherence_band="fail", split_half_reliability=None), "OUTCOME 3 (mean axis without coherence)"),
+        ("low coherence, reliability 0.99, 2(i) fails, conditions of outcome 1 -> outcome 3", measures(coherence_band="fail", cells=only_set), "OUTCOME 3 (mean axis without coherence)"),
+        ("low coherence, reliability 0.99, 2(i) holds, neither 1 nor 2", measures(coherence_band="fail", spearman_strength=0.1, lower=not_steepest), "OUTCOME 3 (not diagnosed)"),
+        ("low coherence, reliability 0.94, 2(i) holds, neither 1 nor 2", measures(coherence_band="fail", split_half_reliability=0.94, spearman_strength=0.1, lower=not_steepest), "OUTCOME 3 (not diagnosed)"),
+        ("low coherence, P_set proportional", measures(coherence_band="fail", spearman_strength=0.1, cells=only_set), "OUTCOME 3a"),
+        ("low coherence, nothing proportional", measures(coherence_band="fail", spearman_strength=0.1, cells=nothing), "OUTCOME 3b"),
     ]
-    wrong = [text for text, m, expected in cases if not decide(m, cfg)["label"].startswith(expected)]
-    report(f"decision tree: {len(cases)} made-up cases give the pre-registered label", not wrong, "; ".join(wrong))
+    decided = [(text, decide(m, cfg), expected) for text, m, expected in cases]
+    wrong = [f"{text} -> {d['label']}" for text, d, expected in decided if not d["label"].startswith(expected)]
+    report(f"decision tree: {len(cases)} made-up cases give the label of the pre-registration with its two amendments", not wrong, "; ".join(wrong))
+    eligible_note = decide(measures(coherence_band="fail", spearman_strength=0.1, lower=not_steepest), cfg)["label"]
+    not_eligible_note = decide(measures(coherence_band="fail", split_half_reliability=0.94, spearman_strength=0.1, lower=not_steepest), cfg)["label"]
+    point = decide(measures(lower=lower(strength=-0.3)), cfg)["conditions"]["point_estimate_versions_not_used"]
+    report("decision tree: the note on low coherence says whether outcomes 1 and 2 were eligible; the point-estimate versions are reported and decide nothing",
+           "were eligible" in eligible_note and "were not eligible" in not_eligible_note and point["1iii_strength"] is True and point["2ii_steepest"] is True)
 
     print(f"{sum(results)}/{len(results)} checks passed on {device}.")
     return all(results)
