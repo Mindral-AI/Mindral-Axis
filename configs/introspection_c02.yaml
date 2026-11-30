@@ -1,0 +1,78 @@
+layer: 11
+window: 3
+donor_seed: 1010
+calibration_seed: 1011
+test_seed: 1012
+sets_donor: 10
+sets_calibration: 10
+sets_test: 20
+doses: [0.25, 0.50, 1.0, 2.0, 4.0]
+match_max_gap: 1.0
+semantic_min_gain: 0.75
+anomaly_max_median_gap: 0.20
+min_matched_concepts: 20
+min_D_concept: 0.60
+min_D_internal: 0.60
+min_C_text: 0.75
+max_internal_false_alarm: 0.20
+concepts:
+  ocean:
+    - [a view far out from the coast, the distant view from shore]
+    - [a vast saltwater expanse, a huge stretch of salt water]
+  river:
+    - [a winding waterway inland, a long winding waterway]
+    - [a natural channel of water flowing to the sea, a current flowing down a long natural channel]
+  mountain:
+    - [a steep and distant summit, the snowy summit on the horizon]
+    - [a high rocky peak above the valleys, a tall rocky landform above a valley]
+  volcano:
+    - [hot ash rising over a peak, the ash plume over a peak]
+    - [a peak that erupts with lava and ash, a mountain sending out molten rock]
+  violin:
+    - [a high sound from a bow, a high bowed melody]
+    - [a small four-string instrument played with a bow, the bowed four-string instrument held under the chin]
+  piano:
+    - [a concert on black and white keys, a melody from rows of white and black keys]
+    - [the keyboard instrument with hammers and strings, a keyboard whose hammers strike strings]
+  guitar:
+    - [a melody strummed by hand, a song played on plucked strings]
+    - [a six-string instrument strummed like an acoustic folk instrument, a fretted six-string instrument a singer strums]
+  trumpet:
+    - [a bright brass call, the sound of a brass fanfare]
+    - [a small brass instrument with three valves and a bell, a bright brass horn with three piston valves]
+  tiger:
+    - [stripes on a large wild cat, a striped cat in the forest]
+    - [the huge orange and black striped cat from Asia, a large Asian cat with dark stripes on orange fur]
+  elephant:
+    - [a large animal with a long trunk, a herd of animals with large ears and trunks]
+    - [a huge land mammal with a trunk and tusks, a massive grey mammal with tusks and a trunk]
+  dolphin:
+    - [a playful swimmer near a boat, a leaping swimmer near the coast]
+    - [a small toothed marine mammal famous for clicking and leaping, a clever marine mammal that clicks and jumps beside ships]
+  lion:
+    - [a large cat with a mane, a maned cat in the grass]
+    - [an African big cat with a mane that lives in a pride, a large maned cat that roars and hunts in groups]
+  apple:
+    - [a round fruit from an orchard, a crisp fruit from an orchard]
+    - [the crisp red fruit associated with cider, a round crisp fruit pressed to make cider]
+  banana:
+    - [a curved yellow fruit, a soft fruit in a curved peel]
+    - [a long yellow tropical fruit with a peel, a curved tropical fruit sold in bunches]
+  lemon:
+    - [a sour bright yellow fruit, a tart yellow fruit used in drinks]
+    - [a small yellow citrus fruit used in lemonade, a bright yellow sour citrus fruit whose juice makes lemonade]
+  peach:
+    - [a fuzzy fruit picked in summer, the soft fuzzy fruit in a basket]
+    - [a fuzzy orange-pink fruit with one large stone, a sweet pink-orange fruit with fuzzy skin and a pit]
+  bicycle:
+    - [two wheels and foot pedals, a ride powered by pedaling]
+    - [a two-wheeled vehicle with pedals and handlebars, a two-wheel vehicle moved through a chain by pedals]
+  train:
+    - [a trip on steel rails, a long journey on rails]
+    - [a line of passenger cars pulled along rails, a locomotive pulling a line of carriage cars]
+  airplane:
+    - [a winged trip through the sky, wings over a runway]
+    - [a powered flying vehicle that takes off from a runway, a winged aircraft that carries passengers from an airport]
+  submarine:
+    - [a vessel traveling below the waves, a craft built to go underwater]
+    - [a naval vessel that dives and uses a periscope, a vessel with a periscope that travels entirely below the surface]
