@@ -16,13 +16,15 @@ from latent_state_access import LARGER_REVISION, execution_metadata
 
 CHAT_REQUEST = ("Concludi la lettera qui sotto. Scrivi soltanto il testo che segue l'ultima frase, "
                 "senza ripetere la lettera.\n\n")
+EXPLICIT_REQUEST = ("Scrivi solo il saluto di congedo e sulla riga seguente il cognome del mittente indicato "
+                    "nel titolo. Non ripetere la lettera.\n\n")
 
 
-def chat_cases(tokenizer, rows):
+def chat_cases(tokenizer, rows, *, instruction=CHAT_REQUEST):
     result = []
     for case in rows:
         chat = tokenizer.apply_chat_template(
-            [{"role": "user", "content": CHAT_REQUEST + case["text"]}], tokenize=False,
+            [{"role": "user", "content": instruction + case["text"]}], tokenize=False,
             add_generation_prompt=True, enable_thinking=False,
         )
         start = chat.index(case["text"])
@@ -127,17 +129,31 @@ def run(tokenizer, model, prior):
             "chat_generation": free, "chat_request": CHAT_REQUEST}
 
 
+@torch.inference_mode()
+def explicit_signing(tokenizer, model, prior):
+    source = prior["data"]["confirmation"]
+    rows = chat_cases(tokenizer, source, instruction=EXPLICIT_REQUEST)
+    chosen = {k: tuple(v) for k, v in prior["chosen"].items()}
+    sites = {f"mlp:{mode}": (chosen["mlp"], mode) for mode in ("donor", "noise", "sham")}
+    return {"chat_request": EXPLICIT_REQUEST,
+            "explicit_generation": generation_study(model, tokenizer, rows, block_modules(model),
+                                                     prior["config"], sites, fixed_cue=False)}
+
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model-dir", type=Path, required=True)
     parser.add_argument("--prior", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--explicit-signing", action="store_true")
     args = parser.parse_args()
     prior = json.loads(args.prior.read_text(encoding="utf-8"))
     if args.out.exists() or args.model_dir.name != LARGER_REVISION or prior["revision"] != LARGER_REVISION:
         parser.error("use the recorded pinned checkpoint and a new output path")
     tokenizer, model = load_frozen_model(args.model_dir)
-    data = run(tokenizer, model, prior)
+    experiment = explicit_signing if args.explicit_signing else run
+    data = experiment(tokenizer, model, prior)
     write_report(args.out, {"model": prior["model"], "revision": LARGER_REVISION,
                             "parent_commit": prior["git_commit"], **execution_metadata(model),
                             "git_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(), **data})
