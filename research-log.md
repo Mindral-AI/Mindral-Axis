@@ -3111,3 +3111,130 @@ export HF_HOME=~/hf
 4. Dopo `split` si scrive nel log l'impronta SHA-256 di `splits.json`, che lo script stampa, e si fa il commit **prima** di `batch` e `generate`.
 5. Uscite in `results/u2_granite_micro/`; memoria in `results/_mac_checks/mem_u2_*.csv` e `run_u2_*.log`.
 6. Tempo stimato come nella pre-registrazione (~1–1.5 ore in tutto) più il forward singolo di M3 [IPOTESI].
+
+## 2026-11-30 — U3: BOZZA di pre-registrazione, contrasti per Granite 4.0 Micro (scritta sul Mac di Anmol, senza modello; ramo `collab/anmol`; **BOZZA: nessuna soglia definitiva prima dell'esito di C1 nel log**)
+
+**Stato.** Bozza di lavoro, scritta prima di U2 e prima dell'esito di C1.
+- Non si esegue nulla.
+- Nessuna soglia di questa voce è definitiva: lo diventano solo dopo l'esito di C1 nel log, e dopo che Angelo ha letto il testo.
+- Fatti senza modello: file locali, codice di terzi in `third_party/` e il tokenizer di Granite già usato in U2.
+- Guida, sezione U3: "Contrasts for Granite (after C1)"; conseguenze di C1: esito 1 "build the contrasts as above", esito 2 "add the gradient as reference direction", esito 3 "stop and redesign E6 before investing in the pairs".
+
+### Lavori vicini e novità attesa
+
+Ricerca del 30/11/2026 (quattro ricerche web, comprese quelle mirate ai preprint di novembre 2026). Le fonti sono segnate per come sono state lette. **Nessuna è stata letta di persona per questa bozza, salvo il codice di Gong et al.:** prima della versione definitiva vanno lette le parti da cui dipende il design (regola 9).
+- [LETTERATURA: arXiv 2610.09624, Gong et al.; **codice letto di persona** in `third_party/MI4ToolCalling`]
+  - I dati del vettore esistono per sette modelli, tra cui `granite_3p3_8b`, non per Granite 4.0 (`data/raw/mi4toolcalling/README.md`).
+  - Per Granite 3.3-8B il marcatore è `<|tool_call|>` (`run_native_localization.py`, riga 56), diverso da `<tool_call>` di Granite 4.0. I layer di formazione sono 31–34 e quello di decisione è 35, su 40 (`measure_mlp_attn_and_max_attn.py`, righe 61–67). Per Qwen3-4B il layer usato era 26 su 36.
+  - Le coppie sono specifiche per modello: 500 per modello, 300 di stima e 200 tenute fuori, con quote per coppia di verbi (`scripts/build_qwen3_8b_dataset.py`). Il nostro E1-a ha mostrato che le coppie di Qwen3-4B non passano il cancello su Qwen3-1.7B.
+- [LETTERATURA: arXiv 2605.07990, "Tool Calling is Linearly Readable and Steerable", **solo snippet**] Il vettore per *quale* tool chiamare non si trasferisce tra famiglie: "a Gemma vector applied directly to Qwen gives 0% switching" (App. A.8, secondo lo snippet). I modelli sono Gemma 3, Qwen 3, Qwen 2.5 e Llama 3.1, senza Granite.
+- [LETTERATURA: arXiv 2608.25198, Chen et al., **solo snippet**] La ricetta della propensione funziona su cinque modelli, ognuno con il proprio vettore e il proprio layer. Senza Granite, secondo gli snippet.
+- [LETTERATURA: arXiv 2611.12675, "Interpretability Is Not Model-Specific", 9/11/2026, **solo snippet dell'abstract, nuovo**] Una mappa lineare stimata su attivazioni appaiate porta una direzione da un modello sorgente a uno di destinazione, senza etichette. Gli autori provano 110 coppie di modelli, da 1B a 72B, in cinque famiglie; la direzione del rifiuto è recuperata al 54–102%. Le direzioni di chiamata dei tool non sono provate. **Per noi** è un'alternativa a ricostruire i contrasti su Granite: trasferire le direzioni di Qwen3-4B con una mappa. È anche un confronto che un revisore potrebbe chiedere. Non entra in questa bozza (domanda 9).
+- [LETTERATURA: arXiv 2604.01202, **solo snippet**] La decisione di chiamata è decodificabile prima della generazione. Granite non risulta tra i modelli negli snippet.
+- [LETTERATURA: arXiv 2605.09252 e 2608.00218, **solo snippet**] Nessun Granite negli snippet. arXiv 2602.04935 (ASA) resta da non citare: è ritirato, come dice la guida.
+- **Nessun lavoro trovato** che costruisca direzioni di chiamata su Granite 4.0, o che confronti su una seconda famiglia le direzioni di gruppi diversi, cioè la nostra domanda di E5. Una ricerca non dimostra un'assenza.
+- **Novità attesa.** Ricostruire `v_pair` e `v_nat` su un'altra famiglia è una replica: Gong et al. lo fanno già per Granite 3.3. La parte nuova è il confronto di E5 o C1 ripetuto su un'altra famiglia, cioè lo stesso ordine di forza o lo stesso asse. Da verificare: che nessuno abbia pubblicato il confronto tra direzioni di gruppi diversi dopo il 30/11.
+
+### Fatti senza modello
+
+**Granite 4.0 Micro** [NOSTRO RISULTATO: U1, `results/u1_granite_micro/`; tokenizer]
+- 40 layer, solo attenzione (`full_attention` × 40), hidden 2560.
+- Moltiplicatori diversi da Qwen: embedding 12, residuo 0.22, logits ÷ 10. **Le norme degli stati non sono confrontabili con quelle di Qwen**: la norma 52.97 di Qwen3-4B, pari al 48% della norma media degli stati al layer 26, non si trasferisce.
+- `<tool_call>` = 100270 e `</tool_call>` = 100271, token singoli.
+- Gli hook di `tc_lib` funzionano su questa architettura (U1 passo 2b; `u1_tiny_granite_hooks.py` 5/5).
+
+**Le sette direzioni di E5 su Granite**
+
+| Direzione di E5 | Equivalente su Granite | Cosa serve | Costo |
+|---|---|---|---|
+| `v_pair` (verbo di esecuzione − verbo di analisi) | **Sì, dopo la ricostruzione** | Coppie selezionate sul comportamento di Granite (regola di Gong: top-1 come atteso e margine ≥ 1.0 logit) e un cancello come E1-b | Medio |
+| `v_nat` (chiamata spontanea − nessuna chiamata, verb-free) | **Sì** | Solo la riga di base di U2 (M1) sulla parte di stima delle verb-free, bilanciata dentro ogni dominio | Basso |
+| `v_act_tqa` (chiamata − nessuna chiamata al primo token, TruthfulQA, bilanciata per necessità) | **In parte** | L'azione viene da Granite (M1 di U2). La necessità di Cheng è misurata su Qwen3-4B: senza rimisurarla, il bilanciamento usa un'etichetta di un altro modello, da dichiarare | Basso con le etichette di Qwen, alto con quelle di Granite |
+| `v_need_tqa` (necessaria − non necessaria, TruthfulQA) | **Solo con etichette rimisurate** | Dieci risposte senza tool a temperatura 0.7 per ognuna delle 817 domande (8170 generazioni) e un giudizio di correttezza. Il metodo di giudizio di Cheng su TruthfulQA è [DA VERIFICARE]: se serve un giudice esterno è un servizio esterno, da approvare | Alto |
+| `v_act_late` (chiamata in qualsiasi punto − nessuna, aritmetica) | **No, per ora** | L'aritmetica non è in U2: servirebbero un cancello proprio e la generazione completa di 4000 richieste | Alto |
+| `v_need_arith` | **No, per ora** | Etichette rimisurate su 4000 richieste | Molto alto |
+| `v_prop` (propensione, ricetta di Chen) | **No** | Esclusa dalla guida: non riprodotta su Qwen3-4B (G3 di E5) | — |
+| ĝ (gradiente del margine, C1) | **Sì, se l'esito di C1 la rende riferimento** | `c1_gradient.py` su Granite. Il backward su ~10 layer sul Mac va stimato prima: memoria al limite | Basso in codice; memoria da misurare |
+
+In breve: **due direzioni sicure** (`v_pair`, `v_nat`), **una parziale** (`v_act_tqa`), **quattro no o costose**, più ĝ.
+
+**Insiemi di test di E5 su Granite.**
+- Verb-free e TruthfulQA: coperti da U2, che usa la stessa divisione delle verb-free di E5.
+- Coppie: richiedono la ricostruzione.
+- Aritmetica e multi-tool: non sono in U2, quindi servirebbe un cancello per ciascuno.
+
+Con i soli insiemi pronti, l'ordine di forza di E6 su Granite si leggerebbe su **2–3 insiemi invece di 5**.
+
+**Coppie: due modi di ricostruirle.**
+1. **Testi base delle 500 coppie di Qwen3-4B, rifatti con il template di Granite e riselezionati su Granite.**
+   - Costo basso: il testo utente si estrae dai prompt Qwen, come per le verb-free in U2.
+   - Limite: i testi e i verbi sono già stati selezionati sul comportamento di Qwen3-4B, quindi c'è una distorsione di selezione da dichiarare.
+2. **Pool completo dei candidati di Gong** (testi base di `datasets/provenance/…/base_pairs`, verbi di esecuzione e di analisi).
+   - È la procedura dell'articolo.
+   - Da verificare: che quei testi siano nel dataset pubblico. In locale ci sono solo le coppie di `qwen3_4b`. È [DA VERIFICARE] e serve un download, quindi va chiesto prima.
+
+**Layer.**
+- Per Qwen3-4B il layer 26 di 36 viene da Gong et al., cioè una profondità relativa di 0.72. Su 40 layer, la stessa profondità sarebbe il layer 29.
+- Per Granite 3.3-8B, che è un altro modello, Gong usa il layer 35 di 40.
+- Per Granite 4.0 Micro nessuno l'ha misurato: serve una scansione dei layer prima di fissarlo. Il modo è quello di E1: sostituire lo stato corrotto con quello pulito, layer per layer, sulle coppie ricostruite. Va fatta prima di stimare qualsiasi direzione.
+
+**Norma "a parità di norma".** Proposta: su Granite la norma di riferimento è quella di `v_pair` di Granite, al layer scelto. È la stessa definizione usata su Qwen, dove 52.97 è la norma di `v_pair`. Si riporta anche come frazione della norma media degli stati.
+
+### Cosa deve misurare U2 prima di fissare ogni contrasto
+
+- **`v_nat`:** chiamanti e non chiamanti al primo token per dominio, nella parte di stima delle verb-free (M1 e S2). Serve per fissare il minimo per dominio del bilanciamento; su Qwen erano 161–164 chiamanti su 600.
+- **`v_act_tqa`:**
+  - conteggi nelle quattro celle necessità × chiamata, nella parte di stima di TruthfulQA (salvati in `splits.json`, `strata_fit`);
+  - il tasso di chiamata tra "necessarie" e "non necessarie" secondo Cheng (descrittivo di U2), per capire se l'etichetta di Qwen ha senso come strato.
+- **Entrambi:** le chiamate tardive (S1). Una richiesta senza chiamata al primo token che chiama più tardi finisce nel gruppo "nessuna chiamata" del contrasto. Se S1 è alto, i contrasti al primo token sono più sporchi, e la scelta di N in C2 conta anche qui.
+- **Tutti:** la stabilità (S4) e la distribuzione dei margini. Dicono quante richieste stanno al confine in bf16, cioè quanto le etichette di azione dipendono dal batch.
+- **Non coperto da U2:** coppie, aritmetica e multi-tool. Servono un cancello delle coppie dentro U3 e una decisione su aritmetica e multi-tool (domanda 5).
+
+### Un ramo per ogni esito di C1
+
+- **Esito 1 (asse dominante rafforzato; E6 come previsto, con ĝ di riferimento).**
+  - Si costruiscono `v_pair` e `v_nat` (e `v_act_tqa` se Angelo accetta lo strato di Qwen o le etichette rimisurate) e si calcola ĝ su Granite con il codice di C1.
+  - Domanda di E6 su Granite: lo stesso ordine di forza, misurato come spostamento del margine, e lo stesso allineamento con ĝ.
+  - Proposte di soglia, da fissare dopo C1: le stesse di C1, adattate al numero di direzioni disponibili. Con 3–4 direzioni, la soglia ρ ≥ 0.786 per n = 7 non vale più: va ricalcolata per il nuovo n.
+- **Esito 2 (l'asse è g; in E6 ogni direzione si confronta con g).**
+  - Su Granite ĝ è la direzione di riferimento; le direzioni costruite servono solo come confronto.
+  - Basta il minimo: `v_pair`, `v_nat` e ĝ.
+  - Prima va validato il gradiente su MPS, come in C1: predizione g·d contro spinte piccole, bf16 contro float32. Va stimata anche la memoria del backward sul Mac.
+- **Esito 3 (nessun asse unico, oppure non linearità).** La pre-registrazione di C1 dice che E6 si ripensa prima di costruire U3: **qui si scrive solo cosa va deciso di nuovo.**
+  1. Cosa conferma E6. Due possibilità:
+     - l'effetto causale di direzioni singole, cioè la replica su Granite di `v_pair` e `v_nat` con 20 direzioni casuali;
+     - l'ordine di forza di E5 senza un asse comune.
+  2. Quali direzioni e quali insiemi (3a: l'asse cambia con l'insieme, quindi forse direzioni per insieme).
+  3. Quali dosi e quale misura (3b: il gradiente locale non descrive spinte grandi, quindi forse solo dosi piccole, o una misura diversa dallo spostamento del margine a 52.97).
+  4. Se Granite serve ancora come seconda famiglia per quella domanda, oppure se basta Qwen3.5-4B (piano B) per una domanda più stretta.
+  5. Il calendario fino al 24/12 e cosa si rinuncia a fare.
+  6. Il ruolo di (D2), misurata in C1 come misura secondaria.
+- **C1 senza etichetta** (controllo delle àncore fallito, punto 3 del secondo emendamento): U3 aspetta la causa e un nuovo run di C1. Non si costruisce nulla.
+
+### Soglie (tutte proposte, nessuna definitiva prima dell'esito di C1)
+
+- **Cancello delle coppie su Granite:** come E1-b. Top-1 pulito ≥ 0.80 e top-1 corrotto ≤ 0.20; coppie ammesse con margine ≥ 1.0 logit nella direzione attesa; almeno 100 di stima e 50 tenute fuori (dalla guida).
+- **`v_nat`:** almeno 20 chiamanti e 20 non chiamanti per dominio nella parte di stima, in almeno 3 domini su 4. È una proposta: U2 dirà se è possibile.
+- **`v_act_tqa`:** almeno 15 richieste in ogni cella necessità × chiamata, nella parte di stima.
+- **Affidabilità a metà campione** di ogni direzione: ≥ 0.8, come controllo di rumore. Sotto questo valore la direzione si riporta ma non entra nei confronti.
+- **Scansione dei layer:** si sceglie il primo layer da cui la sostituzione dello stato pulito porta il top-1 corrotto a ≥ 0.90 (su Qwen3-4B: dal layer 24, voce E1). In alternativa si fissa la profondità relativa di Qwen (layer 29). Decide Angelo.
+
+### Memoria e tempo [IPOTESI]
+
+- La stima delle direzioni richiede di catturare gli stati a un layer solo: rientra nelle misure di U1 e U2 (≤ 8 GB).
+- La scansione dei layer sulle coppie ammesse è un forward per layer e per coppia: centinaia di forward, meno di un'ora.
+- Il gradiente (esiti 1 e 2) richiede un backward su ~10 layer, mai misurato sul Mac: va misurato prima, con la regola di arresto.
+- Le etichette di necessità rimisurate sono migliaia di generazioni: ore sul Mac. Andrebbero sulla workstation, se Angelo è d'accordo.
+
+### Domande per Angelo
+
+1. **Layer per Granite:** scansione come in E1 sulle coppie ricostruite, oppure profondità relativa di Qwen (layer 29)? La scansione si fa sul Mac?
+2. **Norma di riferimento:** la norma di `v_pair` di Granite al layer scelto, come su Qwen, ti va bene?
+3. **Coppie:** testi di Qwen3-4B rifatti e riselezionati su Granite (economico, con una distorsione di selezione da dichiarare), oppure il pool completo di Gong (download da chiedere, ammesso che i testi base siano pubblici)?
+4. **Necessità su Granite:** rimisurarla (8170 generazioni più un giudizio, forse un servizio esterno), usare lo strato di Qwen dichiarandolo, oppure lasciare fuori `v_need_tqa` e bilanciare `v_act_tqa` solo con lo strato di Qwen?
+5. **Aritmetica e multi-tool:** entrano in E6 su Granite, ognuno con il suo cancello, oppure E6 su Granite si limita a coppie, verb-free e TruthfulQA (2–3 insiemi)?
+6. **Soglia di Spearman:** con meno direzioni su Granite, come la ricalcoliamo (stessa regola, valore critico al 5% per il nuovo n)?
+7. **Chiamate tardive:** se U2 dà S1 tra 10% e 30%, i contrasti al primo token restano come sono, oppure si escludono dal gruppo "nessuna chiamata" le richieste che chiamano tardi? Dipende anche da N di C2.
+8. **Dove girano le parti pesanti di U3** (scansione dei layer, gradiente, necessità): sul Mac o sulla workstation? La guida dice che il run finale di E6 lo rifà comunque la workstation.
+9. **arXiv 2611.12675 (mappe lineari tra modelli):** lo teniamo come lavoro da citare e confrontare dopo E6, oppure entra come controllo in E6 (trasferire `v_pair` di Qwen su Granite con una mappa e confrontarlo con quello ricostruito)? La mia proposta è dopo E6, per non allargare il lavoro prima del 24/12.
+10. **Federico** sta lavorando su C2 (ramo `collab/codex-e3-validation`, "Measure C2 tool calls within token horizons offline"). Se C2 cambia la definizione di chiamata tardiva, U3 si adegua: chi tiene la versione di riferimento?
