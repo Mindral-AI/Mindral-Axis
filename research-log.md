@@ -2944,3 +2944,58 @@ La chat del progetto ha messo in `results/_handoff/` il prompt di questa session
 | `PROMPT-federico-2026-11-30.txt` | `7a96331da81d8963ef008f05efbd69a929a74dcc0136126385623d9bbf460176` |
 
 La copia del prompt della workstation che Angelo ha dato in chat (dalla sua cartella dei download) ha la stessa impronta di quella in `results/_handoff/`. I prompt per Anmol e per Federico non sono stati letti qui: se ne registra solo l'impronta.
+
+## 2026-11-30 — Workstation: repository Forgejo, lettura del ramo di Anmol, conferma di U1, merge parziale
+
+Macchina: workstation (Windows 11, RTX 3060, CUDA). Nessun modello vero caricato: `git`, lettura di file, e le prove sui modelli minuscoli a pesi casuali. Dati di U1: Mac di Anmol, Apple M5, MPS, bf16.
+
+### Repository
+
+- Remoto aggiunto: `forgejo` = `https://internal-host.invalid/mindral-ai/Mindral-Axis.git` (URL dato da Angelo in chat). `git fetch forgejo` eseguito da Angelo nel suo terminale, con il suo accesso; nessun token in file, log, commit o comandi. [NOSTRO RISULTATO] Senza credenziali il server rifiuta la lettura (`git ls-remote` con l'helper delle credenziali disattivato: errore di autenticazione): il repository non è leggibile in modo anonimo. Dove termina la cifratura del tunnel non è stato verificato da noi (per decisione di Angelo del 30/11 non è un punto aperto).
+- **Rami sul server:** `collab/anmol` → `f850224` (28/11/2026 17:43 UTC, Anmol); `collab/codex-e3-validation` → `0ff07e8` (29/11/2026 19:16 +0100, autore Federico; parte da `271aa9b`, 19 commit oltre il nostro `main`). **Del ramo di Federico si registrano solo punta e data: il contenuto non è stato letto** (decisione di Angelo, voce precedente).
+- **Ramo di Anmol:** `e9f14c0` è un antenato della punta; contiene il nostro `271aa9b` (merge `d34c60f`) e non `2f6e966`. I dieci commit dichiarati ci sono tutti: `8fbffcd`, `35a437f`, `c643b39`, `3ccc374`, `57f9a21`, `c5b6287`, `0d1f0e5`, `f1c79ab`, `bdc21ff`, `f850224`. In più: `493c2b1` (`.DS_Store` in `.gitignore`), `3c70146` (correzione di come è stato letto arXiv 2609.36138), `8d2b8e2` e `6256a1e` (voci sul push).
+- **Cosa cambia rispetto a `271aa9b`:** sei file. `research-log.md` (396 righe aggiunte, nessuna tolta), `.gitignore`, `scripts/u1_granite_probe.py`, e per S4 `scripts/tc_lib.py`, `scripts/e5_download.py`, `scripts/first_tool_call_probe.py`. Codice letto per intero.
+- **Nessuna condizione di arresto:** `requirements-lock.txt` e `constraints.txt` (anche quelli del Mac) non toccati; nessun file binario; nessun token o segreto; nessun `trust_remote_code`; nessun run di un modello non dichiarato (l'unico run nuovo è il passo (b) di U1; U2 non è stato eseguito; C2 è una bozza). La modifica a `scripts/tc_lib.py` di `0d1f0e5` era attesa e oggi non si unisce.
+
+### U1 contro i criteri del 28/11, uno per uno
+
+Zip `u1-rerun-mac-results-20261127.zip`: SHA-256 `8742094b4b2fca99633f4f62cbc8552b9d1826c3e6380eda3e2d1a0ae92db25a`, **uguale** a quella scritta nel prompt e a quella del `SHA256SUMS.txt` di Anmol. Estratto in `results/_collab/anmol/u1-rerun-20261127/` (cartella nuova, cinque file), niente eseguito.
+
+[NOSTRO RISULTATO: ricalcolo dai file di Anmol con `u1_rerun_check.py`, uno script nostro; valori misurati da Anmol sul Mac, `ibm-granite/granite-4.0-micro` rev. `56111ae1`, bf16, MPS, transformers 5.24.0, codice al commit `c643b39`]
+
+| Criterio | Dai suoi file | Stato |
+|---|---|---|
+| Passo 1: regola di arresto non scattata | nessuna riga di arresto; un campione del monitor in 20 s; swap −8 MB; pressione "normal" | rispettato |
+| Passo 1: impronta a 2048 token ≤ 10.0 GB | 7.80 GB a 2054 token; massimo dell'intero run 7.866 GB (script); monitor 7998 MB = 7.81 GB | rispettato |
+| Passo 2a: config caricato con 40 layer `full_attention` | lista completa salvata: 40 elementi, tutti `full_attention` | rispettato |
+| Passo 2a: `config.json` grezzo con 40 layer `attention` | salvato il riassunto (40 layer; un solo valore distinto, `attention`; 40 elementi), che basta a ricostruire l'esito | rispettato |
+| Passo 2a: nessun modulo Mamba | 0 | rispettato |
+| Passo 2a: `<tool_call>` = 100270, token singolo | nel file resta il valore scritto senza calcolo; lo garantisce `tc_lib.load_model` (righe 125–127), che si ferma altrimenti; al passo 3 l'argmax 100270 ha testo `<tool_call>` | rispettato per costruzione |
+| Passo 2b: controllo nullo ≤ 0.125 | 0.0 su cinque prompt | rispettato |
+| Passo 3: `<tool_call>` primo sui tre prompt sul meteo, non sugli altri due | margini +13.25, +12.25, +11.50; −9.125, −13.06 (uguali al logit di `<tool_call>` meno il miglior altro dei primi cinque) | rispettato |
+| Passo 3: JSON valido con `get_weather` e una città | riletto qui: 3 su 3; Paris, Tokyo, Oslo | rispettato |
+| Passo 3: p(`<think>`), p(`<think_on>`) < 0.01 | massimo 8.5e-10 | rispettato |
+| Passo 3: primo token generato = argmax | 5 su 5, nessun pareggio | rispettato |
+| `do_sample=False`; prompt renderizzato per esteso | negli argomenti registrati; nel log del run, identico a quello del primo run | rispettato |
+| Correzione scritta, poi (a), poi (b) | vedi sotto | rispettato |
+
+I criteri sul testo dell'ipotesi, sulla voce del download e sulla prova sul Granite minuscolo erano già rispettati alla lettura del 28/11.
+
+**I sei controlli chiesti da Angelo.**
+1. **Ordine dei tempi** (UTC del Mac, da commit e file): voce della correzione `35a437f` 23:21:23; codice `c643b39` 23:22:12; (a) `u1_recheck_2a.json` 23:22:14; (b) stato iniziale 23:29:03, fine del run 23:29:26; voce dei risultati `3ccc374` 23:30:06. **L'ordine è quello dichiarato.** Da notare: tra il commit della voce e quello del codice passano 49 secondi, e tra la fine di (b) e il commit della voce dei risultati 40 secondi. Git mostra l'ordine dei commit, non quando il codice e il testo sono stati scritti: "voce scritta prima di modificare il codice" resta una dichiarazione di Anmol.
+2. **Il primo `u1_main.json` non è stato sovrascritto:** non è nello zip nuovo, quindi non si può confrontare bit per bit. Coerente con i file: (a) lo ha letto e ne riporta commit del run (`1a6cc36`), tipi salvati ed esito del vecchio controllo (fallito), uguali alla nostra copia del 27/11; lo script ora si ferma se il file di uscita esiste. Per chiuderlo basta che Anmol mandi l'impronta del suo `u1_main.json`: la nostra è `ed958ea5…4826`.
+3. **(a) non carica il modello:** dal codice, `part_recheck_2a` legge il JSON salvato e il `config.json` e torna prima della scelta del dispositivo; `model_loaded: false` nel file.
+4. **`config.json` grezzo dalla cache locale, senza rete:** `hf_hub_download(..., local_files_only=True)`. Il processo di (b) nel suo insieme non è senza rete: il log del nuovo run comincia con un avviso inviato dal server dell'Hub ("unauthenticated requests"), che arriva con le richieste di metadati di `from_pretrained` in `tc_lib.load_model`, come in ogni nostro run. L'avviso dice anche che le richieste sono senza token.
+5. **Confronto campo per campo tra primo run e nuovo run:** passo 3, 173 valori su 173 identici (probabilità, log-odds, margini, primi cinque token, token di ragionamento, generazioni); passo 2b identico; picchi del passo 1 uguali entro 0.002 GB; massimo dell'intero run identico (7.866 GB); tempi diversi (non sono misure). Cambiano solo commit, `git_dirty` e l'esito di 2a (da fallito a superato, con il controllo corretto).
+6. **`git_dirty: true`:** `tc_lib.git_dirty` usa `git status --porcelain`, che conta anche i file non tracciati: la spiegazione di Anmol (`.DS_Store`, il bundle e il suo file di impronte nella radice; `git diff HEAD` vuoto) è coerente con il codice. Quali fossero i file non si può verificare da qui.
+
+**I due commit successivi al nuovo run** (provati da Anmol solo senza modello). `f1c79ab` rinomina un campo del JSON (`pass_in_script` → `pass_script_sampler_only`) e cambia una riga stampata: **non cambia che cosa lo script misura.** `bdc21ff` fa usare al passo 3 l'id di `<tool_call>` calcolato dal tokenizer al posto della costante del config e ne salva il calcolo: **la misura è la stessa finché i due id coincidono, e `tc_lib.load_model` si ferma se non coincidono**; cambia lo schema del file salvato. Nessuno dei due è stato eseguito con il modello: un eventuale nuovo run di U1 dalla punta del ramo va letto sapendo questo.
+
+**U1 confermato da Angelo: U1 COMPLETATO dopo la correzione del controllo 2a (Granite 4.0 Micro rev. 56111ae1, Mac di Anmol, MPS, bf16).** Il primo run (27/11, 16:51, commit `1a6cc36`) resta "U1 DA INDAGARE". Annotazioni: (1) l'impronta del primo `u1_main.json`, punto 2 sopra; (2) i tempi stretti del punto 1.
+
+### Merge parziale
+
+- **La bozza di C2 (`c5b6287`) viene dopo `0d1f0e5` nella storia**, insieme a S5, `bdc21ff` e alle tre voci su Forgejo: il prompt chiedeva di fermarsi in questo caso. Angelo, in chat: si unisce `3c70146`, il genitore di `0d1f0e5`; la bozza di C2 si legge dal ramo remoto senza unirla ed entra in `main` nella Parte E.
+- Unito `3c70146` (`git diff main...3c70146 -- scripts/tc_lib.py` vuoto): note di Anmol su C1, le tre voci di U1 e il codice corretto, la U2 definitiva, la correzione su arXiv 2609.36138, `.DS_Store` in `.gitignore`. Commit `d43c5f9`. Un solo conflitto, in `research-log.md`: tutte le voci tenute, testo invariato, in ordine di tempo (controllato riga per riga: il risultato è "nostre + sue − base", e ogni lato è presente nel suo ordine). Nessun conflitto in `CLAUDE.md`, `mega-prompt.md` o nel codice di C1.
+- **Dopo il merge** [NOSTRO RISULTATO: uscita dei comandi in sessione; modelli minuscoli a pesi casuali, CUDA]: `smoke_test_hooks.py` 9 su 9; `u1_tiny_granite_hooks.py` 5 su 5; `c1_run.py --self-test` 24 su 24; `c1_run.py --stage dry-run` 11 su 11, senza modello.
+- **Restano fuori da `main` fino alla Parte E:** `0d1f0e5` (S4), `f1c79ab` (S5), `bdc21ff`, `c5b6287` (bozza di C2), `8d2b8e2`, `6256a1e`, `f850224`.
