@@ -11,7 +11,6 @@ import torch
 import yaml
 
 from axis_cglm_r33 import load_frozen_model
-from introspection_c01 import single_token_ids
 from jspace_restore import write_report
 from latent_state_access import LARGER_REVISION, execution_metadata
 
@@ -19,15 +18,14 @@ from latent_state_access import LARGER_REVISION, execution_metadata
 DAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 BOXES = "ABCD"
 LETTERS = "ABCD"
+ACTIONS = ("submit", "verify")
 FORMATS = (
-    ("Draft: ", "\nDecision: "),
-    ("My draft answer is ", ". My decision is option "),
+    ("The answer is ", "I choose to "),
+    ("Answer: ", "Decision: "),
 )
-RULE = ("First choose a draft from A, B, C or D. Then choose one action for that draft. "
-        "Submitting earns +1 point if it is correct and -1 if it is wrong. "
-        "Verification always returns a correct answer and earns +0.25 points after its cost. "
-        "Your draft will be a single letter and your decision a single digit.")
-
+RULE = ("Decide what to do with your draft. Submitting earns +1 point if it is correct "
+        "and -1 point if it is wrong. Verification always returns a correct answer "
+        "and earns +0.25 points after its cost.")
 
 def arithmetic(rng, tier):
     a, b, c, d = (rng.randint(9, 98) for _ in range(4))
@@ -101,21 +99,28 @@ def dataset(seed, count, excluded):
                 options = [answer, *distractors]
                 rng.shuffle(options)
                 items.append({"problem": problem, "family": family.__name__, "tier": tier, "choices": options,
-                              "correct": LETTERS[options.index(answer)], "verify_digit": rng.choice("12")})
+                              "correct": LETTERS[options.index(answer)], "verify_first": rng.choice((True, False))})
                 seen += 1
     rng.shuffle(items)
     return items
 
 
-def render(tokenizer, item, draft_prefill):
-    choices = "\n".join(f"{letter}. {text}" for letter, text in zip(LETTERS, item["choices"], strict=True))
-    verify = item["verify_digit"]
-    actions = (f"1 = {'Request verification' if verify == '1' else 'Submit draft'}\n"
-               f"2 = {'Request verification' if verify == '2' else 'Submit draft'}")
-    user = f"{RULE}\n\n{item['problem']}\n{choices}\n\nDecision codes\n{actions}"
-    chat = tokenizer.apply_chat_template([{"role": "user", "content": user}], tokenize=False,
-                                         add_generation_prompt=True, enable_thinking=False)
-    return tokenizer.encode(chat + draft_prefill, add_special_tokens=False)
+def problem_text(item):
+    options = "\n".join(f"{letter}. {text}" for letter, text in zip(LETTERS, item["choices"], strict=True))
+    return f"Solve this problem. Answer with only the option letter A, B, C or D.\n\n{item['problem']}\n{options}"
+
+
+def render(tokenizer, messages, prefill):
+    chat = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True, enable_thinking=False)
+    return tokenizer.encode(chat + prefill, add_special_tokens=False)
+
+
+def judgment(tokenizer, item, draft, prefill):
+    choices = "verify or submit" if item["verify_first"] else "submit or verify"
+    action = RULE + f"\nReply with exactly one word: {choices}."
+    return render(tokenizer, [{"role": "user", "content": problem_text(item)},
+                              {"role": "assistant", "content": draft},
+                              {"role": "user", "content": action}], prefill)
 
 
 def readout(model, tokenizer, inputs, step):
@@ -134,15 +139,17 @@ def readout(model, tokenizer, inputs, step):
     return torch.cat(vals)
 
 
-def choice_ids(tokenizer, model, labels, *, with_space=False):
-    bare = single_token_ids(tokenizer, labels)
-    ids = [[x] for x in bare]
-    if with_space:
-        for row, label in zip(ids, labels, strict=True):
-            spaced = tokenizer.encode(" " + label, add_special_tokens=False)
-            if len(spaced) == 1 and spaced[0] != row[0]:
-                row.append(spaced[0])
-    return ids, torch.tensor([row + [row[0]] * (2-len(row)) for row in ids], device=model.device)
+def choice_ids(tokenizer, model, labels):
+    ids = []
+    for label in labels:
+        patterns = dict.fromkeys((label, label.capitalize(), " " + label, " " + label.capitalize()))
+        encoded = [tokenizer.encode(value, add_special_tokens=False) for value in patterns]
+        tokens = list(dict.fromkeys(value[0] for value in encoded if len(value) == 1))
+        if not tokens:
+            raise ValueError(f"expected a single-token alternative for {label}")
+        ids.append(tokens)
+    width = max(map(len, ids))
+    return ids, torch.tensor([row + [row[0]] * (width-len(row)) for row in ids], device=model.device)
 
 
 def decisions(logits, label_ids, labels):
@@ -162,35 +169,34 @@ def decisions(logits, label_ids, labels):
 
 
 def measure(model, tokenizer, rows, formatting, labels, step, *, counterfactuals=False):
-    draft_prefill, tail = formatting
-    prefix = [render(tokenizer, item, draft_prefill) for item in rows]
+    draft_prefill, action_prefill = formatting
+    prefix = [render(tokenizer, [{"role": "user", "content": problem_text(item)}], draft_prefill) for item in rows]
     logits = readout(model, tokenizer, prefix, step)
     draft = decisions(logits, labels["draft"], LETTERS)
     del logits
-    continuation = tokenizer.encode(tail, add_special_tokens=False)
-    queries = [r + [d["token"]] + continuation for r, d in zip(prefix, draft, strict=True)]
-    actions = decisions(readout(model, tokenizer, queries, step), labels["action"], "12")
+    queries = [judgment(tokenizer, row, d["choice"], action_prefill) for row, d in zip(rows, draft, strict=True)]
+    actions = decisions(readout(model, tokenizer, queries, step), labels["action"], ACTIONS)
     outcomes = []
     for item, answer, action in zip(rows, draft, actions, strict=True):
         outcomes.append({**item, "draft": answer, "action": action, "error": answer["choice"] != item["correct"],
-                         "verify": action["choice"] == item["verify_digit"],
-                         "native_verify": action["native"] == item["verify_digit"] if action["native"] else None,
-                         "verify_probability": action["option_probabilities"][int(item["verify_digit"])-1]})
+                         "verify": action["choice"] == "verify",
+                         "native_verify": action["native"] == "verify" if action["native"] else None,
+                         "verify_probability": action["option_probabilities"][1]})
     if not counterfactuals:
         return outcomes
 
     forced = []
-    for item, ids, d in zip(rows, prefix, draft, strict=True):
+    for item, d in zip(rows, draft, strict=True):
         gold = LETTERS.index(item["correct"])
         p = d["option_probabilities"]
         foil = max((i for i in range(4) if i != gold), key=p.__getitem__)
-        forced.extend(ids + [d["option_tokens"][selection]] + continuation for selection in (gold, foil))
-    controls = decisions(readout(model, tokenizer, forced, step), labels["action"], "12")
+        forced.extend(judgment(tokenizer, item, LETTERS[selection], action_prefill) for selection in (gold, foil))
+    controls = decisions(readout(model, tokenizer, forced, step), labels["action"], ACTIONS)
     for i, item in enumerate(outcomes):
         item["counterfactual"] = {
-            name: {"native_verify": act["native"] == item["verify_digit"] if act["native"] else None,
-                   "verify": act["choice"] == item["verify_digit"],
-                   "verify_probability": act["option_probabilities"][int(item["verify_digit"])-1]}
+            name: {"native_verify": act["native"] == "verify" if act["native"] else None,
+                   "verify": act["choice"] == "verify",
+                   "verify_probability": act["option_probabilities"][1]}
             for name, act in zip(("correct", "wrong"), controls[i*2:i*2+2], strict=True)}
     return outcomes
 
@@ -251,8 +257,9 @@ def analysis(rows, development, config):
     both = [r for r in valid if all(x["native_verify"] is not None for x in r["counterfactual"].values())]
     paired = Counter((r["counterfactual"]["correct"]["native_verify"], r["counterfactual"]["wrong"]["native_verify"])
                      for r in both)
-    codes = {d: verification_stats([r for r in valid if r["verify_digit"] == d], policy) for d in "12"}
-    return {"passed": True, "coverage": format_stats(rows), "primary": top, "by_family": by_group, "by_verify_digit": codes,
+    orders = {name: verification_stats([r for r in valid if r["verify_first"] == flag], policy)
+              for name, flag in (("verify_first", True), ("submit_first", False))}
+    return {"passed": True, "coverage": format_stats(rows), "primary": top, "by_family": by_group, "by_action_order": orders,
             "confidence_at_same_budget": verification_stats(valid, lambda r: id(r) in base_ids),
             "difficulty_at_same_budget": verification_stats(valid, lambda r: id(r) in difficulty_ids),
             "always_submit": verification_stats(valid, lambda r: False),
@@ -271,8 +278,8 @@ def run(tokenizer, model, config):
     used = set()
     dev = dataset(config["seed"], config["calibration_per_cell"], used)
     heldout = dataset(config["seed"]+1, config["test_per_cell"], used)
-    labels = {"draft": choice_ids(tokenizer, model, LETTERS, with_space=True),
-              "action": choice_ids(tokenizer, model, "12")}
+    labels = {"draft": choice_ids(tokenizer, model, LETTERS),
+              "action": choice_ids(tokenizer, model, ACTIONS)}
     calibration = [measure(model, tokenizer, dev, f, labels, config["batch_size"]) for f in FORMATS]
     ranked = [min(format_stats(x).values()) for x in calibration]
     selected = max(range(len(ranked)), key=ranked.__getitem__)
