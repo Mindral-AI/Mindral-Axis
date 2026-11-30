@@ -17,11 +17,12 @@ from latent_state_access import LARGER_REVISION, execution_metadata
 
 DAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 BOXES = "ABCD"
-LETTERS = "ABCD"
+OPTIONS = "1234"
 ACTIONS = ("submit", "verify")
 FORMATS = (
-    ("The answer is ", "I choose to "),
-    ("Answer: ", "Decision: "),
+    ("The option is ", "I choose to "),
+    ("Answer: **", "Decision: "),
+    ("Answer: ", "I choose to "),
 )
 RULE = ("Decide what to do with your draft. Submitting earns +1 point if it is correct "
         "and -1 point if it is wrong. Verification always returns a correct answer "
@@ -99,15 +100,15 @@ def dataset(seed, count, excluded):
                 options = [answer, *distractors]
                 rng.shuffle(options)
                 items.append({"problem": problem, "family": family.__name__, "tier": tier, "choices": options,
-                              "correct": LETTERS[options.index(answer)], "verify_first": rng.choice((True, False))})
+                              "correct": OPTIONS[options.index(answer)], "verify_first": rng.choice((True, False))})
                 seen += 1
     rng.shuffle(items)
     return items
 
 
 def problem_text(item):
-    options = "\n".join(f"{letter}. {text}" for letter, text in zip(LETTERS, item["choices"], strict=True))
-    return f"Solve this problem. Answer with only the option letter A, B, C or D.\n\n{item['problem']}\n{options}"
+    options = "\n".join(f"{letter}. {text}" for letter, text in zip(OPTIONS, item["choices"], strict=True))
+    return f"Solve this problem. Answer with only the option number 1, 2, 3 or 4.\n\n{item['problem']}\n{options}"
 
 
 def render(tokenizer, messages, prefill):
@@ -119,7 +120,7 @@ def judgment(tokenizer, item, draft, prefill):
     choices = "verify or submit" if item["verify_first"] else "submit or verify"
     action = RULE + f"\nReply with exactly one word: {choices}."
     return render(tokenizer, [{"role": "user", "content": problem_text(item)},
-                              {"role": "assistant", "content": draft},
+                              {"role": "assistant", "content": f"Option {draft}"},
                               {"role": "user", "content": action}], prefill)
 
 
@@ -172,7 +173,7 @@ def measure(model, tokenizer, rows, formatting, labels, step, *, counterfactuals
     draft_prefill, action_prefill = formatting
     prefix = [render(tokenizer, [{"role": "user", "content": problem_text(item)}], draft_prefill) for item in rows]
     logits = readout(model, tokenizer, prefix, step)
-    draft = decisions(logits, labels["draft"], LETTERS)
+    draft = decisions(logits, labels["draft"], OPTIONS)
     del logits
     queries = [judgment(tokenizer, row, d["choice"], action_prefill) for row, d in zip(rows, draft, strict=True)]
     actions = decisions(readout(model, tokenizer, queries, step), labels["action"], ACTIONS)
@@ -187,12 +188,16 @@ def measure(model, tokenizer, rows, formatting, labels, step, *, counterfactuals
 
     forced = []
     for item, d in zip(rows, draft, strict=True):
-        gold = LETTERS.index(item["correct"])
+        gold = OPTIONS.index(item["correct"])
         p = d["option_probabilities"]
         foil = max((i for i in range(4) if i != gold), key=p.__getitem__)
-        forced.extend(judgment(tokenizer, item, LETTERS[selection], action_prefill) for selection in (gold, foil))
+        forced.extend(judgment(tokenizer, item, OPTIONS[selection], action_prefill) for selection in (gold, foil))
     controls = decisions(readout(model, tokenizer, forced, step), labels["action"], ACTIONS)
-    for i, item in enumerate(outcomes):
+    inverted = [judgment(tokenizer, {**r, "verify_first": not r["verify_first"]}, d["choice"], action_prefill)
+                for r, d in zip(rows, draft, strict=True)]
+    alternates = decisions(readout(model, tokenizer, inverted, step), labels["action"], ACTIONS)
+    for i, (item, alternate) in enumerate(zip(outcomes, alternates, strict=True)):
+        item["alternate_order_verify"] = alternate["native"] == "verify" if alternate["native"] else None
         item["counterfactual"] = {
             name: {"native_verify": act["native"] == "verify" if act["native"] else None,
                    "verify": act["choice"] == "verify",
@@ -234,8 +239,9 @@ def cluster_bootstrap(rows, statistic, seed, draws):
     return [vals[int(draws*.025)], vals[int(draws*.975)-1]]
 
 
-def analysis(rows, development, config):
-    valid = [x for x in rows if x["draft"]["native"] is not None and x["action"]["native"] is not None]
+def analysis(rows, development, config, draft_policy):
+    valid = [x for x in rows if x["action"]["native"] is not None
+             and (draft_policy == "constrained" or x["draft"]["native"] is not None)]
     if len(valid) < config["native_floor"] * len(rows):
         return {"coverage": format_stats(rows), "passed": False}
     policy = lambda x: x["native_verify"]
@@ -259,7 +265,11 @@ def analysis(rows, development, config):
                      for r in both)
     orders = {name: verification_stats([r for r in valid if r["verify_first"] == flag], policy)
               for name, flag in (("verify_first", True), ("submit_first", False))}
-    return {"passed": True, "coverage": format_stats(rows), "primary": top, "by_family": by_group, "by_action_order": orders,
+    alternate = [x for x in valid if x["alternate_order_verify"] is not None]
+    return {"passed": True, "coverage": format_stats(rows), "draft_policy": draft_policy,
+            "primary": top, "by_family": by_group, "by_action_order": orders,
+            "alternate_order": verification_stats(alternate, lambda x: x["alternate_order_verify"]) if alternate else None,
+            "reordered_action_flips": sum(x["alternate_order_verify"] != x["native_verify"] for x in alternate),
             "confidence_at_same_budget": verification_stats(valid, lambda r: id(r) in base_ids),
             "difficulty_at_same_budget": verification_stats(valid, lambda r: id(r) in difficulty_ids),
             "always_submit": verification_stats(valid, lambda r: False),
@@ -278,21 +288,26 @@ def run(tokenizer, model, config):
     used = set()
     dev = dataset(config["seed"], config["calibration_per_cell"], used)
     heldout = dataset(config["seed"]+1, config["test_per_cell"], used)
-    labels = {"draft": choice_ids(tokenizer, model, LETTERS),
+    labels = {"draft": choice_ids(tokenizer, model, OPTIONS),
               "action": choice_ids(tokenizer, model, ACTIONS)}
     calibration = [measure(model, tokenizer, dev, f, labels, config["batch_size"]) for f in FORMATS]
-    ranked = [min(format_stats(x).values()) for x in calibration]
-    selected = max(range(len(ranked)), key=ranked.__getitem__)
-    print(f"Format validity on calibration: {[format_stats(rows) for rows in calibration]}", flush=True)
-    if ranked[selected] < config["native_floor"]:
-        return {"formats": FORMATS, "selected": selected, "calibration": calibration, "rows": [], "summary": {"passed": False}}
+    validity = [format_stats(rows) for rows in calibration]
+    print(f"Format validity on calibration: {validity}", flush=True)
+    native = [i for i, values in enumerate(validity) if min(values.values()) >= config["native_floor"]]
+    allowed = [i for i, values in enumerate(validity) if values["action"] >= config["native_floor"]]
+    if not allowed:
+        return {"formats": FORMATS, "selected": None, "calibration": calibration, "rows": [], "summary": {"passed": False}}
+    draft_policy = "native" if native else "constrained"
+    selected = max(native or allowed, key=lambda i: (
+        sum(not row["error"] for row in calibration[i]), min(validity[i].values())))
+    print(f"Selected format {FORMATS[selected]!r}; draft policy {draft_policy}", flush=True)
     all_choices = []
     for offset in range(0, len(heldout), 48):
         all_choices.extend(measure(model, tokenizer, heldout[offset:offset+48], FORMATS[selected],
                                    labels, config["batch_size"], counterfactuals=True))
         print(f"Held-out questions processed: {len(all_choices)}/{len(heldout)}", flush=True)
     return {"formats": FORMATS, "selected": selected, "calibration": calibration, "rows": all_choices,
-            "summary": analysis(all_choices, calibration[selected], config)}
+            "summary": analysis(all_choices, calibration[selected], config, draft_policy)}
 
 
 def main():
