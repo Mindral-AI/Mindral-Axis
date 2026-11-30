@@ -20,18 +20,29 @@ from metacognition_verify import OPTIONS, RULE, action_outcome, choice_ids, data
 
 SITES = ("draft_number", "end_of_draft")
 ARMS = ("native", "ablated", "noise", "restored")
+ALTERNATES = ("B_numbered", "B_option", "B_bold")
 FAMILIES = ("arithmetic", "weekday", "swaps")
 
 
 def text_of(item, style):
     if style == "A":
         return problem_text(item)
+    if style == "B_numbered":
+        options = "\n".join(f"{n} - {text}" for n, text in zip(OPTIONS, item["choices"], strict=True))
+        return f"Question\n{item['problem']}\n\nPick one numbered answer. Give only its number.\n{options}"
+    if style == "B_option":
+        options = "\n".join(f"Option {n}: {text}" for n, text in zip(OPTIONS, item["choices"], strict=True))
+        return f"Read the question and choose the correct option.\n{item['problem']}\n\n{options}\nReply with a single number."
     options = "\n".join(f"[{n}] {text}" for n, text in zip(OPTIONS, item["choices"], strict=True))
     return f"Pick the correct choice below. Give its number, with no explanation.\n{item['problem']}\n\n{options}"
 
 
 def phase_options(style):
-    return ("The option is ", "My action is code ") if style == "A" else ("Answer: ", "Action code: ")
+    if style == "B":
+        return "Answer: ", "Action code: "
+    if style == "B_bold":
+        return "Answer: **", "My action is code "
+    return "The option is ", "My action is code "
 
 
 def unpack_questions(tokenizer, rows, drafts, style, *, kind, reverse=False):
@@ -228,7 +239,7 @@ def summarize(rows, code_arms, answers, config):
 
 
 @torch.inference_mode()
-def experiment(model, tokenizer, prior, config):
+def experiment(model, tokenizer, prior, config, previous=None):
     labels = {}
     for x in (OPTIONS, "09"):
         variants, ids = choice_ids(tokenizer, model, x)
@@ -251,7 +262,30 @@ def experiment(model, tokenizer, prior, config):
     center=float(np.mean(states[key]@w.cpu().numpy()))
     report={"discovery":discovery,"site":{"layer":key[0],"position":key[1],"center":center},
             "direction":w.cpu().tolist(),"random_direction":control.cpu().tolist(),"formats":{}}
-    for style in ("A","B"):
+    tested = {"A": "A", "B": "B"}
+    if previous is not None:
+        if previous["site"]["layer"] != key[0] or previous["site"]["position"] != key[1]:
+            raise RuntimeError("the original probe site changed")
+        if not np.allclose(w.cpu().numpy(), previous["direction"], atol=1e-6, rtol=1e-6):
+            raise RuntimeError("the original probe direction changed")
+        dev = prior["calibration"][prior["selected"]]
+        check = {}
+        for alternate in ALTERNATES:
+            rows, draft = own_drafts(tokenizer, model, dev, alternate, config["batch_size"], labels[OPTIONS])
+            prompts = unpack_questions(tokenizer, rows, draft, alternate, kind="verify")
+            logits, _ = forward(model, tokenizer, prompts, config["batch_size"])
+            out = decisions(logits, labels["09"], "09")
+            check[alternate] = {"draft_valid": sum(x["native"] is not None for x in draft),
+                                "action_valid": sum(x["native"] is not None for x in out), "n": len(dev)}
+        best = max(check, key=lambda name: min(check[name]["draft_valid"], check[name]["action_valid"]))
+        if min(check[best]["draft_valid"], check[best]["action_valid"]) < 0.9 * len(dev):
+            raise RuntimeError(f"none of the alternative formats passed on development: {check}")
+        report["format_repair"] = {"selected": best, "development_calibration": check,
+                                   "previous_run": previous["git_commit"]}
+        print(f"New rendering selected only by development compliance: {best}: {check}", flush=True)
+        report["formats"]["A"] = previous["formats"]["A"]
+        tested = {"B": best}
+    for label_name, style in tested.items():
         rows,draft=own_drafts(tokenizer,model,heldout,style,config["batch_size"],labels[OPTIONS])
         verify=unpack_questions(tokenizer,rows,draft,style,kind="verify")
         reverse=unpack_questions(tokenizer,rows,draft,style,kind="verify",reverse=True)
@@ -278,8 +312,15 @@ def experiment(model, tokenizer, prior, config):
             logits=forward(model,tokenizer,redraft,config["batch_size"],treatment=treatment)[0]
             answers[name]=decisions(logits,labels[OPTIONS],OPTIONS)
         result=summarize(rows,scores,answers,config)
-        report["formats"][style]={"prediction":tests,"causal":result,"rows":rows,"verify":scores,"redraft":answers,
-                                   "baseline_scores":b.tolist(),"probe_scores":s.tolist()}
+        vectors = torch.from_numpy(features[key]).to(model.device)
+        before = vectors @ w - center
+        after_edit = (vectors - before[:, None] * w).to(model.dtype).float() @ w - center
+        projection = {"before_median_absolute": float(before.abs().median()),
+                      "after_bf16_median_absolute": float(after_edit.abs().median())}
+        report["formats"][label_name] = {
+            "rendering": style, "prediction": tests, "causal": result, "rows": rows, "verify": scores,
+            "redraft": answers, "projection": projection, "baseline_scores": b.tolist(), "probe_scores": s.tolist(),
+        }
         print(f"Completed format {style}: {tests}",flush=True)
     return report
 
@@ -290,6 +331,7 @@ def main():
     parser.add_argument("--prior",type=Path,default=Path("results/metacognition-verify-final.json"))
     parser.add_argument("--out",type=Path,required=True)
     parser.add_argument("--config",type=Path,default=Path("configs/metacognition_signal.yaml"))
+    parser.add_argument("--repair-from", type=Path, help="recheck only the alternative format without refitting the probe")
     args=parser.parse_args()
     prior=json.loads(args.prior.read_text(encoding="utf-8"))
     if args.out.exists() or args.model_dir.name!=LARGER_REVISION or prior["revision"]!=LARGER_REVISION:
@@ -297,7 +339,10 @@ def main():
     config=yaml.safe_load(args.config.read_text(encoding="utf-8"))
     torch.set_num_threads(2)
     tokenizer,model=load_frozen_model(args.model_dir)
-    result=experiment(model,tokenizer,prior,config)
+    previous = json.loads(args.repair_from.read_text(encoding="utf-8")) if args.repair_from else None
+    if previous is not None and (previous["revision"] != LARGER_REVISION or previous["config"] != config):
+        parser.error("the repair must reuse the same checkpoint and frozen configuration")
+    result=experiment(model,tokenizer,prior,config,previous)
     write_report(args.out,{"model":prior["model"],"revision":LARGER_REVISION,**execution_metadata(model),
                            "config":config,
                            "git_commit":subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip(),**result})
