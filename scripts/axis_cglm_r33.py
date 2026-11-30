@@ -37,18 +37,25 @@ def load_frozen_model(path):
         model = AutoModelForCausalLM.from_config(config, dtype=torch.bfloat16, attn_implementation="sdpa")
     model.tie_weights()
     parameters = dict(model.named_parameters())
-    if set(parameters) != set(index):
-        raise RuntimeError("checkpoint and model have different unique parameter names")
+    names_with_aliases = dict(model.named_parameters(remove_duplicate=False))
+    if not set(parameters) <= set(index) or not set(index) <= set(names_with_aliases):
+        raise RuntimeError("checkpoint does not cover the model's unique tensors")
     with torch.no_grad():
         for shard in sorted(set(index.values())):
             with safe_open(path / shard, framework="pt", device="cpu") as reader:
                 for name in reader.keys():
+                    if name not in parameters:
+                        continue
                     source = reader.get_tensor(name)
                     target = parameters[name]
                     if index[name] != shard or source.shape != target.shape or source.dtype != target.dtype:
                         raise RuntimeError(f"checkpoint tensor mismatch for {name}")
                     target.copy_(source)
             print(f"Loaded {shard} into frozen CUDA model", flush=True)
+        for alias in set(index) - set(parameters):
+            with safe_open(path / index[alias], framework="pt", device="cpu") as reader:
+                if not torch.equal(names_with_aliases[alias], reader.get_tensor(alias).to(device)):
+                    raise RuntimeError(f"tied checkpoint alias differs from its canonical tensor: {alias}")
     model.generation_config = GenerationConfig.from_pretrained(path, local_files_only=True)
     return tokenizer, model.requires_grad_(False).eval()
 
