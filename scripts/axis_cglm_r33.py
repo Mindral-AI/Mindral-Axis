@@ -1,6 +1,7 @@
 """Frozen Qwen comparison for sender credit assignment in paired letters."""
 
 import argparse
+import json
 import math
 import random
 import re
@@ -13,10 +14,43 @@ import torch
 import yaml
 
 from jspace_restore import write_report
-from latent_state_access import LARGER_REVISION, choose_device, execution_metadata, load_checkpoint
+from latent_state_access import LARGER_REVISION, choose_device, execution_metadata
 
 
 SIGNOFF = re.compile(r"(?i)\b(?:(?:cordiali|distinti|cari|migliori) saluti|saluti|cordialmente|distintamente|in fede|con stima|con affetto)\b")
+
+
+def load_frozen_model(path):
+    """Load the pinned shards directly, bypassing slice mapping on Windows."""
+    from safetensors import safe_open
+    from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer, GenerationConfig
+
+    device = choose_device("cuda")
+    if not torch.cuda.is_bf16_supported():
+        raise RuntimeError("this experiment requires CUDA BF16")
+    torch.cuda.reset_peak_memory_stats()
+    options = {"local_files_only": True, "trust_remote_code": False}
+    config = AutoConfig.from_pretrained(path, **options)
+    tokenizer = AutoTokenizer.from_pretrained(path, **options)
+    index = json.loads((path / "model.safetensors.index.json").read_text(encoding="utf-8"))["weight_map"]
+    with torch.device(device):
+        model = AutoModelForCausalLM.from_config(config, dtype=torch.bfloat16, attn_implementation="sdpa")
+    model.tie_weights()
+    parameters = dict(model.named_parameters())
+    if set(parameters) != set(index):
+        raise RuntimeError("checkpoint and model have different unique parameter names")
+    with torch.no_grad():
+        for shard in sorted(set(index.values())):
+            with safe_open(path / shard, framework="pt", device="cpu") as reader:
+                for name in reader.keys():
+                    source = reader.get_tensor(name)
+                    target = parameters[name]
+                    if index[name] != shard or source.shape != target.shape or source.dtype != target.dtype:
+                        raise RuntimeError(f"checkpoint tensor mismatch for {name}")
+                    target.copy_(source)
+            print(f"Loaded {shard} into frozen CUDA model", flush=True)
+    model.generation_config = GenerationConfig.from_pretrained(path, local_files_only=True)
+    return tokenizer, model.requires_grad_(False).eval()
 
 
 def token_ids(tokenizer, text):
@@ -344,7 +378,7 @@ def main():
         from transformers import AutoTokenizer
         tokenizer = AutoTokenizer.from_pretrained(args.model_dir, local_files_only=True, trust_remote_code=False)
     else:
-        _, tokenizer, model = load_checkpoint(args.model_dir, choose_device("cuda"))
+        tokenizer, model = load_frozen_model(args.model_dir)
     sets = {k: split(tokenizer, config, k, config[f"{k}_pairs"], config["seed"] + i)
             for i, k in enumerate(("calibration", "confirmation"))}
     for k,v in sets.items():
