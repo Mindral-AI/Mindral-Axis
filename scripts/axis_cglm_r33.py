@@ -206,6 +206,7 @@ def summarize(rows):
                                                    for f in fields} for arm in ("correct", "wrong")})
 
 
+@torch.inference_mode()
 def calibrate(model, tokenizer, cases, config, modules):
     residual = [(layer, "residual", site) for layer in range(len(model.model.layers)) for site in ("title", "body")]
     all_scores = {}
@@ -280,6 +281,7 @@ def classify(case, suffix):
     return {"completion": suffix, "signoff": closing is not None, "signed": name}
 
 
+@torch.inference_mode()
 def confirm(model, tokenizer, cases, chosen, config, modules):
     edits = {f"{label}:{mode}": (site, mode) for label, site in chosen.items()
              for mode in ("donor", "noise", "zero", "sham")}
@@ -326,7 +328,6 @@ def confirm(model, tokenizer, cases, chosen, config, modules):
                 for k, v in generated.items()}, "activation_delta_norm_medians": {k: statistics.median(v) for k,v in norms.items()}}
 
 
-@torch.inference_mode()
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model-dir", type=Path, required=True)
@@ -339,15 +340,17 @@ def main():
     config = yaml.safe_load(args.config.read_text(encoding="utf-8"))
     if config["batch_size"] % 2:
         parser.error("each batch must hold whole swapped pairs")
-    from transformers import AutoTokenizer
-    tokenizer = AutoTokenizer.from_pretrained(args.model_dir, local_files_only=True, trust_remote_code=False)
+    if args.check_data:
+        from transformers import AutoTokenizer
+        tokenizer = AutoTokenizer.from_pretrained(args.model_dir, local_files_only=True, trust_remote_code=False)
+    else:
+        _, tokenizer, model = load_checkpoint(args.model_dir, choose_device("cuda"))
     sets = {k: split(tokenizer, config, k, config[f"{k}_pairs"], config["seed"] + i)
             for i, k in enumerate(("calibration", "confirmation"))}
     for k,v in sets.items():
         print(k,[(r["sender"], r["recipient"], list(map(len, r["name_tokens"]))) for r in v[::2]], flush=True)
     if args.check_data:
         return
-    _, tokenizer, model = load_checkpoint(args.model_dir, choose_device("cuda"))
     modules = block_modules(model)
     chosen, sweep = calibrate(model, tokenizer, sets["calibration"], config, modules)
     measurement = confirm(model, tokenizer, sets["confirmation"], chosen, config, modules)
