@@ -3498,3 +3498,11 @@ Questa è una connessione causale fra siti per il campione valutato. La perturba
 <python-cuda> scripts/jspace_role_bridge.py --model-dir <snapshot> --out <bridge.json>
 <python-cuda> scripts/jspace_role_readers.py --model-dir <snapshot> --prior <bridge.json> --out <readers.json>
 ```
+
+## 2026-11-30 — Teste e token nel percorso della scelta del record
+
+Si separano le teste che scrivono la scelta nel blocco 14 da quelle che leggono i token intermedi e contribuiscono all'ultimo token. Si interviene sulla porzione di ogni testa prima della proiezione di uscita. Il riferimento alterato è il trapianto del token di selezione al blocco 14. Il riferimento bloccato ripristina solo chiavi e valori di quel token, lasciando il trapianto iniziale in sede. Il cambio fra i due riferimenti consente di trapiantare l'uscita di una sola testa su singoli token della regione della domanda.
+
+Su 12 coppie nuove di sviluppo si ordinano le teste del blocco 14 per soppressione del margine del donatore. Stimati i contributi delle prime tre, si eseguono interventi sui 14 token con maggior differenza media delle loro attivazioni e si selezionano quattro posizioni. I token sono indicizzati per elemento della domanda, vincolo di formato, opzione e coda dopo le opzioni. Si individua il blocco ricevente fra 15 e 20 ripristinando K/V dei quattro token. Nello stesso blocco si scelgono tre teste leggenti in base all'effetto sull'ultimo token. La misura sull'ultimo token al blocco 21 proietta la variazione di ogni braccio lungo quella del trapianto iniziale.
+
+Si usa il piano fisso su 24 coppie distinte di conferma. I bracci bloccano e ripristinano teste, token e intersezione a monte. A valle includono K/V dei token selezionati, token estratti a caso di uguale numerosità, teste lettrici e rumore appaiato. Un braccio tiene il recupero parziale a monte e prova il blocco e il ripristino in serie. Si riportano cambi verso il donatore, margini, sigillo e traccia al blocco 21. Le conclusioni causali riguardano l'effetto dei trapianti a parità di testo. L'intervento è sulle attivazioni, con pesi congelati.

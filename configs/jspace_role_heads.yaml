@@ -1,0 +1,7 @@
+seed: 9638
+validation_pairs: 12
+test_pairs: 24
+batch_size: 8
+head_count: 3
+screen_tokens: 14
+token_count: 4
