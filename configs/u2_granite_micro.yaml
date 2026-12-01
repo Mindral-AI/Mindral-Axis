@@ -59,7 +59,8 @@ thresholds:
   cut_calls_out_of_s3_denominator: true   # confirmed 1/12 (point 2); the E3 reading (cut = invalid) is reported next to it
                            # "cut" = opened at the first token, not closed, stopped by the token limit (addition of 1/12, as C2);
                            # an unclosed call that ends with end-of-text is invalid and stays in the denominator
-  s3_max_cut_rate: 0.10    # amendment, point 2: cut calls above 10% of a set's callers -> to investigate
+  s3_max_unclosed_rate: 0.10   # unclosed calls (cut by the limit + ended open) above 10% of a set's callers -> to investigate
+                               # (amendment point 2, extended by Angelo on 1/12 night; was s3_max_cut_rate, on cut calls only)
   s4_max_changed: 0.02
   s4_max_abs_margin_changed: 1.0
 n_bootstrap: 10000

@@ -4835,3 +4835,74 @@ La regola 9 chiede che chi scrive una pre-registrazione legga di persona le part
 5. **Backup:** nessuna copia su un secondo disco è annotata nel log. Va fatta prima di una notte di macchina.
 
 Non bloccano il run: l'emendamento di U2 (riguarda il Mac), le correzioni 5–8 del report di C2 (dopo il run, per decisione), la lettura completa dei lavori vicini da parte di Anmol (prima della voce dei risultati), i file ufficiali di C1 e di E5 da far arrivare a Federico (servono alla replica), l'unione del ramo di Anmol in `main` (Parte E: il suo ramo ha la modifica a `tc_lib.py`; la pre-registrazione di C2 si cita per commit, `1a3171d`).
+
+## 2026-12-01 — C2: aggiunta alla pre-registrazione definitiva (risposte di Angelo alle nove domande; cinque ritocchi; conteggi nuovi) (macchina: Mac di Anmol; nessun modello, nessun run; ramo `collab/anmol`)
+
+**Stato.**
+- Aggiunta alla voce "C2: pre-registrazione DEFINITIVA" (`1a3171d`), che resta com'è. Dove differiscono, vale questa.
+- Scritta da Anmol con Claude Code dalle decisioni di Angelo dell'1/12 notte (voce "risposte di Angelo alle nove domande di C2", `7a2dbf9`; ad Anmol riferite anche su Discord alle 21:27 e alle 21:41).
+- Il codice descritto è il generatore a `9a2c40c`, identico in `7a2dbf9`. Verificato qui: `git diff` vuoto su `c2_generate.py`, `c2_analyse.py`, `c2_report.py` e sul config di C2.
+- Con questa aggiunta, per decisione di Angelo, la pre-registrazione di C2 vale come letta da lui.
+
+### I cinque ritocchi
+
+1. **Impronta abbreviata.** In `1a3171d`, `items_verb_free.jsonl` è scritta "4b75c363…a0bfd907". Il valore giusto, ricalcolato oggi sul file con `shasum -a 256`, è `4b75c3633277e25def72bedac4d1bd6a7360fdc4b2128fdea143f1c9c0bfd907`: abbreviato **"4b75c363…c0bfd907"**. Il config ha il valore intero giusto.
+2. **Rimando a U2 (punto 12 delle decisioni dell'1/12).** Se la regola dell'N per E6 dà **N > 128**, M2(b) di U2 (chiamate tardive di Granite, generate fino a 128 token) **si rifà fino a quell'N prima di E6**. Lo dice anche l'emendamento di U2.
+3. **C3 è definitiva, non una bozza.** La sua pre-registrazione è la voce "C3: pre-registrazione definitiva" (`19cc66e`), con il programma di analisi `scripts/c3_report.py` (`632024e`). Aspetta la lettura di Federico.
+4. **Macchine.** La **workstation a noleggio esce** dalla lista: non è approvata, e prima di usarla ci si ferma a chiedere. Restano il run ufficiale sulla workstation e la replica sul PC di Federico. **Nessuna replica sul Mac** (risposta 9).
+5. **Lavori vicini.** Vale la **deroga alla regola 9 decisa da Angelo**: per il run basta la lettura fatta sulla workstation l'1/12, nel browser e per parole chiave, i cui limiti sono descritti nella sua voce. **La mia lettura di persona** di Chen et al. (arXiv 2608.25198) §2.1, §2.3, App. D e di arXiv 2604.01202 §3.4–3.5 **può venire dopo il run, ma deve venire prima della voce dei risultati di C2.** Il dubbio su dove Chen aggiunga il vettore è chiuso da quella lettura [LETTERATURA: arXiv 2608.25198, letto sulla workstation]: lo stima sull'ultimo token del prompt e lo aggiunge all'uscita del layer a ogni posizione. Il disegno di C2 non cambia: noi interveniamo solo al primo passo, in greedy, fino a 400 token.
+
+### Risposte di Angelo che cambiano il testo
+
+- **Domanda 3, ingressi di C1.**
+  - L'impronta di `summary.json` di C1 è nel config (`c1_summary_sha256: 9b37932456bdd8810215499432e2d7d699cf0a5e4bb57ced6dc38ea1a5e7d255`) e `add_c1_direction` si ferma se differisce.
+  - Il controllo su `result_role`, un campo che `c1_run.py` non scrive, è tolto.
+  - Il punto "Ingressi controllati" 3 della voce `1a3171d` si legge così: il riepilogo di C1 deve avere **quell'impronta**, oltre alla stessa revisione, alle àncore passate e all'esito 1 o 2. La riga 17 della tabella delle differenze è risolta.
+- **Domanda 5, chiamata tagliata.** Una sola definizione ovunque: tagliata = aperta, non chiusa, fermata dal limite di 400 token; aperta e finita con end-of-text = non valida, contata a parte. In C2 era già così. U2 è allineato da due aggiunte al suo emendamento (`14ab27c` e la voce che segue questa).
+- **Domanda 8, −ĝ nel braccio di rimozione.** Entra, con lo stesso criterio di −`v_pair` e −`v_nat` (Q2-R: estremi inferiori dell'IC di Δ e di Δ − casuale più forte, tra le 3, > 0). Anmol proponeva di no.
+  - Da dichiarare: **C1 non dà un riferimento al primo token per la rimozione con ĝ**. C1 misura solo l'induzione sulle silenziose; il confronto "al primo token la toglie, entro 400 no" per −ĝ si legge solo dalla curva di C2 a N = 1.
+  - Config: `removal_directions: [v_pair, v_nat, g_hat]`.
+- **Domande 4, 6, 7 e 9**, senza cambiamenti al disegno:
+  - K1 sulle repliche: stesso 3%, come condizione perché la replica conti; se scatta, quella replica è "da indagare" e gli esiti ufficiali non cambiano.
+  - Nessuna riduzione: la prova dei tempi dà circa 5 ore.
+  - Seed del bootstrap 0.
+  - Nessuna replica sul Mac.
+
+### Conteggi nuovi, verificati sul codice a `9a2c40c`
+
+Verificati sul Mac con le funzioni del generatore (`load_e5`, `conditions`, `c3_conditions`) e i file veri di E5. ĝ è un segnaposto, solo per elencare le condizioni.
+
+| | Richieste | Condizioni | Generazioni al massimo |
+|---|---|---|---|
+| principale, condizioni di C2: baseline, `v_pair`, `v_nat`, `v_act_late`, ĝ, casuali 0–4 | 392 | 10 | 3920 |
+| principale, condizioni di C3: ĝ a 0.25, prefill | 392 | 2 | 784 |
+| rimozione: baseline, −`v_pair`, −`v_nat`, **−ĝ**, −casuali 0–2 | 138 | **7** | **966** |
+| **C2** | | | **4886** |
+| **run intero (C2 + C3)** | | | **5670** |
+
+Restano massimi: una richiesta che non supera il filtro della riga di base (K1) dà una sola generazione. Sostituiscono 828, 4748 e 5532 della voce `1a3171d`. Il riferimento naturale di C3 (riga di base della rimozione) non cambia.
+
+## 2026-12-01 — U2: seconda aggiunta all'emendamento, tetto sulle chiamate non chiuse (decisione di Angelo; macchina: Mac di Anmol; nessun modello, nessun run; ramo `collab/anmol`)
+
+**Stato.**
+- Aggiunta alla voce "U2: emendamento" (1/12) e alla prima aggiunta (`14ab27c`), che restano come sono. Dove differiscono, vale questa.
+- Decisione di Angelo dell'1/12 notte (voce "risposte di Angelo alle nove domande di C2", `7a2dbf9`; ad Anmol riferita anche su Discord).
+- **U2 non parte finché Angelo non conferma queste due aggiunte insieme a C2.**
+
+| | Vecchio | Nuovo |
+|---|---|---|
+| Tetto del punto 2 | **tagliate** (fermate dal limite) oltre il 10% delle chiamanti di un insieme → DA INDAGARE. La prima aggiunta diceva che le chiamate finite aperte non contano per il tetto | chiamate **non chiuse**, cioè tagliate dal limite **più** finite aperte con end-of-text, oltre il 10% delle chiamanti di un insieme → **DA INDAGARE**, non NON PASSA |
+
+**Cosa non cambia.**
+- Tagliata = aperta, non chiusa, fermata dal limite di 400 token.
+- Denominatore di S3 = chiamanti meno le sole tagliate; le finite aperte restano dentro come non valide.
+- S3 non definita (tutte tagliate dal limite) → DA INDAGARE.
+- Il 10% esatto passa ("oltre"). Il tetto si legge al passo 3, sugli insiemi rimasti dopo S2, prima delle soglie di S3.
+
+**Perché.** Con la prima aggiunta, se molte risposte di Granite finissero con end-of-text a chiamata aperta, quelle chiamate diventerebbero non valide e S3 darebbe NON PASSA, cioè il piano B, per quello che più probabilmente è un problema di formato o di arresto. Con il tetto sulle non chiuse quel caso torna "da indagare", come nel codice confermato l'1/12 mattina; cambia solo il denominatore di S3.
+
+**Codice e prove** [NOSTRO RISULTATO: uscita dei comandi in sessione, 1/12; modello Granite minuscolo a pesi casuali, tokenizer vero di Granite].
+- `configs/u2_granite_micro.yaml`: `s3_max_cut_rate` diventa **`s3_max_unclosed_rate: 0.10`**.
+- `scripts/u2_granite_gate.py`: `validity` riporta `unclosed_rate` = (tagliate + finite aperte) / chiamanti; `decide_outcome` applica il tetto a quella quota.
+- `scripts/u2_tiny_test.py`: quota delle non chiuse (2/10); un insieme con sole finite aperte (S3 definita, 9/12, quota 3/12); esiti con il 11% di non chiuse → DA INDAGARE; il 10% esatto → PASSA; molte finite aperte e S3 molto sotto 0.90 → DA INDAGARE e non NON PASSA; l'8% di non chiuse con S3 sotto soglia → NON PASSA.
+- Prove: `u2_tiny_test.py` **50 su 50** su MPS (erano 46); `py_compile` di tutti gli script (32) OK.

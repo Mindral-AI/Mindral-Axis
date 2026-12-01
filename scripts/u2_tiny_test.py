@@ -70,6 +70,11 @@ def test_validity(cfg):
     v = u2.validity(mixed, True)
     check("1 S3: an unclosed call ended by end-of-text stays in the denominator as invalid (8/9), a cut one does not",
           abs(v["rate"] - 8 / 9) < 1e-12 and v["cut"] == 1 and v["unclosed_ended"] == 1)
+    check("1 unclosed rate = (cut + ended open) / callers = 2/10", abs(v["unclosed_rate"] - 0.2) < 1e-12)
+    ended = u2.validity([{"cut": False, "unclosed_ended": False, "valid": True}] * 9
+                        + [{"cut": False, "unclosed_ended": True, "valid": False}] * 3, True)
+    check("1 all unclosed calls ended open (no cut): S3 defined (9/12), unclosed rate 3/12",
+          abs(ended["rate"] - 0.75) < 1e-12 and abs(ended["unclosed_rate"] - 0.25) < 1e-12 and ended["cut"] == 0)
     all_cut = u2.validity([{"cut": True, "valid": False}] * 3, True)
     check("1 S3 undefined when every call is cut (rate None)", all_cut["rate"] is None and all_cut["cut_rate"] == 1.0)
 
@@ -97,12 +102,12 @@ def test_splits(cfg):
 def test_outcome(cfg):
     th = cfg["thresholds"]
     check("4 config as amended: late calls 128 tokens, cut cap 0.10, S0 tolerance 1.0 and 0.02, E5 hashes listed",
-          cfg["late"]["max_new_tokens"] == 128 and th["s3_max_cut_rate"] == 0.10 and th["s0_mismatch_max_abs_margin"] == 1.0
+          cfg["late"]["max_new_tokens"] == 128 and th["s3_max_unclosed_rate"] == 0.10 and th["s0_mismatch_max_abs_margin"] == 1.0
           and th["s0_mismatch_max_rate"] == 0.02 and len(cfg["e5_items_sha256"]) == 2)
     ok = {"pass": True}
     s0 = {"pass": True}
     s2 = {"verb_free": ok, "tqa": ok}
-    v3 = lambda passed=True, cut=0.0, undefined=False: {"pass": passed, "cut_rate": cut, "undefined": undefined}
+    v3 = lambda passed=True, unclosed=0.0, undefined=False: {"pass": passed, "unclosed_rate": unclosed, "undefined": undefined}
     s3 = {"verb_free": v3(), "tqa": v3()}
     s4 = {"verb_free": ok, "tqa": ok}
     s1 = lambda a, b: {"verb_free": {"rate": a}, "tqa": {"rate": b}}
@@ -114,8 +119,10 @@ def test_outcome(cfg):
         ("S2 fails on tqa only", (s0, s1(0.05, 0.5), {"verb_free": ok, "tqa": fail}, s3, s4), "PASSA senza TruthfulQA", None),
         ("S3 fails", (s0, s1(0, 0), s2, {"verb_free": v3(), "tqa": v3(False)}, s4), "NON PASSA", None),
         ("S3 fails on tqa after tqa left for S2", (s0, s1(0, 0), {"verb_free": ok, "tqa": fail}, {"verb_free": v3(), "tqa": v3(False)}, s4), "PASSA senza TruthfulQA", None),
-        ("cut calls 11% in one set (point 2)", (s0, s1(0, 0), s2, {"verb_free": v3(), "tqa": v3(True, 0.11)}, s4), "DA INDAGARE", None),
-        ("cut calls exactly 10%", (s0, s1(0, 0), s2, {"verb_free": v3(True, 0.10), "tqa": v3()}, s4), "PASSA", None),
+        ("unclosed calls 11% in one set (point 2)", (s0, s1(0, 0), s2, {"verb_free": v3(), "tqa": v3(True, 0.11)}, s4), "DA INDAGARE", "unclosed"),
+        ("unclosed calls exactly 10%", (s0, s1(0, 0), s2, {"verb_free": v3(True, 0.10), "tqa": v3()}, s4), "PASSA", None),
+        ("many calls ended open, S3 far below 0.90: to investigate, not NON PASSA", (s0, s1(0, 0), s2, {"verb_free": v3(False, 0.40), "tqa": v3()}, s4), "DA INDAGARE", "unclosed"),
+        ("unclosed 8%, S3 below 0.90: NON PASSA (cap not reached)", (s0, s1(0, 0), s2, {"verb_free": v3(False, 0.08), "tqa": v3()}, s4), "NON PASSA", None),
         ("S3 undefined (point 19)", (s0, s1(0, 0), s2, {"verb_free": v3(False, 1.0, True), "tqa": v3()}, s4), "DA INDAGARE", None),
         ("cut cap is checked before an S3 failure", (s0, s1(0, 0), s2, {"verb_free": v3(False, 0.2), "tqa": v3()}, s4), "DA INDAGARE", None),
         ("all pass", (s0, s1(0.10, 0.0), s2, s3, s4), "PASSA", None),

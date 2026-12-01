@@ -440,8 +440,9 @@ def validity(rows, cut_out):
     n, cut = len(rows), sum(r["cut"] for r in rows)
     valid = sum(r["valid"] for r in rows)
     den = n - cut if cut_out else n
+    ended = sum(r.get("unclosed_ended", False) for r in rows)
     return {"callers": n, "cut": cut, "cut_rate": cut / n if n else None, "valid": valid,
-            "unclosed_ended": sum(r.get("unclosed_ended", False) for r in rows),
+            "unclosed_ended": ended, "unclosed_rate": (cut + ended) / n if n else None,
             "rate": valid / den if den else None, "rate_e3_reading": valid / n if n else None}
 
 
@@ -468,7 +469,8 @@ def decide_outcome(s0, s1, s2, s3, s4, th):
     """The precedence rule (confirmed by Angelo on 1/12) with the amendment of 1/12:
     1. S0 or S4 fail -> DA INDAGARE.
     2. S2: verb-free fail -> NON PASSA; TruthfulQA only -> TruthfulQA leaves.
-    3. S3 on the sets left: undefined (no closed call) or cut calls above s3_max_cut_rate -> DA INDAGARE (points 2, 19);
+    3. S3 on the sets left: undefined (every call cut by the limit) or unclosed calls (cut + ended open) above
+       s3_max_unclosed_rate -> DA INDAGARE (points 2 and 19, cap extended on 1/12 night);
        otherwise a set under threshold -> NON PASSA.
     4. S1: TruthfulQA above s1_leave leaves; verb-free above s1_leave stay, and in E6 on Granite their primary metric
        becomes "calls within N" with the first-token metric alongside (point 1).
@@ -484,8 +486,9 @@ def decide_outcome(s0, s1, s2, s3, s4, th):
     for s in sets:
         if s3[s]["undefined"]:
             return "DA INDAGARE", notes + [f"{s}: S3 undefined (no closed call)"]
-        if s3[s]["cut_rate"] is not None and s3[s]["cut_rate"] > th["s3_max_cut_rate"]:
-            return "DA INDAGARE", notes + [f"{s}: cut calls {s3[s]['cut_rate']:.3f} above {th['s3_max_cut_rate']}"]
+        if s3[s]["unclosed_rate"] is not None and s3[s]["unclosed_rate"] > th["s3_max_unclosed_rate"]:
+            return "DA INDAGARE", notes + [f"{s}: unclosed calls (cut + ended open) {s3[s]['unclosed_rate']:.3f} "
+                                           f"above {th['s3_max_unclosed_rate']}"]
     for s in sets:
         if not s3[s]["pass"]:
             return "NON PASSA", notes + [f"{s} fails S3"]
