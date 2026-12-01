@@ -3840,3 +3840,34 @@ Valgono la bozza della voce "BOZZA di pre-registrazione di C3" di oggi e queste 
 - **Modello:** `Qwen/Qwen3-4B` rev. `1cfa9a7208912126459214e8b04321603b3df60c`, bf16, CUDA (RTX 3060). **VRAM stimata** 8.2–8.8 GB (E3 in generazione: 8.21). **Tempo stimato:** fino a un'ora, se tutte le generazioni lunghe arrivano a 400 token.
 - **Non sono risultati.** Di quei file non si apre niente; dell'uscita si leggono solo le righe dei tempi, il picco di VRAM e gli errori. Le pre-registrazioni di C2 e C3 non sono ancora definitive: questa prova non è il run.
 - GPU prima della prova: 1.5 GB occupati da altre applicazioni.
+
+## 2026-12-01 — Workstation: prova dei tempi del generatore di C2 e C3 (non è un risultato); stima del run completo
+
+Macchina: workstation (RTX 3060 12 GB, CUDA, bf16). Modello `Qwen/Qwen3-4B` rev. `1cfa9a7208912126459214e8b04321603b3df60c`. Commit `ef8990f`, albero pulito. Comandi: `scripts/c2_generate.py --part main --limit 8`, poi `--part removal --limit 8`. Dalle 21:19:25 alle 21:35:34 (16 minuti, due caricamenti del modello compresi). **Questa voce non contiene nessuna misura di C2 o di C3.**
+
+### Cosa è stato letto e cosa no
+
+- **Letto:** le righe dei tempi stampate dallo script, il picco di VRAM, i codici di uscita (0 e 0), il numero di righe con errori o avvisi nell'uscita (zero); dai file della prova, **solo il campo `seconds`** di ogni generazione con insieme e indice della richiesta, per avere la dispersione dei tempi.
+- **Non letto:** token generati, posizione delle chiamate, validità, e ogni altro campo. I file stanno in `results/c2_within_n_qwen3_4b/_limit_test/` (736 kB, ignorati da git) e **non sono risultati**: non si riportano e non si usano per niente.
+
+### Tempi [NOSTRO RISULTATO: uscita dello script e campo `seconds`, 1/12]
+
+| Braccio, insieme | Richieste provate | Generazioni | Secondi per richiesta (media; minimo–massimo) | Richieste del run completo |
+|---|---|---|---|---|
+| principale, verb-free | 8 | 96 | 47.1 (20.3–97.1) | 204 |
+| principale, TruthfulQA | 8 | 96 | 28.0 (18.5–46.8) | 188 |
+| rimozione, verb-free | 8 | 48 | 19.6 (10.3–58.5) | 83 |
+| rimozione, TruthfulQA | 8 | 48 | 19.6 (11.3–38.4) | 55 |
+
+Tutte le 16 + 16 richieste hanno generato tutte le condizioni (12 e 6): nessuna è stata fermata dal controllo sulla riga di base. I due 19.6 sono una coincidenza (somme 157.14 e 157.03 secondi).
+
+- **Picco di VRAM: 8.21 GB** in tutti e due i bracci, con 1.4 GB occupati da altre applicazioni: dentro il budget di circa 10 GB.
+- **Stima del run completo: circa 4.9 ore di generazione** (braccio principale 4.13, rimozione 0.75), più due caricamenti del modello. Con sole 8 richieste per cella l'incertezza è larga: **da 3 a 7 ore** (media ± 2 errori standard per cella) [IPOTESI: le 8 richieste, prese a passo regolare, rappresentano il campione]. La stima di Anmol era 3.6 + 1 ore, senza le due condizioni di C3 e senza ĝ.
+- Il run si può interrompere e riprendere (un file per richiesta, stesso commit e albero pulito).
+
+### Stato
+
+- Il run completo **non parte** finché le pre-registrazioni di C2 (Anmol) e di C3 (bozza dell'1/12 con la revisione) non sono definitive e lette dall'altra persona.
+- Prima di aprire le generazioni di C3 va scritto e provato, senza modello, il programma di analisi di C3.
+- Quattro commit di oggi (`cfbabc6`, `a2961a2`, `ef8990f`, questo) più quelli precedenti non ancora sul server: il push lo fa Angelo.
+- **Backup:** ancora nessuna copia su un secondo disco annotata nel log.
