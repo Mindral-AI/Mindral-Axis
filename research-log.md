@@ -3422,3 +3422,29 @@ Il push di `c29e7b7` delle 08:29 è stato **rifiutato dal server** ("Credentials
 3. **Analisi di C1**, solo dopo i punti 1 e 2: verifica di codice e impronte, poi `.venv\Scripts\python.exe scripts\c1_run.py --config configs\c1_qwen3_4b_gradient.yaml --stage analyze` (senza modello, pochi minuti), lettura dell'esito con le regole pre-registrate e i due emendamenti, voce di log con le misure.
 4. **Backup:** nessuna copia su un secondo disco è annotata nel log. Va fatta ora che esistono i file del run (4 ore di macchina): cartella del progetto senza modelli né ambiente, con `results/c1_gradient_qwen3_4b/` dentro. Copiare i file non vuol dire aprirli.
 5. Restano dalla voce del 30/11: Parte E (controllo di E1-b per S4 e merge del resto di `collab/anmol`), bozza di U3 (`153791c`), riscrittura di E3 sul ramo di Federico, provenienza dei file di E1-b ed E5 di Federico, `mega-prompt.md` v2.5 da copiare nel progetto Claude.
+
+## 2026-12-01 — Workstation: C1, le due condizioni per l'analisi sono date; dichiarazione sul messaggio di Federico; controlli prima dell'analisi
+
+Macchina: workstation. Voce scritta e committata **prima dello stadio `analyze`** (1/12, sera). Nessuna misura di C1 è stata aperta sulla workstation fino a questo momento.
+
+### Le due condizioni della decisione dell'1/12 (C1 in due tempi)
+
+- **Conseguenze per E6 dell'esito "con riserva": confermate da Angelo** (in chat, due volte, l'1/12 sera), così come sono scritte: (1) valgono le conseguenze dell'esito dichiarato (esito 1: E6 come previsto, con ĝ come direzione di riferimento; esito 2: in E6 ogni direzione si confronta con g); (2) le affermazioni riguardano l'effetto medio sulle richieste, mai "un asse condiviso da ogni richiesta"; (3) in E6, su Granite, coerenza, affidabilità a metà campione e P_prompt accanto a P_globale si misurano e si riportano allo stesso modo; (4) U3 si costruisce come per gli esiti 1 e 2, E6 non si ripensa; (5) l'esito si riporta sempre con il valore di coerenza accanto. Il testo è quello del secondo emendamento (30/11) con l'aggiunta dell'1/12 mattina: non è stato modificato.
+- **Anmol ha letto il secondo emendamento e non ha obiezioni** [riferito da Angelo, che cita il commit `21cd23d` di Anmol]. Verificato qui: `21cd23d` (1/12, 15:08, ramo `collab/anmol`) esiste ed è il confronto punto per punto dell'emendamento con le note di lettura di Anmol, "nessun punto differisce nella sostanza", con la posizione "accettare 0.95 come deciso"; la stessa voce dice che la dichiarazione di lettura spetta ad Anmol, quindi quella resta riferita da Angelo.
+- **Osservazione di Anmol, annotata senza cambiare niente:** la condizione (B) del punto 5 è la 2(i) su P_globale, che l'esito 2 richiede già; sotto 0.4, quindi, l'unico ostacolo in più per l'esito 2 "con riserva" è l'affidabilità a metà campione, e la (B) aggiunge qualcosa solo per l'esito 1. Verificato sul codice (`decide` in `scripts/c1_run.py`: la (B) è `c2["i_proportional"]`). [NOSTRO RISULTATO: lettura del codice]
+
+### Dichiarazione di Angelo: un messaggio di Federico con risultati di C1
+
+**Angelo dichiara** di aver ricevuto da Federico e letto, nel pomeriggio dell'1/12 e quindi prima dell'analisi, un messaggio con risultati di C1 di provenienza non dichiarata. **Il testo del messaggio non è ancora in questo log:** Angelo lo darà dopo l'analisi e verrà copiato per intero come "riferito da Federico". Chi scrive questa voce (Claude) non ha visto quel testo. Da dichiarare: la conferma delle conseguenze per E6 è arrivata dopo quella lettura, sul testo non modificato.
+
+**Dopo la lettura non è stato cambiato niente in emendamento, config o codice** [NOSTRO RISULTATO: comandi git in sessione, 1/12 19:49 e 20:04]:
+- `scripts/` e `configs/` sono identici a `c29e7b7`, il commit del run (1/12, 08:29): `git diff --quiet c29e7b7 HEAD -- scripts configs`;
+- l'ultimo commit che tocca il testo dell'emendamento è lo stesso `c29e7b7` (nota sul punto 5); `af32f16` (1/12, 12:47) ha solo aggiunto 75 righe in coda al log (nessuna riga tolta) e cambiato due righe di `CLAUDE.md`;
+- `af32f16` è sul server Forgejo dal push delle 12:50 circa ed è contenuto nel merge di Anmol delle 15:08 (`fdbceb2`): lo stato di prima del pomeriggio è quindi verificabile anche fuori da questa macchina;
+- albero pulito, `HEAD` = `forgejo/main` = `af32f16` fino a questa voce.
+Gli orari dei commit sono quelli dell'orologio di questa macchina; l'ora esatta della lettura è riferita ("pomeriggio").
+
+### Controlli prima dell'analisi
+
+- Le impronte SHA-256 dei 18 file di `results/c1_gradient_qwen3_4b/` coincidono tutte con la tabella della voce precedente. `summary.json` non esiste.
+- L'analisi si lancia da questo commit (solo log in più rispetto a `c29e7b7`): `.venv\Scripts\python.exe scripts\c1_run.py --config configs\c1_qwen3_4b_gradient.yaml --stage analyze`. Nessun modello sulla GPU; pochi minuti.
