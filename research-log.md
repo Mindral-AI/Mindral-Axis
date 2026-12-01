@@ -4092,3 +4092,13 @@ La regola 9 chiede che chi scrive una pre-registrazione legga di persona le part
 5. **Backup:** nessuna copia su un secondo disco è annotata nel log. Va fatta prima di una notte di macchina.
 
 Non bloccano il run: l'emendamento di U2 (riguarda il Mac), le correzioni 5–8 del report di C2 (dopo il run, per decisione), la lettura completa dei lavori vicini da parte di Anmol (prima della voce dei risultati), i file ufficiali di C1 e di E5 da far arrivare a Federico (servono alla replica), l'unione del ramo di Anmol in `main` (Parte E: il suo ramo ha la modifica a `tc_lib.py`; la pre-registrazione di C2 si cita per commit, `1a3171d`).
+
+## 2026-12-01 — Lettura di Federico della preregistrazione definitiva di C3
+
+Preregistrazione definitiva `19cc66e` letta integralmente sul PC con RTX 5060 prima del run condiviso C2/C3. Confrontata con il generatore, il report e il config al commit del run `9a2c40c`. Controllato che `scripts/`, `configs/` e `tests/` in `main` a `7a2dbf9` coincidano con quelli di `9a2c40c`. Rifatti i test senza modello su Windows, Python 3.11, **19 su 19**. Nessuna generazione aperta, inclusa la prova tecnica locale.
+
+- Il disegno usa la ĝ ufficiale di C1 con entrambe le impronte del config. C3 legge `v_nat` a dose 1 e ĝ a dosi 1 e 0,25. Il prefill usa gli stessi prompt con l'apertura fornita e 399 token disponibili dopo l'apertura. L'aggiunta di −ĝ nel braccio di rimozione è una condizione di C2. Per C3 il riferimento naturale resta la baseline di quel braccio.
+- Confermo la lettura di K1 per insieme e braccio con soglia 3%, l'àncora `v_pair` sulle verb-free valutata con la regola di «formato pulito» di E3 e il minimo di 30 aperture per un esito di cella. Le chiamate tagliate contano come non valide nella misura primaria. Il confronto con il prefill è appaiato sulle richieste in cui la direzione ha indotto l'apertura al primo token ed è descrittivo.
+- Nel testo, «silenziose» va letto rispetto al primo token. Una baseline silenziosa al primo token può ancora aprire una chiamata più avanti. C2 misura proprio questa distinzione. La precisazione riguarda l'interpretazione e non cambia disegno, soglie o codice.
+
+**Lettura C3 completata. Nessun punto bloccante per la generazione da parte di C3.** Restano i passaggi del run condiviso elencati nella voce precedente, fra cui l'aggiunta di Anmol alla voce di C2 e i controlli sulla workstation. Il ramo di Anmol verificato per questa lettura è a `14ab27c`, relativo a U2. La voce definitiva di C2 è `1a3171d`, con le decisioni successive di Angelo in `7a2dbf9`.
