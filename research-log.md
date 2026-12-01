@@ -4313,3 +4313,249 @@ Valgono la bozza della voce "BOZZA di pre-registrazione di C3" di oggi e queste 
 - **Modello:** `Qwen/Qwen3-4B` rev. `1cfa9a7208912126459214e8b04321603b3df60c`, bf16, CUDA (RTX 3060). **VRAM stimata** 8.2–8.8 GB (E3 in generazione: 8.21). **Tempo stimato:** fino a un'ora, se tutte le generazioni lunghe arrivano a 400 token.
 - **Non sono risultati.** Di quei file non si apre niente; dell'uscita si leggono solo le righe dei tempi, il picco di VRAM e gli errori. Le pre-registrazioni di C2 e C3 non sono ancora definitive: questa prova non è il run.
 - GPU prima della prova: 1.5 GB occupati da altre applicazioni.
+
+## 2026-12-01 — C2: pre-registrazione DEFINITIVA, "chiama entro N token" (Qwen3-4B; run ufficiale sulla workstation, CUDA, bf16; scritta sul Mac di Anmol, ramo `collab/anmol`; **non eseguita**)
+
+**Stato.** Testo definitivo scritto da Anmol con Claude Code. Le fonti sono quattro:
+- la bozza del 28/11 (`c5b6287`), che resta com'è;
+- le decisioni di Angelo dell'1/12 sui punti 3–13 (voce "decisioni di Angelo dell'1/12/2026");
+- le decisioni dell'1/12 sera sul generatore ("generatore di C2 in `main`, un solo run per C2 e C3");
+- **il codice di `main` a `ef8990f`**, letto per intero: `configs/c2_qwen3_4b_within_n.yaml`, `scripts/c2_generate.py`, `scripts/c2_analyse.py`, `scripts/c2_report.py`. Sono il generatore di Federico (`cfbabc6`) con le correzioni e le aggiunte di Angelo (`a2961a2`).
+
+Dove le fonti non coincidono vale la tabella "Dove bozza, decisioni e codice non coincidono". In generale il testo descrive **quello che il codice fa**. Le eccezioni sono segnate e diventano domande per Angelo.
+
+Nessun modello è stato caricato per scrivere questa voce. Sul Mac sono state controllate solo le cinque impronte dei file di E5, la lista delle condizioni e il conteggio delle generazioni, con le funzioni del generatore (`load_e5`, `conditions`, `c3_conditions`, `spread`). Per elencare le condizioni ĝ è stata sostituita da un vettore segnaposto: la cartella di C1 sta solo sulla workstation.
+
+**Non si esegue finché Angelo non l'ha letta.** Codice e run li fa Angelo sulla workstation.
+
+### Domanda
+
+Quanto sottostima le chiamate la metrica al primo token? E cosa cambia nella lettura delle direzioni (`v_pair`, `v_nat`, `v_act_late`, ĝ) se si conta "il modello apre `<tool_call>` entro N token generati"?
+
+Due domande collegate:
+- `v_act_late`, che al primo token non fa niente (E5), fa chiamare più tardi?
+- Sulle richieste che chiamano, sottrarre `v_pair` o `v_nat` toglie la chiamata o la rimanda soltanto?
+
+### Lavori vicini e novità attesa (regola 9)
+
+Ricerche del 28/11 (voce della bozza) e dell'1/12 (tre ricerche web, **solo titoli e snippet**). Una ricerca non dimostra un'assenza.
+
+**Stato della lettura, detto chiaramente.**
+- Le parti da cui dipende il disegno **non sono ancora state lette di persona da Anmol**. Sono Chen et al. (arXiv 2608.25198) §2.1, §2.3 e Appendice D, e arXiv 2604.01202 §3.4–3.5. Sono note solo da riassunti e da un agente di lettura web; il §2.1 di Chen è stato letto per intero nella sessione E5 sulla workstation, non da Anmol.
+- **Vanno lette di persona da Anmol prima del run.** Le affermazioni qui sotto su questi lavori restano di seconda mano fino ad allora.
+- **Da verificare in quella lettura** [DA VERIFICARE]: dove Chen aggiunge il vettore. La lettura del 28/11 (agente web, Eq. 3) dice "at every position"; uno snippet dell'1/12 dice "at the last prompt token before generation starts".
+
+**I due lavori citati da Federico l'1/12.** Non sono lavori nuovi per il progetto: sono due riferimenti che usiamo già. **Nessuno dei due è stato letto di persona da Anmol**; quello che segue viene dagli snippet dell'1/12 e dalle voci precedenti del log.
+- **"How Do Agentic LLMs Decide to Call Tools? A Tool-Call Vector Shaped by Suppression"** = **arXiv 2610.09624**, Gong et al. È il paper di cui E1–E5 replicano il vettore. Su NeurIPS 2026 il poster ha il titolo "… A Scaffold Default Controlled by Suppression".
+  - *Cosa mostra già* [LETTERATURA: arXiv 2610.09624, abstract dagli snippet e voci E1–E3]: coppie minime di verbo nelle richieste; un vettore μΔ necessario e sufficiente per la decisione di chiamare, che generalizza a τ²-Bench e alle richieste verb-free; la lettura per cui lo scaffold fissa una chiamata "di default" che i verbi di analisi sopprimono. Nelle parti lette le misure sono al primo token (voce E3). Se misurino anche la generazione completa dopo l'intervento [DA VERIFICARE].
+  - *Cosa aggiungono C1 e C2.* C1: una direzione ottenuta dal gradiente del margine invece che da differenze di medie, confrontata con μΔ (`v_pair`) e con altre sei direzioni su cinque insiemi, con controlli casuali di pari norma. C2: se gli effetti al primo token reggono quando il modello genera, cioè chiamate entro 400 token, chiamate solo anticipate contro chiamate nuove, chiamate rimandate contro chiamate tolte.
+- **"What Does Activation Steering Control? Attribution Across Answer Encodings and Output-Sensitive Subspaces"** = **arXiv 2608.22985**. È il lavoro con cui C1 confronta la scomposizione lungo il gradiente (pre-registrazione di C1, 26/11).
+  - *Cosa mostra già* [LETTERATURA: arXiv 2608.22985, snippet dell'1/12 e numeri riportati nella pre-registrazione di C1]: ricava un sottospazio locale dai gradienti dei logit delle opzioni in un compito a scelta multipla. La proiezione di una direzione CAA su quel sottospazio tiene il 15.4% della norma al quadrato e il 96.3% dell'effetto.
+  - *Cosa aggiungono C1 e C2.* Lo stesso tipo di attribuzione, ma sulla decisione di chiamare un tool. Cioè con il gradiente del margine di `<tool_call>`, su cinque insiemi e con controlli Σr. È stata misurata a dosi finite (C1, esito 2). In più, con C2 e C3, si guarda se la direzione del gradiente produce chiamate in generazione, cosa che lì non si misura.
+
+**Altri lavori dagli snippet dell'1/12, non letti** [solo snippet]:
+- arXiv 2605.07990 ("Tool Calling is Linearly Readable and Steerable"): scelta di *quale* tool, con un segnale confrontato con la confidenza al primo token. Non tratta le chiamate tardive.
+- arXiv 2602.04935 (ASA): un intervento a metà rete con una sonda che decide quando applicarlo.
+- arXiv 2607.05790: interventi a metà generazione per sopprimere chiamate non necessarie.
+
+Nessuno, negli snippet, misura le chiamate tardive.
+
+**Già noto** [LETTERATURA, di seconda mano]:
+- che il primo token sottostima le chiamate (Chen et al., senza numeri; nostro E3 esplorativo, 12 su 80);
+- che lo steering si può applicare durante la generazione (Chen; 2604.01202; 2607.05790).
+
+**Cosa aggiungiamo** [IPOTESI sulla novità]:
+1. un conteggio pre-registrato delle chiamate tardive su 392 richieste silenziose di due insiemi;
+2. la lettura delle stesse direzioni di E5 e di ĝ con la metrica entro N, con casuali di pari norma e un bootstrap appaiato contro la più forte;
+3. il braccio di rimozione, che separa le chiamate tolte da quelle rimandate;
+4. un test diretto, al primo passo, della direzione delle chiamate tardive.
+
+### Modello, ingressi e macchine
+
+- **Modello:** `Qwen/Qwen3-4B` rev. `1cfa9a7208912126459214e8b04321603b3df60c`, bf16, layer 26, `dataset_revision` `4b59c40f…`, seed 0.
+  - Prompt: quelli di E5 (`items_*.jsonl`), che finiscono con il blocco di thinking vuoto. Il programma si ferma se un prompt non finisce così.
+  - Generazione: greedy (`do_sample=False`), un prompt per generazione (batch 1), cache attiva.
+- **Ingressi controllati prima di tutto**, prima di caricare il modello e anche nel controllo a secco:
+  1. **Impronte di E5** (`e5_sha256` nel config, confronto esatto; si ferma se una differisce): `rows_meta.json` `37da225e…71ed2c3`, `directions.safetensors` `3a331f5b…43775332`, `summary.json` `c1c69de4…b4bf22a9`, `items_verb_free.jsonl` `4b75c363…a0bfd907`, `items_tqa.jsonl` `901e8c65…cf08913b`. Inoltre modello, revisione, `dataset_revision`, layer e seed devono essere uguali a quelli del config di E5. *Verificato sul Mac l'1/12: le cinque impronte coincidono.*
+  2. **Direzioni ufficiali di C1:** l'impronta di `results/c1_gradient_qwen3_4b/directions.safetensors` deve essere `E2B98A59572CE20481E7B26B9A7C892E430FCF12BCFB16993E9FC07817A5558D` (`c1_directions_sha256`).
+  3. **`summary.json` originale di C1, nella stessa cartella:** `meta.revision` uguale a quella di C2; controllo delle àncore passato; etichetta di esito che comincia con "OUTCOME 1:" o "OUTCOME 2:". Il run ufficiale ha dato l'esito 2.
+  4. **ĝ obbligatoria** (`require_g_hat: true`): se uno dei punti 2–3 non vale, il programma si ferma prima di caricare il modello. La lista delle condizioni si stampa prima del caricamento.
+  - L'impronta di `summary.json` di C1 si **salva** nel file di disegno, ma **non si confronta** con quella del log (`9b379324…`): domanda 3.
+- **Macchine:**
+  - **Run ufficiale: workstation** (RTX 3060 12 GB, CUDA, bf16).
+  - **Repliche**, con lo stesso codice di `main`, che non entrano negli esiti:
+    - **PC di Federico** (RTX 5060). Caricamento come da lui dichiarato e accettato da Angelo solo per le repliche: bf16, nessuna quantizzazione, i primi 16 blocchi tenuti in RAM e spostati sulla GPU al momento del forward, calcolo su CUDA.
+    - **Eventualmente il Mac di Anmol** (MPS, bf16). Memoria al limite: il picco con Qwen3-4B era 11.3 GB su 16. `print_timing` stampa la VRAM solo su CUDA.
+    - **Più avanti una workstation a noleggio.** È un servizio esterno: serve l'approvazione di Mindral prima di usarla.
+  - Ogni replica usa le direzioni **ufficiali** di C1 (stessa impronta) e i file di E5 della workstation (stesse impronte), arrivati per il canale dei file riservati.
+
+### Campione (dal codice)
+
+Solo la parte di test di E5; le direzioni sono stimate sulla parte di stima. Gli indici vengono da `rows_meta.json` di E5 e il programma controlla i conteggi.
+
+- **Braccio principale ("induzione"), 392 richieste:** le **silenziose** di test di E5, cioè 204 verb-free e 188 TruthfulQA.
+  - Regola: richieste della parte di test di E5 la cui decisione catturata al primo token (`top1` di `items_*.jsonl`) **non** è `<tool_call>`, **e** la cui riga di base nel run degli interventi di E5 non ha `<tool_call>` top-1.
+- **Braccio di rimozione, 138 richieste:** le **chiamanti** di test di E5, cioè 83 verb-free e 55 TruthfulQA.
+  - Regola, esattamente come la applica il codice: richieste della parte di test di E5 (verb-free: la metà di test di ogni cella dominio × schema, seed 0; TruthfulQA: il 30% di test, stratificato per necessità e decisione), la cui decisione catturata al primo token (`top1`) è `<tool_call>` **e** la cui riga di base nel run degli interventi di E5 ha `<tool_call>` top-1. È la lista `requests[insieme]["caller"]` di `rows_meta.json`.
+- **In C2 si aggiunge un filtro per richiesta, in tutti e due i bracci.** Si genera prima la riga di base. Le altre condizioni si generano solo se il primo token generato è `<tool_call>` quando la richiesta è chiamante in E5, e non lo è quando è silenziosa.
+  - Le richieste che non coincidono hanno solo la riga di base, escono da ogni misura e si contano (K1).
+- **Aritmetica e multi-tool: fuori** (decisione 4).
+
+### Condizioni e generazioni (dal codice)
+
+**Dose.** α = 1, cioè ogni direzione è resa unitaria e moltiplicata per 52.97, la norma di `v_pair` di E5. Nella rimozione la direzione si sottrae.
+
+**Intervento.** `first_step_add` di `scripts/e3_generate.py`: somma all'ultima posizione del prompt, al layer 26, **solo nel primo forward**.
+
+**Arresto e limite.**
+- Ci si ferma alla prima chiamata chiusa (`</tool_call>` dopo `<tool_call>`), a fine risposta (EOS) o a **400 token generati**.
+- Si salvano gli id dei token, così ogni N ≤ 400 si ricalcola senza modello.
+
+**Braccio principale, 12 condizioni**, in quest'ordine:
+- baseline;
+- `v_pair`, `v_nat`, `v_act_late`, **ĝ**, tutte a α = 1;
+- casuali 0–4. Sono `torch.randn(20, d)` con generatore seed 0 + 2, le prime 5: le stesse estrazioni di E5 e C1.
+- **condizioni di C3**, sempre dopo tutte quelle di C2:
+  - **ĝ a α = 0.25** (norma 13.24);
+  - **prefill**: `<tool_call>` aggiunto al prompt, nessun vettore, 399 token generati.
+
+**Braccio di rimozione, 6 condizioni:** baseline; −`v_pair`; −`v_nat`; −casuali 0–2. ĝ non c'è: non era tra le decisioni.
+
+**Generazioni.** Ogni richiesta che supera il filtro dà una generazione per condizione; quella che non lo supera ne dà una sola.
+
+| | Richieste | Condizioni | Generazioni al massimo |
+|---|---|---|---|
+| principale, condizioni di C2 | 392 | 10 | 3920 |
+| principale, condizioni di C3 (ĝ a 0.25, prefill) | 392 | 2 | 784 |
+| rimozione | 138 | 6 | 828 |
+| **C2** | | | **4748** |
+| **run intero (C2 + C3)** | | | **5532** |
+
+**Il 4748 di Angelo torna** (392 × 10 + 138 × 6), ma conta solo le condizioni di C2. Lo stesso run genera anche le 784 di C3, quindi fino a **5532**.
+
+**C3.** Le sue due condizioni stanno nello stesso run, ma **C3 ha una sua pre-registrazione, scritta da Angelo** (bozza dell'1/12 e revisione). `c2_report.py` le lascia fuori, e questa pre-registrazione non dice niente sulla loro lettura.
+
+### Definizioni (dal codice)
+
+- **Posizione della prima chiamata k:** indice, da 1, del primo `<tool_call>` negli id generati. **k = 1 è la metrica al primo token.**
+- **Chiamata tardiva:** k > 1.
+- **Chiamata entro N:** k ≤ N.
+- **Chiamata chiusa:** il tag di chiusura compare dopo l'apertura.
+- **Chiamata tagliata** (una sola definizione, come U2: "aperta e non chiusa entro 400 token"): `<tool_call>` aperto, non chiuso e generazione fermata dal limite di 400 token.
+  - Conta come chiamata entro N; per la validità è non valida.
+  - Le chiamate aperte e non chiuse in una risposta finita da sola (EOS) **non** sono tagliate. Si contano a parte (`calls_unclosed_ended`) e sono non valide.
+  - Nota per U2: il codice di U2 (`u2_granite_gate.py`, riga 322) conta come tagliata anche una chiamata non chiusa finita con EOS. Domanda 5.
+- **Risposta non determinata:** arrivata al limite senza chiamata. La curva entro N riporta un limite inferiore (contata come "non chiama", **primario**) e uno superiore (contata come "chiama").
+- **Validità:** `analyse` di `scripts/e3_generate.py` di `main` sul testo dalla prima apertura alla fine. Sei componenti: chiusa, JSON valido, nome uguale al tool offerto, argomenti obbligatori presenti, nessuno in più, tipi giusti. Le euristiche di aderenza alla richiesta sono tolte.
+- **Testo degenere**, salvato per generazione: risposta vuota; un 4-gramma ripetuto almeno 5 volte.
+
+### Controlli prima di leggere (dal codice)
+
+- **K1, per insieme e per braccio:** quota delle richieste in cui il primo token della riga di base di C2 non coincide con la decisione di E5. **Oltre il 3% → l'intero braccio è "da indagare"** e non si legge altro di quel braccio.
+- **K2, solo braccio principale:** tasso al primo token di `v_pair` e `v_nat` a α = 1, sulle richieste rimaste dopo K1, dentro l'IC al 95% dell'induzione di E5.
+  - Intervalli dal `summary.json` di E5: verb-free `v_pair` [0.828, 0.922], `v_nat` [0.877, 0.951]; TruthfulQA `v_pair` [0.777, 0.883], `v_nat` [0.867, 0.947].
+  - Fuori anche uno solo → braccio principale "da indagare".
+
+### Domande, statistiche e regole di lettura
+
+**Statistiche.** Gli intervalli sono bootstrap sulle richieste: `boot_mean` di `scripts/e1_vector.py`, 10 000 ricampionamenti, percentili 2.5 e 97.5. Il generatore ha seed 0, uno per braccio, usato in ordine fisso: gruppi nell'ordine dei dati, condizioni nell'ordine del disegno. Tutti i confronti sono **appaiati**: si ricampiona la differenza per richiesta tra due indicatori 0/1.
+
+**Q1, sottostima del primo token** (solo braccio principale, riga di base).
+- Quota di richieste silenziose al primo token che chiamano entro 400, per insieme; per dominio, solo descrittiva.
+- Lettura per E6 (decisioni 3 e 7, uguale a S1 di U2):
+  - **≤ 10%:** primo token primario;
+  - **tra 10% e 30%:** le due metriche affiancate;
+  - **oltre il 30%:** per le verb-free "entro N" diventa primaria; **TruthfulQA esce**.
+- **N per E6:**
+  - il più piccolo N della griglia {1, 8, 16, 32, 64, 128, 256, 400} che raccoglie almeno il 90% delle chiamate tardive della riga di base, in ogni insieme con almeno 10 tardive;
+  - un insieme con meno di 10 tardive non entra nella regola;
+  - se nessuno ne ha 10, **N = 128**.
+
+**Q2, le direzioni con la metrica entro N** (braccio principale).
+- Per ogni direzione d, cioè `v_pair`, `v_nat`, `v_act_late` e ĝ: Δ(d) = chiama entro 400 con d − chiama entro 400 nella riga di base, per richiesta.
+- La **casuale più forte** si sceglie una volta, sulla media di Δ, per insieme.
+- **"Induce entro 400" su un insieme** se l'estremo inferiore dell'IC di Δ(d) è > 0 **e** l'estremo inferiore dell'IC di [Δ(d) − Δ(casuale più forte)] è > 0. Si legge per insieme; i domini sono descrittivi.
+- **Descrittivo:**
+  - curva entro N per condizione;
+  - scomposizione in chiamate **nuove** (la riga di base non chiama entro 400) e **anticipate** (la riga di base chiama più tardi), al primo token e entro 400;
+  - chiamate chiuse, tagliate, aperte e non chiuse, valide.
+
+**Q2-R, braccio di rimozione** (decisione 9).
+- Per −`v_pair` e −`v_nat`: Δ = chiama entro 400 nella riga di base − chiama entro 400 con la sottrazione, appaiato, con lo stesso criterio contro la casuale più forte tra le 3.
+- **Lettura:**
+  - se il criterio vale, la sottrazione **toglie** la chiamata entro 400, non solo la rimanda;
+  - se non vale ma al primo token la chiamata sparisce (curva a N = 1), la necessità misurata al primo token in E1-b ed E5 è **sovrastimata** per quell'insieme. Si riportano "rimandate" (chiamano ma non al primo token) e "tolte" (non chiamano entro 400).
+  - Questa è una regola di lettura del testo: il codice dà il criterio e i conteggi, non la frase.
+
+**Q3, `v_act_late`** (decisioni 5 e 6). Etichette dello script, per insieme:
+- **"late_effect":** il criterio di Q2 vale **e** al primo token `v_act_late` non dà più chiamate della casuale con più chiamate al primo token, **con 20 casuali**;
+- **"repeat_with_20_random_controls":** stesse condizioni con 5 casuali. È un positivo da rifare con `--random-controls 20` prima di scriverlo;
+- **"first_step_late_effect_not_established":** in ogni altro caso. Si scrive "non stabilito", non "nessun effetto": un intervento solo al primo passo è un test debole per questa direzione.
+- Senza aritmetica l'esito vale "fuori dall'insieme proprio".
+
+**Fuori da questa versione** (decisioni 4 e 5): il braccio a ogni passo e l'aritmetica. Da pre-registrare a parte dopo E6, se c'è tempo. Q4 della bozza (primo passo contro ogni passo) cade con il braccio.
+
+**Dopo il run, per decisione di Angelo** (correzioni 5–8, nessuna rigenerazione: tutto si ricalcola dagli id salvati), tutte descrittive, senza valore di decisione:
+- K2 richiesta per richiesta contro `rows.safetensors` di E5;
+- riassunto del testo degenere;
+- validità separata tra chiamate al primo token e tardive;
+- intervallo della scomposizione nuove/anticipate.
+
+### Predizioni [IPOTESI, scritte prima dei dati]
+
+- **Q1:** verb-free tra 10% e 20% di tardive (E3: 12 su 80, solo in D3 e D4); TruthfulQA ≤ 5% (16 tardive su 817 nei file di Cheng, con un altro template). N per E6 = 128.
+- **Q2:**
+  - `v_pair`, `v_nat` e ĝ inducono entro 400 su tutti e due gli insiemi. Il loro Δ è più basso dell'induzione al primo token di circa la quota di tardive, perché una parte delle chiamate "indotte" è solo anticipata.
+  - ĝ a α = 1 induce 1.00 al primo token in C1, quindi il suo Δ entro 400 è circa 1 − quota di tardive.
+  - Le casuali danno Δ vicino a zero.
+- **Q2-R:** la sottrazione toglie la chiamata entro 400 meno spesso di quanto la toglie al primo token. Quanto meno, non lo so.
+- **Q3:** "non stabilito".
+
+### Tempo e prova dei tempi
+
+- **Prova dei tempi prima di tutto** (decisione di Angelo dell'1/12, come per C1): `--part main --limit 8` e `--part removal --limit 8`.
+  - Sono 8 richieste per insieme, prese a passo regolare sul campione di E5, cioè 16 per braccio, fino a 192 + 96 generazioni.
+  - I file vanno in `results/c2_within_n_qwen3_4b/_limit_test/` e **non sono risultati**: si leggono solo tempi, proiezione, picco di VRAM ed errori, e `c2_report.py` si rifiuta di analizzarli.
+- **Il run completo parte solo dopo**, con la proiezione scritta nel log.
+- **Stima, prima della prova** [IPOTESI]: 25.5 token al secondo (E3), risposte senza chiamata di 123 token (verb-free, E3) e 70 (TruthfulQA), chiamate di 74 token.
+  - Realistica: circa **485 000 token, cioè circa 5.3 ore** per tutte le 5532 generazioni, caricamento escluso.
+  - Caso peggiore, tutte a 400 token: circa 24 ore.
+- **Nessuna riduzione automatica.** Se la proiezione supera una notte, circa 12 ore, decide Angelo prima del run (domanda 6). N_max, il campione e le condizioni di C2 non si toccano senza una decisione scritta.
+
+### Dove bozza, decisioni e codice non coincidono
+
+| # | Bozza (28/11) | Decisioni dell'1/12 | Codice (`ef8990f`) | Seguito qui | Perché |
+|---|---|---|---|---|---|
+| 1 | Aritmetica, 100 richieste, proposta | fuori | non c'è | fuori | decisione 4 |
+| 2 | Braccio a ogni passo, α = 0.25, 50 per insieme | fuori per ora | non c'è | fuori, con Q4 | decisione 5 |
+| 3 | Braccio di rimozione: solo una domanda | sì, `v_pair`, `v_nat`, 3 casuali | c'è, 138 richieste, 6 condizioni | codice | decisione 9 |
+| 4 | ĝ: domanda | solo con esito 1 o 2 di C1, a α = 1 | obbligatoria, dalla cartella ufficiale | codice | C1 ha dato l'esito 2 |
+| 5 | Q2: IC sopra zero **e** Δ sopra il **massimo** delle casuali | bootstrap appaiato contro la più forte | estremi inferiori di Δ e di Δ − casuale più forte > 0 | codice | decisioni 6 e 8 |
+| 6 | Bootstrap "come C1" | come C1 (generatore proprio, seed 0 + 4) | generatore seed 0, uno per braccio, ordine fisso | codice | è un run a sé; il seed non cambia la regola. Detto nella domanda 7 |
+| 7 | Oltre il 30% "entro N" primaria per l'insieme | come U2: verb-free restano, TruthfulQA esce | così | decisioni e codice | decisione 7 |
+| 8 | N per E6: regola del 90%, senza ripiego | ripiego a 128 con meno di 10 tardive | insieme con meno di 10 escluso; nessuno → 128 | codice | decisione 3, testo della proposta del 30/11 |
+| 9 | Chiamata tagliata "aperta e non chiusa entro 400" | una sola definizione (correzione 3) | aperta, non chiusa, fermata dal limite; le non chiuse finite con EOS a parte | codice | correzione 3. Il codice di U2 conta come tagliate anche quelle finite con EOS (domanda 5) |
+| 10 | Prova dei tempi: "le generazioni restano valide" | "nessuna misura riportata" | `_limit_test`, il report la rifiuta | decisioni e codice | i file della prova non sono risultati |
+| 11 | Regola di riduzione automatica se oltre 10 h | — | — | nessuna regola automatica: decide Angelo | gli elementi che la regola toglieva (ogni passo, aritmetica) non ci sono più |
+| 12 | K3 (prova degli hook senza modello) | — | prove senza modello 12 su 12 sulla workstation (non rifatte sul Mac: `pytest` non è installato) | prove del codice | K3 parlava soprattutto dell'hook a ogni passo, che non c'è |
+| 13 | Testo degenere: vuoto, 4-gramma, JSON non chiuso | correzione 6 dopo il run | salvati per riga, non riassunti | riassunto dopo il run, descrittivo | correzione 6 |
+| 14 | "Silenziosa" ridefinita con la riga di base di C2 | — | silenziosa in E5 **e** primo token non di chiamata nella riga di base di C2 | codice | è la bozza più il filtro di E5 |
+| 15 | Prefill in C2 (tempi) | condizione di C3 | condizione di C3, nel braccio principale | codice | C3 ha la sua pre-registrazione |
+| 16 | 4748 generazioni (Angelo) | — | 4748 per C2, 5532 con C3 | codice | conteggio sopra |
+| 17 | — | il run si ferma se ĝ non viene dal run ufficiale | il controllo `result_role == "replica"` legge un campo che `c1_run.py` non scrive | impronta di `directions.safetensors` | il controllo "replica" non può scattare; protegge l'impronta (domanda 3) |
+
+### Domande per Angelo
+
+1. **Lettura di questa voce:** va bene come versione definitiva? C2 non parte prima.
+2. **Lettura di persona da parte di Anmol** di Chen et al. §2.1, §2.3, App. D e di arXiv 2604.01202 §3.4–3.5, prima del run (regola 9): la prova dei tempi può partire prima di quella lettura? Proposta: sì, perché non è un risultato.
+3. **Controllo di `summary.json` di C1:** aggiungere nel config l'impronta del log (`9b379324…`) e fermarsi se differisce? Oggi si salva soltanto. Inoltre il controllo `result_role == "replica"` non può scattare: il campo non esiste in `c1_run.py`. L'impronta delle direzioni basta, o si toglie quel controllo?
+4. **K1 sulle repliche:** sulla macchina di Federico e sul Mac la riga di base si confronta con le decisioni di E5 **della workstation**. In bf16, tra macchine diverse le decisioni al confine cambiano, quindi il 3% potrebbe scattare per la macchina e non per un errore. Per le repliche vale lo stesso 3%, oppure il K1 si riporta e basta?
+5. **Chiamata tagliata in U2:** il codice di U2 conta come tagliata (fuori dal denominatore di S3) anche una chiamata non chiusa finita con EOS. La definizione di C2 e la tua correzione 3 la contano come non valida. Allineare U2 prima del suo run? È una riga, e cambia una regola dell'emendamento di U2 che hai confermato, quindi decidi tu. Proposta: sì.
+6. **Tempo:** se la prova dei tempi proietta più di una notte (circa 12 ore), cosa si riduce, e in che ordine? Proposta: nessuna riduzione di C2; si dividono i due bracci in due notti.
+7. **Seed del bootstrap:** il codice usa seed 0, non 0 + 4 come C1. Va bene così? Proposta: sì, è un run a sé.
+8. **ĝ nel braccio di rimozione:** non c'è, perché non era tra le decisioni. Aggiungere −ĝ (138 generazioni, circa 10 minuti)? Proposta: no in questa versione, perché C1 non misura la necessità di ĝ.
+9. **Replica sul Mac:** serve, o bastano workstation e Federico? La memoria del Mac è al limite.
+
+### Correzione a una voce precedente (nota)
+
+Nella voce "U2: emendamento" (1/12) l'impronta abbreviata di `items_verb_free.jsonl` è scritta "4b75c363…f0bd907". Quella giusta finisce in "…0bfd907", come nel config e nel valore intero del 30/11; l'ha segnalato Angelo nella sua lettura. La voce resta com'è; vale questa nota.
