@@ -3422,3 +3422,11 @@ Il push di `c29e7b7` delle 08:29 è stato **rifiutato dal server** ("Credentials
 3. **Analisi di C1**, solo dopo i punti 1 e 2: verifica di codice e impronte, poi `.venv\Scripts\python.exe scripts\c1_run.py --config configs\c1_qwen3_4b_gradient.yaml --stage analyze` (senza modello, pochi minuti), lettura dell'esito con le regole pre-registrate e i due emendamenti, voce di log con le misure.
 4. **Backup:** nessuna copia su un secondo disco è annotata nel log. Va fatta ora che esistono i file del run (4 ore di macchina): cartella del progetto senza modelli né ambiente, con `results/c1_gradient_qwen3_4b/` dentro. Copiare i file non vuol dire aprirli.
 5. Restano dalla voce del 30/11: Parte E (controllo di E1-b per S4 e merge del resto di `collab/anmol`), bozza di U3 (`153791c`), riscrittura di E3 sul ramo di Federico, provenienza dei file di E1-b ed E5 di Federico, `mega-prompt.md` v2.5 da copiare nel progetto Claude.
+
+## 2026-12-01 — C1, lettura del secondo emendamento e conferma delle conseguenze per E6
+
+Angelo ha chiesto in chat di registrare il punto 1 e di procedere con `analyze`. La lettura di Anmol è documentata in `21cd23d`: ha confrontato il secondo emendamento, l'aggiunta dell'1/12 e i valori del config con le sue note `8fbffcd`. Ha confermato la coerenza delle conseguenze per E6 e ha indicato di aggiungere il ramo con riserva alla prossima revisione di U3.
+
+Su conferma di Angelo valgono le conseguenze già scritte nell'emendamento. Con esito 1 si usa il gradiente medio ĝ come direzione di riferimento per E6. Con esito 2 si confronta con ĝ ogni direzione. In un esito con riserva le affermazioni riguardano l'effetto medio sulle richieste. Su Granite si riportano anche coerenza, affidabilità a metà campione e P_prompt accanto a P_globale. U3 si costruisce secondo l'esito 1 o 2, includendo queste misure. L'etichetta con riserva riporta la coerenza, come stabilito l'1/12.
+
+La conferma autorizza la lettura del run ufficiale della RTX 3060. La verifica prima di `analyze` confronta `scripts/` e `configs/` con `c29e7b7` e i file del run con le impronte della voce precedente. I valori già circolati provengono dal run separato sulla RTX 5060, codice `77f4bb4` e log del ramo `codex/c1-tool-calling` in `bc2094b`. Il ricalcolo di quella replica usa una cartella separata e mantiene esplicita la provenienza delle misure.
