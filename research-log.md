@@ -3814,3 +3814,38 @@ Il push di `c29e7b7` delle 08:29 è stato **rifiutato dal server** ("Credentials
 3. **Analisi di C1**, solo dopo i punti 1 e 2: verifica di codice e impronte, poi `.venv\Scripts\python.exe scripts\c1_run.py --config configs\c1_qwen3_4b_gradient.yaml --stage analyze` (senza modello, pochi minuti), lettura dell'esito con le regole pre-registrate e i due emendamenti, voce di log con le misure.
 4. **Backup:** nessuna copia su un secondo disco è annotata nel log. Va fatta ora che esistono i file del run (4 ore di macchina): cartella del progetto senza modelli né ambiente, con `results/c1_gradient_qwen3_4b/` dentro. Copiare i file non vuol dire aprirli.
 5. Restano dalla voce del 30/11: Parte E (controllo di E1-b per S4 e merge del resto di `collab/anmol`), bozza di U3 (`153791c`), riscrittura di E3 sul ramo di Federico, provenienza dei file di E1-b ed E5 di Federico, `mega-prompt.md` v2.5 da copiare nel progetto Claude.
+
+## 2026-12-01 — C1: confronto del secondo emendamento con le note di lettura di Anmol (`8fbffcd`) (macchina: Mac di Anmol; nessun modello, nessun run; ramo `collab/anmol`)
+
+**Cosa è stato letto.** Dopo il merge di `mindral/main` (`af32f16`) in `collab/anmol` (commit `fdbceb2`; unico conflitto in questo file, risolto tenendo tutte le voci, testo invariato, in ordine di tempo): la voce "C1, secondo emendamento alla pre-registrazione" (30/11) con l'aggiunta dell'1/12, la voce "decisioni di Angelo dell'1/12/2026" e i valori di `configs/c1_qwen3_4b_gradient.yaml` di `main`. Confronto fatto con Claude Code su richiesta di Anmol. Nessuna misura di C1 aperta: sul Mac non ce ne sono e il log non ne riporta. Emendamento, config e codice non modificati.
+
+### Punto per punto, contro `8fbffcd`
+
+1. **Ordine di forza fissato:** coincide (stessi sette valori, ricalcolo nel run solo descrittivo, stessa dichiarazione sulle 300 richieste del multi-tool). Nel config c'è.
+2. **Soglia di ρ:** differisce solo nella scrittura: 11/14 al posto del mio "0.786". È una correzione della mia nota: Σd² = 12 dà ρ = 0.785714…, sotto 0.786, quindi "≥ 0.786" avrebbe escluso proprio il caso che la nota voleva ammettere. Verificato qui: con sette valori senza pari merito Σd² è sempre pari, quindi ρ ≥ 11/14 equivale esattamente a Σd² ≤ 12. Nel config: 0.7857142857142857, tolleranza 1e-9.
+3. **Àncore fallite, nessun esito:** coincide (stato "anchor check failed: no outcome", misure salvate).
+4. **Quote di (D2) sotto 1.0 logit non definite:** coincide; 1.0 è il valore che proponevo, scelto da Angelo.
+5. **Coerenza sotto 0.4:** coincide (affidabilità a metà campione **e** 2(i) su P_globale, esito 1 o 2 "con riserva: asse medio stabile, richieste eterogenee", altrimenti esito 3). La soglia 0.95, che nella nota restava [DA DECIDERE], è di Angelo.
+6. **Bootstrap appaiato:** coincide (10 000 ricampionamenti, 95%, seed fisso, estremo inferiore per tutte, le tre forme di d_i come nella nota; ≥ 0 per "almeno", > 0 per "supera").
+
+Nessun punto differisce nella sostanza. Le quattro osservazioni sul codice sono tutte coperte (tabella dell'emendamento).
+
+### Aggiunte della sessione della workstation: coerenti con le note?
+
+- **Punto 6, precisazioni (a)–(e):** coerenti. (a) spostamento contro la riga di base dello stesso run, sulle richieste tenute: è l'appaiamento della nota. (b) ricampionamento delle richieste dentro l'insieme, percentili 2.5–97.5: è la "stessa ricetta". (c) direzione migliore e casuale più forte scelte una volta sulla media: come nella nota; favorisce di poco il termine di confronto, quindi è prudente. (d) generatore proprio, seed 0 + 4, ordine fisso: nessun conflitto con gli altri generatori (seed + 2 per le casuali, + 10 per la validazione, + 11 per l'affidabilità). (e) un insieme conta in 2(ii) se ĝ regge contro tutte e sette: come nella nota.
+- **Punto 4 letto con segno:** coerente e più prudente della nota. La nota temeva quote instabili o di segno cambiato con un denominatore piccolo; con uno spostamento negativo anche grande le soglie "≥ 0.6 / ≤ 0.3" cambierebbero significato. Prevedibile: le direzioni deboli (per esempio `v_act_late`, 1.30 a α = 1) daranno spesso quote "non definite" a α = 0.25. (D2) è descrittiva e l'esito non cambia.
+- **ρ ≥ 11/14 come frazione esatta:** coerente, verificato sopra.
+- **Conseguenze per E6 dell'esito con riserva** (solo effetto medio; su Granite misurare anche coerenza, affidabilità e P_prompt; U3 come per gli esiti 1 e 2): coerenti con il motivo della posizione 1 della nota ("E6 confronta effetti medi"). Restano da confermare da Angelo. Da fare da parte mia: la bozza di U3 (30/11) non ha ancora un ramo per gli esiti con riserva; lo aggiungo alla prossima revisione, con le misure del punto (ii).
+- **Mediana = 51º valore su 100:** è la mediana alta, più permissiva della media del 50º e del 51º di una quantità trascurabile. Coerente: la nota diceva solo "mediana".
+
+### Punto 5: cosa vuol dire che 0.95 corrisponde a una coerenza di circa 0.13–0.28
+
+- Verificato qui con la formula e le numerosità dell'emendamento (Σ 1/n = 0.01094): 0.95 si raggiunge a R ≈ 0.128 (c = 1), 0.208 (c = R), 0.277 (c = 0); a R = 0.39 l'affidabilità attesa è 0.976–0.995. [IPOTESI: approssimazione con residui isotropi, gradienti unitari, stessa R in ogni insieme]
+- **Cosa resta alla condizione (A):** fa da pavimento contro una ĝ dominata dal rumore. Poiché si misura sui dati reali e non con la formula, scatta anche se pochi gradienti pesano troppo o l'n efficace è più piccolo di quello nominale, casi che la formula non vede.
+- **Una conseguenza da dichiarare:** la condizione (B) è la 2(i), che l'esito 2 richiede già. Sotto 0.4, quindi, per l'esito 2 con riserva l'unico ostacolo in più è (A); la (B) aggiunge qualcosa solo per l'esito 1, che non richiede 2(i). È coerente con il motivo della regola: si dichiara un asse medio solo se prevede gli effetti medi.
+- **Posizione di Anmol:** accettare 0.95 come deciso. Restano tre protezioni: (B), la coerenza scritta nell'etichetta e le affermazioni limitate all'effetto medio. Alzarla adesso non avrebbe un motivo nuovo.
+
+### Altro dall'1/12 che riguarda il Mac
+
+- Le decisioni sui punti 1–21 chiedono un emendamento di U2 (punti 1, 2, 12, 18, 19) e le stesse modifiche in `configs/u2_granite_micro.yaml` e `scripts/u2_granite_gate.py` prima del run: il codice di `5b3de12` non le ha ancora. U2 non parte prima.
+- Gli stadi di C1 con il modello sono stati eseguiti sulla workstation l'1/12. L'analisi parte quando Angelo scrive che Anmol ha letto il secondo emendamento e conferma le conseguenze per E6. Questa voce è il confronto; la dichiarazione di lettura spetta ad Anmol.
