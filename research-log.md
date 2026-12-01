@@ -3974,3 +3974,69 @@ Stesso codice, preso da `main`. Stessa ĝ ufficiale e stessi file di E5: il prog
 - Un modello, due insiemi, intervento al solo primo passo: niente su altri modelli, sull'intervento a ogni passo o sulla scelta del tool.
 - La validità di schema non dice se la chiamata è sensata: per quello ci sono solo euristiche e lettura a mano, descrittive.
 - Le richieste sono silenziose: una chiamata indotta lì è per costruzione una chiamata che il modello non avrebbe fatto. Il prefill serve a separare "chiamata forzata" da "chiamata forzata con il vettore".
+
+## 2026-12-01 — Workstation: lettura della pre-registrazione definitiva di C2 di Anmol (`1a3171d`); le sue nove domande; chiamate tagliate in U2
+
+Macchina: workstation. Nessun run, nessun modello, niente unito. `git fetch forgejo collab/anmol` dal terminale di Angelo: `86dafab..1a3171d`. Commit nuovi di Anmol: `4fa8f00` (merge di `main` `ef8990f` nel suo ramo) e `1a3171d` (solo `research-log.md`, 246 righe aggiunte, nessuna tolta; non tocca `scripts/tc_lib.py`). Letta per intero la voce "C2: pre-registrazione DEFINITIVA" contro le decisioni di Angelo dell'1/12 (punti 3–13), contro il generatore in `main` (`cfbabc6` + `a2961a2`) e contro i file di E5 e di C1 della workstation. **Tutto quello che segue è lettura e proposta: decide Angelo.**
+
+### Conforme o no, punto per punto
+
+| Punto | Decisione di Angelo (1/12) | Nel testo di Anmol | Nel generatore di `main` | Stato |
+|---|---|---|---|---|
+| 3 | 400 token, N primario 400, regola del 90%, ripiego a 128 con meno di 10 tardive | uguale; griglia {1, 8, 16, 32, 64, 128, 256, 400}; un insieme con meno di 10 tardive non entra | `choose_e6_horizon`: uguale | conforme |
+| 4 | aritmetica fuori | fuori, con multi-tool | non c'è | conforme |
+| 5 | niente braccio a ogni passo; un nulla di `v_act_late` è "non concluso" | fuori, con Q4 della bozza; "non stabilito" | etichetta `first_step_late_effect_not_established` | conforme |
+| 6 | 5 casuali, bootstrap appaiato contro la più forte; positivo di `v_act_late` da rifare con 20 | uguale | `--random-controls 20`, etichetta `repeat_with_20_random_controls` | conforme |
+| 7 | soglie 10%, 30%, 3%; oltre il 30% come U2 | uguale (verb-free: "entro N" primaria; TruthfulQA esce) | `baseline_late`, `max_baseline_mismatch` | conforme |
+| 8 | bootstrap appaiato come C1 | 10 000, percentili, differenza per richiesta; **seed 0 invece di 0 + 4** | seed 0, un generatore per braccio | conforme nella regola; il seed è dichiarato (domanda 7) |
+| 9 | rimozione sulle chiamanti: `v_pair`, `v_nat`, 3 casuali | 138 richieste, 6 condizioni; lettura "tolta" contro "rimandata" | uguale; la frase di lettura è del testo, il codice dà criterio e conteggi | conforme |
+| 10 | batch 1 | uguale | uguale | conforme |
+| 11 | ĝ solo con esito 1 o 2 di C1, a α = 1 | obbligatoria, dalla cartella ufficiale | `require_g_hat: true` | conforme (C1 ha dato l'esito 2) |
+| 12 | riguarda U2: M2(b) a 128 token, da rifare se C2 sceglie un N maggiore | **non richiamato** | — | manca un rimando: la regola dell'N di E6 dovrebbe dire che, se N > 128, M2(b) di U2 si rifà |
+| 13 | arresto alla prima chiamata chiusa | uguale | `StopAtFirstClosedCall` | conforme |
+| versione | nucleo + rimozione + ĝ | uguale; in più le due condizioni di C3 nello stesso run, lasciate fuori dalla lettura | `c3_conditions`, il report le salta | conforme |
+
+**Contro il codice:** campione (204 + 188, 83 + 55 e filtro sulla riga di base), 12 e 6 condizioni nell'ordine giusto, 4748 generazioni per C2 e 5532 con C3, definizioni (prima chiamata, tardiva, chiusa, tagliata, non determinata, validità di E3, testo degenere), K1 e K2, Q1, Q2, Q2-R e Q3 **descrivono quello che il codice fa**. Verificati qui [NOSTRO RISULTATO: comandi in sessione]: gli intervalli di K2 sono quelli del `summary.json` di E5 (verb-free 0.828–0.922 e 0.877–0.951; TruthfulQA 0.777–0.883 e 0.867–0.947); l'impronta delle direzioni di C1 è quella ufficiale.
+
+**Giudizio: conforme.** Cinque cose da sistemare, nessuna cambia una regola:
+1. **Refuso in un'impronta abbreviata:** `items_verb_free.jsonl` è scritta "4b75c363…a0bfd907"; il valore finisce in "…c0bfd907" (il config ha il valore intero giusto; la nota in fondo alla sua voce, "…0bfd907", è corretta).
+2. **Manca il rimando a U2** (punto 12, tabella sopra).
+3. **Regola 9 non ancora rispettata, e lo dichiara lui:** le parti dei lavori da cui dipende il disegno non le ha lette di persona. Una l'ho verificata io oggi nel browser, per parole chiave [LETTERATURA: arXiv 2608.25198, pagina HTML]: il vettore si **stima** sull'ultimo token del prompt e si **aggiunge** all'uscita del layer a ogni posizione. I due snippet che a lui sembravano in conflitto dicono due cose diverse e sono giusti tutti e due. Il resto della sua lettura resta da fare prima del run.
+4. **Il testo è allineato a `ef8990f`.** Dopo, in `main` sono entrati solo il blocco `c3:` del config e `scripts/c3_report.py` (`632024e`): non toccano né le condizioni né la lettura di C2. La frase "C3 ha una sua pre-registrazione (bozza)" va aggiornata: è definitiva (`19cc66e`).
+5. **Macchine:** scrive che sul PC di Federico i primi 16 blocchi stanno in RAM e passano sulla GPU al momento del forward [riferito da Anmol, non verificato qui]; è compatibile con "tutto il calcolo su CUDA". Nomina anche "una workstation a noleggio" e dice giustamente che serve l'approvazione di Mindral: **non è approvata**, e prima di usarla ci si ferma a chiedere.
+
+### Le nove domande di Anmol
+
+1. **La voce va bene come definitiva?** *Proposta:* sì, con i cinque ritocchi qui sopra e con le risposte alle domande 3, 5 e 8 scritte in un'aggiunta datata. *24/12:* è l'ultimo testo che manca per il run di C2 e C3.
+2. **La prova dei tempi può partire prima della sua lettura dei lavori vicini?** *Proposta:* la domanda è superata: la prova è stata fatta l'1/12 alle 21:19 (non è un risultato). Resta la sua lettura di persona prima del run; per il lavoro di Chen vale il punto 3 qui sopra. *24/12:* la lettura costa a lui mezza giornata e non blocca la workstation.
+3. **Confrontare anche l'impronta di `summary.json` di C1? E il controllo `result_role == "replica"`, che non può scattare?** *Proposta:* sì all'impronta nel config (`9b379324…e7d255`), con arresto se differisce: l'esito di C1 si legge da quel file, e oggi è protetta solo l'impronta delle direzioni. Il controllo `result_role` si toglie: `c1_run.py` non scrive quel campo (ha ragione lui; nella mia lettura dell'1/12 l'avevo dato per buono). *24/12:* un quarto d'ora di codice e una prova in più, prima del run.
+4. **K1 sulle repliche: stesso 3%?** *Proposta:* stesso 3%, letto come condizione perché la replica conti come replica; il K1 si riporta sempre. Se scatta per differenze di macchina al confine, quella replica è "da indagare" e non entra nel confronto; gli esiti ufficiali non cambiano. *24/12:* nessun costo.
+5. **Chiamata tagliata in U2:** vedi la sezione sotto. *Proposta:* sì, con una precisazione sul tetto.
+6. **Se la proiezione supera una notte, cosa si riduce?** *Proposta:* la domanda è superata: la prova dei tempi dà circa 4.9 ore (da 3 a 7), quindi una notte basta. Nessuna riduzione; il run si può riprendere se si interrompe. *24/12:* nessun costo.
+7. **Seed del bootstrap 0 invece di 0 + 4?** *Proposta:* va bene. In C1 il "+ 4" serviva a non spostare gli altri intervalli di quel run; qui il generatore è già separato. *24/12:* nessun costo.
+8. **Aggiungere −ĝ nel braccio di rimozione?** Anmol propone no. *Proposta mia:* **sì**, letta con lo stesso criterio di −`v_pair` e −`v_nat`, dichiarando che C1 non dà un riferimento al primo token per la rimozione con ĝ. Motivi: con l'esito 2 la domanda "togliere ĝ toglie la chiamata?" è la prima che un revisore fa; costa circa 10 minuti ora (138 generazioni corte) e un run nuovo con il modello se la si vuole dopo; nel codice basta aggiungere `g_hat` a `removal_directions`. Contro: allarga C2 oltre le decisioni dell'1/12 e aggiunge un confronto. *24/12:* 10 minuti di run, una riga di config e una prova da aggiornare.
+9. **Replica anche sul Mac?** *Proposta:* no. La memoria è al limite già con il solo forward (11.3 GB su 16) e la generazione a 400 token ne chiede di più; due macchine bastano. *24/12:* risparmia una notte del Mac, che serve a U2.
+
+### Chiamate tagliate: allineare U2 a C2?
+
+**L'idea di Angelo:** sì, una sola definizione ovunque: una chiamata aperta che finisce con fine-testo è **non valida, non tagliata**.
+
+- **È coerente con il testo di U2.** La pre-registrazione e l'emendamento dicono "aperte e non chiuse **entro 400 token**": parlano del limite. È il **codice** di U2 che è più largo del suo testo: `row["cut"] = row["starts_with_call"] and close_id not in new` conta come tagliata ogni chiamata non chiusa, anche quella finita con EOS [NOSTRO RISULTATO: `scripts/u2_granite_gate.py` di `1a3171d`, riga 322].
+- **È coerente con il generatore** (`c2_analyse.py`, `c2_report.py`, `c3_report.py`): tagliata = aperta, non chiusa, fermata dal limite; le aperte finite da sole si contano a parte e sono non valide.
+- **Una cosa da non perdere.** Oggi, in U2, se nessuna chiamata si chiude perché le risposte finiscono con EOS, tutte risultano "tagliate", S3 è non definita e l'esito è DA INDAGARE (punti 2 e 19 confermati l'1/12). Con la definizione nuova quelle chiamate diventano non valide, S3 va a zero e l'esito diventerebbe NON PASSA, cioè piano B, per quello che è più probabilmente un problema di formato o di arresto. **Proposta: il tetto del 10% si applica alle chiamate non chiuse, tagliate più finite aperte**, non alle sole tagliate. Così il tetto fa esattamente quello che fa oggi il codice che Angelo ha confermato, e cambia solo il denominatore.
+
+**Cosa va cambiato nel testo di U2** (un'aggiunta all'emendamento, scritta da Anmol prima del run):
+1. **Definizione:** tagliata = `<tool_call>` aperto, non chiuso, generazione fermata dal limite di 400 token. Aperta e finita con fine-testo = non valida, contata a parte.
+2. **Denominatore di S3:** chiamanti meno le tagliate (solo quelle del limite). Le aperte finite da sole restano nel denominatore come non valide.
+3. **Tetto (punto 2):** "chiamate **non chiuse** (tagliate più finite aperte) oltre il 10% delle chiamanti di un insieme → DA INDAGARE".
+4. **S3 non definita (punto 19):** resta "tutte le chiamate tagliate dal limite → DA INDAGARE"; il caso "tutte finite aperte" lo prende il tetto.
+5. **Codice:** una riga per `cut` (non chiusa **e** arrivata al limite), un campo per le finite aperte, il tetto sulla somma, i casi di `u2_tiny_test.py`. Sul ramo di Anmol; qui non si tocca.
+
+*24/12:* un'ora di Anmol, prima del run di U2. Senza la precisazione sul tetto, un difetto di formato di Granite porterebbe al piano B (almeno una settimana).
+
+### Prossimi passi
+
+1. Angelo: risposte alle nove domande e alla regola delle tagliate; se accetta le proposte 3 e 8, le modifiche al generatore le faccio in `main` prima del run.
+2. Anmol: aggiunta alla voce di C2, lettura di persona dei lavori vicini, aggiunta all'emendamento di U2.
+3. Federico: lettura della pre-registrazione definitiva di C3.
+4. Poi il run unico di C2 e C3 (una notte). Restano backup, U3, Parte E.
