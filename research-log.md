@@ -4040,3 +4040,55 @@ Macchina: workstation. Nessun run, nessun modello, niente unito. `git fetch forg
 2. Anmol: aggiunta alla voce di C2, lettura di persona dei lavori vicini, aggiunta all'emendamento di U2.
 3. Federico: lettura della pre-registrazione definitiva di C3.
 4. Poi il run unico di C2 e C3 (una notte). Restano backup, U3, Parte E.
+
+## 2026-12-01 — Workstation: risposte di Angelo alle nove domande di C2; tetto delle chiamate non chiuse in U2; deroga alla regola 9 per C2; due modifiche al generatore
+
+Macchina: workstation. Nessun run, nessun modello caricato. Voce scritta l'1/12 notte.
+
+### Decisioni di Angelo (in chat, 1/12 notte): accetta tutte le proposte della voce precedente
+
+**Le nove domande della pre-registrazione definitiva di C2 (`1a3171d`):**
+1. **La voce va bene come definitiva**, con i cinque ritocchi indicati nella lettura (refuso nell'impronta abbreviata, rimando a U2 per il punto 12, lettura dei lavori vicini, C3 ora definitiva, workstation a noleggio non approvata) e un'aggiunta datata di Anmol con queste risposte. Con questo vale come letta da Angelo.
+2. Superata: la prova dei tempi è stata fatta l'1/12. Per la lettura dei lavori vicini vale la deroga qui sotto.
+3. **L'impronta di `summary.json` di C1 entra nel config e si confronta; il controllo `result_role` si toglie.** Fatto (sotto).
+4. **K1 sulle repliche: stesso 3%**, come condizione perché la replica conti; si riporta sempre; se scatta, quella replica è "da indagare" e gli esiti ufficiali non cambiano.
+5. **Chiamate tagliate: una sola definizione anche in U2**, con il tetto sulle non chiuse (sotto).
+6. Superata: stima di circa 5 ore, nessuna riduzione.
+7. **Seed del bootstrap 0:** va bene.
+8. **−ĝ entra nel braccio di rimozione**, letta con lo stesso criterio di −`v_pair` e −`v_nat`, dichiarando che C1 non dà un riferimento al primo token per la rimozione con ĝ. Anmol proponeva di no. Fatto (sotto).
+9. **Nessuna replica sul Mac.**
+
+**U2, chiamate non chiuse (cambia in parte il punto 2 confermato l'1/12 mattina, e lo decide Angelo):**
+- **Tagliata** = `<tool_call>` aperto, non chiuso, generazione fermata dal limite di 400 token. **Aperta e finita con fine-testo = non valida**, contata a parte.
+- **Denominatore di S3:** chiamanti meno le sole tagliate; le finite aperte restano dentro come non valide.
+- **Tetto:** chiamate **non chiuse** (tagliate più finite aperte) oltre il 10% delle chiamanti di un insieme → DA INDAGARE.
+- **S3 non definita** (tutte tagliate dal limite) → DA INDAGARE, come prima.
+- Anmol scrive l'aggiunta all'emendamento di U2 e porta le modifiche in `scripts/u2_granite_gate.py` e in `scripts/u2_tiny_test.py` prima del run di U2.
+
+### Deroga alla regola 9 per C2 (decisione di Angelo)
+
+La regola 9 chiede che chi scrive una pre-registrazione legga di persona le parti dei lavori da cui dipende il disegno. Anmol non le ha ancora lette (lo dichiara nella sua voce). **Angelo decide: per il run vale la lettura fatta oggi sulla workstation; Anmol completa la sua prima della voce dei risultati.**
+
+**Cosa copre davvero la lettura di oggi**, per non far dire alla deroga più di quello che c'è [letto di persona nel browser l'1/12, per parole chiave: i paragrafi con i termini cercati, non le sezioni per intero; riassunto con parole mie]:
+- [LETTERATURA: arXiv 2608.25198, Chen et al.] §2.1: la propensione è la log-probabilità del token di chiamata alla prima posizione generata, con un solo forward; gli autori scrivono che alcune chiamate arrivano a metà generazione e che per i tassi assoluti usano la generazione vera. §2.2–2.3: la direzione è una differenza di medie stimata sull'ultimo token del prompt e viene aggiunta all'uscita del layer **a ogni posizione**. Appendice D: i tassi di chiamata vengono da generazione **campionata** (temperatura 0.7, top-p 0.8, al massimo 384 token, seed fisso). Limiti: uno steering positivo forte può rompere il formato.
+- [LETTERATURA: arXiv 2604.01202, "Therefore I am. I Think."] §3.4–3.5, solo in parte: vettore di steering nel flusso residuo alla posizione che precede la generazione, modelli con ragionamento, forze α in {4, 8, 12} (o {10, 20, 30}), tassi di inversione per iniezione e soppressione su 100 esempi tenuti da parte. Dove venga applicato il vettore durante la generazione **non l'ho verificato**.
+- **Non coperto:** una lettura per intero delle sezioni; arXiv 2604.01202 oltre a quei paragrafi.
+
+**Cosa ne segue per il disegno di C2:** niente da cambiare. Le differenze rispetto a Chen sono dichiarate dal testo di C2: noi interveniamo solo al primo passo, in greedy e fino a 400 token; loro a ogni posizione, con campionamento e fino a 384. Il dubbio di Anmol su dove Chen aggiunga il vettore è chiuso (stima sull'ultimo token, applicazione a ogni posizione).
+
+### Modifiche al generatore [NOSTRO RISULTATO: comandi in sessione] (commit `9a2c40c`)
+
+1. **`c1_summary_sha256` nel config** (`9b37932456bdd8810215499432e2d7d699cf0a5e4bb57ced6dc38ea1a5e7d255`, l'impronta scritta nella voce dell'esito di C1): `add_c1_direction` si ferma se il `summary.json` di C1 non è quello ufficiale. Tolto il controllo su `result_role`, un campo che `c1_run.py` non scrive.
+2. **−ĝ nel braccio di rimozione:** `removal_directions: [v_pair, v_nat, g_hat]`. Il braccio passa da 6 a 7 condizioni: **138 × 7 = 966 generazioni** (erano 828). C2: **4886**; run intero con le due condizioni di C3: **5670**. Questo aggiorna i conteggi scritti nelle pre-registrazioni di C2 e di C3; il riferimento naturale di C3 (riga di base della rimozione) non cambia.
+3. **Prove senza modello: 19 su 19** (una nuova: ĝ entra solo con i due file ufficiali di C1, e non entra senza esito 1 o 2 o con le àncore fallite). Controllo a secco: 12 condizioni nel principale, 7 nella rimozione; arresto con l'impronta del riepilogo cambiata.
+4. Stima del tempo aggiornata: circa 10 minuti in più, **circa 5 ore** di generazione (da 3 a 7).
+
+### Cosa manca per lanciare il run unico di C2 e C3
+
+1. **Federico legge la pre-registrazione definitiva di C3** e lo scrive nel log; solo dopo si apre la sua prova tecnica.
+2. **Anmol scrive l'aggiunta alla voce di C2** (cinque ritocchi; risposte 3, 5 e 8; conteggi 4886 e 5670). Le decisioni sono già in questo log, datate prima del run; l'aggiunta le porta nel testo che le descrive.
+3. **Il push di `main`** (lo fa Angelo): il codice del run è `9a2c40c`, e Federico lo prende da lì per la replica.
+4. **Un via scritto di Angelo** ("Esegui il run di C2 e C3"), poi i controlli di prima del run come per C1: albero pulito e commit annotato, cartella senza un run, GPU libera, sospensione e riavvii, dichiarazione di modello, precisione, VRAM e tempo.
+5. **Backup:** nessuna copia su un secondo disco è annotata nel log. Va fatta prima di una notte di macchina.
+
+Non bloccano il run: l'emendamento di U2 (riguarda il Mac), le correzioni 5–8 del report di C2 (dopo il run, per decisione), la lettura completa dei lavori vicini da parte di Anmol (prima della voce dei risultati), i file ufficiali di C1 e di E5 da far arrivare a Federico (servono alla replica), l'unione del ramo di Anmol in `main` (Parte E: il suo ramo ha la modifica a `tc_lib.py`; la pre-registrazione di C2 si cita per commit, `1a3171d`).
