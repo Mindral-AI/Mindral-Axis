@@ -24,12 +24,13 @@ e5_sha256:
 c1_run: results/c1_gradient_qwen3_4b   # relative to --reference-root; --c1-run gives another path
 require_g_hat: true
 c1_directions_sha256: e2b98a59572ce20481e7b26b9a7c892e430fcf12bcfb16993e9fc07817a5558d
+c1_summary_sha256: 9b37932456bdd8810215499432e2d7d699cf0a5e4bb57ced6dc38ea1a5e7d255   # the outcome of C1 is read from this file
 
 max_new_tokens: 400
 horizons: [1, 8, 16, 32, 64, 128, 256, 400]
 alpha: 1.0
 main_directions: [v_pair, v_nat, v_act_late]
-removal_directions: [v_pair, v_nat]
+removal_directions: [v_pair, v_nat, g_hat]   # -g_hat added on 2026-12-01 (question 8 of the C2 pre-registration); C1 gives no first-token reference for it
 main_random: 5
 removal_random: 3
 n_bootstrap: 10000
