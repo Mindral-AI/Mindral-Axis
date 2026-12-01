@@ -42,5 +42,16 @@ e6_fallback: 128
 # C3 (draft pre-registration in research-log.md, 2026-12-01), main arm only, generated in the same run:
 c3_g_hat_alphas: [0.25]   # g_hat also at the small dose, the one at which C1 reads outcome 2
 c3_prefill: true          # as in E3: "<tool_call>" appended to the prompt, no vector
+# Reading rules of C3 (final pre-registration in research-log.md, 2026-12-01); read by scripts/c3_report.py from the
+# design file written by the run, so they are frozen with the generations. Do not edit after the run.
+c3:
+  read: [v_nat, g_hat, "g_hat @ 0.25"]   # direction and dose cells that get an outcome
+  anchor: v_pair            # at alpha 1 on verb_free it must be "clean", as in E3; otherwise no outcome is declared
+  clean_min: 0.90           # schema validity among the calls induced at the first token
+  max_gap_to_natural: 0.10  # ... and within this distance of the validity of spontaneous calls of the same set (as in E3)
+  broken_below: 0.70
+  min_calls: 30             # fewer induced calls in a cell: reported without an outcome
+  reading_sample: 20        # calls per cell listed for reading by hand (generator seeded with seed + seed_offset)
+  seed_offset: 5
 
 output_dir: results/c2_within_n_qwen3_4b
