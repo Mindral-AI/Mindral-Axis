@@ -3347,3 +3347,78 @@ Tutti e due sono decisi prima di qualsiasi run di U2.
 - `scripts/c1_run.py`: l'etichetta degli esiti con riserva porta la coerenza. Autotest **34 su 34** su CUDA e su CPU; controllo a secco 14 su 14. [NOSTRO RISULTATO: uscita dei comandi in sessione; modello minuscolo a pesi casuali]
 - `scripts/c1_run_stages.py`: nuovo, descritto sopra.
 - Il run e, più avanti, l'analisi partono dallo stesso commit, quello di questa voce.
+
+## 2026-12-01 — Workstation: C1, stadi con il modello eseguiti (gradienti, validazione, interventi); analisi NON eseguita; `CLAUDE.md` v2.10
+
+Macchina: workstation (RTX 3060 12 GB, CUDA, bf16). Modello `Qwen/Qwen3-4B` rev. `1cfa9a7208912126459214e8b04321603b3df60c`. Commit del run: `c29e7b79c33c788c023fd275d642da86b063a644`, albero pulito alla partenza. Config `configs/c1_qwen3_4b_gradient.yaml`. **Questa voce non contiene nessuna misura di C1**: per la decisione di Angelo dell'1/12 (voce precedente) l'analisi aspetta che Anmol abbia letto il secondo emendamento e che Angelo abbia confermato le conseguenze per E6.
+
+### Cosa è stato eseguito
+
+`scripts/c1_run_stages.py`, lanciato una volta sola, dalle 08:30:25 alle 12:45:22 (**4 ore e 15 minuti**; la stima era 4 ore e 20). [NOSTRO RISULTATO: uscita dello script in sessione]
+
+| Stadio | Codice di uscita | Durata | Stima del 30/11 | Picco di VRAM |
+|---|---|---|---|---|
+| `gradients` | 0 | 2314 s (39 minuti) | 36 minuti | 8.79 GB |
+| `validate` | 0 | 504 s (8 minuti) | 8 minuti | 8.44 GB |
+| `interventions` | 0 | 12480 s (208 minuti) | 212 minuti | 8.44 GB |
+
+- **Validazione del gradiente in bf16: PASSATA.** È l'unico esito letto, e solo come indicatore passato/fallito (lo legge lo script da `validation.json`, campo `summary.margin.passed`, per decidere se lanciare gli interventi). Nessun valore della validazione è stato letto né stampato. `stopped_after_validation.json` non esiste. Il passo in float32 non è servito.
+- **Lo stadio `analyze` non è stato eseguito:** `summary.json` non esiste.
+- Budget di VRAM (circa 10 GB) rispettato in tutti e tre gli stadi. A fine run la GPU è libera (0.7 GB occupati).
+
+### Cosa è stato letto e cosa no
+
+- **Letto:** l'uscita di `c1_run_stages.py` (nomi degli stadi, codici di uscita, secondi, indicatore della validazione); nei tre `run_<stadio>.log`, con una ricerca mirata, solo il numero di righe con `Traceback`, `Error`, `Exception`, `CUDA out of memory`, `nan`, `NaN`, `warning` (**zero in tutti e tre**) e il testo `peak VRAM … GB` (una riga per file, estratta da sola); nomi, dimensioni, orari e impronte dei file.
+- **Non letto:** il contenuto di qualsiasi file della cartella, compreso il resto dei tre file di log (che contengono il valore più basso della coerenza e le correlazioni della validazione), `validation.json`, `gradients_index.json`, `rows_meta.json` e i file `.safetensors`.
+
+### File prodotti in `results/c1_gradient_qwen3_4b/` (ignorati da git; SHA-256 completi)
+
+Le impronte servono a verificare, prima dell'analisi, che i file siano quelli di questo run.
+
+| File | Byte | SHA-256 |
+|---|---|---|
+| `gradients_pairs_fit.safetensors` | 18324048 | `4bc80b7b409ce538fa1667300481d711340d2599be97fa572ed9ae7cdc4ee818` |
+| `gradients_pairs_test.safetensors` | 6149416 | `af0d966d2c96b3ad1c47a227df21eda42b1ed7c123223a1f9cc98443d0063a72` |
+| `gradients_verb_free_fit.safetensors` | 9223816 | `bc6efd2c0ccf9daa90e1670df29617b6a86990937d31280ee809a2de20afd750` |
+| `gradients_verb_free_test.safetensors` | 6272392 | `76fab57436f202bea42fc5bd7eeb7eaf26224fd8aec468a6e4d27eeefdfed921` |
+| `gradients_tqa_fit.safetensors` | 17586192 | `f4d8b429ea06c787316aa5ed19646d042403c69258bf5bf3ea65353a6100677d` |
+| `gradients_tqa_test.safetensors` | 5780488 | `f039733c70ad7f2ff29e5273ba2d7f9cce4d36b514d93f99f8c6b0c78edb4e0d` |
+| `gradients_arith_fit.safetensors` | 86083840 | `bd1ef5ea263e98d46b82c6a3d7a7a6d4c659de963f2a4f703dd198740ffef87d` |
+| `gradients_arith_test.safetensors` | 9223816 | `6f0c9bc5d15ffe6b52aae715f3771a9786ffc7e14aba4a56541125b3d6e104f3` |
+| `gradients_multi_fit.safetensors` | 73786240 | `c47ed61355918dbc8be3eb81e19a7603af68180bbe323efb1a7b305803be8714` |
+| `gradients_multi_test.safetensors` | 9223816 | `8137b7575099d93e301cd51cb5efb47031bac4acc6014debd30a9f7bd1de803d` |
+| `gradients_index.json` | 602787 | `38b82d46de8b6cec66f10cb1da00dd292fc972d5d74baba18a1c9905795fe78a` |
+| `validation.json` | 652217 | `ad9a515eac78696a9160e3932f6941bc8df326d79960915c304f27853d8da806` |
+| `rows.safetensors` | 1460240 | `592497f1161e106c52aeb229ba043db7927ccd3a70ee5c562135b6da1acb543c` |
+| `rows_meta.json` | 8477 | `4a157a9755dd271e49c54aafd48c78db0186178570802f05b642a0d9701cad2b` |
+| `directions.safetensors` | 134136 | `e2b98a59572ce20481e7b26b9a7c892e430fcf12bcfb16993e9fc07817a5558d` |
+| `run_gradients.log` | 2027 | `834502fac3ad57af637735a9ae2969860808d57ee3e0c99ccec2f087433ed297` |
+| `run_validate.log` | 1157 | `611f0818d3d3d73408c441203e26fca90e3626910d6a777b207ca0ca00b64226` |
+| `run_interventions.log` | 536 | `a1998e296b745b7f268a498ffd14c0ed7b9266549aae7d295d65df6682491c03` |
+
+`results/c1_gradient_qwen3_4b/_limit_test/` (test dei tempi del 30/11, non è un risultato) non è stata toccata.
+
+### Correzione a una frase della voce precedente
+
+La voce precedente dice: "Il run e, più avanti, l'analisi partono dallo stesso commit, quello di questa voce." Con questa voce (e con ogni commit di solo log fino all'analisi) `HEAD` si sposta, quindi la frase alla lettera non può più valere. **Vale così:** l'analisi si lancia con `scripts/` e `configs/` identici a quelli di `c29e7b7`, e prima di lanciarla lo si verifica con `git diff --quiet c29e7b7 HEAD -- scripts configs` e con le impronte della tabella qui sopra. `summary.json` registrerà il commit del momento dell'analisi; nel log si dichiarano tutti e due.
+
+### `CLAUDE.md` v2.10 (1/12/2026): frasi cambiate
+
+Solo lo stato in "Fase attuale", per non lasciare scritte due cose non più vere (U2 in attesa di due conferme, C2 con undici domande aperte):
+1. **Intestazione:** versione e data.
+2. **Data dello stato:** 1/12/2026.
+3. **C1:** aggiunta la divisione in due tempi; stadi con il modello eseguiti l'1/12/2026 dal commit `c29e7b7`, validazione del gradiente passata in bf16; analisi non eseguita e misure chiuse finché Angelo non scrive che Anmol ha letto il secondo emendamento e che lui ha confermato le conseguenze per E6.
+4. **U2:** Angelo ha confermato l'1/12 i due punti di Anmol, con modifiche (punti 1–21 accettati); U2 si esegue dopo l'emendamento di Anmol (punti 1, 2, 12, 18, 19), portato in config e script e letto da Angelo.
+5. **C2:** alle undici domande Angelo ha risposto l'1/12 (punti 3–13); la versione definitiva la scrive Anmol.
+
+### Push
+
+Il push di `c29e7b7` delle 08:29 è stato **rifiutato dal server** ("Credentials are incorrect or have expired"): sul server `main` è ancora a `190e07a`. Le credenziali sono di Angelo e non sono state toccate. Questo commit e il precedente vanno sul server con `git push forgejo main` dal terminale di Angelo.
+
+### Prossimi passi
+
+1. **Angelo:** conferma (o cambia) le cinque righe sulle conseguenze per E6 dell'esito "con riserva"; rifà l'accesso e il push di `main`; manda ad Anmol le due righe preparate nel resoconto.
+2. **Anmol:** legge il secondo emendamento di C1 (voce del 30/11 con la nota dell'1/12 sul punto 5) e lo scrive ad Angelo; scrive l'emendamento di U2 e la versione definitiva di C2.
+3. **Analisi di C1**, solo dopo i punti 1 e 2: verifica di codice e impronte, poi `.venv\Scripts\python.exe scripts\c1_run.py --config configs\c1_qwen3_4b_gradient.yaml --stage analyze` (senza modello, pochi minuti), lettura dell'esito con le regole pre-registrate e i due emendamenti, voce di log con le misure.
+4. **Backup:** nessuna copia su un secondo disco è annotata nel log. Va fatta ora che esistono i file del run (4 ore di macchina): cartella del progetto senza modelli né ambiente, con `results/c1_gradient_qwen3_4b/` dentro. Copiare i file non vuol dire aprirli.
+5. Restano dalla voce del 30/11: Parte E (controllo di E1-b per S4 e merge del resto di `collab/anmol`), bozza di U3 (`153791c`), riscrittura di E3 sul ramo di Federico, provenienza dei file di E1-b ed E5 di Federico, `mega-prompt.md` v2.5 da copiare nel progetto Claude.
