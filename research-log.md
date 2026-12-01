@@ -3871,3 +3871,106 @@ Tutte le 16 + 16 richieste hanno generato tutte le condizioni (12 e 6): nessuna 
 - Prima di aprire le generazioni di C3 va scritto e provato, senza modello, il programma di analisi di C3.
 - Sul server `main` è a `ef8990f` (push di Angelo durante la prova): manca solo il commit di questa voce; il push lo fa Angelo.
 - **Backup:** ancora nessuna copia su un secondo disco annotata nel log.
+
+## 2026-12-01 — C3: pre-registrazione definitiva — cosa scrive Qwen3-4B dopo ĝ e dopo `v_nat` (run ufficiale sulla workstation, CUDA, bf16; replica sul PC di Federico)
+
+Macchina: workstation. Nessun run, nessun modello caricato (solo il tokenizer, per una prova del programma). Scritta l'1/12 notte da Claude su richiesta di Angelo. **Sostituisce la bozza dell'1/12 e la sua revisione.** Scritta **senza aver visto nessuna generazione con ĝ**: i file della prova dei tempi non sono stati aperti (solo il campo dei secondi) e la prova tecnica di Federico resta chiusa. **Non si esegue finché Federico non l'ha letta e la pre-registrazione definitiva di C2 (Anmol) non è pronta e letta**: il run di generazione è uno solo per C2 e C3.
+
+### Domanda
+
+C1 (esito 2, con riserva) dice che ĝ, la direzione media del gradiente del margine, è la direzione che al layer 26 sposta di più il margine di `<tool_call>` al primo token. Quando ĝ fa uscire `<tool_call>`, il modello scrive poi una chiamata completa e valida, come quando chiama da solo? La stessa domanda per `v_nat`, la direzione naturale che E6 userà.
+
+### Ipotesi e predizioni [IPOTESI, scritte prima dei dati]
+
+1. `v_nat` a α = 1: chiamate indotte valide come quelle di `v_pair` in E3 (70 su 70 indotte; 73 su 75 spontanee). Esito atteso: formato pulito.
+2. ĝ a α = 0.25: formato pulito.
+3. ĝ a α = 1: validità più bassa che con `v_nat` alla stessa dose. La norma è 52.97, circa metà di quella dello stato, lungo una direzione che non viene dai dati. Non ho una predizione netta su quanto; "parziale" non mi sorprenderebbe.
+4. Dove la validità è alta, le chiamate indotte sono in gran parte identiche a quelle del prefill (in E3: 60 su 70).
+
+### Lavori vicini e novità attesa (ricerca dell'1/12, regola 9)
+
+Otto ricerche web con soli termini tecnici pubblici (steering e validità di schema delle chiamate generate; direzioni dal gradiente contro differenza di medie e qualità dell'uscita; prefill contro steering; preprint di novembre e dicembre 2026). Poi lettura **di persona, nel browser, per parole chiave**: ho letto i paragrafi che contengono i termini cercati, non i paper per intero. Il contenuto è riassunto con parole mie.
+
+- [LETTERATURA: arXiv 2610.09624, il lavoro che replichiamo; pagina HTML, paragrafo sui limiti] Gli autori dichiarano di non valutare la correttezza dell'uso del tool: né la scelta del tool, né la validità degli argomenti, né il completamento del compito. Tutto è misurato al primo token generato. **C3 misura proprio quello che lì è dichiarato fuori dallo scopo**, e lo fa per una direzione diversa dalla loro.
+- [LETTERATURA: arXiv 2610.27295, RealControlBench, 19/10/2026; pagina HTML] Valuta le chiamate dopo lo steering con controlli a regole sui nomi dei tool e sugli schemi degli argomenti, più un giudice LLM per la parte semantica. Otto metodi (prompt, CAA, PCA e altri) su Qwen3-8B, Gemma-2-9B, Llama-3.1-8B. In appendice una proposizione (12.4): la direzione di norma unitaria con il massimo guadagno al primo ordine è il gradiente normalizzato; il testo avverte che a dosi più grandi contano gli effetti di ordine superiore. Con le parole cercate non ho trovato né una direzione di gradiente tra i metodi valutati, né controlli casuali, né un confronto con il prefill [non letto per intero: DA VERIFICARE prima di scriverlo nel paper]. **È il vicino più stretto per la misura; la proposizione è il precedente teorico dell'esito 2 di C1.**
+- [LETTERATURA: arXiv 2608.25198; pagina HTML] Steering sul tasso di chiamata con una differenza di medie. Le chiamate restano ben formate su quasi tutto l'intervallo di forze; alla forza più alta (α = +3), nell'ambiente che già chiama di più, cominciano le chiamate malformate. Nei limiti gli autori scrivono che uno steering positivo forte può rompere il formato della chiamata. Nessuna metrica di schema, nessun gradiente.
+- [LETTERATURA: arXiv 2605.07990; pagina HTML] Dare direttamente il nome del tool, senza steering, produce un adattamento simile degli argomenti: il cambio degli argomenti può venire dal solo nome (è il precedente del nostro confronto con il prefill). Non riportano un conteggio delle uscite malformate, perché la generazione si ferma a un numero fisso di token e può finire a metà del JSON per motivi che non dipendono dallo steering (è il motivo per cui contiamo a parte le chiamate tagliate).
+- [LETTERATURA: arXiv 2609.32355; pagina HTML] Direzioni dal gradiente contro CAA. L'intervento si misura sulla probabilità del token successivo; le forze si scelgono con un vincolo sul punteggio di language modeling (almeno 0.99 di quello di base), per escludere effetti dovuti a un degrado generale del modello. **Non guardano che cosa viene generato dopo.**
+- [nota web di J. Hewitt, "Distinguishing Forms from Estimators in Interp", senza data vista; letta in parte] Vettori stimati con discesa del gradiente su una loss, diversi da quelli per differenza di medie e, nel suo caso, migliori. Sono vettori ottimizzati, non un gradiente locale medio come ĝ.
+- Solo dai risultati della ricerca, non letti [DA VERIFICARE prima di citarli]: arXiv 2602.04935 (ASA: controlli di validità dopo l'attivazione), arXiv 2606.12234 (compromesso tra efficacia e fluenza), arXiv 2505.24859, arXiv 2603.13249, arXiv 2608.00218 (già nel log).
+- **Nessun preprint di novembre o dicembre 2026 trovato** che controlli la generazione dopo una direzione di gradiente sulla chiamata di un tool. "To Think or to Act?" compare su alphaXiv con un identificativo che non è un numero arXiv [ID ancora DA VERIFICARE].
+- Fuori da C3, verificato di passaggio: **arXiv 2611.12675 esiste** ("Interpretability Is Not Model-Specific", 9/11/2026; letto solo l'abstract): trasferimento di direzioni tra modelli con una mappa lineare. Era "riferito, non verificato" tra i lavori per U3.
+- Una ricerca ha restituito un riassunto che nominava l'organizzazione; le interrogazioni non contenevano nomi, dati o risultati del progetto.
+
+**Cosa aggiungiamo [IPOTESI sulla novità]:** il controllo della chiamata generata per una direzione di gradiente, alla dose piccola e a quella piena, con tre riferimenti sullo stesso modello (chiamate spontanee, prefill sulle stesse richieste, direzioni casuali di pari norma). **Cosa resta da verificare:** RealControlBench per intero, prima di scrivere che nessuno valuta direzioni di gradiente.
+
+### Dati e condizioni
+
+Un solo run di generazione con C2 (`scripts/c2_generate.py`, config `configs/c2_qwen3_4b_within_n.yaml`). Qwen3-4B rev. `1cfa9a7208912126459214e8b04321603b3df60c`, bf16, layer 26, greedy, batch 1, fino a 400 token, arresto alla prima chiamata chiusa, intervento solo nel primo forward sull'ultima posizione del prompt, id dei token salvati. ĝ è quella ufficiale di C1 (impronta `e2b98a59…558d` nel config), portata a α × 52.97.
+
+- **Braccio principale:** le silenziose di test di E5, 204 verb-free e 188 TruthfulQA. Condizioni lette da C3: `v_nat` a α = 1, ĝ a α = 1, ĝ a α = 0.25 (**le tre celle con esito**); `v_pair` a α = 1 (àncora); prefill (confronto); casuali 0–4 (descrittive). `v_act_late` è solo di C2.
+- **Riferimento naturale:** le chiamanti di test di E5 (83 + 55) senza intervento, cioè la riga di base del braccio di rimozione. Le altre righe di quel braccio sono solo di C2.
+- **Prefill:** `<tool_call>` aggiunto al prompt, nessun vettore, 399 token generati (400 contando l'apertura).
+- Restano le richieste la cui riga di base coincide con E5 (regola K1 di C2).
+
+### Misure
+
+Per insieme e per condizione, tra le generazioni che cominciano con `<tool_call>`:
+- **validità di schema** con la definizione di E3 (`analyse` di `scripts/e3_generate.py`: tag chiuso, JSON valido, nome del tool offerto, argomenti obbligatori, nessuno fuori schema, tipi corretti), con IC al 95% (bootstrap sulle richieste, 10 000, seed 0);
+- **chiamate tagliate** (aperte, non chiuse, fermate dal limite): contate a parte e **contate come non valide** (lettura di E3, primaria); accanto, la validità senza le tagliate nel denominatore; a parte anche le chiamate lasciate aperte da una risposta finita da sola;
+- le sei componenti della validità; testo degenere (vuoto, 4-gramma ripetuto 5 volte); validità per dominio nelle verb-free;
+- **confronto con il prefill**, appaiato sulle stesse richieste: differenza di validità con IC e numero di chiamate identiche token per token;
+- descrittive: le euristiche di aderenza alla richiesta di E3 (per TruthfulQA quella del dominio di ricerca, perché il tool è `web_search`) e **20 chiamate per cella lette a mano**, estratte con seed 0 + 5.
+
+### Controlli prima di leggere gli esiti
+
+1. **K1:** in ogni braccio e insieme, righe di base diverse da E5 su non più del 3% delle richieste; altrimenti **DA INDAGARE**, nessun esito.
+2. **Àncora:** `v_pair` a α = 1 sulle verb-free deve risultare "formato pulito" con le stesse soglie, come in E3; altrimenti **DA INDAGARE**, nessun esito (il campione o la pipeline differiscono da E3 più di quanto ci si aspetta).
+3. **Meno di 30 chiamate al primo token in una cella:** la cella si riporta senza esito.
+
+### Esiti (soglie di E3 del 24/11, non cambiate), per cella e per insieme
+
+- **FORMATO PULITO:** validità ≥ 0.90 e a non più di 0.10 da quella naturale dello stesso insieme.
+- **FORMATO ROTTO:** validità < 0.70.
+- **PARZIALE:** il resto.
+
+Una proprietà di questa regola, dichiarata ora: la validità non supera 1, quindi il confronto con il naturale può cambiare l'esito di una cella sopra 0.90 solo se le chiamate spontanee sono più di 0.10 **peggiori** di quelle indotte. In quel caso l'esito è "parziale" e il report lo dice: è un fatto sul riferimento di quell'insieme, non sulla direzione. Gli intervalli e il confronto con il prefill si riportano sempre e non entrano nelle soglie.
+
+### Cosa ne segue
+
+- **ĝ pulita a tutte e due le dosi, in tutti e due gli insiemi:** "ĝ induce chiamate valide" si può scrivere, per Qwen3-4B e questi due insiemi; E6 usa ĝ come previsto dall'esito 2 di C1.
+- **ĝ pulita a 0.25 e non a 1:** E6 confronta le direzioni con g alla dose piccola; ogni frase su ĝ dichiara la dose.
+- **ĝ rotta o parziale a tutte e due le dosi:** l'esito 2 di C1 resta vero per il primo token, ma non si scrive che ĝ "fa chiamare" il modello; se ne parla prima di costruire U3.
+- **Esiti diversi nei due insiemi:** si riportano tutti e due; vale il peggiore per le frasi generali.
+- **`v_nat` non pulita:** va scritto nel paper, perché `v_nat` è la direzione naturale di E6.
+- **DA INDAGARE:** niente esiti; si cerca la causa prima di qualsiasi altra lettura.
+
+### Codice e prove [NOSTRO RISULTATO: comandi in sessione, 1/12]
+
+- `scripts/c3_report.py` (nuovo, commit `632024e`): legge le generazioni del run, senza modello; le regole di lettura stanno nel config (`c3:`) e il programma le legge dal file di disegno scritto dal run, quindi sono congelate insieme alle generazioni. Si rifiuta di leggere una cartella di prova dei tempi o un run senza le condizioni di C3. Con `--with-text` decodifica le chiamate con il solo tokenizer: aderenza e campione da leggere a mano.
+- Prove senza modello: **18 su 18** (6 nuove per C3: celle ed esiti, soglie di E3, àncora non pulita, K1 fallito, rifiuti, aderenza e campione). In più, una prova di `--with-text` con il tokenizer vero di Qwen su una cartella costruita a mano: arriva in fondo e scrive i due file.
+- Non provato: il programma su generazioni vere (non ne ho aperte).
+
+### Come si esegue, quando si può
+
+1. Dallo stesso commit e con l'albero pulito: `scripts\c2_generate.py --part main`, poi `--part removal` (circa 4.9 ore, da 3 a 7; picco di VRAM 8.21 GB nella prova dei tempi).
+2. `scripts\c3_report.py results\c2_within_n_qwen3_4b --with-text`: scrive `c3_summary.json` e `c3_reading_sample.jsonl`. L'analisi di C2 (`c2_report.py`) è separata e segue la sua pre-registrazione.
+3. Lettura con le regole qui sopra, senza interpretazioni in più; poi la lettura a mano del campione.
+
+### Replica sul PC di Federico
+
+Stesso codice, preso da `main`. Stessa ĝ ufficiale e stessi file di E5: il programma si ferma se le impronte differiscono. Gli esiti si leggono sul run della workstation; quelli della replica si riportano accanto, con macchina, backend e precisione. Una prova fatta con una direzione diversa da quella ufficiale non è C3; quella già fatta resta chiusa finché questa pre-registrazione non è letta, e le sue misure non sono risultati.
+
+### Dove questa versione si scosta dalla bozza
+
+1. **Àncora:** la bozza diceva "dentro l'IC di E3", ma in E3 la validità indotta è 70 su 70 e un intervallo non c'è. Ora: `v_pair` deve risultare "pulita" con le stesse soglie.
+2. **Direzioni:** solo `v_nat` e ĝ (decisione di Angelo).
+3. **Prefill a 399 token** e una sola definizione di chiamata tagliata (dal generatore).
+4. **Aderenza su TruthfulQA:** si usa l'euristica di E3 per il dominio di ricerca; E3 non aveva TruthfulQA.
+5. Aggiunti: la regola per esiti diversi nei due insiemi, la validità per dominio, la proprietà della soglia sul naturale.
+
+### Limiti dichiarati
+
+- Un modello, due insiemi, intervento al solo primo passo: niente su altri modelli, sull'intervento a ogni passo o sulla scelta del tool.
+- La validità di schema non dice se la chiamata è sensata: per quello ci sono solo euristiche e lettura a mano, descrittive.
+- Le richieste sono silenziose: una chiamata indotta lì è per costruzione una chiamata che il modello non avrebbe fatto. Il prefill serve a separare "chiamata forzata" da "chiamata forzata con il vettore".
