@@ -3869,5 +3869,5 @@ Tutte le 16 + 16 richieste hanno generato tutte le condizioni (12 e 6): nessuna 
 
 - Il run completo **non parte** finché le pre-registrazioni di C2 (Anmol) e di C3 (bozza dell'1/12 con la revisione) non sono definitive e lette dall'altra persona.
 - Prima di aprire le generazioni di C3 va scritto e provato, senza modello, il programma di analisi di C3.
-- Quattro commit di oggi (`cfbabc6`, `a2961a2`, `ef8990f`, questo) più quelli precedenti non ancora sul server: il push lo fa Angelo.
+- Sul server `main` è a `ef8990f` (push di Angelo durante la prova): manca solo il commit di questa voce; il push lo fa Angelo.
 - **Backup:** ancora nessuna copia su un secondo disco annotata nel log.
