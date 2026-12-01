@@ -4102,3 +4102,5 @@ Preregistrazione definitiva `19cc66e` letta integralmente sul PC con RTX 5060 pr
 - Nel testo, «silenziose» va letto rispetto al primo token. Una baseline silenziosa al primo token può ancora aprire una chiamata più avanti. C2 misura proprio questa distinzione. La precisazione riguarda l'interpretazione e non cambia disegno, soglie o codice.
 
 **Lettura C3 completata. Nessun punto bloccante per la generazione da parte di C3.** Restano i passaggi del run condiviso elencati nella voce precedente, fra cui l'aggiunta di Anmol alla voce di C2 e i controlli sulla workstation. Il ramo di Anmol verificato per questa lettura è a `14ab27c`, relativo a U2. La voce definitiva di C2 è `1a3171d`, con le decisioni successive di Angelo in `7a2dbf9`.
+
+**Conferma di Federico.** Ho letto la preregistrazione definitiva di C3 su `main` (`19cc66e)) e non ho obiezioni alle soglie. L'aggiunta definitiva di C2 (`7b4cc71`) e il riepilogo ufficiale di C1 con l'impronta prevista sono ora verificati.
