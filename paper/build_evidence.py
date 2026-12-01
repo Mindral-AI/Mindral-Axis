@@ -19,6 +19,11 @@ from reportlab.platypus import PageBreak, Paragraph, Preformatted, SimpleDocTemp
 
 ROOT = Path(__file__).resolve().parents[1]
 FORGEJO = "https://internal-host.invalid/mindral-ai/Mindral-Axis"
+AUTHORS = (
+    ("Federico Alessandro", "Chief Scientist"),
+    ("Anmol Srivastava", "Research Scientist"),
+    ("Angelo Erik Scontrino", "Director of AI Research"),
+)
 
 SOURCE_GROUPS = (
     ("Angelo | E1 through E5", "ef8990f", ((91, 830),)),
@@ -148,7 +153,8 @@ def collect(args):
     sources = [{"group": label, "commit": git("rev-parse", ref).strip(),
                 "ranges": [{"start": i, "end": j} for i, j, _ in log_chunks(ref, ranges)]}
                for label, ref, ranges in SOURCE_GROUPS]
-    return {"cutoff": "2026-12-01", "refs": refs, "scientific_source_excerpts": sources,
+    return {"cutoff": "2026-12-01", "authors": [{"name": name, "role": role} for name, role in AUTHORS],
+            "refs": refs, "scientific_source_excerpts": sources,
             "files": records, "archives": [row for row in archives if row],
             "open_items": [{"item": key, "status": value} for key, value in PENDING]}
 
@@ -246,7 +252,7 @@ def write_pdf(args, register):
              paragraph(title, "Evidence volume"),
              paragraph(body, "Tool-call initiation, cross-backend verification, latent-state experiments, "
                        "causal token routing and the R33 credit-assignment comparison."),
-             Spacer(1, 23), paragraph(metadata, "Angelo · Federico Barros · Anmol Srivastava"),
+             Spacer(1, 23), *(paragraph(metadata, f"{name} · {role}") for name, role in AUTHORS),
              paragraph(metadata, "Evidence cutoff 1 December 2026"),
              Spacer(1, 35), paragraph(subsection, "Reading order"),
              paragraph(body, "Part I synthesizes the scientific results and their limits. Part II lists frozen "
@@ -323,7 +329,7 @@ def write_pdf(args, register):
                 appendix_lines(story, lines, archival, subsection, mono)
     document = EvidenceBook(str(args.out / "mindral-axis-evidence-volume.pdf"), pagesize=A4,
                             leftMargin=49, rightMargin=49, topMargin=49, bottomMargin=48,
-                            title="Mindral-Axis Evidence Volume", author="Mindral-Axis working group")
+                            title="Mindral-Axis Evidence Volume", author=", ".join(name for name, _ in AUTHORS))
     document.build(story, onFirstPage=footer, onLaterPages=footer)
 
 

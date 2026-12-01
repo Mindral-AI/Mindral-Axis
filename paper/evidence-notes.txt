@@ -1,6 +1,6 @@
 # Guide to the evidence
 
-This volume brings together the records of Angelo, Federico Barros and Anmol Srivastava for internal review. The main manuscript is a separate, narrower argument about tool-call initiation. This companion keeps the complementary exploratory work in view and preserves evidence that does not support the original hypotheses. The evidence cutoff is the checked Forgejo heads and local files available on 1 December 2026.
+This volume brings together the records of Federico Alessandro, Anmol Srivastava and Angelo Erik Scontrino for internal review. The main manuscript is a separate, narrower argument about tool-call initiation. This companion keeps the complementary exploratory work in view and preserves evidence that does not support the original hypotheses. The evidence cutoff is the checked Forgejo heads and local files available on 1 December 2026.
 
 The chapters below supply a narrative synthesis, followed by pinned excerpts in the source language. A log excerpt may record a hypothesis, design choice, experimental outcome or administrative status. The section title and its content determine which one it is. The register gives repository, archive and local artifact provenance. A checked archive member is stronger evidence of availability than a path named only in the log. A hash binds bytes to the inventory. It does not validate scientific inference.
 
@@ -86,4 +86,4 @@ The held-out field-order follow-up makes the source and destination roles explic
 
 The outstanding results are C2's paired horizon estimates, C3 official-gradient completion and grounding, and the Granite U2/U3/E6 chain. The archived E1-E5 results, C1, and technical gates can already be written. The missing outcomes must be recorded with the actual preregistration revision, official run hashes and analysis code when they become available. Explicitly preserve comparison results that do not support the aims, use the same formal definition as the frozen experiment where required, and report alternative analyses separately.
 
-The project has an internal two-family target. A narrow draft about the observed Qwen effect and a future cross-family submission make different claims. The internal manuscript and the evidence volume preserve both the presently supportable argument and the broader research record. Attribution and final author order remain subject to the collaborators' review.
+The project has an internal two-family target. A narrow draft about the observed Qwen effect and a future cross-family submission make different claims. The internal manuscript and the evidence volume preserve both the presently supportable argument and the broader research record. Historical source excerpts retain their original attribution.

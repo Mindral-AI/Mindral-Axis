@@ -19,8 +19,11 @@
 
 \title{\textbf{A Shared Direction for the First-Token Tool-Call Decision in Qwen3-4B}\\[0.35em]
 \large Causal decomposition of activation interventions using the decision-margin gradient}
-\author{Mindral-Axis working group\\\small Internal manuscript draft. Author order and affiliations pending.}
-\date{Evidence snapshot of 1 December 2026}
+\author{Federico Alessandro\\\small Chief Scientist
+\and Anmol Srivastava\\\small Research Scientist
+\and Angelo Erik Scontrino\\\small Director of AI Research}
+\date{Internal manuscript draft\\Evidence snapshot of 1 December 2026}
+\hypersetup{pdfauthor={Federico Alessandro, Anmol Srivastava, Angelo Erik Scontrino}}
 
 \begin{document}
 \maketitle
@@ -318,7 +321,7 @@ Under the prespecified decision tree the outcome is 2 with a coherence reservati
 
 \subsection{Federico's Qwen3-4B C1 replication}
 
-Federico Barros ran the preregistered C1 model stages on an RTX 5060 using the accepted BF16 no-quantization, all-CUDA-compute condition. In the amended reanalysis, finite differences pass with Pearson 0.90735, median ratio 0.92750 and all 750 signs agreeing at norm 5. Anchor comparisons pass with worst medians and mean-shift differences of 0.1875 and 0.21510 logits under the 0.25 bounds. The dataset count for the reanalysis is 1,186 eligible requests. Outcome 2 again holds with reservation. The minimum coherence is 0.595, the global low-dose cell prediction is $r=0.907$, and the mean within-set value is 0.976. The five per-set minimum lower bounds in the low-dose comparisons are +15.820, +10.654, +11.714, +10.263 and +17.023 logits.
+Federico Alessandro ran the preregistered C1 model stages on an RTX 5060 using the accepted BF16 no-quantization, all-CUDA-compute condition. In the amended reanalysis, finite differences pass with Pearson 0.90735, median ratio 0.92750 and all 750 signs agreeing at norm 5. Anchor comparisons pass with worst medians and mean-shift differences of 0.1875 and 0.21510 logits under the 0.25 bounds. The dataset count for the reanalysis is 1,186 eligible requests. Outcome 2 again holds with reservation. The minimum coherence is 0.595, the global low-dose cell prediction is $r=0.907$, and the mean within-set value is 0.976. The five per-set minimum lower bounds in the low-dose comparisons are +15.820, +10.654, +11.714, +10.263 and +17.023 logits.
 
 These are paired-model reproduction measurements. The run emits a locally fitted gradient, which has a different file hash from the workstation gradient. The official instrument for the planned C2/C3 generations is the latter, and its deposited SHA-256 is checked independently. The 5060 gradient and its reanalysis files serve as a replication contract. Any differences in reference inputs or exclusion counts should be reported with the comparative table. The conditions accepted on 1 December replace the earlier full-VRAM requirement and use the anchor comparison for the recorded machine-validation step, conditional on reference hashes.
 \src{Federico's log at \texttt{00f6df2}, raw run at \texttt{77f4bb4}, and workstation governance at \logref{ef8990f}{3791}.}
@@ -395,7 +398,7 @@ The experiment sources are under \texttt{scripts/}. E1 uses the gate and vector 
 
 \subsection{Recorded contributor roles}
 
-Angelo led the workstation experiments, fixed primary endpoints and decision rules, executed the official C1 stages and reviewed replication inputs. Federico Barros conducted the CUDA replication, developed the initial shared generator and offline analysis, and carried out the complementary local branches indexed in the evidence volume. Anmol Srivastava performed the Apple Silicon verification and Granite technical work, contributed to the C1 methodological review, and developed the C2, U2 and U3 protocols and supporting code. This description follows attributed project records. The project team will decide author order, final affiliations and the contribution taxonomy.
+Federico Alessandro conducted the CUDA replication, developed the initial shared generator and offline analysis, and carried out the complementary studies indexed in the evidence volume. Anmol Srivastava performed the Apple Silicon verification and Granite technical work, contributed to the C1 methodological review, and developed the C2, U2 and U3 protocols and supporting code. Angelo Erik Scontrino led the workstation experiments, fixed primary endpoints and decision rules, executed the official C1 stages and reviewed replication inputs. This description follows attributed project records.
 
 \section{Conclusion}
 

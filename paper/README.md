@@ -1,6 +1,6 @@
 # Mindral-Axis manuscript
 
-The internal manuscript and the evidence volume use the 1 December 2026 source snapshot. Final authorship, affiliations and submission decisions are pending.
+The internal manuscript and the evidence volume use the 1 December 2026 source snapshot. The author list follows the order and research roles supplied for the manuscript. Institutional affiliations and submission decisions remain pending.
 
 - [Manuscript source](manuscript.tex) covers the Qwen tool-call program, the RTX 5060 C1 replication and the Mac and Granite technical results.
 - [Evidence synthesis](evidence-notes.txt) covers the three contributors, the negative and exploratory results, the internal-access tests, block-14 routing, the parameter map and the R33 comparison.

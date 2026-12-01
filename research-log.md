@@ -3848,3 +3848,7 @@ Preparata una bozza scientifica interna in inglese in `paper/manuscript.tex` con
 Il volume delle evidenze raccoglie separatamente prove esplorative, esiti nulli, risultati di introspezione e verifica selettiva, mappa parametrica, percorso fra i blocchi 14 e 21 e confronto indipendente R33. Include i rapporti originali forniti per R33 e un campione di dieci righe letto dall'indice del vero archivio della mappa. Il registro generato riporta 110 artefatti locali, 4 archivi e 18 riferimenti Git. Sono stati ricontrollati i conteggi di E3 dai JSONL del pacchetto r4 e l'esito della replica dai dati locali.
 
 C2, C3 e il percorso U2/U3/E6 sono riportati con il loro stato documentato. Il file originale `summary.json` ufficiale di C1 non è disponibile in questo checkout. Le misure ufficiali citate provengono dalla voce committata della workstation. La prova tecnica locale di C3 è indicizzata secondo la decisione del progetto. Sorgenti e procedura di compilazione in `paper/`, copia PDF interna e inventario JSON negli artefatti della chat. Nessun run aggiuntivo.
+
+## 2026-12-01 — Autori del manoscritto
+
+Ordine e ruoli indicati in chat per il manoscritto. Federico Alessandro (Chief Scientist), Anmol Srivastava (Research Scientist), Angelo Erik Scontrino (Director of AI Research). Sorgente, volume delle evidenze e metadati PDF aggiornati.
