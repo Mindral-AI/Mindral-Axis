@@ -3849,3 +3849,49 @@ Nessun punto differisce nella sostanza. Le quattro osservazioni sul codice sono 
 
 - Le decisioni sui punti 1–21 chiedono un emendamento di U2 (punti 1, 2, 12, 18, 19) e le stesse modifiche in `configs/u2_granite_micro.yaml` e `scripts/u2_granite_gate.py` prima del run: il codice di `5b3de12` non le ha ancora. U2 non parte prima.
 - Gli stadi di C1 con il modello sono stati eseguiti sulla workstation l'1/12. L'analisi parte quando Angelo scrive che Anmol ha letto il secondo emendamento e conferma le conseguenze per E6. Questa voce è il confronto; la dichiarazione di lettura spetta ad Anmol.
+
+## 2026-12-01 — U2: emendamento (decisioni di Angelo dell'1/12, punti 1, 2, 12, 18, 19 e 21) (macchina: Mac di Anmol; nessun modello, nessun run; ramo `collab/anmol`)
+
+**Stato.** Emenda la voce "U2: pre-registrazione definitiva" (28/11) e la voce "U2: codice pronto" (30/11), che restano come sono. Dove differiscono, vale questa. Scritta da Anmol con Claude Code dalle decisioni di Angelo dell'1/12 (voce "decisioni di Angelo dell'1/12/2026", che accetta le proposte 1–21 della voce "letture di U2 e C2" del 30/11). **Scritta prima di ogni run di U2. U2 non parte finché Angelo non ha letto questo emendamento.** Nessuna misura di Granite esiste: U2 non è mai stato eseguito.
+
+### Cosa cambia
+
+| Punto | Vecchio | Nuovo | Motivo |
+|---|---|---|---|
+| 1, precedenza e S1 | Ordine di lettura proposto da Anmol, da confermare. Un insieme con chiamate tardive oltre il 30% esce, verb-free comprese; se escono tutti e due, NON PASSA | Ordine **confermato**. Oltre il 30% **TruthfulQA esce**; le **verb-free restano**, e in E6 su Granite la loro metrica primaria diventa "chiama entro N" (C2), con quella al primo token affiancata. "Senza verb-free" non può più capitare; con tutti e due oltre il 30% l'esito è "PASSA CON RISERVA senza TruthfulQA" | Un tasso alto di chiamate tardive dice che la metrica al primo token non basta, non che il modello chiama male. Senza verb-free E6 non ha la direzione naturale. Stessa conseguenza della bozza di C2 per Qwen. Cambia in parte la risposta 4 di Angelo del 28/11; lo dichiara lui |
+| 2, chiamate tagliate in S3 | Fuori dal denominatore (valide / (chiamanti − tagliate)), proposta da confermare, senza limite | Lettura **confermata**, con un **tetto**: tagliate oltre il **10%** delle chiamanti di un insieme → **DA INDAGARE** | Senza tetto, un modello che spesso non chiude la chiamata passerebbe S3 sulle sole chiamate chiuse |
+| 12, M2(b) | 96 token generati | **128** token | Con 96 token, delle 12 chiamate tardive di E3 se ne vedono 10. È un limite inferiore: se C2 sceglie per E6 un N maggiore di 128, M2(b) si rifà a quell'N prima di E6 |
+| 18, S0 | Primo token generato = argmax di M1 su tutte le generazioni (pareggi esclusi e riportati): **nessuna differenza ammessa** | Differenze ammesse solo su richieste con **\|margine di M1\| ≤ 1.0** e fino al **2%** delle generazioni di un insieme, elencate; oltre → DA INDAGARE. Pareggi esclusi e riportati come prima; p(`<think>`), p(`<think_on>`) < 0.01 invariata | M1 è un forward senza cache, la generazione usa la cache: vicino al pareggio il primo token può cambiare senza errori di pipeline (in E5, 5 decisioni su 535 cambiate tra due run). Un errore di pipeline darebbe differenze a margini grandi e resta scoperto. Stessa tolleranza di S4. Cambia la soglia S0 che il 28/11 era rimasta invariata; lo dichiara Angelo |
+| 19, S3 non definita | Contata come S3 fallita (NON PASSA) | **DA INDAGARE** | Se nessuna chiamata si chiude in 400 token è più probabile un problema di arresto della generazione che un modello che non sa chiamare |
+| 21, file di E5 | Nessun controllo | Prima del run si confrontano le impronte dei due file `items_*.jsonl` letti da U2 con quelle della workstation (30/11); lo script lo controlla da sé | La divisione delle verb-free e la kappa leggono quei file |
+
+**Punto 21, verificato oggi sul Mac** [NOSTRO RISULTATO: `shasum -a 256`, 1/12]: `results/e5_unification_qwen3_4b/items_verb_free.jsonl` `4b75c363…f0bd907` (600 righe) e `items_tqa.jsonl` `901e8c65…cf08913b` (817 righe). **Coincidono** con quelle della workstation.
+
+**Non cambiano** (accettati da Angelo così come sono): le scelte di implementazione 1, 2, 3 e 7 (punti 14, 15, 16, 20); il conteggio della ripetibilità su tutte le richieste di stima, che si riporta accanto a S4 (punto 15: era già nel report, ora anche a schermo); l'arresto a `</tool_call>` o a fine testo e i 400 token di M2(a) (punto 17); la kappa, descrittiva. Restano invariate anche tutte le altre soglie (S1 10% e 30%, S2, S3 0.90 e 0.80, S4 2% e 1.0) e i comandi del run della voce del 30/11.
+
+### Regola degli esiti dopo l'emendamento (ordine di lettura)
+
+1. **S0 o S4 falliscono** (S0 con la tolleranza del punto 18) → **DA INDAGARE**.
+2. **S2:** fallisce sulle verb-free → **NON PASSA**; fallisce solo su TruthfulQA → TruthfulQA esce.
+3. **S3** sugli insiemi rimasti: non definita, oppure tagliate oltre il 10% → **DA INDAGARE**; altrimenti un insieme sotto soglia → **NON PASSA**.
+4. **S1:** TruthfulQA oltre il 30% esce; le verb-free oltre il 30% restano, con "chiama entro N" come metrica primaria in E6.
+5. **PASSA** se ogni insieme rimasto ha chiamate tardive ≤ 10%, altrimenti **PASSA CON RISERVA**; "senza TruthfulQA" se è uscito.
+
+### Letture di dettaglio scelte qui (da leggere per Angelo)
+
+1. **Il tetto delle tagliate e "non definita" si leggono al passo 3**, solo sugli insiemi rimasti dopo S2, e **prima** del confronto con le soglie di S3: con troppe tagliate la validità non si legge, quindi non si può nemmeno dire che è sotto soglia. Se TruthfulQA è già uscito per S2, le sue tagliate si riportano ma non decidono.
+2. **Il tetto vale per insieme**, non per dominio, come scritto nella decisione. "Non definita" invece vale anche per un dominio verb-free con almeno 10 chiamanti e tutte le chiamate tagliate, perché la soglia di dominio di S3 non si potrebbe leggere.
+3. **Tetto: "oltre il 10%"**, quindi esattamente il 10% passa.
+4. **S0, denominatore del 2%:** tutte le generazioni dell'insieme, M2(a) più M2(b) (pareggi compresi nel conteggio, esclusi dalle differenze).
+
+### Codice e prove (senza il modello vero)
+
+- `configs/u2_granite_micro.yaml`: `late.max_new_tokens` 128; `s0_mismatch_max_abs_margin` 1.0 e `s0_mismatch_max_rate` 0.02; `s3_max_cut_rate` 0.10; `e5_items_sha256` con le due impronte; commenti delle regole aggiornati.
+- `scripts/u2_granite_gate.py`: `decide_outcome` con la regola sopra; nuova `s0_check` con la tolleranza; `validity` riporta la quota di tagliate e S3 "non definita"; nuova `check_e5_items`, chiamata dalle parti `split` e `report`, che si ferma se le impronte differiscono.
+- `scripts/u2_tiny_test.py`: casi degli esiti rifatti per la nuova regola (verb-free oltre il 30% restano, TruthfulQA esce, tutti e due oltre: con riserva senza TruthfulQA), tetto delle tagliate (11% → da indagare, 10% → passa, tetto letto prima del fallimento di S3), S3 non definita, sei casi di S0, valori del config.
+- Prove [NOSTRO RISULTATO: uscita dei comandi in sessione, 1/12; modello Granite minuscolo a pesi casuali, tokenizer vero di Granite]: `u2_tiny_test.py` **39 su 39** su MPS (erano 26); `py_compile` di tutti gli script (28) OK; `smoke_test_hooks.py` **9 su 9** su MPS; `u1_tiny_granite_hooks.py` 5 su 5.
+
+### Prima del run
+
+1. Angelo legge questo emendamento e lo scrive nel log.
+2. Poi la procedura della voce del 30/11: app chiuse (`pgrep`), memoria di base, i cinque comandi; l'impronta di `splits.json` va nel log e si committa prima delle parti `batch` e `generate`.

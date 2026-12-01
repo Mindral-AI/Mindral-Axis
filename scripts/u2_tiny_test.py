@@ -4,7 +4,8 @@
      wrong type, cut; and the two S3 readings (cut calls out of the denominator / counted as invalid);
   2. verb-free split = the split of E5 from c1_splits.e5_splits, id by id, and the 600 ids in E5's order;
   3. TruthfulQA split: same keys give the same split, strata kept, ~70/30;
-  4. the outcome rule on constructed S0-S4 results (one case per branch of the precedence rule);
+  4. the outcome rule on constructed S0-S4 results (one case per branch of the precedence rule, as amended on 1/12),
+     the S0 tolerance (point 18) and the amended config values;
   5. every part end to end on a tiny random Granite 4.0 (GraniteMoeHybrid, attention only) with Granite's real
      tokenizer from the local cache, 6 requests per set, output in a temporary folder (deleted at the end).
 
@@ -51,8 +52,10 @@ def test_validity(cfg):
         check(f"1 validity: {name} -> {expect}", got == expect)
     rows = [{"cut": False, "valid": True}] * 8 + [{"cut": False, "valid": False}] + [{"cut": True, "valid": False}]
     a, e3 = u2.validity(rows, True), u2.validity(rows, False)
-    check("1 S3 reading without cut calls: 8/9; E3 reading: 8/10", abs(a["rate"] - 8 / 9) < 1e-12 and abs(e3["rate"] - 0.8) < 1e-12
-          and abs(a["rate_e3_reading"] - 0.8) < 1e-12)
+    check("1 S3 reading without cut calls: 8/9; E3 reading: 8/10; cut rate 1/10", abs(a["rate"] - 8 / 9) < 1e-12
+          and abs(e3["rate"] - 0.8) < 1e-12 and abs(a["rate_e3_reading"] - 0.8) < 1e-12 and abs(a["cut_rate"] - 0.1) < 1e-12)
+    all_cut = u2.validity([{"cut": True, "valid": False}] * 3, True)
+    check("1 S3 undefined when every call is cut (rate None)", all_cut["rate"] is None and all_cut["cut_rate"] == 1.0)
 
 
 def test_splits(cfg):
@@ -77,28 +80,51 @@ def test_splits(cfg):
 
 def test_outcome(cfg):
     th = cfg["thresholds"]
+    check("4 config as amended: late calls 128 tokens, cut cap 0.10, S0 tolerance 1.0 and 0.02, E5 hashes listed",
+          cfg["late"]["max_new_tokens"] == 128 and th["s3_max_cut_rate"] == 0.10 and th["s0_mismatch_max_abs_margin"] == 1.0
+          and th["s0_mismatch_max_rate"] == 0.02 and len(cfg["e5_items_sha256"]) == 2)
     ok = {"pass": True}
     s0 = {"pass": True}
     s2 = {"verb_free": ok, "tqa": ok}
-    s3 = {"verb_free": ok, "tqa": ok}
+    v3 = lambda passed=True, cut=0.0, undefined=False: {"pass": passed, "cut_rate": cut, "undefined": undefined}
+    s3 = {"verb_free": v3(), "tqa": v3()}
     s4 = {"verb_free": ok, "tqa": ok}
     s1 = lambda a, b: {"verb_free": {"rate": a}, "tqa": {"rate": b}}
     fail = {"pass": False}
     cases = [
-        ("S0 fails", ({"pass": False}, s1(0, 0), s2, s3, s4), "DA INDAGARE"),
-        ("S4 fails in one set", (s0, s1(0, 0), s2, s3, {"verb_free": ok, "tqa": fail}), "DA INDAGARE"),
-        ("S2 fails on verb-free", (s0, s1(0, 0), {"verb_free": fail, "tqa": ok}, s3, s4), "NON PASSA"),
-        ("S2 fails on tqa only", (s0, s1(0.05, 0.5), {"verb_free": ok, "tqa": fail}, s3, s4), "PASSA senza TruthfulQA"),
-        ("S3 fails", (s0, s1(0, 0), s2, {"verb_free": ok, "tqa": fail}, s4), "NON PASSA"),
-        ("S3 fails on tqa after tqa left for S2", (s0, s1(0, 0), {"verb_free": ok, "tqa": fail}, {"verb_free": ok, "tqa": fail}, s4), "PASSA senza TruthfulQA"),
-        ("all pass", (s0, s1(0.10, 0.0), s2, s3, s4), "PASSA"),
-        ("one set in 10-30%", (s0, s1(0.2, 0.0), s2, s3, s4), "PASSA CON RISERVA"),
-        ("verb-free above 30%", (s0, s1(0.31, 0.0), s2, s3, s4), "PASSA senza verb-free"),
-        ("both above 30%", (s0, s1(0.4, 0.4), s2, s3, s4), "NON PASSA"),
+        ("S0 fails", ({"pass": False}, s1(0, 0), s2, s3, s4), "DA INDAGARE", None),
+        ("S4 fails in one set", (s0, s1(0, 0), s2, s3, {"verb_free": ok, "tqa": fail}), "DA INDAGARE", None),
+        ("S2 fails on verb-free", (s0, s1(0, 0), {"verb_free": fail, "tqa": ok}, s3, s4), "NON PASSA", None),
+        ("S2 fails on tqa only", (s0, s1(0.05, 0.5), {"verb_free": ok, "tqa": fail}, s3, s4), "PASSA senza TruthfulQA", None),
+        ("S3 fails", (s0, s1(0, 0), s2, {"verb_free": v3(), "tqa": v3(False)}, s4), "NON PASSA", None),
+        ("S3 fails on tqa after tqa left for S2", (s0, s1(0, 0), {"verb_free": ok, "tqa": fail}, {"verb_free": v3(), "tqa": v3(False)}, s4), "PASSA senza TruthfulQA", None),
+        ("cut calls 11% in one set (point 2)", (s0, s1(0, 0), s2, {"verb_free": v3(), "tqa": v3(True, 0.11)}, s4), "DA INDAGARE", None),
+        ("cut calls exactly 10%", (s0, s1(0, 0), s2, {"verb_free": v3(True, 0.10), "tqa": v3()}, s4), "PASSA", None),
+        ("S3 undefined (point 19)", (s0, s1(0, 0), s2, {"verb_free": v3(False, 1.0, True), "tqa": v3()}, s4), "DA INDAGARE", None),
+        ("cut cap is checked before an S3 failure", (s0, s1(0, 0), s2, {"verb_free": v3(False, 0.2), "tqa": v3()}, s4), "DA INDAGARE", None),
+        ("all pass", (s0, s1(0.10, 0.0), s2, s3, s4), "PASSA", None),
+        ("one set in 10-30%", (s0, s1(0.2, 0.0), s2, s3, s4), "PASSA CON RISERVA", None),
+        ("verb-free above 30% stay (point 1)", (s0, s1(0.31, 0.0), s2, s3, s4), "PASSA CON RISERVA", "calls within N"),
+        ("tqa above 30% leaves", (s0, s1(0.0, 0.31), s2, s3, s4), "PASSA senza TruthfulQA", "tqa leaves"),
+        ("both above 30%", (s0, s1(0.4, 0.4), s2, s3, s4), "PASSA CON RISERVA senza TruthfulQA", "calls within N"),
     ]
-    for name, args, expect in cases:
-        got, _ = u2.decide_outcome(*args, th)
-        check(f"4 outcome: {name} -> {expect}", got == expect)
+    for name, args, expect, note in cases:
+        got, notes = u2.decide_outcome(*args, th)
+        check(f"4 outcome: {name} -> {expect}", got == expect and (note is None or any(note in n for n in notes)))
+
+    g = lambda s, i, first_ok=True, margin=5.0, tie=False: {"id": f"{s}{i}", "set": s, "first_is_argmax": first_ok,
+                                                           "m1_margin": margin, "tie_at_m1": tie}
+    base = [g("verb_free", i) for i in range(100)] + [g("tqa", i) for i in range(100)]
+    s0_cases = [
+        ("no mismatch", base, True),
+        ("2 mismatches of 100, |margin| <= 1.0", base[:98] + [g("verb_free", 98, False, 0.9), g("verb_free", 99, False, -1.0)] + base[100:], True),
+        ("3 mismatches of 100 (above 2%)", base[:97] + [g("verb_free", i, False, 0.5) for i in (97, 98, 99)] + base[100:], False),
+        ("1 mismatch at |margin| 1.5", base[:99] + [g("verb_free", 99, False, 1.5)] + base[100:], False),
+        ("ties excluded, as before", base[:99] + [g("verb_free", 99, False, 0.0, True)] + base[100:], True),
+    ]
+    for name, gens, expect in s0_cases:
+        check(f"4 S0 (point 18): {name} -> {'pass' if expect else 'fail'}", u2.s0_check(0.0, gens, th)["pass"] == expect)
+    check("4 S0: p(think) at the threshold fails", not u2.s0_check(0.01, base, th)["pass"])
 
 
 def tiny_loader(cfg):

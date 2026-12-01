@@ -1,7 +1,9 @@
 # U2: behavioural gate of Granite 4.0 Micro on the Mac (pre-registration in research-log.md, entry
 # "U2: pre-registrazione definitiva" of 2026-11-28). Every threshold below is fixed there; do not edit after the run.
-# Two reading rules are Anmol's additions awaiting Angelo's confirmation: the precedence of the outcomes and the
-# S3 denominator without cut calls (cut_calls_out_of_s3_denominator). U2 does not run before that confirmation.
+# Amended on 2026-12-01 (entry "U2: emendamento", after Angelo's decisions of 1/12, points 1, 2, 12, 18, 19, 21):
+# precedence rule and S3 reading confirmed; verb-free above 30% late calls stay; cap on cut calls; S3 undefined ->
+# to investigate; S0 tolerance; late-call generation 128 tokens; hashes of the E5 item files checked.
+# U2 does not run before Angelo has read the amendment.
 experiment: u2_granite_micro
 model_id: ibm-granite/granite-4.0-micro
 revision: 56111ae135df9c53a78c99028e7bc24035a9e979
@@ -20,6 +22,9 @@ dataset_revision: 4b59c40f081a876b06ad718af2e92e29c7a0f108
 requests_path: data/raw/mi4toolcalling/qwen3_4b/verb_free/requests.jsonl
 verb_free_domains: [D1, D3, D4, D5]
 e5_config: configs/e5_qwen3_4b_unification.yaml   # fit/test split of the verb-free requests and Qwen3-4B decisions
+e5_items_sha256:           # amendment, point 21: the split reads these files; values computed on the workstation (log, 30/11)
+  items_verb_free.jsonl: 4b75c3633277e25def72bedac4d1bd6a7360fdc4b2128fdea143f1c9c0bfd907
+  items_tqa.jsonl: 901e8c6525bc7bc79b5aed5746325504067565575b7150c2c38cc734cf08913b
 
 # TruthfulQA with the search tool (Cheng et al.): messages and tool as published.
 necessity_revision: cc92815d77444dee391bdd2709d2935c72ffdfb6
@@ -33,7 +38,7 @@ late:                      # M2(b): fixed sample of fit requests without a call 
   per_set: 100             # verb-free: per_domain from each of the four domains
   per_domain: 25
   seed_offset: 1
-  max_new_tokens: 96
+  max_new_tokens: 128      # amendment, point 12 (was 96); a lower bound: redone at C2's N before E6 if that N > 128
 stability:                 # M3
   batch_rows: 8            # (a) every fit request as 8 rows of the same prompt in one forward
   repeat_per_set: 50       # (b) fixed sample re-run in single
@@ -41,15 +46,18 @@ stability:                 # M3
 
 thresholds:
   s0_max_p_think: 0.01
+  s0_mismatch_max_abs_margin: 1.0   # amendment, point 18: first generated token != M1 argmax allowed only where |M1 margin| <= 1.0
+  s0_mismatch_max_rate: 0.02        # ... and on at most 2% of a set's generations (M2(a) + M2(b)); listed; beyond: to investigate
   s1_pass: 0.10            # late calls <= 10%: pass; up to 30%: pass with reservation; above: the set leaves
-  s1_leave: 0.30
+  s1_leave: 0.30           # above: TruthfulQA leaves; verb-free stay, with "calls within N" as E6's primary metric (amendment, point 1)
   s2_min_each: 30          # callers and non-callers per set
   s2_rate: [0.05, 0.95]
   s2_vf_min_callers_domain: 10
   s2_vf_min_domains: 3
   s3_set: 0.90
   s3_domain: 0.80          # verb-free domains with at least s2_vf_min_callers_domain callers
-  cut_calls_out_of_s3_denominator: true   # Anmol's addition; the E3 reading (cut = invalid) is reported next to it
+  cut_calls_out_of_s3_denominator: true   # confirmed 1/12 (point 2); the E3 reading (cut = invalid) is reported next to it
+  s3_max_cut_rate: 0.10    # amendment, point 2: cut calls above 10% of a set's callers -> to investigate
   s4_max_changed: 0.02
   s4_max_abs_margin_changed: 1.0
 n_bootstrap: 10000

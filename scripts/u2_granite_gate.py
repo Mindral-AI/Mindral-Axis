@@ -1,5 +1,7 @@
 """U2: behavioural gate of Granite 4.0 Micro on the Mac (pre-registration in research-log.md, entry
-"U2: pre-registrazione definitiva" of 2026-11-28; readings awaiting Angelo marked in the config).
+"U2: pre-registrazione definitiva" of 2026-11-28, amended by the entry "U2: emendamento" of 2026-12-01 after Angelo's
+decisions of 1/12: verb-free above 30% late calls stay, cap on cut calls, S3 undefined -> to investigate, S0 tolerance,
+128 tokens for the late calls, hashes of the E5 item files checked).
 
 Question: does Granite 4.0 Micro call tools measurably, correctly and stably on the requests that E6 will use?
 Data: the 600 verb-free requests of Gong et al. (Granite template, the authors' tool) and the 817 TruthfulQA
@@ -9,14 +11,16 @@ logits_scaling = 10), enable_thinking=False and do_sample=False explicit, no sta
 Parts, in this order (each refuses to overwrite its own output files):
   --part decide    M1, model: first-token decision on all 1417 requests (one prompt per forward): p, log-odds and
                    margin of <tool_call>, top-1, argmax, p of the reasoning tokens. Prints one rendered prompt.
-  --part split     no model: verb-free fit/test = the split of E5 (checked id by id); TruthfulQA 70/30 stratified by
+  --part split     no model: checks the SHA-256 of E5's two item files against the config; verb-free fit/test = the
+                   split of E5 (checked id by id); TruthfulQA 70/30 stratified by
                    (Cheng's necessity label, Granite's M1 top-1), generator seed 0; then the fixed samples of M2(b)
                    (seed 0 + 1) and M3(b) (seed 0 + 2). Prints the SHA-256 of splits.json, for the log.
   --part batch     M3, model, fit part only: (a) each request as 8 rows of the same prompt in one forward, compared
                    with the M1 decision; (b) a single forward of each request, read for repeatability on the
                    fixed sample of 50 per set (descriptive on all).
   --part generate  M2, model, fit part only: (a) greedy generation for every request with <tool_call> top-1 in M1,
-                   until </tool_call> or 400 tokens, validity as in E3; (b) 96 greedy tokens on the late-call sample.
+                   until </tool_call> or 400 tokens, validity as in E3; (b) 128 greedy tokens (config) on the late-call
+                   sample.
   --part report    no model: S0-S4, the outcome by the precedence rule, descriptive measures.
 
 On the Mac, always under the memory monitor, with Chrome, Discord and the Claude desktop app closed:
@@ -109,6 +113,16 @@ def vf_split(e5cfg):
         test += order[len(order) // 2:]
     ids = [r["id"] for r in items]
     return ids, [ids[i] for i in fit], [ids[i] for i in test]
+
+
+def check_e5_items(cfg):
+    """Amendment, point 21: the split and the kappa read E5's item files; they must be the workstation's."""
+    folder = lib.ROOT / lib.load_config(lib.ROOT / cfg["e5_config"])["output_dir"]
+    for name, want in cfg["e5_items_sha256"].items():
+        got = sha256(folder / name)
+        if got != want:
+            sys.exit(f"{name}: SHA-256 {got} differs from the workstation's {want} (config e5_items_sha256)")
+    print(f"E5 item files: SHA-256 as on the workstation ({', '.join(cfg['e5_items_sha256'])})")
 
 
 def tqa_split(keys, fraction, seed):
@@ -333,6 +347,7 @@ def part_generate(cfg, loader):
 
 def part_split(cfg, limit=None):
     m1 = load_json(cfg, "m1.jsonl")
+    check_e5_items(cfg)
     items = load_requests(cfg, limit)
     if [r["id"] for r in m1] != [it["id"] for it in items]:
         sys.exit("m1.jsonl and the request files do not list the same requests in the same order")
@@ -408,19 +423,45 @@ def cohen_kappa(a, b):
 
 
 def validity(rows, cut_out):
-    """rows: M2(a) generations that start with <tool_call>. Anmol's reading: valid / (callers - cut);
-    E3's reading: cut calls count as invalid."""
+    """rows: M2(a) generations that start with <tool_call>. Reading confirmed on 1/12: valid / (callers - cut);
+    E3's reading: cut calls count as invalid. rate is None (S3 undefined) when the denominator is 0."""
     n, cut = len(rows), sum(r["cut"] for r in rows)
     valid = sum(r["valid"] for r in rows)
     den = n - cut if cut_out else n
-    return {"callers": n, "cut": cut, "valid": valid, "rate": valid / den if den else None,
-            "rate_e3_reading": valid / n if n else None}
+    return {"callers": n, "cut": cut, "cut_rate": cut / n if n else None, "valid": valid,
+            "rate": valid / den if den else None, "rate_e3_reading": valid / n if n else None}
+
+
+def s0_check(max_think, gens, th):
+    """S0. Reasoning tokens: p < s0_max_p_think on every M1 request. First generated token vs the M1 argmax, ties
+    excluded and listed (unchanged); amendment, point 18: mismatches are allowed only on requests with
+    |M1 margin| <= s0_mismatch_max_abs_margin and on at most s0_mismatch_max_rate of a set's generations."""
+    ties = [g["id"] for g in gens if g["tie_at_m1"]]
+    mism = [g for g in gens if not g["tie_at_m1"] and not g["first_is_argmax"]]
+    per_set = {}
+    for s in SETS:
+        n = sum(1 for g in gens if g["set"] == s)
+        m = [g for g in mism if g["set"] == s]
+        rate = len(m) / n if n else 0.0
+        small = all(abs(g["m1_margin"]) <= th["s0_mismatch_max_abs_margin"] for g in m)
+        per_set[s] = {"generations": n, "mismatches": len(m), "rate": rate, "all_small_margin": small,
+                      "pass": small and rate <= th["s0_mismatch_max_rate"]}
+    return {"max_p_think": max_think, "ties_excluded": ties,
+            "first_not_argmax": [{"id": g["id"], "set": g["set"], "m1_margin": g["m1_margin"]} for g in mism],
+            "per_set": per_set, "pass": max_think < th["s0_max_p_think"] and all(v["pass"] for v in per_set.values())}
 
 
 def decide_outcome(s0, s1, s2, s3, s4, th):
-    """The precedence rule of the pre-registration (Anmol's addition, awaiting Angelo's confirmation)."""
+    """The precedence rule (confirmed by Angelo on 1/12) with the amendment of 1/12:
+    1. S0 or S4 fail -> DA INDAGARE.
+    2. S2: verb-free fail -> NON PASSA; TruthfulQA only -> TruthfulQA leaves.
+    3. S3 on the sets left: undefined (no closed call) or cut calls above s3_max_cut_rate -> DA INDAGARE (points 2, 19);
+       otherwise a set under threshold -> NON PASSA.
+    4. S1: TruthfulQA above s1_leave leaves; verb-free above s1_leave stay, and in E6 on Granite their primary metric
+       becomes "calls within N" with the first-token metric alongside (point 1).
+    5. PASSA if every set left is <= s1_pass, otherwise PASSA CON RISERVA; "senza TruthfulQA" if it left."""
     if not s0["pass"] or not all(s4[s]["pass"] for s in SETS):
-        return "DA INDAGARE", []
+        return "DA INDAGARE", [f"{k} fails" for k, ok in (("S0", s0["pass"]),) + tuple((f"S4 {s}", s4[s]["pass"]) for s in SETS) if not ok]
     if not s2["verb_free"]["pass"]:
         return "NON PASSA", ["verb_free fails S2"]
     sets, notes = list(SETS), []
@@ -428,19 +469,22 @@ def decide_outcome(s0, s1, s2, s3, s4, th):
         sets.remove("tqa")
         notes.append("tqa leaves (S2)")
     for s in sets:
+        if s3[s]["undefined"]:
+            return "DA INDAGARE", notes + [f"{s}: S3 undefined (no closed call)"]
+        if s3[s]["cut_rate"] is not None and s3[s]["cut_rate"] > th["s3_max_cut_rate"]:
+            return "DA INDAGARE", notes + [f"{s}: cut calls {s3[s]['cut_rate']:.3f} above {th['s3_max_cut_rate']}"]
+    for s in sets:
         if not s3[s]["pass"]:
             return "NON PASSA", notes + [f"{s} fails S3"]
-    for s in list(sets):
-        if s1[s]["rate"] > th["s1_leave"]:
-            sets.remove(s)
-            notes.append(f"{s} leaves (S1 above {th['s1_leave']})")
-    if not sets:
-        return "NON PASSA", notes + ["no set left"]
+    if "tqa" in sets and s1["tqa"]["rate"] > th["s1_leave"]:
+        sets.remove("tqa")
+        notes.append(f"tqa leaves (S1 above {th['s1_leave']})")
+    if s1["verb_free"]["rate"] > th["s1_leave"]:
+        notes.append(f"verb_free above {th['s1_leave']} late calls: they stay; in E6 on Granite their primary metric "
+                     "is 'calls within N', with the first-token metric alongside")
     label = "PASSA" if all(s1[s]["rate"] <= th["s1_pass"] for s in sets) else "PASSA CON RISERVA"
     if "tqa" not in sets:
         label += " senza TruthfulQA"
-    if "verb_free" not in sets:
-        label += " senza verb-free"
     return label, notes
 
 
@@ -456,13 +500,10 @@ def part_report(cfg):
         sys.exit("m1.jsonl changed after the split")
     rep = {"splits_sha256": sha256(out_dir(cfg) / "splits.json")}
 
-    # S0: reasoning tokens on all M1 requests; first generated token = argmax on all generations (ties apart).
+    check_e5_items(cfg)
+    # S0: reasoning tokens on all M1 requests; first generated token vs argmax, with the tolerance of the amendment.
     max_think = max(max(r["p_think"].values()) for r in m1)
-    gens = calls + late
-    ties = [g["id"] for g in gens if g["tie_at_m1"]]
-    mism = [g["id"] for g in gens if not g["tie_at_m1"] and not g["first_is_argmax"]]
-    s0 = {"max_p_think": max_think, "ties_excluded": ties, "first_not_argmax": mism,
-          "pass": max_think < th["s0_max_p_think"] and not mism}
+    s0 = s0_check(max_think, calls + late, th)
 
     s1, s2, s3, s4 = {}, {}, {}, {}
     for s in SETS:
@@ -489,6 +530,7 @@ def part_report(cfg):
         s3[s] = validity(started, th["cut_calls_out_of_s3_denominator"])
         s3[s]["generations_not_starting_with_call"] = sum(1 for g in calls if g["set"] == s and not g["starts_with_call"])
         ok = s3[s]["rate"] is not None and s3[s]["rate"] >= th["s3_set"]
+        undefined = s3[s]["rate"] is None
         if s == "verb_free":
             s3[s]["domains"] = {}
             for d in cfg["verb_free_domains"]:
@@ -496,7 +538,8 @@ def part_report(cfg):
                     v = validity([g for g in started if g["domain"] == d], th["cut_calls_out_of_s3_denominator"])
                     s3[s]["domains"][d] = v
                     ok = ok and v["rate"] is not None and v["rate"] >= th["s3_domain"]
-        s3[s]["pass"] = ok
+                    undefined = undefined or v["rate"] is None
+        s3[s]["pass"], s3[s]["undefined"] = ok, undefined
         invalid = [g["check"] for g in started if not g["valid"]]
         s3[s]["invalid_reasons"] = {k: sum(1 for c in invalid if not c.get(k)) for k in
                                     ("closed", "json_ok", "name_ok", "required_ok", "no_extra_args", "types_ok")}
@@ -516,8 +559,8 @@ def part_report(cfg):
 
     label, notes = decide_outcome(s0, s1, s2, s3, s4, th)
     rep.update({"S0": s0, "S1": s1, "S2": s2, "S3": s3, "S4": s4, "outcome": label, "outcome_notes": notes,
-                "reading_rules": "precedence rule and S3 denominator without cut calls: Anmol's additions, "
-                                 "awaiting Angelo's confirmation at the time the code was written"})
+                "reading_rules": "precedence rule and S3 denominator without cut calls confirmed by Angelo on 1/12; "
+                                 "amendment of 1/12 (log entry 'U2: emendamento'): points 1, 2, 12, 18, 19, 21"})
 
     # Descriptive, no threshold, all 1417 requests.
     e5 = lib.load_config(lib.ROOT / cfg["e5_config"])
@@ -542,8 +585,10 @@ def part_report(cfg):
         print(f"{s:9} S1 {s1[s]['late_calls']}/{s1[s]['sample']} ({s1[s]['band']}) | S2 {s2[s]['callers']}/{s2[s]['fit']} "
               f"{'PASS' if s2[s]['pass'] else 'FAIL'} | S3 {s3[s]['valid']}/{s3[s]['callers']} (cut {s3[s]['cut']}) "
               f"{'PASS' if s3[s]['pass'] else 'FAIL'} | S4 changed {s4[s]['changed']}/{s4[s]['n']}, repeat "
-              f"{s4[s]['repeat_same']}/{s4[s]['repeat_sample']} {'PASS' if s4[s]['pass'] else 'FAIL'}")
-    print(f"S0 max p(think) {max_think:.2e}, first token != argmax: {len(mism)}, ties: {len(ties)} -> {'PASS' if s0['pass'] else 'FAIL'}")
+              f"{s4[s]['repeat_same']}/{s4[s]['repeat_sample']} {'PASS' if s4[s]['pass'] else 'FAIL'} "
+              f"(all fit, single = M1: {s4[s]['all_fit_single_same_as_m1']}/{s4[s]['n']})")
+    print(f"S0 max p(think) {max_think:.2e}, first token != argmax: "
+          f"{ {s: v['mismatches'] for s, v in s0['per_set'].items()} }, ties: {len(s0['ties_excluded'])} -> {'PASS' if s0['pass'] else 'FAIL'}")
     print(f"OUTCOME: {label}" + (f"  ({'; '.join(notes)})" if notes else ""))
 
 
