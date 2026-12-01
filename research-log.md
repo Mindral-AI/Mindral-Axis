@@ -3580,3 +3580,45 @@ Impronte nel config di `86dafab`: uguali, carattere per carattere, a quelle dell
 4. **Anmol:** U2 sul Mac; correzione del refuso; versione definitiva di C2 (ora con ĝ a α = 1, punto 11); ramo per gli esiti con riserva nella bozza di U3.
 5. **Da decidere:** chi fa C3 (verifica di generazione con ĝ), che dopo l'esito di C1 riguarda un'affermazione centrale; lettura della bozza di U3 (`153791c`) alla luce dell'esito 2; Parte E.
 6. `CLAUDE.md` v2.11: stato di C1 (esito) e di U2 (emendamento confermato) in "Fase attuale".
+
+## 2026-12-01 — Workstation: il messaggio di Federico con risultati di C1 (riferito), letto da Angelo prima dell'analisi
+
+Macchina: workstation. Nessun run. Voce scritta l'1/12 alle 20:20, **dopo** l'analisi di C1 (20:05) e dopo il commit dell'esito (`865ed93`), come deciso da Angelo. Completa la dichiarazione della voce scritta prima dell'analisi (`037db9a`), che non aveva il testo.
+
+### Cosa dichiara Angelo
+
+- Ha letto questo messaggio di Federico **nel pomeriggio dell'1/12**, prima dell'analisi. **Ora e canale non sono indicati:** nel messaggio con cui Angelo ha dato il testo sono rimasti i segnaposto "ORA" e "CANALE". [DA COMPLETARE da Angelo]
+- **Federico ha poi chiarito** che i numeri vengono dalla sua replica sulla RTX 5060: **esito 2 con riserva, coerenza 0.595, correlazione 0.907**. [riferito da Angelo, che riferisce Federico]
+
+### Stato di questi numeri
+
+- **Sono riferiti, non verificati da noi.** Non entrano negli esiti di C1, che si leggono solo sul run della workstation (decisione del 30/11).
+- **Non contano ancora come replica.** Le condizioni scritte il 30/11 non sono dichiarate in questo messaggio: verifica della macchina con i controlli e le soglie di C0 confermata da Angelo, modello per intero sulla GPU in bf16 (la scheda ha 8 GB; il nostro picco è 8.79 GB), commit e provenienza dei file di E1-b ed E5, analisi con il codice del secondo emendamento (sul suo ramo `c1_run.py` era stato modificato in `0ff07e8`). [DA VERIFICARE, quando Federico dichiara questi quattro punti]
+- **Confronto con il run ufficiale** (voce dell'esito di oggi; i suoi valori sono riferiti):
+
+| | Workstation [NOSTRO RISULTATO: `summary.json`] | Federico [riferito] |
+|---|---|---|
+| Esito | 2, con la riserva di coerenza | 2, con riserva |
+| Coerenza, valore più basso | 0.597 | 0.595 |
+| "Correlazione" | P_globale a α = 0.25: r 0.912 | 0.907 (quale misura sia non è detto) |
+| Energia delle quattro direzioni lungo ĝ | 0.017–0.034 | 1.7–3.4% |
+| Previsione per insieme meglio di quella globale | sì (0.991 contro 0.912) | sì |
+
+  I valori sono vicini e non identici, come ci si aspetta da un'altra macchina in bf16; non è una prova che le condizioni della replica siano rispettate.
+
+### Cosa è cambiato dopo che Angelo l'ha letto: niente
+
+Verifica già scritta nella voce di prima dell'analisi, rifatta ora [NOSTRO RISULTATO: comandi git in sessione, 1/12 20:19]: `scripts/` e `configs/` identici a `c29e7b7` (commit del run, 08:29); il testo degli emendamenti non è più stato toccato da allora; dopo sono stati aggiunti solo voci in coda al log e righe di stato in `CLAUDE.md`. `af32f16` era sul server dalle 12:50 circa. L'analisi è stata eseguita una volta sola, e `summary.json` ha ancora l'impronta scritta nella voce dell'esito. Chi ha lanciato e letto l'analisi (Claude) ha visto questo testo solo adesso.
+
+**Da dichiarare nel paper o nelle note di metodo:** il responsabile ha visto un esito di replica prima dell'analisi ufficiale. L'analisi ufficiale era congelata (codice, config e regole committati prima; un comando solo), quindi il risultato non ne dipende; la conferma delle conseguenze per E6 è però arrivata dopo quella lettura.
+
+### Tre frasi del messaggio che vanno oltre quello che C1 misura (nota di chi scrive; non è una lettura dell'esito)
+
+1. **"A privileged internal direction" / "a shared causal mechanism".** C1 misura una direzione (il gradiente medio del margine) e i suoi effetti sul primo token; con coerenza 0.597 la formula pre-registrata è "asse prevalente con variazione tra richieste". "Meccanismo" non è misurato: non sappiamo quali componenti del modello scrivono o leggono quella direzione. [IPOTESI di Federico]
+2. **"Very different vectors can produce the same effect through a small shared component" come "scoperta più interessante".** Va detto insieme a un fatto: a dose piccola l'effetto di *qualsiasi* direzione è, al primo ordine, la sua proiezione sul gradiente. Che la parte lungo ĝ porti quasi tutto l'effetto è quindi in parte atteso per costruzione. Quello che C1 aggiunge è che vale a dosi finite, oltre la zona in cui il gradiente è validato, e che il gradiente è abbastanza simile tra richieste e insiemi da dare una direzione media. [NOSTRO RISULTATO per i numeri; la lettura è di chi scrive]
+3. **"Pushes him to start a call".** Verificato solo per il primo token: che con ĝ il modello generi una chiamata valida è C3, non ancora fatto. Il messaggio stesso limita l'affermazione al primo token nell'ultima frase.
+
+### Prossimi passi
+
+1. Angelo: ora e canale del messaggio; chiedere a Federico i quattro punti delle condizioni della replica.
+2. Restano quelli della voce precedente (backup, C3, U3, Parte E).
