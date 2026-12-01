@@ -1,7 +1,8 @@
 """U2: behavioural gate of Granite 4.0 Micro on the Mac (pre-registration in research-log.md, entry
 "U2: pre-registrazione definitiva" of 2026-11-28, amended by the entry "U2: emendamento" of 2026-12-01 after Angelo's
 decisions of 1/12: verb-free above 30% late calls stay, cap on cut calls, S3 undefined -> to investigate, S0 tolerance,
-128 tokens for the late calls, hashes of the E5 item files checked).
+128 tokens for the late calls, hashes of the E5 item files checked; addition of 1/12: a call is "cut" only when the
+token limit stops it, an unclosed call ended by end-of-text is invalid, as in C2).
 
 Question: does Granite 4.0 Micro call tools measurably, correctly and stably on the requests that E6 will use?
 Data: the 600 verb-free requests of Gong et al. (Granite template, the authors' tool) and the 817 TruthfulQA
@@ -319,7 +320,8 @@ def part_generate(cfg, loader):
     for k, rid in enumerate(callers):
         new, row = run(rid, cfg["generation"]["max_new_tokens"])
         row["starts_with_call"] = new[0] == call_id
-        row["cut"] = row["starts_with_call"] and close_id not in new
+        row["cut"], row["unclosed_ended"] = call_status(new, call_id, close_id, tok.eos_token_id,
+                                                        cfg["generation"]["max_new_tokens"])
         if row["starts_with_call"]:
             row["check"] = analyse(row["text"], items[rid]["schema"], items[rid]["request"], items[rid]["domain"])
             row["valid"] = row["check"]["schema_valid"]
@@ -422,6 +424,16 @@ def cohen_kappa(a, b):
     return None if pe == 1 else (po - pe) / (1 - pe)
 
 
+def call_status(new, call_id, close_id, eos_id, max_new):
+    """Addition of 1/12 (Angelo, one definition everywhere, as C2): a call opened at the first token and not closed is
+    'cut' only when the token limit stopped it; if it ended with end-of-text before closing it is not cut but
+    'unclosed_ended', and it stays in the S3 denominator as an invalid call. Returns (cut, unclosed_ended)."""
+    if not new or new[0] != call_id or close_id in new:
+        return False, False
+    stopped_by_limit = len(new) >= max_new and new[-1] != eos_id
+    return stopped_by_limit, not stopped_by_limit
+
+
 def validity(rows, cut_out):
     """rows: M2(a) generations that start with <tool_call>. Reading confirmed on 1/12: valid / (callers - cut);
     E3's reading: cut calls count as invalid. rate is None (S3 undefined) when the denominator is 0."""
@@ -429,6 +441,7 @@ def validity(rows, cut_out):
     valid = sum(r["valid"] for r in rows)
     den = n - cut if cut_out else n
     return {"callers": n, "cut": cut, "cut_rate": cut / n if n else None, "valid": valid,
+            "unclosed_ended": sum(r.get("unclosed_ended", False) for r in rows),
             "rate": valid / den if den else None, "rate_e3_reading": valid / n if n else None}
 
 

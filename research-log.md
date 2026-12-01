@@ -4559,3 +4559,27 @@ Solo la parte di test di E5; le direzioni sono stimate sulla parte di stima. Gli
 ### Correzione a una voce precedente (nota)
 
 Nella voce "U2: emendamento" (1/12) l'impronta abbreviata di `items_verb_free.jsonl` è scritta "4b75c363…f0bd907". Quella giusta finisce in "…0bfd907", come nel config e nel valore intero del 30/11; l'ha segnalato Angelo nella sua lettura. La voce resta com'è; vale questa nota.
+
+## 2026-12-01 — U2: aggiunta all'emendamento, una sola definizione di chiamata tagliata (decisione di Angelo; macchina: Mac di Anmol; nessun modello, nessun run; ramo `collab/anmol`)
+
+**Stato.** Aggiunta alla voce "U2: emendamento" (1/12), che resta com'è.
+- **Decisione di Angelo**, su Discord l'1/12/2026 alle 21:17 [riferita da Anmol]: "one definition everywhere: a call that is opened and ends in end-of-text without closing is invalid; 'cut' is only when the token limit stops it."
+- **U2 non parte finché Angelo non conferma questa aggiunta insieme alla pre-registrazione definitiva di C2.**
+
+| | Vecchio | Nuovo |
+|---|---|---|
+| Chiamata tagliata in M2(a) | `<tool_call>` al primo token e `</tool_call>` assente, comunque sia finita la generazione (anche con end-of-text) | `<tool_call>` al primo token, non chiusa **e fermata dal limite di 400 token** |
+| Chiamata aperta e finita con end-of-text senza chiusura | contata come tagliata: fuori dal denominatore di S3 e dentro la quota del tetto del 10% | **non valida**: resta nel denominatore di S3 e si riporta a parte (`unclosed_ended`); non conta per il tetto del 10% |
+
+**Perché.** Allinea U2 a C2. Nel generatore di C2 (`a2961a2`, correzione 3) "tagliata" vuol dire aperta, non chiusa e fermata dal limite; le non chiuse finite da sole sono malformate (domanda 5 della pre-registrazione definitiva di C2). Con la regola vecchia, una chiamata malformata finita con end-of-text usciva dal denominatore e rendeva S3 più facile da passare.
+
+**Effetti sulle altre regole.**
+- "S3 non definita" ora vuol dire che tutte le chiamate sono **tagliate dal limite**.
+- La lettura di E3, con le tagliate contate come non valide, si riporta accanto come prima.
+- Nessuna soglia cambia.
+
+**Codice e prove** [NOSTRO RISULTATO: uscita dei comandi in sessione, 1/12; modello Granite minuscolo a pesi casuali, tokenizer vero di Granite].
+- `scripts/u2_granite_gate.py`: nuova `call_status(new, call_id, close_id, eos_id, max_new)`. Dà "tagliata" solo se non c'è chiusura, la generazione ha usato tutti i token e l'ultimo non è end-of-text; altrimenti "aperta e finita". `validity` riporta anche `unclosed_ended`.
+- `configs/u2_granite_micro.yaml`: solo un commento.
+- `scripts/u2_tiny_test.py`: sei casi di `call_status` (chiusa; ferma al limite; finita con end-of-text; end-of-text proprio al limite; chiusura proprio al limite; nessuna chiamata al primo token) e un caso di S3 con una tagliata e una aperta e finita (8/9).
+- Prove: `u2_tiny_test.py` **46 su 46** su MPS (erano 39); `py_compile` di tutti gli script (31) OK.

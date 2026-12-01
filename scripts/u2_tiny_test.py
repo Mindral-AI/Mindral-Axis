@@ -54,6 +54,22 @@ def test_validity(cfg):
     a, e3 = u2.validity(rows, True), u2.validity(rows, False)
     check("1 S3 reading without cut calls: 8/9; E3 reading: 8/10; cut rate 1/10", abs(a["rate"] - 8 / 9) < 1e-12
           and abs(e3["rate"] - 0.8) < 1e-12 and abs(a["rate_e3_reading"] - 0.8) < 1e-12 and abs(a["cut_rate"] - 0.1) < 1e-12)
+    C, X, E, T = 100270, 100271, 100257, 5   # <tool_call>, </tool_call>, end-of-text, any other token
+    status_cases = [
+        ("closed call", [C, T, T, X], 6, (False, False)),
+        ("stopped by the limit, not closed -> cut", [C, T, T, T, T, T], 6, (True, False)),
+        ("ended with end-of-text, not closed -> invalid, not cut", [C, T, T, E], 6, (False, True)),
+        ("end-of-text exactly at the limit -> invalid, not cut", [C, T, T, T, T, E], 6, (False, True)),
+        ("closing tag exactly at the limit -> closed", [C, T, T, T, T, X], 6, (False, False)),
+        ("no call at the first token", [T, C, T, T, T, T], 6, (False, False)),
+    ]
+    for name, new, limit, expect in status_cases:
+        check(f"1 call status (addition of 1/12): {name}", u2.call_status(new, C, X, E, limit) == expect)
+    mixed = ([{"cut": False, "unclosed_ended": False, "valid": True}] * 8 + [{"cut": True, "unclosed_ended": False, "valid": False}]
+             + [{"cut": False, "unclosed_ended": True, "valid": False}])
+    v = u2.validity(mixed, True)
+    check("1 S3: an unclosed call ended by end-of-text stays in the denominator as invalid (8/9), a cut one does not",
+          abs(v["rate"] - 8 / 9) < 1e-12 and v["cut"] == 1 and v["unclosed_ended"] == 1)
     all_cut = u2.validity([{"cut": True, "valid": False}] * 3, True)
     check("1 S3 undefined when every call is cut (rate None)", all_cut["rate"] is None and all_cut["cut_rate"] == 1.0)
 
