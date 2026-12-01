@@ -2,7 +2,7 @@
 
 Stato fasi: **Fase 0 completata il 24/11/2026** per i passi 1–9 di CLAUDE.md (setup, smoke test, primo script). Il criterio del mega-prompt §8 ("un risultato noto si riproduce") non è ancora soddisfatto: è stato fuso nel primo esperimento della Fase 1 (replica del vettore di tool-call), per decisione presa con l'utente.
 Ultimo backup di `D:\mindral` su secondo disco: **mai**. Copia locale sullo stesso disco: `D:\mindral\_backup\2026-11-25\` (25/11/2026, commit `d11f0b6`); protegge da cancellazioni ed errori, non da un guasto del disco.
-Versione di riferimento di `mega-prompt.md`: v2.4 (26/11/2026).
+Versione di riferimento di `mega-prompt.md`: v2.5 (30/11/2026).
 
 ---
 
@@ -1661,7 +1661,7 @@ Non è un esperimento: è il controllo previsto da `CLAUDE.md` prima di unire l'
 
 ## 2026-11-26 — C1: pre-registrazione definitiva, test della direzione del gradiente del margine (Qwen3-4B; run sulla workstation)
 
-**Stato.** Scritta sulla workstation dal responsabile con Claude Code, partendo dalla bozza del collaboratore (voce del 25/11, commit `2c88415`) e dalle "Proposte del responsabile per i punti aperti di C1" (25/11), con le scelte del responsabile del 26/11. **Non si esegue finché (1) il collaboratore non l'ha letta e (2) il responsabile non ha deciso i tre punti segnati [DA DECIDERE PRIMA DEL RUN].** Il codice esiste ed è provato solo su un modello minuscolo a pesi casuali; su Qwen3-4B non è stato eseguito niente di C1. Macchina del run: workstation, RTX 3060, CUDA, bf16. **[Emendata il 26/11/2026, pomeriggio: i tre punti da decidere sono stati decisi e la pre-registrazione cambia in quattro punti, segnati qui sotto; vedi la voce "decisioni di Angelo su C1 ed emendamento" del 26/11, pomeriggio. Il testo originale è lasciato com'è.]**
+**Stato.** Scritta sulla workstation dal responsabile con Claude Code, partendo dalla bozza del collaboratore (voce del 25/11, commit `2c88415`) e dalle "Proposte del responsabile per i punti aperti di C1" (25/11), con le scelte del responsabile del 26/11. **Non si esegue finché (1) il collaboratore non l'ha letta e (2) il responsabile non ha deciso i tre punti segnati [DA DECIDERE PRIMA DEL RUN].** Il codice esiste ed è provato solo su un modello minuscolo a pesi casuali; su Qwen3-4B non è stato eseguito niente di C1. Macchina del run: workstation, RTX 3060, CUDA, bf16. **[Emendata il 26/11/2026, pomeriggio: i tre punti da decidere sono stati decisi e la pre-registrazione cambia in quattro punti, segnati qui sotto; vedi la voce "decisioni di Angelo su C1 ed emendamento" del 26/11, pomeriggio. Il testo originale è lasciato com'è.]** **[Emendata una seconda volta il 30/11/2026, prima di ogni run: vedi la voce "C1, secondo emendamento alla pre-registrazione" del 30/11/2026. Il testo qui sotto resta com'è.]**
 
 ### Domanda
 
@@ -1718,7 +1718,7 @@ Criteri a norma 5, sui 750 punti (250 richieste × 3 direzioni), per il margine:
 - le 20 direzioni casuali di E5 a α = 1 (20) e le 20 Σr (20).
 Misure: spostamento medio del margine con intervallo bootstrap al 95% (10 000 ricampionamenti) e tasso di induzione. Il braccio di rimozione non si misura.
 
-**Controllo delle àncore e delle casuali.** Le 20 direzioni casuali si rigenerano con le stesse operazioni di `e5_run.py` (generatore con seed 0 + 2): E5 non le ha salvate, quindi "identiche" si verifica sugli effetti. Per la riga di base, le 4 àncore e le 20 casuali si confrontano i margini di questo run con le righe salvate di E5, richiesta per richiesta: differenza assoluta mediana ≤ 0.25 logit e differenza tra gli spostamenti medi ≤ 0.25 logit, in ogni colonna e insieme. Se non torna, i confronti con E5 delle misure (c) e degli esiti non valgono: ci si ferma e si cerca la causa.
+**Controllo delle àncore e delle casuali.** Le 20 direzioni casuali si rigenerano con le stesse operazioni di `e5_run.py` (generatore con seed 0 + 2): E5 non le ha salvate, quindi "identiche" si verifica sugli effetti. Per la riga di base, le 4 àncore e le 20 casuali si confrontano i margini di questo run con le righe salvate di E5, richiesta per richiesta: differenza assoluta mediana ≤ 0.25 logit e differenza tra gli spostamenti medi ≤ 0.25 logit, in ogni colonna e insieme. Se non torna, i confronti con E5 delle misure (c) e degli esiti non valgono: ci si ferma e si cerca la causa. **[Emendato il 30/11/2026: con il controllo fallito non si dichiara nessun esito e le misure si salvano lo stesso; vedi la voce "C1, secondo emendamento alla pre-registrazione" del 30/11/2026, punto 3.]**
 
 **(c) Proporzionalità.** Sulle 35 celle (7 direzioni × 5 insiemi), lo spostamento medio del margine misurato in E5 (`rows.safetensors`, braccio silenzioso) contro tre previsioni lineari, con la direzione d riscalata a 52.97·α:
 - **P_globale** = α·52.97·(g_s·ĝ)·(ĝ·d̂): un solo asse comune, con una sensibilità per insieme;
@@ -1734,12 +1734,12 @@ Ordine di lettura: prima le condizioni preliminari, poi l'esito 1, poi il 2, poi
 - **Coerenza tra 0.4 e 0.7:** gli esiti 1 e 2 si dichiarano solo con la riserva "asse prevalente con variazione tra richieste". Da 0.7 in su: si può parlare di un asse.
 - **Esito 1 — asse dominante rafforzato.** Tutte e tre:
   - (i) coseno di ĝ con `v_nat` e con `v_pair` ≥ 0.30 ciascuno, e più alto del massimo coseno assoluto di ĝ con le 20 direzioni casuali e con le 5 a etichette mescolate;
-  - (ii) ρ di Spearman ≥ 0.79 tra i sette coseni cos(ĝ, d) e l'ordine di forza di E5 (spostamento medio del margine sui cinque insiemi a α = 1: `v_nat` 21.05, `v_pair` 19.15, `v_act_tqa` 14.82, `v_prop` 10.91, `v_need_tqa` 4.57, `v_need_arith` 4.07, `v_act_late` 1.30);
-  - (iii) a α = 1, ĝ riscalata a 52.97 sposta il margine almeno il 60% della direzione migliore di E5 su quell'insieme in almeno 4 insiemi su 5, e più del massimo delle 20 casuali (misurate in questo run) in tutti e 5.
+  - (ii) ρ di Spearman ≥ 0.79 tra i sette coseni cos(ĝ, d) e l'ordine di forza di E5 (spostamento medio del margine sui cinque insiemi a α = 1: `v_nat` 21.05, `v_pair` 19.15, `v_act_tqa` 14.82, `v_prop` 10.91, `v_need_tqa` 4.57, `v_need_arith` 4.07, `v_act_late` 1.30); **[Emendato il 30/11/2026: l'ordine di forza è questo, fissato nel config, e la soglia diventa ρ ≥ 11/14, cioè Σd² ≤ 12; vedi la voce "C1, secondo emendamento alla pre-registrazione" del 30/11/2026, punti 1 e 2.]**
+  - (iii) a α = 1, ĝ riscalata a 52.97 sposta il margine almeno il 60% della direzione migliore di E5 su quell'insieme in almeno 4 insiemi su 5, e più del massimo delle 20 casuali (misurate in questo run) in tutti e 5. **[Emendato il 30/11/2026: si decide con l'estremo inferiore di un bootstrap appaiato della differenza per richiesta; vedi la voce "C1, secondo emendamento alla pre-registrazione" del 30/11/2026, punto 6.]**
   Conseguenza: E6 come previsto, con ĝ come direzione di riferimento.
 - **Esito 2 — l'asse è g.** Non vale l'esito 1, e:
   - (i) P_globale a α = 0.25 ha r di Pearson ≥ 0.9 sulle 35 celle e media delle correlazioni dentro gli insiemi ≥ 0.8;
-  - (ii) a α = 0.25, lo spostamento medio prodotto da ĝ è almeno pari a quello di ciascuna delle sette direzioni (righe di E5, stesse richieste) in almeno 4 insiemi su 5.
+  - (ii) a α = 0.25, lo spostamento medio prodotto da ĝ è almeno pari a quello di ciascuna delle sette direzioni (righe di E5, stesse richieste) in almeno 4 insiemi su 5. **[Emendato il 30/11/2026: si decide con l'estremo inferiore di un bootstrap appaiato della differenza per richiesta; vedi la voce "C1, secondo emendamento alla pre-registrazione" del 30/11/2026, punto 6.]**
   Conseguenza: in E6 ogni direzione si confronta con g.
 - **Esito 3 — nessun asse unico, oppure non linearità.** Tutto il resto, con questa diagnosi:
   - **3a, l'asse cambia con l'insieme o con la richiesta:** P_insieme o P_prompt raggiungono le soglie di 2(i), P_globale no;
@@ -1772,7 +1772,7 @@ Ordine di lettura: prima le condizioni preliminari, poi l'esito 1, poi il 2, poi
 - Le celle della misura (c) vengono dal run di E5: il confronto tra run è controllato dalle àncore.
 - Il margine contiene un massimo: il suo gradiente segue il token alternativo migliore di ogni prompt.
 - La scelta tra gradienti normalizzati e grezzi cambia il peso dei prompt; i due insiemi più numerosi (aritmetica e multi-tool) sono quelli che E5 ha segnalato come fragili.
-- Esito 1(iii) ed esito 2(ii) confrontano stime puntuali, senza intervalli.
+- Esito 1(iii) ed esito 2(ii) confrontano stime puntuali, senza intervalli. **[Superato dal secondo emendamento del 30/11/2026, punto 6.]**
 
 ### [DA DECIDERE PRIMA DEL RUN] (responsabile)
 
@@ -1924,7 +1924,7 @@ Macchina: workstation (Windows 11, RTX 3060 12 GB, CUDA). Per questa voce nessun
 
 **b. Coerenza sotto 0.4: non è più "non interpretabile".** Nuovo ordine di lettura:
 1. **Non interpretabile**: solo se la validazione del gradiente fallisce anche in float32. Conseguenza per E6, che prima mancava: la stessa dell'esito 3 (E6 si ripensa prima di costruire U3), perché senza un gradiente valido non c'è una direzione di riferimento con cui confrontare le altre.
-2. Coerenza sotto 0.4 (il più basso tra i cinque R_s e i dieci coseni tra insiemi): gli esiti 1 e 2 **non si dichiarano** e l'esito è il 3. La sotto-diagnosi si legge con le regole già scritte (3a, 3b, "non diagnosticato"): non è 3a d'ufficio.
+2. Coerenza sotto 0.4 (il più basso tra i cinque R_s e i dieci coseni tra insiemi): gli esiti 1 e 2 **non si dichiarano** e l'esito è il 3. La sotto-diagnosi si legge con le regole già scritte (3a, 3b, "non diagnosticato"): non è 3a d'ufficio. **[Emendato il 30/11/2026: con affidabilità a metà campione di almeno 0.95 e la condizione 2(i) su P_globale, gli esiti 1 e 2 si dichiarano con riserva; vedi la voce "C1, secondo emendamento alla pre-registrazione" del 30/11/2026, punto 5.]**
 3. Caso nuovo, che quelle regole non coprivano: coerenza sotto 0.4 **e** le condizioni dell'esito 1 o dell'esito 2 varrebbero. Nome: **esito 3, "asse medio che prevede gli effetti, senza coerenza tra richieste"**. Vuol dire: la direzione media ĝ funziona come riferimento per gli effetti medi, ma i gradienti delle singole richieste puntano in direzioni diverse, quindi non è un asse che ogni richiesta condivide. Conseguenza: quella dell'esito 3.
 4. Coerenza tra 0.4 e 0.7: come prima, esiti 1 e 2 con riserva.
 Perché: gradienti poco allineati tra richieste sono una risposta alla domanda, non un guasto della misura.
@@ -1934,7 +1934,7 @@ Perché: gradienti poco allineati tra richieste sono una risposta alla domanda, 
 - **Dose:** α = 0.25, cioè norma 13.24 per il vettore intero. È la dose a cui la regola del 25/11 leggeva il resto ortogonale, ed è la dose delle soglie dell'esito 2.
 - **Colonne (8):** per ogni direzione d, riscalata a 13.24, la **parte lungo ĝ**, (d·ĝ)ĝ, e il **resto ortogonale**, d − (d·ĝ)ĝ, ciascuno alla sua norma. Le due colonne sommate danno il vettore intero. L'effetto del vettore intero viene dalle righe di E5 a α = 0.25 (per `v_pair` e `v_nat` c'è anche l'àncora rimisurata).
 - **Controlli casuali (40 colonne):** le 20 direzioni casuali di E5 e le 20 Σr (casuali con la forma della covarianza dei dati), rese ortogonali a ĝ e riscalate a 13.24. La norma è quella del vettore **intero**, più lunga di ciascuna delle due parti: il confronto è prudente (una parte che supera il massimo dei controlli lo fa pur essendo più corta). Il resto ortogonale si confronta con tutti e due i gruppi; la parte lungo ĝ con il primo. La regola di lettura usa le 20 casuali isotrope, che sono il controllo standard del progetto; le Σr sono il controllo più severo e più vicino a quello di arXiv 2608.22985 (che usa casuali con la covarianza delle attivazioni).
-- **Cosa si riporta, per direzione e insieme:** spostamento medio del margine della parte lungo ĝ e del resto; la loro quota dello spostamento del vettore intero; la somma delle due quote (1 se gli effetti si sommano, cioè se a questa dose la risposta è lineare); la **quota di norma al quadrato** lungo ĝ, cos²(d, ĝ), e nel resto; se il resto supera il massimo dei controlli.
+- **Cosa si riporta, per direzione e insieme:** spostamento medio del margine della parte lungo ĝ e del resto; la loro quota dello spostamento del vettore intero; la somma delle due quote (1 se gli effetti si sommano, cioè se a questa dose la risposta è lineare); la **quota di norma al quadrato** lungo ĝ, cos²(d, ĝ), e nel resto; se il resto supera il massimo dei controlli. **[Emendato il 30/11/2026: quote non definite quando lo spostamento del vettore intero è sotto 1.0 logit; vedi la voce "C1, secondo emendamento alla pre-registrazione" del 30/11/2026, punto 4.]**
 - **Come si legge** (descrittivo, non cambia l'esito): con le soglie già usate in E4 per la stessa scomposizione: *asse condiviso* se la parte lungo ĝ dà almeno 0.6 dell'effetto e il resto al più 0.3; *assi distinti* se il resto dà almeno 0.6; *misto* altrimenti. In più, la regola del 25/11: se il resto ortogonale sposta il margine più del massimo delle casuali già a α = 0.25, quella direzione agisce anche fuori da ĝ.
 - **Confronto con arXiv 2608.22985.** Loro riportano due numeri per la direzione CAA: quota di norma al quadrato dentro il sottospazio dei gradienti (15.4%) e quota dell'effetto conservata dalla proiezione (96.3%); per il resto 84.6% e 1.0%. Noi riportiamo gli stessi due numeri per ognuna delle quattro direzioni. Tre differenze da dichiarare: (1) loro proiettano su un sottospazio di rango 4–16, noi su una sola direzione, quindi la nostra proiezione è più stretta e ci si aspetta una quota di effetto più bassa; (2) dose e compito diversi; (3) modelli diversi. Per rendere confrontabile almeno la geometria si aggiunge una misura **senza interventi**: la quota di norma al quadrato di ogni direzione dentro il sottospazio generato dalle prime r direzioni dei gradienti normalizzati (r = 1, 2, 4, 8, 16; decomposizione ai valori singolari dei gradienti delle richieste silenziose di stima, con peso uguale per insieme), e la quota di norma dei gradienti delle richieste di test che quel sottospazio cattura. Interventi con proiezioni di rango maggiore di 1 non si fanno in C1.
 
@@ -1945,6 +1945,8 @@ Nessuna delle tre decisioni è incompatibile con il resto del piano.
 P_prompt usava i gradienti di tutte le richieste di test, mentre le celle misurate usano solo le richieste silenziose anche in questo run (e ora senza le quattro escluse). Corretto: P_prompt si calcola sulle stesse richieste delle celle. Nessun dato era stato prodotto con la versione precedente.
 
 ### Da discutere alla lettura (Anmol e Angelo). Queste soglie non sono state cambiate
+
+**[I tre punti sono stati decisi: vedi la voce "C1, secondo emendamento alla pre-registrazione" del 30/11/2026, punti 5, 2 e 6, con le note di lettura di Anmol del 27/11. Il testo resta com'è.]**
 
 1. **Il caso nuovo del punto b**, "asse medio che prevede gli effetti, senza coerenza tra richieste": va bene il nome, e va bene che abbia la conseguenza dell'esito 3 e non quella dell'esito 1 o 2 con riserva?
 2. **La soglia 1(ii) è scritta 0.79 ma di fatto ammette solo ρ ≥ 0.821.** Con sette valori senza pari merito ρ di Spearman può valere solo 1 − Σd²/56 con Σd² pari: 0.821 (Σd² = 10) oppure 0.786 (Σd² = 12), niente in mezzo. La bozza citava come origine il valore critico 0.786, che la soglia 0.79 esclude. Va deciso se era voluto: tenere 0.79 (cioè 0.821) oppure scrivere "ρ ≥ 0.786".
@@ -2717,6 +2719,40 @@ Controllati sui nostri dati i due numeri di Qwen che cita: 6 decisioni su 600 ca
 3. Copia di `mega-prompt.md` v2.4 nel progetto claude.ai (non cambiato oggi).
 4. Backup di `D:\mindral` su un secondo disco: **ancora mai fatto.** L'unica copia è quella locale del 25/11, sullo stesso disco, senza il lavoro dal 26/11 in poi.
 
+## 2026-11-28 — Workstation: decisioni di Angelo su U2 e su U1 sulla workstation
+
+Macchina: workstation. Nessun run, nessun download. Decisioni date da Angelo in chat il 28/11/2026, dopo la voce "lettura dei file di Anmol del 27/11"; Angelo le comunica ad Anmol su Element.
+
+### Decisioni di Angelo del 28/11/2026 sulle cinque domande di U2
+
+Sono le proposte della voce precedente, accettate così come sono.
+1. **Insiemi.** Le divisioni si fissano ora, nella pre-registrazione di U2 e prima di misurare: per le verb-free quella di E5 (metà di ogni cella dominio × schema, seed 0); per TruthfulQA 70/30 con seed fisso, stratificata per necessità di Cheng e decisione di Granite al primo token. La decisione al primo token (M1) si misura su tutte le 1417 richieste. Generazione, validità, chiamate tardive e stabilità si misurano solo sulla parte di stima, e le soglie S1–S4 si leggono solo lì. Della parte di test U3 potrà usare solo la decisione di base.
+2. **Soglie.** S0, S2 e S4 come nella bozza. S1: 10%, con 100 richieste anche per TruthfulQA. S3: 0.90 e 0.80. Se S2 fallisce solo su TruthfulQA, Granite passa senza TruthfulQA; se fallisce sulle verb-free, non passa.
+3. **Stabilità a batch:** su tutte le richieste della parte misurata, senza sottoinsiemi.
+4. **Chiamate tardive:** "passa con riserva" fino al 30% in un insieme, con la metrica di C2 affiancata a quella al primo token in E6; oltre il 30% quell'insieme esce; se escono tutti e due, non passa.
+5. **TruthfulQA:** si tiene il messaggio di sistema di Cheng, seguito dal preambolo dei tool di Granite (comportamento nativo del template). Nessun contrasto di U3 confronta prompt con tool e prompt senza tool; il prompt renderizzato si riporta per esteso una volta.
+
+### Correzioni alla bozza di U2, decise da Angelo
+
+1. Generazione fino a **400 token** per le richieste che chiamano al primo token (come in E3), con le chiamate tagliate dal limite contate a parte.
+2. Scritto in anticipo il caso di **un solo insieme che fallisce** (punti 2 e 4 sopra).
+3. La definizione di **validità** si appoggia al nostro E3 (chiamate spontanee di Qwen3-4B valide 73 su 75), non ai lavori letti in riassunto.
+4. La **ripetibilità** si misura su un campione estratto con seed, non sulle prime 50 richieste di ogni insieme.
+
+La versione definitiva di U2 la scrive Anmol; per la regola di `CLAUDE.md` va riletta da Angelo prima del run.
+
+### U1 sulla workstation
+
+**Sì**, ma dopo che Anmol ha chiuso U1 con il controllo corretto, in parallelo a U2 e non come condizione di U2. **Oggi non si scarica niente.** Prima del run andranno scritti nel log la tolleranza per il confronto con i valori del Mac e l'adattamento dello script (che oggi parte solo su MPS).
+
+### Riferito da Angelo (non verificato da noi)
+
+Anmol ha scritto su Element che (a) è passata sui valori salvati, che sta eseguendo (b) con il controllo corretto e che manderà un bundle unico con il risultato di U1, le sue note di lettura su C1 e il merge del nostro `main`. U1 resta "DA INDAGARE" nel nostro log fino alla lettura di quel bundle.
+
+### Consegna
+
+Nessun bundle nuovo: ad Anmol va `main-20261128.bundle` (punta a `271aa9b`), che non contiene questa voce. Le decisioni gli arrivano da Angelo su Element; questa voce viaggerà con il prossimo bundle.
+
 ## 2026-11-28 — U1: cosa salva il controllo 2a corretto (nota; macchina: Mac di Anmol; ramo `collab/anmol`)
 
 Nota di precisione sulla voce del 27/11 "U1: controllo 2a corretto, verifica (a) … e nuovo run (b)", che resta com'è. [NOSTRO RISULTATO: lettura di `results/u1_granite_micro/u1_main_rerun.json` e `u1_recheck_2a.json`, nessun run]
@@ -3028,6 +3064,70 @@ Risposte di Federico su Discord, il 28/11/2026, riportate da Anmol. Le voci prec
 - **Nota per Angelo:** le sezioni di CLAUDE.md v2.8 che descrivono lo scambio solo con `git bundle` e "nessun push su repository remoti" vanno aggiornate per il server Forgejo, con chi fa il push di cosa e il tunnel playit approvato da Federico. Riguarda "Canali" nel profilo, "Rami git" in "Macchine e persone" e la riga sui push in "Sicurezza e riservatezza Mindral". Non le ho cambiate: CLAUDE.md lo versiona Angelo.
 - Nessun push fatto con Claude Code.
 
+## 2026-11-30 — Workstation: dichiarazioni e decisioni di Angelo del 30/11/2026
+
+Macchina: workstation. Nessun run, nessun download. Voce scritta e committata prima di ogni altro passo della sessione, dal prompt `results/_handoff/PROMPT-workstation-2026-11-30.txt` (preparato dalla chat del progetto su richiesta di Angelo, dato da Angelo in chat). Quello che è marcato "riferito" non è verificato da noi. Nessuna voce precedente è stata toccata.
+
+### a. Stato della workstation (dichiarato da Angelo, controllato qui)
+
+Dopo il commit `2f6e966` (28/11/2026, 00:48) sulla workstation non è stato fatto niente. Il file `PROMPT-workstation-2026-11-28-b.txt`, preparato il 28/11 con le decisioni di Angelo sulle note di lettura di Anmol su C1, **non è stato eseguito**. Quindi: **U1 non è confermato nel log, il secondo emendamento di C1 non è scritto, C1 non è mai stato eseguito sulla workstation.**
+
+Controllato qui prima di scrivere: `main` è a `2f6e966`, albero pulito, nessun remoto configurato; `results/c1_gradient_qwen3_4b` non esiste; gli unici file del progetto più recenti di quel commit sono in `results/_handoff/` (non tracciata): `collab-anmol-20261127d.bundle` e `u1-rerun-mac-results-20261127.zip` (28/11, 00:51), `PROMPT-workstation-2026-11-28-b.txt` (28/11, 00:55), i tre prompt del 30/11 (22:37). `SHA256SUMS.txt` ha ora dieci righe (erano sette): due sono per `collab-anmol-20261127.bundle` e `collab-anmol-20261127c.bundle`, che in `results/_handoff/` non ci sono. Nessuno di questi file era stato aperto prima di questa voce, a parte il prompt di oggi.
+
+### b. Forgejo
+
+[Riferito da Anmol nel suo brief del 30/11.] Il 28/11 Anmol ha fatto il push di `collab/anmol` sul repository `mindral-ai/Mindral-Axis`, sul server Forgejo di Mindral, con l'approvazione di Federico. Le risposte di Federico sono nel log di Anmol (commit `f850224`): ognuno fa il push del proprio lavoro. Finché non c'è `main`, lì il ramo predefinito è `collab/anmol`.
+
+**Decisione di Angelo, con Federico:** da oggi codice e log si scambiano su quel repository; i `git bundle` restano come ripiego. Regole: push solo su quel repository; Angelo su `main`, Anmol su `collab/anmol`, Federico sui suoi rami; niente force push; nessun altro remoto. Server e tunnel sono infrastruttura di Mindral, gestita e approvata da Federico: per questo progetto non sono un punto aperto.
+
+Questa decisione sostituisce, per quel solo repository, la regola "nessun push su repository remoti" di `CLAUDE.md` (che si aggiorna al passo C4 di oggi). L'URL lo dà Angelo in chat; l'autenticazione la fa Angelo; nessun token in file, log, commit o comandi.
+
+### c. Messaggi e file grandi
+
+Si usa Element; Discord è ammesso quando capita (le approvazioni di Federico del 28/11 sono arrivate lì [riferito]). **Decisione di Angelo, con Federico:** sostituisce "Discord non si usa più" del 26/11. I file grandi (attivazioni, zip di risultati) non vanno su git: NAS quando è pronto; intanto il canale lo sceglie Federico, oppure la chat Element con la riga di nota del 28/11, oppure a mano.
+
+### d. Federico nel progetto
+
+Federico è entrato nel progetto e lavora sul suo PC (RTX 5060 da 8 GB) [riferito]. Dal suo brief del 30/11 [riferito, non verificato]:
+- sta eseguendo C1 sul suo PC: alle 22:02 del 30/11 aveva salvato 2060 gradienti su 7860; per chiudere il confronto chiede le attivazioni originali di E1-b ed E5 della workstation;
+- ha tre linee sue, fuori dal piano di questo progetto: circuiti interni su Qwen3-1.7B, introspezione (sigle C01 e C02), confronto con CGLM (sigla R33).
+
+**Fatti nostri, scritti accanto** [NOSTRO RISULTATO: codice e log di questo repository].
+1. `scripts/c1_run.py` legge all'avvio file di E1-b e di E5 che non sono in git, perché `results/` è ignorata (`.gitignore`): `states.safetensors` della cartella del cancello, e `rows_meta.json`, `rows.safetensors`, `states_<insieme>.safetensors`, `directions.safetensors`, `explore.json` della cartella di E5. Da dove vengono quelli di Federico non lo sappiamo. (Dal pacchetto r4 esistono copie della workstation solo dentro `results/_workstation_ref/`.)
+2. Sulla workstation il picco di C1 è 8.79 GB allocati (controllo tecnico del 25/11: pesi 8.10 GB, 8.88 GB riservati), più degli 8 GB di quella scheda: come è caricato il modello sul suo PC non lo sappiamo.
+3. 7860 è il numero di gradienti della nostra pre-registrazione (6668 prompt di stima più 1192 di test, voce del 26/11): il conteggio riferito è coerente con lo stesso problema, e non dice altro.
+
+Le prime due cose le chiede Angelo a Federico.
+
+### e. Decisioni di Angelo del 30/11/2026 su C1
+
+Angelo dichiara di prenderle **senza conoscere nessuna misura di C1**: sulla workstation C1 non è mai stato eseguito, e del run di Federico conosce solo il conteggio dei gradienti salvati.
+
+1. **Il run ufficiale di C1 è quello della workstation**, come scrive la pre-registrazione (RTX 3060, CUDA, bf16). Gli esiti di C1 si leggono solo lì.
+2. **Il run di Federico è una replica su una seconda macchina e non entra negli esiti di C1.** Conta come replica solo se: (i) la sua macchina supera la verifica, con i controlli e le soglie di C0 (V1, V3, V4, V5) scritti nel suo log prima di eseguirli; (ii) il modello è per intero sulla GPU in bf16, senza quantizzazione e senza parti su CPU; (iii) commit, stato dell'albero e provenienza dei file di E1-b ed E5 sono dichiarati; (iv) l'analisi è fatta con il codice del secondo emendamento. Con quali file di E5 si fa la replica e come si confronta con il run ufficiale lo scriviamo nel log prima di aprire i suoi risultati.
+3. **Deroga da annotare:** il run di Federico è partito prima che il secondo emendamento fosse nel log e senza la lettura prevista dalla regola sulle pre-registrazioni. Per il run ufficiale non cambia niente.
+
+Conseguenza per questa sessione (dal prompt): non si aprono risultati né voci di log di Federico su C1; dei suoi rami si elencano solo punta e data.
+
+### f. Decisioni di Angelo sul resto
+
+1. Le tre linee di Federico restano fuori dal paper di questo progetto almeno fino alla fine di E6. Stanno su un suo ramo e in un suo file di log, con sigle che non si confondono con le nostre (C0–C4, U1–U3, E1–E6). I numeri del suo brief su quelle linee non entrano nel nostro log.
+2. Compiti di Federico in questo progetto, oltre alla replica: sede e scadenza del paper, endorser arXiv, autori e affiliazione, approvazione alla pubblicazione; NAS e backup. C3 e C4 restano da assegnare.
+3. La divisione tra Angelo e Anmol non cambia: i run su Qwen3-4B li fa Angelo sulla workstation; Anmol prepara Granite sul Mac (U2, poi U3) e scrive le pre-registrazioni; il run finale di E6 è di Angelo.
+4. Percorso verso il 24/12: C1, U2, U3, E6, con C2 in parallelo.
+
+### g. Prompt del 30/11 in `results/_handoff/`
+
+La chat del progetto ha messo in `results/_handoff/` il prompt di questa sessione e i prompt per Anmol e per Federico [riferito]. Impronte SHA-256 calcolate qui:
+
+| file | SHA-256 |
+|---|---|
+| `PROMPT-workstation-2026-11-30.txt` | `c2ce343b30c061aa63e0f26adf629320354f3988ab61116e6bea67d68a3d3012` |
+| `PROMPT-anmol-2026-11-30.txt` | `ff2830205e383459204d1c32a8e15d9e2459f62dece8694b8dd2c0482406ecd2` |
+| `PROMPT-federico-2026-11-30.txt` | `7a96331da81d8963ef008f05efbd69a929a74dcc0136126385623d9bbf460176` |
+
+La copia del prompt della workstation che Angelo ha dato in chat (dalla sua cartella dei download) ha la stessa impronta di quella in `results/_handoff/`. I prompt per Anmol e per Federico non sono stati letti qui: se ne registra solo l'impronta.
+
 ## 2026-11-30 — Decisioni di Angelo del 30/11/2026 (riferite da Angelo il 30/11/2026; ricevute sul Mac di Anmol prima che arrivino con `main`; ramo `collab/anmol`)
 
 Testo ricevuto da Anmol con le istruzioni della sessione. Finché queste decisioni non arrivano con `main`, valgono come **riferite da Angelo il 30/11/2026**. Nessun modello caricato, nessun download.
@@ -3238,3 +3338,479 @@ Con i soli insiemi pronti, l'ordine di forza di E6 su Granite si leggerebbe su *
 8. **Dove girano le parti pesanti di U3** (scansione dei layer, gradiente, necessità): sul Mac o sulla workstation? La guida dice che il run finale di E6 lo rifà comunque la workstation.
 9. **arXiv 2611.12675 (mappe lineari tra modelli):** lo teniamo come lavoro da citare e confrontare dopo E6, oppure entra come controllo in E6 (trasferire `v_pair` di Qwen su Granite con una mappa e confrontarlo con quello ricostruito)? La mia proposta è dopo E6, per non allargare il lavoro prima del 24/12.
 10. **Federico** sta lavorando su C2 (ramo `collab/codex-e3-validation`, "Measure C2 tool calls within token horizons offline"). Se C2 cambia la definizione di chiamata tardiva, U3 si adegua: chi tiene la versione di riferimento?
+
+## 2026-11-30 — Workstation: repository Forgejo, lettura del ramo di Anmol, conferma di U1, merge parziale
+
+Macchina: workstation (Windows 11, RTX 3060, CUDA). Nessun modello vero caricato: `git`, lettura di file, e le prove sui modelli minuscoli a pesi casuali. Dati di U1: Mac di Anmol, Apple M5, MPS, bf16.
+
+### Repository
+
+- Remoto aggiunto: `forgejo` = `https://internal-host.invalid/mindral-ai/Mindral-Axis.git` (URL dato da Angelo in chat). `git fetch forgejo` eseguito da Angelo nel suo terminale, con il suo accesso; nessun token in file, log, commit o comandi. [NOSTRO RISULTATO] Senza credenziali il server rifiuta la lettura (`git ls-remote` con l'helper delle credenziali disattivato: errore di autenticazione): il repository non è leggibile in modo anonimo. Dove termina la cifratura del tunnel non è stato verificato da noi (per decisione di Angelo del 30/11 non è un punto aperto).
+- **Rami sul server:** `collab/anmol` → `f850224` (28/11/2026 17:43 UTC, Anmol); `collab/codex-e3-validation` → `0ff07e8` (29/11/2026 19:16 +0100, autore Federico; parte da `271aa9b`, 19 commit oltre il nostro `main`). **Del ramo di Federico si registrano solo punta e data: il contenuto non è stato letto** (decisione di Angelo, voce precedente).
+- **Ramo di Anmol:** `e9f14c0` è un antenato della punta; contiene il nostro `271aa9b` (merge `d34c60f`) e non `2f6e966`. I dieci commit dichiarati ci sono tutti: `8fbffcd`, `35a437f`, `c643b39`, `3ccc374`, `57f9a21`, `c5b6287`, `0d1f0e5`, `f1c79ab`, `bdc21ff`, `f850224`. In più: `493c2b1` (`.DS_Store` in `.gitignore`), `3c70146` (correzione di come è stato letto arXiv 2609.36138), `8d2b8e2` e `6256a1e` (voci sul push).
+- **Cosa cambia rispetto a `271aa9b`:** sei file. `research-log.md` (396 righe aggiunte, nessuna tolta), `.gitignore`, `scripts/u1_granite_probe.py`, e per S4 `scripts/tc_lib.py`, `scripts/e5_download.py`, `scripts/first_tool_call_probe.py`. Codice letto per intero.
+- **Nessuna condizione di arresto:** `requirements-lock.txt` e `constraints.txt` (anche quelli del Mac) non toccati; nessun file binario; nessun token o segreto; nessun `trust_remote_code`; nessun run di un modello non dichiarato (l'unico run nuovo è il passo (b) di U1; U2 non è stato eseguito; C2 è una bozza). La modifica a `scripts/tc_lib.py` di `0d1f0e5` era attesa e oggi non si unisce.
+
+### U1 contro i criteri del 28/11, uno per uno
+
+Zip `u1-rerun-mac-results-20261127.zip`: SHA-256 `8742094b4b2fca99633f4f62cbc8552b9d1826c3e6380eda3e2d1a0ae92db25a`, **uguale** a quella scritta nel prompt e a quella del `SHA256SUMS.txt` di Anmol. Estratto in `results/_collab/anmol/u1-rerun-20261127/` (cartella nuova, cinque file), niente eseguito.
+
+[NOSTRO RISULTATO: ricalcolo dai file di Anmol con `u1_rerun_check.py`, uno script nostro; valori misurati da Anmol sul Mac, `ibm-granite/granite-4.0-micro` rev. `56111ae1`, bf16, MPS, transformers 5.24.0, codice al commit `c643b39`]
+
+| Criterio | Dai suoi file | Stato |
+|---|---|---|
+| Passo 1: regola di arresto non scattata | nessuna riga di arresto; un campione del monitor in 20 s; swap −8 MB; pressione "normal" | rispettato |
+| Passo 1: impronta a 2048 token ≤ 10.0 GB | 7.80 GB a 2054 token; massimo dell'intero run 7.866 GB (script); monitor 7998 MB = 7.81 GB | rispettato |
+| Passo 2a: config caricato con 40 layer `full_attention` | lista completa salvata: 40 elementi, tutti `full_attention` | rispettato |
+| Passo 2a: `config.json` grezzo con 40 layer `attention` | salvato il riassunto (40 layer; un solo valore distinto, `attention`; 40 elementi), che basta a ricostruire l'esito | rispettato |
+| Passo 2a: nessun modulo Mamba | 0 | rispettato |
+| Passo 2a: `<tool_call>` = 100270, token singolo | nel file resta il valore scritto senza calcolo; lo garantisce `tc_lib.load_model` (righe 125–127), che si ferma altrimenti; al passo 3 l'argmax 100270 ha testo `<tool_call>` | rispettato per costruzione |
+| Passo 2b: controllo nullo ≤ 0.125 | 0.0 su cinque prompt | rispettato |
+| Passo 3: `<tool_call>` primo sui tre prompt sul meteo, non sugli altri due | margini +13.25, +12.25, +11.50; −9.125, −13.06 (uguali al logit di `<tool_call>` meno il miglior altro dei primi cinque) | rispettato |
+| Passo 3: JSON valido con `get_weather` e una città | riletto qui: 3 su 3; Paris, Tokyo, Oslo | rispettato |
+| Passo 3: p(`<think>`), p(`<think_on>`) < 0.01 | massimo 8.5e-10 | rispettato |
+| Passo 3: primo token generato = argmax | 5 su 5, nessun pareggio | rispettato |
+| `do_sample=False`; prompt renderizzato per esteso | negli argomenti registrati; nel log del run, identico a quello del primo run | rispettato |
+| Correzione scritta, poi (a), poi (b) | vedi sotto | rispettato |
+
+I criteri sul testo dell'ipotesi, sulla voce del download e sulla prova sul Granite minuscolo erano già rispettati alla lettura del 28/11.
+
+**I sei controlli chiesti da Angelo.**
+1. **Ordine dei tempi** (UTC del Mac, da commit e file): voce della correzione `35a437f` 23:21:23; codice `c643b39` 23:22:12; (a) `u1_recheck_2a.json` 23:22:14; (b) stato iniziale 23:29:03, fine del run 23:29:26; voce dei risultati `3ccc374` 23:30:06. **L'ordine è quello dichiarato.** Da notare: tra il commit della voce e quello del codice passano 49 secondi, e tra la fine di (b) e il commit della voce dei risultati 40 secondi. Git mostra l'ordine dei commit, non quando il codice e il testo sono stati scritti: "voce scritta prima di modificare il codice" resta una dichiarazione di Anmol.
+2. **Il primo `u1_main.json` non è stato sovrascritto:** non è nello zip nuovo, quindi non si può confrontare bit per bit. Coerente con i file: (a) lo ha letto e ne riporta commit del run (`1a6cc36`), tipi salvati ed esito del vecchio controllo (fallito), uguali alla nostra copia del 27/11; lo script ora si ferma se il file di uscita esiste. Per chiuderlo basta che Anmol mandi l'impronta del suo `u1_main.json`: la nostra è `ed958ea5…4826`.
+3. **(a) non carica il modello:** dal codice, `part_recheck_2a` legge il JSON salvato e il `config.json` e torna prima della scelta del dispositivo; `model_loaded: false` nel file.
+4. **`config.json` grezzo dalla cache locale, senza rete:** `hf_hub_download(..., local_files_only=True)`. Il processo di (b) nel suo insieme non è senza rete: il log del nuovo run comincia con un avviso inviato dal server dell'Hub ("unauthenticated requests"), che arriva con le richieste di metadati di `from_pretrained` in `tc_lib.load_model`, come in ogni nostro run. L'avviso dice anche che le richieste sono senza token.
+5. **Confronto campo per campo tra primo run e nuovo run:** passo 3, 173 valori su 173 identici (probabilità, log-odds, margini, primi cinque token, token di ragionamento, generazioni); passo 2b identico; picchi del passo 1 uguali entro 0.002 GB; massimo dell'intero run identico (7.866 GB); tempi diversi (non sono misure). Cambiano solo commit, `git_dirty` e l'esito di 2a (da fallito a superato, con il controllo corretto).
+6. **`git_dirty: true`:** `tc_lib.git_dirty` usa `git status --porcelain`, che conta anche i file non tracciati: la spiegazione di Anmol (`.DS_Store`, il bundle e il suo file di impronte nella radice; `git diff HEAD` vuoto) è coerente con il codice. Quali fossero i file non si può verificare da qui.
+
+**I due commit successivi al nuovo run** (provati da Anmol solo senza modello). `f1c79ab` rinomina un campo del JSON (`pass_in_script` → `pass_script_sampler_only`) e cambia una riga stampata: **non cambia che cosa lo script misura.** `bdc21ff` fa usare al passo 3 l'id di `<tool_call>` calcolato dal tokenizer al posto della costante del config e ne salva il calcolo: **la misura è la stessa finché i due id coincidono, e `tc_lib.load_model` si ferma se non coincidono**; cambia lo schema del file salvato. Nessuno dei due è stato eseguito con il modello: un eventuale nuovo run di U1 dalla punta del ramo va letto sapendo questo.
+
+**U1 confermato da Angelo: U1 COMPLETATO dopo la correzione del controllo 2a (Granite 4.0 Micro rev. 56111ae1, Mac di Anmol, MPS, bf16).** Il primo run (27/11, 16:51, commit `1a6cc36`) resta "U1 DA INDAGARE". Annotazioni: (1) l'impronta del primo `u1_main.json`, punto 2 sopra; (2) i tempi stretti del punto 1.
+
+### Merge parziale
+
+- **La bozza di C2 (`c5b6287`) viene dopo `0d1f0e5` nella storia**, insieme a S5, `bdc21ff` e alle tre voci su Forgejo: il prompt chiedeva di fermarsi in questo caso. Angelo, in chat: si unisce `3c70146`, il genitore di `0d1f0e5`; la bozza di C2 si legge dal ramo remoto senza unirla ed entra in `main` nella Parte E.
+- Unito `3c70146` (`git diff main...3c70146 -- scripts/tc_lib.py` vuoto): note di Anmol su C1, le tre voci di U1 e il codice corretto, la U2 definitiva, la correzione su arXiv 2609.36138, `.DS_Store` in `.gitignore`. Commit `d43c5f9`. Un solo conflitto, in `research-log.md`: tutte le voci tenute, testo invariato, in ordine di tempo (controllato riga per riga: il risultato è "nostre + sue − base", e ogni lato è presente nel suo ordine). Nessun conflitto in `CLAUDE.md`, `mega-prompt.md` o nel codice di C1.
+- **Dopo il merge** [NOSTRO RISULTATO: uscita dei comandi in sessione; modelli minuscoli a pesi casuali, CUDA]: `smoke_test_hooks.py` 9 su 9; `u1_tiny_granite_hooks.py` 5 su 5; `c1_run.py --self-test` 24 su 24; `c1_run.py --stage dry-run` 11 su 11, senza modello.
+- **Restano fuori da `main` fino alla Parte E:** `0d1f0e5` (S4), `f1c79ab` (S5), `bdc21ff`, `c5b6287` (bozza di C2), `8d2b8e2`, `6256a1e`, `f850224`.
+
+## 2026-11-30 — Workstation: C1, secondo emendamento alla pre-registrazione (decisioni di Angelo del 28/11 e del 30/11)
+
+Macchina: workstation. Nessun modello caricato. **Voce scritta e committata prima di toccare config e codice e prima del test dei tempi.** Emenda la voce "C1: pre-registrazione definitiva" (26/11) e la voce "decisioni di Angelo su C1 ed emendamento" (26/11, pomeriggio), che restano come sono, con un rimando a questa nei punti che cambiano. Dove le tre voci differiscono, vale questa.
+
+### Storia
+
+- I punti 1–6 sono le **proposte di Anmol** nelle sue note di lettura (voce del 27/11, commit `8fbffcd`, ora in `main`). I tre valori che lui lasciava aperti (affidabilità 0.95, denominatore minimo 1.0 logit, "estremo inferiore") li ha **scelti Angelo il 28/11**. Sono scritti nel file `results/_handoff/PROMPT-workstation-2026-11-28-b.txt`, che non è stato eseguito: SHA-256 `52d385a47913208f45f15130a29445d7c7e03a5398cf0d9865b9f7c662290ab4`, **ricalcolata qui, coincide** con quella indicata da Angelo; nel file i tre valori ci sono (letti qui solo per questo controllo).
+- I punti 7 e 8 li **decide Angelo oggi**.
+- **Tutto è scritto senza conoscere nessuna misura di C1** (dichiarazione di Angelo, voce "dichiarazioni e decisioni di Angelo del 30/11/2026", punto e): sulla workstation C1 non è mai stato eseguito (`results/c1_gradient_qwen3_4b` non esiste); del run di Federico Angelo conosce solo il conteggio dei gradienti salvati, e in questa sessione risultati e voci di log di Federico non sono stati aperti.
+- Direzione di ogni cambiamento, dichiarata: il punto 2 **allarga** la condizione 1(ii) rispetto alla lettera di prima; il punto 5 **allarga** la possibilità di dichiarare gli esiti 1 e 2; il punto 6 li **restringe**; i punti 3 e 4 tolgono letture non affidabili; il punto 1 fissa un ingresso.
+
+### I punti
+
+**1. Ordine di forza per 1(ii): quello scritto nella pre-registrazione, fissato nel config.** Valori: `v_nat` 21.05, `v_pair` 19.15, `v_act_tqa` 14.82, `v_prop` 10.91, `v_need_tqa` 4.57, `v_need_arith` 4.07, `v_act_late` 1.30. La ρ della condizione 1(ii) si calcola tra i sette coseni cos(ĝ, d) e questi sette valori. L'ordine ricalcolato nel run (sulle richieste tenute) e la sua ρ si riportano accanto, solo descrittivi. **Da dichiarare:** quei valori vengono dalle 300 richieste del multi-tool, prima dell'esclusione delle quattro; per la soglia conta solo l'ordine.
+
+**2. Soglia 1(ii): ρ di Spearman ≥ 11/14, cioè Σd² ≤ 12 con sette valori.** Sostituisce "0.79". *Completato, con l'accordo di Angelo in chat:* la soglia è la **frazione esatta 11/14 = 0.785714…**, non il numero arrotondato 0.786: con sette valori senza pari merito ρ = 1 − Σd²/56, e Σd² = 12 dà 0.785714, che è **sotto** 0.786; scritta "≥ 0.786" la soglia escluderebbe proprio il caso che vuole ammettere. Nel codice il confronto è ρ ≥ 11/14 con una tolleranza numerica di 1e-9; con pari merito (ranghi medi) vale lo stesso confronto. **Da dichiarare:** alla lettera, "≥ 0.79" ammetteva solo Σd² ≤ 10 (ρ ≥ 0.821); ora basta Σd² ≤ 12. L'origine della soglia resta quella della bozza: 0.786 è il valore critico bilaterale al 5% per n = 7.
+
+**3. Controllo delle àncore fallito: nessuna etichetta di esito.** `summary.json` riporta lo stato "controllo delle àncore fallito: nessun esito" (nel file, in inglese: `anchor check failed: no outcome`); l'etichetta di esito resta vuota. Le misure e le condizioni calcolate si salvano lo stesso, per cercare la causa, segnate come non lette.
+
+**4. Scomposizione (D2): quote non definite sotto 1.0 logit.** Quando lo spostamento del vettore intero in un insieme (righe di E5 a α = 0.25, sulle richieste tenute) è sotto 1.0 logit, le quote della parte lungo ĝ e del resto **non si calcolano**: si riportano "non definite", con gli spostamenti grezzi delle due parti e i confronti con i controlli. *Completato:* "sotto 1.0" si legge sul valore con segno, quindi anche uno spostamento negativo dà quote non definite; la lettura "asse condiviso / assi distinti / misto" in quell'insieme è "non definita"; le medie delle quote sugli insiemi usano solo gli insiemi definiti e se ne riporta il numero. 1.0 logit è quattro volte la tolleranza delle àncore; valore senza precedente (proposta di Anmol, scelta di Angelo).
+
+**5. Coerenza sotto 0.4: cambia in parte la decisione b del 26/11.** Se **(A)** l'affidabilità a metà campione di ĝ è almeno **0.95** **e (B)** vale la condizione 2(i) su P_globale (a α = 0.25: r di Pearson ≥ 0.9 sulle 35 celle e media delle correlazioni dentro gli insiemi ≥ 0.8), allora si dichiara **l'esito 1 o l'esito 2**, secondo le condizioni che valgono e nell'ordine di sempre (prima l'1), **"con riserva: asse medio stabile, richieste eterogenee"**. In ogni altro caso resta quello che dice il primo emendamento: esito 3, compreso il caso "asse medio che prevede gli effetti, senza coerenza tra richieste" quando le condizioni dell'esito 1 o 2 varrebbero ma (A) o (B) no. **[Aggiunta dell'1/12/2026, decisione di Angelo prima di ogni run: la soglia resta 0.95, pur essendo poco severa (corrisponde a una coerenza di circa 0.13–0.28, vedi sotto); un esito "con riserva" si riporta sempre con il valore di coerenza accanto; le conseguenze per E6 scritte qui sotto aspettano ancora il sì di Angelo. Vedi la voce "decisioni di Angelo dell'1/12/2026".]**
+- *Affidabilità, come la calcola lo script (invariata):* 100 divisioni a metà delle richieste silenziose di stima dentro ogni insieme (generatore con seed 0 + 11); per ogni divisione il coseno tra le due ĝ stimate sulle due metà; "mediana" è il 51º valore su 100 in ordine crescente. Se il valore manca, (A) non vale.
+- *Quanto è severa la soglia* [IPOTESI: approssimazione di Anmol con residui isotropi, estesa da un insieme alla media dei cinque]. Per un insieme con n gradienti unitari e coerenza R, il coseno tra le medie di due metà vale circa R² / (R² + 2(1 − R²)/n). Per ĝ, media a peso uguale dei cinque insiemi con numerosità vere 298, 220, 441, 2800, 2397 (Σ 1/n = 0.01094), con la stessa R in ogni insieme e coseno c tra le direzioni degli insiemi: affidabilità ≈ S / (S + (2/25)(1 − R²) Σ 1/n), con S = R²(1 + 4c)/5. **Un'affidabilità di 0.95 corrisponde a R ≈ 0.13 se le direzioni degli insiemi sono allineate (c = 1), a R ≈ 0.21 se anche i coseni tra insiemi valgono R, a R ≈ 0.28 se le direzioni degli insiemi sono ortogonali.** Con una coerenza appena sotto 0.4 l'affidabilità attesa è circa 0.99. Quindi la condizione (A) è **poco severa**: esclude solo coerenze sotto circa 0.13–0.28, e in quasi tutta la fascia sotto 0.4 passa. Chi decide davvero, sotto 0.4, è la condizione (B). (Calcolo senza dati di C1: solo la formula e le numerosità.)
+- *Conseguenze per E6 dell'esito con questa riserva* (scritte qui su richiesta di Angelo; **le conferma lui leggendo**). Sono quelle dell'esito dichiarato: con l'esito 1, E6 come previsto con ĝ come direzione di riferimento; con l'esito 2, in E6 ogni direzione si confronta con g. In più, per la riserva: (i) le affermazioni riguardano l'**effetto medio** sulle richieste, e non si scrive che c'è un asse condiviso da ogni richiesta; (ii) in E6, su Granite, coerenza, affidabilità a metà campione e P_prompt accanto a P_globale si misurano e si riportano allo stesso modo; (iii) U3 si costruisce come per gli esiti 1 e 2, non si ripensa E6.
+
+**6. Condizioni 1(iii) e 2(ii): bootstrap appaiato della differenza per richiesta.** Forma di Anmol: 10 000 ricampionamenti, intervallo al 95%, seed fisso; **estremo inferiore per tutte.**
+- *1(iii), forza:* per ogni insieme, d_i = spostamento_i(ĝ, α = 1) − 0.60 × spostamento_i(direzione migliore di E5 su quell'insieme, α = 1). L'insieme conta se l'estremo inferiore della media di d è **almeno 0**. Servono almeno 4 insiemi su 5.
+- *1(iii), casuali:* d_i = spostamento_i(ĝ, α = 1) − spostamento_i(la direzione casuale con la media più alta su quell'insieme). L'estremo inferiore deve essere **maggiore di 0** in tutti e 5 gli insiemi.
+- *2(ii):* per ognuna delle sette direzioni, d_i = spostamento_i(ĝ, α = 0.25) − spostamento_i(direzione, α = 0.25). L'insieme conta se l'estremo inferiore è **almeno 0 per tutte e sette**. Servono almeno 4 insiemi su 5.
+- Le stime puntuali (le condizioni come erano scritte prima) si calcolano e si riportano accanto, senza valore di decisione.
+- *Completato:* (a) lo spostamento di una richiesta è il suo margine nella colonna meno il suo margine nella riga di base **dello stesso run** (questo run per ĝ e per le casuali, le righe salvate di E5 per le direzioni di E5), sulle richieste tenute (silenziose in E5 e in questo run, senza le quattro escluse); (b) si ricampionano le richieste dentro ogni insieme, con reinserimento; l'intervallo è quello dei percentili 2.5 e 97.5 della media di d, e "estremo inferiore" è il percentile 2.5; (c) la direzione migliore di E5 e la casuale più forte si scelgono **una volta**, sulla media, come oggi, e non si riscelgono dentro i ricampionamenti; (d) generatore con seed 0 + 4, usato solo per queste decisioni, in ordine fisso (insiemi nell'ordine del config; per ciascuno: forza, casuali, poi le sette direzioni nell'ordine delle colonne di E5), così gli altri intervalli del run non cambiano; (e) "almeno 4 insiemi su 5" in 2(ii) si conta come nel codice di prima: un insieme conta quando ĝ regge il confronto con tutte e sette le direzioni.
+- **Da dichiarare:** i 35 confronti di 2(ii) non hanno correzione per confronti multipli; chiedere l'estremo inferiore rende gli esiti 1 e 2 più difficili da ottenere; scegliere la direzione migliore e la casuale più forte sulla stessa media con cui poi si confronta favorisce di poco il termine di confronto (scelta prudente); i confronti con le direzioni di E5 attraversano due run, e il controllo delle àncore li ammette entro 0.25 logit sulla media: "estremo inferiore ≥ 0" è più fine di quella tolleranza, e non si aggiunge nessun margine.
+
+**7. Le 20 Σr ortogonali a ĝ restano nella scomposizione** (circa 38 minuti di run): sono il controllo più vicino a quello di arXiv 2608.22985.
+
+**8. Lo stadio degli interventi non cambia:** niente salvataggio un insieme alla volta. Se il run si interrompe vale la ripartenza descritta nella nota del 28/11 (`--stage interventions`, poi `--stage analyze`), che si prova davvero nel test dei tempi di oggi.
+
+### Albero degli esiti dopo i due emendamenti (ordine di lettura)
+
+1. Validazione del gradiente fallita anche in float32: **non interpretabile** (conseguenza per E6: quella dell'esito 3). Con la validazione fallita in bf16 lo script si ferma prima degli interventi.
+2. Controllo delle àncore fallito: **nessun esito** (punto 3).
+3. Coerenza da 0.4 in su: esito 1 se valgono 1(i), 1(ii), 1(iii); altrimenti esito 2 se valgono 2(i), 2(ii); tra 0.4 e 0.7 con la riserva "asse prevalente con variazione tra richieste".
+4. Coerenza sotto 0.4 con (A) e (B) del punto 5: esito 1 o 2 alle stesse condizioni, con la riserva "asse medio stabile, richieste eterogenee".
+5. Coerenza sotto 0.4 senza (A) o senza (B), ma con tutte le condizioni dell'esito 1 o tutte quelle dell'esito 2: esito 3, "asse medio che prevede gli effetti, senza coerenza tra richieste".
+6. Tutto il resto: esito 3, con la diagnosi già scritta (3a, 3b, "non diagnosticato").
+
+### Cosa non cambia
+
+- **Niente di questo cambia cosa viene eseguito sul modello:** stesse 102 righe per richiesta, stessi gradienti, stessa validazione, stessi tempi. Cambiano solo analisi e regole di esito.
+- **Macchina del run ufficiale: la workstation** (RTX 3060, CUDA, bf16), invariata.
+- Validazione, coerenza (soglie 0.7 e 0.4), condizioni 1(i) e 2(i), diagnosi dell'esito 3, controllo delle àncore (0.25 logit), esclusione delle quattro richieste, scomposizione (D2) e sue soglie di lettura: come erano.
+
+### Stato della lettura
+
+Anmol ha scritto il 28/11 che, decisi questi punti, per lui C1 può partire [riferito da Angelo]. Il testo di questo emendamento gli arriva con il push di `main` sul repository Forgejo, a fine sessione.
+
+### Le quattro osservazioni di Anmol sul codice (`8fbffcd`)
+
+| Osservazione | Coperta da |
+|---|---|
+| 1. Commento superato di `coherence.floor` nel config | già corretta il 28/11 (commit `e5c7a4d`, correzione 1); non serviva un punto dell'emendamento |
+| 2. Quale ordine di forza vale per 1(ii) | punto 1 |
+| 3. Con le àncore fallite lo script dichiara comunque un esito | punto 3 |
+| 4. Denominatore minimo per le quote di (D2) | punto 4 |
+
+Nessuna resta scoperta.
+
+### Cosa ho dovuto completare (da leggere prima del run)
+
+1. Punto 2: la frazione esatta 11/14 al posto di 0.786 (concordata con Angelo in chat).
+2. Punto 4: lettura con segno della soglia di 1.0 logit; medie delle quote sui soli insiemi definiti.
+3. Punto 5: cosa si intende per mediana (51º valore su 100); se l'affidabilità manca, la condizione non vale; le conseguenze per E6, che Angelo deve confermare.
+4. Punto 6: le cinque precisazioni (a)–(e).
+Nessuna delle decisioni è incompatibile con il resto del piano.
+
+## 2026-11-30 — Workstation: C1, codice del secondo emendamento, ricerca dei lavori vicini, test dei tempi; tre istruzioni aggiunte da Angelo
+
+Macchina: workstation (Windows 11, RTX 3060 12 GB, CUDA). Modello caricato solo per il test dei tempi: Qwen3-4B rev. `1cfa9a72`, bf16. **Le misure del test non sono risultati: qui non sono riportate e non sono state lette** (dei file del test si sono guardati tempi, memoria, errori e impronte). Voce scritta la sera del 30/11, intorno alla mezzanotte.
+
+### Config e codice (dopo il commit dell'emendamento, `28a5624`)
+
+Commit `3861b3b`, `f3e5e20`, `08ff20c`.
+- `configs/c1_qwen3_4b_gradient.yaml`: `outcome1.min_spearman` = 11/14; `outcome1.strength_order` con i sette valori della pre-registrazione; `coherence.min_split_half_reliability: 0.95`; blocco `bootstrap_decisions` (10 000 ricampionamenti, seed 0 + 4); `decomposition.min_whole_shift: 1.0`; `dataset_revision` (vedi sotto).
+- `scripts/c1_run.py`:
+  - `decide`: albero dei due emendamenti. 1(iii) e 2(ii) si leggono sugli estremi inferiori del bootstrap appaiato; sotto 0.4 di coerenza gli esiti 1 e 2 si dichiarano solo con affidabilità ≥ 0.95 e 2(i) vera, con la riserva "asse medio stabile, richieste eterogenee"; le versioni a stime puntuali sono calcolate e salvate accanto, senza peso.
+  - `analyze`: ρ di 1(ii) contro l'ordine fisso del config, con accanto quella sull'ordine ricalcolato; i 45 confronti a bootstrap (5 + 5 + 35) con generatore proprio; quote di (D2) non definite sotto 1.0 logit (`d2_shares`); con il controllo delle àncore fallito l'etichetta di esito è vuota, lo stato è `anchor check failed: no outcome`, e misure e condizioni restano nel file, segnate come non lette.
+  - `dry_run`: tre controlli in più (ordine fisso uguale a `explore.json` a due decimali; soglie dell'emendamento presenti; metadati del run costruibili dal config).
+  - Autotest sul modello minuscolo esteso con casi costruiti per ogni punto: ordine fisso; Σd² = 12 passa (ρ = 0.785714) e Σd² = 14 no; àncore fallite → nessun esito, misure salvate; quote non definite sotto 1.0 logit, anche con spostamento negativo; rami della coerenza bassa con affidabilità 0.99, 0.95, 0.94 e mancante, e con 2(i) vera e falsa; le tre decisioni a bootstrap su casi a risposta nota (differenza costante, uguaglianza, il fattore 0.60, una media positiva non dimostrata); 30 casi dell'albero degli esiti (erano 17).
+- [NOSTRO RISULTATO: uscita dei comandi in sessione; modello minuscolo a pesi casuali] `c1_run.py --self-test`: **33 su 33** su CUDA e su CPU (erano 24). `--stage dry-run`: **14 su 14**, senza modello (erano 11).
+
+**Due correzioni fuori dall'emendamento, applicate e dichiarate.**
+1. **`dataset_revision` mancava nel config di C1.** `tc_lib.run_metadata` lo richiede, e lo script si fermava con un errore subito dopo aver caricato il modello: l'ha trovato il primo tentativo del test dei tempi (36 secondi, nessuna misura prodotta). Né l'autotest né il controllo a secco passavano da lì; ora il controllo a secco costruisce i metadati. Il valore è quello del config di E5, e lo script si ferma se i due differiscono. Lezione: il codice di C1 dal 26/11 non era mai arrivato oltre il caricamento del modello.
+2. **Un margine non finito avrebbe superato il controllo delle àncore in silenzio** (`max()` e `<=` lasciano passare un NaN). Ora il controllo fallisce, e quindi non si dichiara nessun esito. L'ho visto leggendo il diff del ramo di Federico (sotto), che tratta lo stesso caso; **il codice è scritto qui, non copiato.** È coerente con il punto 3 dell'emendamento e con la pre-registrazione ("differenza ≤ 0.25"): un valore che non è un numero non è entro la tolleranza.
+
+### Ricerca dei lavori vicini, ripetuta prima del run (regola 9)
+
+Fatta il 30/11/2026 con sei ricerche web, solo con termini tecnici pubblici (gradiente del margine o di una differenza di logit come direzione di steering; direzioni di steering per la decisione di chiamare un tool; confronto tra direzioni dal gradiente e differenza di medie; preprint di novembre 2026). **Nessun lavoro trovato che abbia già fatto C1**: nessuno usa il gradiente del margine sulla decisione di chiamata, e nessuno scompone direzioni contrastive della chiamata in una parte lungo il gradiente e un resto.
+
+Lavori nuovi rispetto alla ricerca del 26/11:
+
+- [LETTERATURA: arXiv 2609.32355, Drechsel e Herbold, v1 del 26/09/2026, v2 del 19/11/2026; letto tramite un agente di lettura: definizioni e Tabella 10 riportate alla lettera, il resto in riassunto] "Gradients for Interventions and Activation Values for Detection". Costruiscono direzioni dalla media contrastiva dei **gradienti di una loss** (−log p del primo token del bersaglio) rispetto allo stato residuo alla posizione precedente, e le confrontano con CAA (differenza di medie delle attivazioni) su dieci modelli (tra cui Qwen3.5-2B e Qwen3.5-9B; nessun Qwen3) e 15 compiti, **nessuno di tool calling**. Risultato: le direzioni dal gradiente intervengono meglio di CAA nella maggior parte delle righe (per esempio Qwen3.5-2B su IOI 40.0 contro 19.8, punteggi ×100), non in tutte (Mistral-7B su Gender 25.4 contro 37.6), e il vantaggio quasi sparisce usando tutti i layer insieme. Nessuna scomposizione della direzione contrastiva; il coseno tra le due direzioni è solo in una figura. **È il vicino più stretto per metodo dopo arXiv 2608.22985, e il 26/11 ci era sfuggito** (la v1 è di settembre). Cosa cambia per noi: "una direzione dal gradiente interviene più di una a differenza di medie" è già un risultato noto in generale, e non può essere presentato come novità di C1. Restano nostri: la decisione di chiamata, il margine al posto della loss, la previsione degli effetti di sette direzioni già misurate (le 35 celle), la scomposizione (D2) con controlli casuali. Il design di C1 non cambia.
+- [LETTERATURA: arXiv 2611.19499, Sadeghi e Becker, 14/11/2026, accettato al workshop UniReps di NeurIPS 2026; letto tramite un agente di lettura, in parte in riassunto] "Do Probing and Steering Favor the Same Directions Within and Across Language Models?". Famiglia di direzioni tra la sonda e la differenza di medie, w = (Σ_W + λI)⁻¹Δμ; lo steering favorisce le direzioni vicine alla differenza di medie. Tre modelli (tra cui Qwen3.5-9B), verità, sentimento e astensione; niente gradienti dei logit, niente tool calling. Vicino alla nostra direzione Σĝ solo per la forma (covarianza per una direzione); non tocca C1.
+- [DA VERIFICARE: ID arXiv non trovato; letta solo la prima pagina di un PDF datato 19/10/2026] "To Think or to Act? A Single Activation Direction Controls Adaptive Tool Use in LLM Agents" (Yang, Han, Wang, Hovy; University of Melbourne e Peking University, dalla prima pagina). Una direzione THINK/ACT da 50 coppie contrastive, con forza scelta per richiesta, contro l'uso eccessivo e l'uso mancato dei tool, su quattro modelli e quattro benchmark. Niente gradiente nella prima pagina. Riguarda la scelta tra T2 e T4 più che C1: da leggere per intero prima di quella scelta.
+- Solo dai risultati della ricerca, non letti [DA VERIFICARE prima di citarli]: arXiv 2609.30218 ("Minimally Invasive Steering of Language Models", v2 del 14/11/2026), arXiv 2611.17481 (tesi, vettori di steering per ottimizzazione dell'ingresso), arXiv 2611.08438 (rassegna).
+
+Già nel log e ritrovati: arXiv 2609.30326 (gradiente di una differenza di logit come direzione di steering, risposte di spegnimento, Qwen3.5-0.8B; ancora solo dal riassunto), 2605.07990, 2608.25198, 2610.09624, 2608.00218, 2607.05790, 2610.23071.
+
+arXiv 2609.32355 è stato aggiunto a `mega-prompt.md` §4, che diventa v2.5 (vedi la voce di chiusura di oggi).
+
+### Test dei tempi (`--limit 5`) e ripartenza
+
+[NOSTRO RISULTATO, solo tempi e memoria: `c1_run.py --config configs/c1_qwen3_4b_gradient.yaml --limit 5`, Qwen3-4B rev. `1cfa9a72`, bf16, RTX 3060, commit `f3e5e20`, albero pulito; file in `results/c1_gradient_qwen3_4b/_limit_test/`, che non sono risultati]
+
+- Dichiarato prima: VRAM 8.8–8.9 GB, 6–8 minuti. Misurato: **340 secondi in tutto, picco di VRAM 8.67 GB, nessun errore** (al secondo tentativo, dopo la correzione di `dataset_revision`). Tutti e quattro gli stadi sono arrivati in fondo, analisi e stampa del riepilogo comprese.
+- Interventi, per richiesta (102 righe): coppie 8.6 s, verb-free 8.2 s, TruthfulQA 9.4 s, aritmetica 12.2 s, multi-tool 13.0 s. Validazione: 1.82 s per richiesta. Gradienti: troppo pochi prompt per una stima migliore di quella del 26/11.
+- **Ripartenza provata davvero.** Spostati in una sottocartella i file dello stadio degli interventi e il riepilogo (come dopo un'interruzione), poi `--limit 5 --stage interventions` (280 s, picco 8.44 GB) e `--limit 5 --stage analyze` (10 s, senza modello), dallo stesso commit: `rows.safetensors`, `directions.safetensors` e `rows_meta.json` hanno le **stesse impronte SHA-256** della prima passata, e `summary.json` è identico (confronto tra i due file, senza leggerne i valori). Le tre avvertenze della nota del 28/11 restano valide.
+- **Stima aggiornata del run completo:** gradienti circa 36 minuti (invariata), validazione circa 8, interventi **circa 212 minuti** (erano 196: 200 × 8.6 + 204 × 8.2 + 188 × 9.4 + 300 × 12.2 + 300 × 13.0 secondi), analisi meno di un minuto. **In tutto circa 4 ore e 20 minuti**, picco atteso 8.8–8.9 GB sui prompt più lunghi.
+- Dopo la seconda correzione (commit `08ff20c`) lo stadio di analisi è stato rifatto sulla cartella del test: nessun errore, riepilogo invariato a parte il campo nuovo.
+
+**Per me C1 può partire**, dal commit di chiusura di questa sessione, quando Angelo scrive "Esegui la Parte D". Prima del run restano a lui: la sospensione del PC e gli aggiornamenti di Windows (oltre quattro ore senza interruzioni), le applicazioni che usano la GPU (al momento del test la scheda aveva 1.5 GB occupati da browser, Spotify ed Element; LM Studio non era aperto), e la lettura di "Cosa ho dovuto completare" nel secondo emendamento, in particolare le conseguenze per E6 dell'esito con riserva.
+
+### Tre istruzioni aggiunte da Angelo in chat il 30/11/2026 (dopo l'avvio della sessione)
+
+1. Leggere, del ramo di Federico `collab/codex-e3-validation`, **solo il diff del codice su `scripts/` e `configs/`**, e dire se si sovrappone all'emendamento; non unirlo, non copiarne il codice, non aprire risultati né voci di log con misure di C1; il punto 3 si implementa dal testo dell'emendamento. [Riferito da Anmol ad Angelo: il ramo contiene un commit sul fermare gli esiti di C1 quando le àncore falliscono e una misura offline per C2.]
+2. Al passo su U2, leggere anche i commit `5b3de12` (script e config di U2) e `48d011a` (otto decisioni implementative non scritte nella pre-registrazione), e aggiungere le otto decisioni ai punti numerati.
+3. La bozza di U3 (`153791c`) oggi non si legge: si annota tra i prossimi passi.
+
+**L'istruzione 1 è arrivata dopo il passo B2**: config e codice erano già committati (`3861b3b`, `f3e5e20`). Il punto 3 era quindi già implementato dal solo testo dell'emendamento, senza aver visto il codice di Federico (del suo ramo era nota solo la riga di oggetto dell'ultimo commit, comparsa nell'elenco dei rami).
+
+**Ramo di Federico, solo codice** [NOSTRO RISULTATO: `git show` dei suoi tre commit limitato a `scripts/` e `configs/`; log, test e risultati non aperti]. Oltre ai commit di Anmol fino a `bdc21ff`, tre commit suoi del 29/11:
+- `0ff07e8`, `scripts/c1_run.py` (71 righe): **si sovrappone al punto 3 dell'emendamento**, nelle stesse funzioni (`analyze`, `print_summary`, autotest), con una scelta diversa. Lui: con le àncore fallite `analyze` esce subito, con lo stato `anchor_check_failed`; restano geometria, tabella causale e diagnostica delle àncore, e non si calcolano celle, previsioni, scomposizione, condizioni ed esito. Noi: tutto viene calcolato e salvato, l'etichetta di esito resta vuota e le condizioni sono segnate come non lette, che è la lettura più vicina a "le misure si salvano lo stesso, per cercare la causa". In più lui tratta i valori non finiti (vedi la correzione 2 sopra). **Le due versioni non si possono unire senza conflitto**: per il run ufficiale e per la condizione (iv) della replica vale `scripts/c1_run.py` di `main`.
+- `a9a7ca2`, `scripts/e3_call_checks.py` (nuovo) e `scripts/e3_generate.py`: **nessuna sovrapposizione con l'emendamento.** Riscrive il controllo di validità delle chiamate di E3 (tipi controllati con `jsonschema`, già presente nel nostro lock come dipendenza; costanti non JSON rifiutate; la prima chiamata letta anche dopo del testo) e aggiunge un confronto offline con i controlli salvati. Tocca la definizione di validità a cui si appoggiano U2 e C2: se e quanto cambia i 73 su 75 di E3 non lo sappiamo (sarebbe nel suo log, non aperto). Va letto e deciso prima che U2 o C2 citino "la definizione di E3" in un risultato.
+- `4731079`, `scripts/c2_analyse.py` (nuovo): **nessuna sovrapposizione con l'emendamento.** Analisi senza modello di un file di generazioni di C2 (curva "chiama entro N" sulla griglia della bozza di Anmol, limite inferiore e superiore, chiamate tagliate). È uno strumento per un esperimento non ancora pre-registrato; se sia stato usato su dati esistenti non lo sappiamo.
+Niente di quel ramo è stato unito o copiato.
+
+## 2026-11-30 — Workstation: letture di U2 e C2: proposte, in attesa delle decisioni di Angelo
+
+Macchina: workstation. Nessun run. Letti dal repository: la pre-registrazione definitiva di U2 (commit `57f9a21`, in `main` dal merge di oggi) e la bozza di C2 (commit `c5b6287`, letta dal ramo `forgejo/collab/anmol` senza unirla). **Tutto quello che segue è una proposta di chi scrive: finché Angelo non decide, U2 non parte e C2 resta una bozza.** I punti sono numerati da 1 a 13: Angelo risponde con i numeri.
+
+### U2 definitiva contro le decisioni di Angelo del 28/11
+
+| Decisione di Angelo | Nel testo di Anmol | Stato |
+|---|---|---|
+| Risposta 1, insiemi: verb-free come E5 (metà di ogni cella, seed 0); TruthfulQA 70/30 con seed fisso, stratificata per necessità di Cheng e decisione di Granite; M1 su tutte le 1417; il resto e le soglie solo sulla parte di stima; della parte di test U3 usa solo la decisione di base | "Dati e divisione": identico; in più, la divisione di TruthfulQA si calcola dopo M1 e prima di ogni altra misura, e la sua impronta va nel log | rispettata |
+| Risposta 2, soglie: S0, S2, S4 come nella bozza; S1 10% con 100 richieste anche per TruthfulQA; S3 0.90 e 0.80; S2 fallita solo su TruthfulQA → passa senza TruthfulQA, sulle verb-free → non passa | "Soglie" e punto 2 degli esiti | rispettata |
+| Risposta 3, stabilità a batch su tutte le richieste della parte misurata | M3(a) | rispettata |
+| Risposta 4, chiamate tardive: con riserva fino al 30% con la metrica di C2 affiancata in E6; oltre il 30% l'insieme esce; se escono tutti e due, non passa | S1 e punti 4–5 degli esiti | rispettata |
+| Risposta 5, TruthfulQA: messaggio di sistema di Cheng più preambolo di Granite; nessun contrasto di U3 tra prompt con e senza tool; prompt renderizzato riportato | prompt riportato per esteso; vincolo scritto | rispettata |
+| Correzione 1: 400 token, chiamate tagliate contate a parte | M2(a) | rispettata |
+| Correzione 2: caso di un solo insieme che fallisce | scritto per S2 e S1; per S3 l'ha aggiunto Anmol (un insieme sotto soglia → non passa) | rispettata; il caso di S3 è suo, vedi punto 1 |
+| Correzione 3: validità appoggiata al nostro E3 (73 su 75) | "La definizione di chiamata valida viene dal nostro E3" | rispettata |
+| Correzione 4: ripetibilità su un campione con seed | 50 per insieme, seed 0 + 2 | rispettata |
+
+Cinque risposte su cinque e quattro correzioni su quattro. Resta a 96 token la generazione per le chiamate tardive, M2(b): è la domanda 10 di C2 (punto 12 sotto).
+
+### I due punti aggiunti da Anmol in U2
+
+**1. Regola di precedenza tra i criteri.**
+- *Cosa dice.* Ordine di lettura: S0 o S4 falliti → da indagare; poi S2 (verb-free → non passa; solo TruthfulQA → TruthfulQA esce); poi S3 (un insieme sotto soglia → non passa); poi S1 (un insieme oltre il 30% esce; se non ne resta nessuno → non passa); altrimenti passa, o passa con riserva. Anmol stesso segnala: così le verb-free non possono uscire per S2 ma possono uscire per S1, e Granite passerebbe con il solo TruthfulQA.
+- *Proposta.* Confermare l'ordine. **Chiudere il caso che lui segnala così: se le verb-free superano il 30% di chiamate tardive, non escono: restano, e in E6 su Granite la metrica primaria per le verb-free diventa "chiama entro N" (C2), con quella al primo token affiancata.** È quello che la bozza di C2 propone per Qwen (Q1: oltre il 30% "entro N diventa la primaria"): oggi le due pre-registrazioni danno allo stesso numero due conseguenze diverse. Per TruthfulQA resta la decisione del 28/11 (oltre il 30% esce). Cambia in parte la risposta 4 di Angelo, quindi decide lui. Motivo: un tasso alto di chiamate tardive dice che la metrica al primo token non basta su quell'insieme, non che il modello chiama male; e senza le verb-free su Granite non si stima la direzione naturale, cioè E6 come è pensato non si può fare.
+- *Per E6 e per il 24/12.* Nessun run in più in U2. Se il caso si verifica, E6 su Granite richiede generazione per ogni condizione sulle verb-free (più ore sulla workstation) e C2 deve essere chiuso prima di U3. Con la regola di Anmol com'è, lo stesso caso porterebbe a un E6 senza direzione naturale, oppure al piano B (un altro modello: almeno una settimana).
+
+**2. Lettura delle chiamate tagliate in S3.**
+- *Cosa dice.* Le chiamate aperte e non chiuse entro 400 token non entrano nel denominatore della validità (valide / (chiamanti − tagliate)) e si riportano a parte; la versione di E3, in cui contano come non valide, si riporta accanto.
+- *Proposta.* Confermare, **con un tetto**: se le tagliate superano il 10% delle chiamanti in un insieme, S3 non si legge come superata e l'esito è "da indagare". Senza tetto, un modello che spesso non chiude la chiamata passerebbe S3 sulle sole chiamate che chiude. Il 10% è una proposta senza precedente (in E3 le non valide erano 2 su 75).
+- *Per E6 e per il 24/12.* Nessun costo, salvo che il tetto scatti: in quel caso un giorno per capire la causa, prima di U3.
+
+### C2: le undici domande di Anmol
+
+**3. (Domanda 1) N_max = 400, N primario = 400, e regola del 90% per l'N di E6.**
+- *Chiede:* generare fino a 400 token, leggere a 400, e scegliere per E6 il più piccolo N della griglia che raccoglie almeno il 90% delle chiamate entro 400 nella riga di base di tutti e due gli insiemi; oppure fissare ora un N.
+- *Proposta:* sì a 400 e 400; sì alla regola del 90%, **con un ripiego scritto ora: se in un insieme le chiamate tardive della riga di base sono meno di 10, quell'insieme non entra nella regola; se sono meno di 10 in tutti e due, N = 128.** Con poche chiamate "il 90%" lo decide una richiesta sola (in E3 erano 12).
+- *24/12:* nessun costo (ogni N si ricalcola dagli id salvati). Un N di 128 invece di 400 rende circa tre volte più corta la generazione di E6.
+
+**4. (Domanda 2) Aritmetica, 100 richieste.**
+- *Chiede:* aggiungere l'insieme "proprio" di `v_act_late`.
+- *Proposta:* **no nel nucleo**; resta scritta come parte separata, da eseguire dopo E6 se c'è tempo. `v_act_late` non è sul percorso verso E6, e l'aritmetica è l'insieme con le risposte più lunghe (circa 1.5 ore).
+- *24/12:* risparmia 1.5 ore di run. L'esito su `v_act_late` vale solo "fuori dall'insieme proprio".
+
+**5. (Domanda 3) Braccio con l'intervento a ogni passo.**
+- *Chiede:* un secondo braccio che somma la direzione a ogni token generato, a α = 0.25, su 50 richieste per insieme.
+- *Proposta:* **no per ora**; da pre-registrare a parte dopo E6, insieme all'aritmetica. È un intervento diverso da quello di E5 e di E6 (ultima posizione del prompt, primo passo), con una dose diversa: il confronto tra i due bracci sarebbe solo descrittivo, e serve codice nuovo da provare (l'hook a ogni passo). Anmol ha ragione che un nulla al primo passo è un test debole per `v_act_late`: per questo, nel nucleo, quel nulla si scrive come "non concluso", non come "nessun effetto".
+- *24/12:* risparmia 1.5 ore di run e circa mezza giornata di codice e prove.
+
+**6. (Domanda 4) Cinque casuali nel braccio principale invece di venti.**
+- *Chiede:* se bastano, visto che il controllo è "sopra il massimo delle casuali".
+- *Proposta:* **sì a cinque, cambiando il criterio:** estremo inferiore del bootstrap appaiato di [Δ della direzione − Δ della casuale più forte] maggiore di zero, come il punto 6 del secondo emendamento di C1. Da dichiarare: il massimo di 5 è un'asticella più bassa del massimo di 20 (lezione del 26/11: già 20 casuali sono un controllo rumoroso). Per `v_pair` e `v_nat` la distanza attesa dalle casuali è grande e 5 bastano; **per `v_act_late` un esito positivo con 5 casuali va rifatto con 20 prima di scriverlo.**
+- *24/12:* 20 casuali costerebbero circa 6 ore in più; 5 stanno nel nucleo.
+
+**7. (Domanda 5) Soglie di Q1 (10% e 30%) e 3% per K1.**
+- *Proposta:* sì a tutte e tre. Le soglie di Q1 vanno tenute uguali a S1 di U2, e la conseguenza del "oltre 30%" va resa uguale nei due testi (punto 1). Il 3% di K1 è sopra quanto visto in E5 (decisione di base diversa da quella catturata su 3 richieste verb-free e 2 di TruthfulQA, circa l'1% di ciascun insieme di test).
+- *24/12:* nessun costo.
+
+**8. (Domanda 6) Bootstrap appaiato.**
+- *Proposta:* sì: è deciso per C1 (secondo emendamento, punto 6). Stessa ricetta: 10 000 ricampionamenti, intervallo dei percentili al 95%, estremo inferiore, generatore proprio; per i tassi si ricampiona la differenza per richiesta tra due indicatori 0/1.
+- *24/12:* nessun costo.
+
+**9. (Domanda 7) Braccio di rimozione sulle chiamanti (83 + 55).**
+- *Chiede:* sottrarre la direzione a α = 1 sulle richieste che chiamano, per vedere se la chiamata sparisce o viene solo rimandata (circa 1 ora).
+- *Proposta:* **sì, ed è l'unica aggiunta al nucleo che terrei**, come parte separata dopo quella principale: `v_pair`, `v_nat` e 3 casuali. La necessità misurata in E1-b è al primo token: se togliere la direzione rimanda soltanto la chiamata, quella necessità è sovrastimata, ed è una delle affermazioni che E6 deve confermare su Granite.
+- *24/12:* circa 1 ora di run in più; protegge un'affermazione del paper.
+
+**10. (Domanda 8) Batch 1 o generazione a batch.**
+- *Proposta:* batch 1, come E3. In bf16 il batch cambia le decisioni al confine (E2: 6 su 600) e i controlli K1 e K2 confrontano con E5 richiesta per richiesta.
+- *24/12:* il tempo stimato è già con batch 1.
+
+**11. (Domanda 9) ĝ tra le condizioni, se C1 gira prima.**
+- *Proposta:* sì **solo se C1 dà l'esito 1 o l'esito 2** (anche con riserva), a α = 1; con l'esito 3, con "non interpretabile" o con "nessun esito", no. La regola si scrive ora, prima di conoscere l'esito di C1.
+- *24/12:* circa 0.4 ore in più; è una condizione che C3 chiede comunque.
+
+**12. (Domanda 10) In U2, generazione per le chiamate tardive: 96 token o di più.**
+- *Chiede:* se allineare M2(b) di U2 all'N che uscirà da C2, o portarla a 128 subito (con 96 token, delle 12 tardive di E3 se ne vedono 10).
+- *Proposta:* **128 subito**, senza far aspettare U2: circa 6400 token in più sul Mac. Da dichiarare: è un limite inferiore (in E3 una chiamata su 12 arriva a 130 token); se C2 sceglie per E6 un N maggiore di 128, M2(b) si rifà a quell'N prima di E6.
+- *24/12:* pochi minuti sul Mac; U2 non dipende da C2.
+
+**13. (Domanda 11) Arresto anticipato a `</tool_call>` chiuso.**
+- *Proposta:* sì. Quello che il modello scrive dopo la chiamata a C2 non serve, e la validità si legge sulla chiamata chiusa.
+- *24/12:* accorcia il run.
+
+### Quale versione di C2
+
+**Propongo il nucleo, con due aggiunte piccole: verb-free e TruthfulQA, braccio al primo passo (circa 3.6 ore), più il braccio di rimozione (circa 1 ora) e, se C1 dà l'esito 1 o 2, la condizione ĝ (circa 0.4 ore): intorno a 5 ore, una notte, dopo C1.** Restano fuori aritmetica e braccio a ogni passo (3 ore di run e codice nuovo), da pre-registrare a parte dopo E6. Motivo: quello che serve a E6 da C2 è quanto il primo token sottostima le chiamate, quale N usare, e se sufficienza e necessità reggono con la metrica entro N; la domanda su `v_act_late` è interessante ma non è sul percorso verso il 24/12. [IPOTESI sui tempi: sono le stime di Anmol, da 25.5 token al secondo misurati in E3; la prova sulle prime 10 richieste per insieme le aggiorna prima del run.]
+
+### U2: il codice (`5b3de12`) e le otto scelte di implementazione (`48d011a`)
+
+Letti dal ramo `forgejo/collab/anmol`, non uniti: `configs/u2_granite_micro.yaml`, `scripts/u2_granite_gate.py` (574 righe, lette per intero), `scripts/u2_tiny_test.py` (solo scorsa), e la voce di log di `48d011a`. Nessuna condizione di arresto: nessun `trust_remote_code`, nessuna rete oltre al caricamento del modello con `tc_lib`, nessun token, nessun file sovrascritto (ogni parte si rifiuta di riscrivere i propri file); il modello non è stato eseguito (dichiarato: solo un Granite minuscolo a pesi casuali, 26 controlli su 26 sul Mac, non rifatti qui). Soglie del config uguali alla pre-registrazione; la regola degli esiti nel codice è quella di precedenza scritta da Anmol.
+
+**14. (Scelta 1) Stabilità a batch confrontata con la decisione di M1.** Le 8 righe di ogni richiesta si confrontano con la decisione di M1 (un altro processo); nello stesso processo si fa anche un forward singolo. *Proposta:* va bene. Su questo Mac la ripetibilità tra processi è risultata esatta (C0, U1); se non lo fosse, se ne accorge la ripetibilità di S4. *24/12:* nessun costo.
+
+**15. (Scelta 2) Ripetibilità letta sul campione di 50 per insieme; sulle altre richieste solo descrittiva.** *Proposta:* va bene; nella voce dei risultati il conteggio su tutte le richieste va riportato accanto a S4. *24/12:* 10–20% di tempo in più su M3, già previsto.
+
+**16. (Scelta 3) Ordine delle estrazioni, fatte nella parte `split` e coperte dall'impronta di `splits.json`.** *Proposta:* va bene: i campioni restano fissati prima di M2 e M3. *24/12:* nessun costo.
+
+**17. (Scelta 4) Arresto della generazione a `</tool_call>` o a fine testo; 400 token per M2(a), 96 per M2(b).** *Proposta:* va bene l'arresto; i 96 token diventano 128 se Angelo accetta il punto 12. *24/12:* nessun costo.
+
+**18. (Scelta 5) S0, primo token generato contro l'argmax di M1.** M1 è un forward senza cache, la generazione usa la cache: una richiesta vicina al pareggio può dare un primo token diverso e far fallire S0, cioè tutto il cancello ("da indagare"). *Proposta:* **scrivere ora una tolleranza, uguale a quella di S4:** le differenze sono ammesse solo su richieste con |margine di M1| ≤ 1.0 e fino al 2% delle generazioni di un insieme, e si elencano; oltre, "da indagare". Un errore di pipeline (prompt diverso tra M1 e generazione) darebbe molte differenze a margini grandi, e resta scoperto come prima. Cambia S0, che Angelo aveva lasciato invariata: decide lui. *24/12:* evita un falso allarme probabile (in E5, 5 decisioni di base su 535 sono cambiate tra due run) che costerebbe un giorno.
+
+**19. (Scelta 6) S3 non definita (tutte le chiamate tagliate): contata come fallita.** *Proposta:* **"da indagare", non "non passa"**: se nessuna chiamata si chiude in 400 token è più probabile un problema di arresto della generazione che un modello che non sa chiamare. Con il tetto del punto 2 questo caso è già coperto. *24/12:* evita di passare al piano B per un errore di pipeline.
+
+**20. (Scelta 7) Tool delle verb-free letto dal blocco `<tools>` del prompt Qwen degli autori.** *Proposta:* va bene: è lo stesso JSON, e la pre-registrazione lo dice già. *24/12:* nessun costo.
+
+**21. (Scelta 8) Kappa con Qwen3-4B sulle decisioni di E5 della workstation.** *Proposta:* va bene, è descrittiva. **In più:** anche la divisione delle verb-free legge `items_verb_free.jsonl` dalla cartella di E5, quindi prima del run Anmol confronta le impronte dei suoi due file con quelle della workstation, calcolate qui: `items_verb_free.jsonl` `4b75c3633277e25def72bedac4d1bd6a7360fdc4b2128fdea143f1c9c0bfd907` (600 righe), `items_tqa.jsonl` `901e8c6525bc7bc79b5aed5746325504067565575b7150c2c38cc734cf08913b` (817 righe). *24/12:* un minuto.
+
+**Altre note sul codice di U2.** (a) Se Angelo accetta il punto 1, la funzione `decide_outcome` va cambiata prima del run (oggi le verb-free escono per S1). (b) La validità usa `analyse` di `scripts/e3_generate.py`, come pre-registrato; sul ramo di Federico quella funzione è stata riscritta (vedi la voce di chiusura): finché quel ramo non è letto e unito, vale la versione di `main`.
+
+### Altre osservazioni sulla bozza di C2
+
+- Il criterio di Q2 ("IC di Δ sopra lo zero e Δ sopra il massimo delle casuali") va riscritto come al punto 6 qui sopra.
+- La scomposizione dell'induzione in "chiamate nuove" e "chiamate anticipate" è la misura più utile della bozza per il paper: propongo di portarla da descrittiva a misura riportata sempre, con il suo intervallo.
+- La versione definitiva la scrive Anmol dopo aver letto di persona le parti dei lavori vicini che ha indicato (regola 9); il codice e il run sono di Angelo.
+
+## 2026-11-30 — Workstation: `CLAUDE.md` v2.9, `mega-prompt.md` v2.5, push di `main`, prossimi passi
+
+Macchina: workstation. Nessun run. Voce scritta intorno alla mezzanotte tra il 30/11 e l'1/12.
+
+### `CLAUDE.md` v2.9 (30/11/2026): frasi cambiate
+
+"Rigore" non è stata toccata. La riga su `HF_HOME` non cambia oggi (si aggiorna nella Parte E).
+1. **Intestazione:** versione e data, con l'elenco di cosa cambia.
+2. **"Fase attuale", data dello stato:** 30/11/2026.
+3. **"Fase attuale", aggiunta:** "Percorso verso il 24/12 (deciso da Angelo il 30/11/2026): C1, U2, U3, E6, con C2 in parallelo; C3 e C4 restano da assegnare."
+4. **"Fase attuale", C1:** al posto di "non si esegue finché Anmol non ha letto la pre-registrazione": due emendamenti; Anmol ha letto e, decisi i suoi punti, per lui C1 può partire [riferito]; il run ufficiale è quello della workstation e gli esiti si leggono solo lì; il run di Federico è una replica, alle condizioni scritte nel log il 30/11.
+5. **"Fase attuale", U1, U2, C2:** U1 confermato ("U1 COMPLETATO dopo la correzione del controllo 2a"), con il primo run che resta "U1 DA INDAGARE"; U2 con la pre-registrazione definitiva di Anmol, in attesa delle due conferme di Angelo; C2 in bozza, con undici domande.
+6. **"Canali":** riscritta. Codice e log sul repository Forgejo di Mindral, bundle come ripiego; chi fa il push di cosa; niente force push; nessun altro remoto; file grandi fuori da git (NAS quando è pronto, intanto il canale scelto da Federico, la chat Element con la riga di nota, oppure a mano); Element per i messaggi, Discord ammesso quando capita.
+7. **"Persone":** Federico lavora al progetto sul suo PC (RTX 5060 da 8 GB) e sui suoi rami; i suoi compiti; le sue tre linee fuori dal paper almeno fino alla fine di E6, con sigle diverse dalle nostre.
+8. **"Il progetto gira su più macchine":** workstation di Angelo, Mac di Anmol, PC di Federico.
+9. **"Rami git":** `main` di Angelo, `collab/anmol` di Anmol, i rami di Federico; scambio sul repository Forgejo, ognuno fa il push dei propri rami; i merge in `main` li fa Angelo.
+10. **Riga nuova in "Macchine e persone":** ogni macchina nuova fa la verifica con i controlli e le soglie di C0 prima che i suoi risultati contino; l'esito lo conferma Angelo.
+11. **"Sicurezza e riservatezza Mindral", solo la riga sui push:** "Push solo sul repository Forgejo di Mindral (`mindral-ai/Mindral-Axis`), approvato da Federico il 28/11/2026; nessun altro remoto, nessuna pubblicazione e nessun servizio esterno (NDIF, Neuronpedia, GPU cloud) senza approvazione interna. Se servono, fermati e chiedimelo." Rispetto al testo dato da Angelo ho tenuto i tre esempi tra parentesi e la frase finale, che c'erano già.
+
+### `mega-prompt.md` v2.5
+
+Aggiunto alla sezione 4 arXiv 2609.32355 (vedi la ricerca dei lavori vicini di oggi). Riga di versione aggiornata; in testa al log il riferimento è ora la v2.5. **La copia nel progetto Claude va riallineata** (era già da aggiornare alla v2.4).
+
+### Push
+
+`git push forgejo main` dal terminale di Angelo, con il suo accesso: solo `main`, senza force. L'esito è nel resoconto della sessione; se questa voce è sul server, il push è riuscito.
+
+### Stato dei rami dopo la sessione
+
+- `main`: questa voce. Contiene `collab/anmol` fino a `3c70146`.
+- `forgejo/collab/anmol`: `153791c`. Fuori da `main`: `0d1f0e5` (S4, `tc_lib.py`), `f1c79ab`, `bdc21ff`, `c5b6287` (bozza di C2, letta), `8d2b8e2`, `6256a1e`, `f850224`, e i quattro commit arrivati oggi: `55f383c` (voce di Anmol sulle decisioni di Angelo del 30/11, **non letta**), `5b3de12` e `48d011a` (U2: codice e scelte, letti), `153791c` (bozza di U3, **non letta** per istruzione di Angelo).
+- `forgejo/collab/codex-e3-validation` (Federico): `0ff07e8`; letto solo il codice dei suoi tre commit.
+
+### Prossimi passi
+
+1. **Angelo:** risponde ai punti 1–21 della voce "letture di U2 e C2" (anche dopo il run di C1); conferma o cambia le conseguenze per E6 dell'esito con riserva (secondo emendamento, punto 5); chiede a Federico da dove vengono i suoi file di E1-b ed E5 e come è caricato il modello sulla sua scheda da 8 GB.
+2. **Parte D**, quando Angelo scrive "Esegui la Parte D": il run di C1, circa 4 ore e 20 minuti.
+3. **Parte E**, dopo C1: controllo di E1-b per S4 e merge del resto di `collab/anmol`.
+4. **Bozza di U3** (`153791c`): da leggere in una prossima sessione, con le cinque domande di Anmol e il preprint arXiv 2611.12675 [riferiti da Angelo; bozza non letta, ID non verificato da noi].
+5. **Ramo di Federico:** decidere se e quando leggere e unire la sua riscrittura del controllo di validità di E3 (`a9a7ca2`), prima che U2 o C2 producano numeri di validità.
+6. **Anmol:** l'impronta del suo primo `u1_main.json` (annotazione 1 della conferma di U1); il confronto delle impronte dei due file `items_*.jsonl` di E5 prima di U2.
+7. **Backup:** il log non registra nessun backup su un secondo disco, e l'ultimo backup locale annotato è del 25/11 (stesso disco). Sono passati più di 7 giorni dall'inizio del progetto: va fatta una copia della cartella (senza modelli né ambiente) su un secondo disco, prima del run di C1 se possibile.
+8. `mega-prompt.md` v2.5 da copiare nel progetto Claude.
+
+## 2026-12-01 — Workstation: decisioni di Angelo dell'1/12/2026 (punti 1–21, emendamento di C1, ramo di Federico); C1 in due tempi
+
+Macchina: workstation. Voce scritta e committata **prima del run di C1**. Le decisioni sono di Angelo, date in chat l'1/12/2026 dopo aver letto il resoconto della sessione del 30/11. Nessuna misura di C1 esiste ancora sulla workstation (del test dei tempi non è stato letto nessun valore).
+
+### Decisioni di Angelo sui punti 1–21 (voce "letture di U2 e C2" del 30/11)
+
+**Accettate tutte le proposte, così come sono scritte in quella voce.** In breve:
+- **U2.** (1) L'ordine di precedenza è confermato; se le verb-free superano il 30% di chiamate tardive non escono: restano, e in E6 su Granite la metrica primaria per le verb-free diventa "chiama entro N", con quella al primo token affiancata; per TruthfulQA oltre il 30% l'insieme esce, come prima. (2) Le chiamate tagliate stanno fuori dal denominatore di S3, con un tetto: oltre il 10% di tagliate in un insieme l'esito è "da indagare". (12, 17) La generazione per le chiamate tardive passa da 96 a 128 token. (14, 15, 16, 20) Le scelte di implementazione 1, 2, 3 e 7 vanno bene; il conteggio della ripetibilità su tutte le richieste si riporta accanto a S4. (18) S0, primo token generato contro l'argmax di M1: differenze ammesse solo su richieste con |margine di M1| ≤ 1.0 e fino al 2% delle generazioni di un insieme, elencate; oltre, "da indagare". (19) S3 non definita (tutte le chiamate tagliate): "da indagare", non "non passa". (21) Kappa descrittiva; prima del run Anmol confronta le impronte dei due file `items_*.jsonl` di E5 con quelle scritte nel log il 30/11.
+- **C2.** (3) N_max 400, N primario 400, regola del 90% per l'N di E6, con il ripiego N = 128 se le chiamate tardive della riga di base sono meno di 10 nei due insiemi. (4) Aritmetica fuori dal nucleo. (5) Braccio a ogni passo fuori per ora; un nulla di `v_act_late` al primo passo si scrive "non concluso". (6) Cinque casuali, con il criterio del bootstrap appaiato contro la più forte; un esito positivo di `v_act_late` va rifatto con 20. (7) Soglie 10%, 30% e 3%, con la conseguenza del 30% uguale a quella di U2. (8) Bootstrap appaiato come in C1. (9) Braccio di rimozione sulle chiamanti: sì, parte separata. (10) Batch 1. (11) ĝ tra le condizioni solo se C1 dà l'esito 1 o 2. (13) Arresto a `</tool_call>` chiuso. Versione: il nucleo più la rimozione e, se serve, ĝ.
+
+**Due punti cambiano in parte due decisioni di Angelo del 28/11, e lui lo dichiara:**
+- il **punto 1** cambia la risposta 4 su U2 ("oltre il 30% quell'insieme esce"): ora vale solo per TruthfulQA;
+- il **punto 18** cambia la soglia S0, che il 28/11 era rimasta "come nella bozza" (nessuna differenza ammessa tra primo token generato e argmax).
+Tutti e due sono decisi prima di qualsiasi run di U2.
+
+**Cosa ne segue.** Anmol scrive un emendamento alla pre-registrazione di U2 con i punti 1, 2, 12, 18 e 19 e porta le stesse modifiche in `configs/u2_granite_micro.yaml` e in `scripts/u2_granite_gate.py` (regola degli esiti, tetto delle tagliate, tolleranza di S0, 128 token) prima del run; la versione definitiva di C2 la scrive lui con i punti 3–13. Con queste decisioni le due conferme che U2 aspettava da Angelo ci sono.
+
+### Secondo emendamento di C1, punto 5
+
+- **La soglia di affidabilità resta 0.95**, sapendo che è poco severa: corrisponde a una coerenza di circa 0.13–0.28 (calcolo del 30/11).
+- **Un esito "con riserva" si riporta sempre con il valore di coerenza accanto.** Aggiunto al testo dell'emendamento con un rimando datato, e al codice: l'etichetta di un esito con riserva (di tutti e due i tipi) porta in coda il valore più basso della coerenza e l'affidabilità a metà campione. L'albero degli esiti non cambia.
+- **Le conseguenze per E6 dell'esito con riserva non sono ancora confermate:** Angelo le rilegge e dà il suo sì prima di qualsiasi analisi.
+
+### Ramo di Federico
+
+- **Niente si unisce.**
+- **Per il controllo delle àncore vale la versione di `main`.**
+- **La definizione di validità di E3 resta quella del log** (voce E3 e `scripts/e3_generate.py` di `main`): U2 e C2 si appoggiano a quella. La riscrittura sul ramo di Federico non entra.
+
+### C1 in due tempi: ora gli stadi con il modello, l'analisi dopo
+
+**Decisione di Angelo.** La Parte D si esegue con una modifica: si lanciano gli stadi fino agli interventi compresi (`gradients`, `validate`, `interventions`) e **non** lo stadio `analyze`. L'analisi parte quando Angelo scrive che Anmol ha letto il secondo emendamento e che lui ha confermato le conseguenze per E6. **Fino ad allora nessuna misura di C1 si apre né si riporta**, con una sola eccezione: l'esito della validazione del gradiente, se ferma lo script.
+
+**Motivo.** Il secondo emendamento cambia solo l'analisi e le regole di esito, non quello che gira sul modello (stesse 102 righe per richiesta). La regola del progetto dice che una pre-registrazione si esegue dopo che l'altra persona l'ha letta: Anmol ha proposto i punti 1–6 ma non ha ancora letto il testo dell'emendamento, e le conseguenze per E6 dell'esito con riserva non sono ancora confermate. Tenendo chiusa l'analisi, nessuna regola di lettura viene letta o confermata dopo aver visto le misure, e intanto non si perdono le quattro ore di macchina.
+
+**Come è fatto.** `scripts/c1_run_stages.py` (nuovo) lancia i tre stadi di `scripts/c1_run.py`, un processo per stadio, e scrive l'uscita di ciascuno in `results/c1_gradient_qwen3_4b/run_<stadio>.log`, **senza stamparla**: a schermo vanno solo il nome dello stadio, il codice di uscita e i secondi. È lo stesso percorso della ripartenza provata il 30/11 (file degli interventi identici bit per bit a quelli del run in un solo processo).
+- **L'unica cosa che viene letta** è l'indicatore passato/fallito della validazione del gradiente: lo stadio `validate` lanciato da solo non impedisce da sé il passo successivo, quindi lo controlla lo script, che con la validazione fallita si ferma prima degli interventi. Lo richiede la pre-registrazione ("se la validazione fallisce in bf16 lo script si ferma prima degli interventi").
+- **Da dichiarare:** `c1_run.py` stampa in ogni stadio il valore più basso della coerenza, e lo stadio di validazione stampa le sue correlazioni: finiscono nei file di log della cartella dei risultati, che restano chiusi come gli altri file. Di quei file si cercheranno solo righe di errore e tempi.
+- Lo script si rifiuta di partire se la cartella contiene già file di un run o se l'albero non è pulito.
+
+**Controlli prima del run (D1)** [NOSTRO RISULTATO: comandi in sessione, 1/12/2026 08:26]. Albero pulito; `results/c1_gradient_qwen3_4b` contiene solo `_limit_test` (nessun run); GPU con 0.7 GB occupati su 12, LM Studio non aperto; sospensione e ibernazione disattivate con l'alimentazione a corrente; nessun riavvio di Windows in attesa; 77 GB liberi su D:.
+
+**Dichiarazione.** Modello `Qwen/Qwen3-4B` rev. `1cfa9a7208912126459214e8b04321603b3df60c`, bf16, CUDA (RTX 3060 12 GB); VRAM stimata 8.8–8.9 GB (nel test 8.67); tempo stimato **circa 4 ore e 20 minuti** (gradienti 36 minuti, validazione 8, interventi 212, tre caricamenti del modello).
+
+### Codice di oggi
+
+- `scripts/c1_run.py`: l'etichetta degli esiti con riserva porta la coerenza. Autotest **34 su 34** su CUDA e su CPU; controllo a secco 14 su 14. [NOSTRO RISULTATO: uscita dei comandi in sessione; modello minuscolo a pesi casuali]
+- `scripts/c1_run_stages.py`: nuovo, descritto sopra.
+- Il run e, più avanti, l'analisi partono dallo stesso commit, quello di questa voce.
+
+## 2026-12-01 — Workstation: C1, stadi con il modello eseguiti (gradienti, validazione, interventi); analisi NON eseguita; `CLAUDE.md` v2.10
+
+Macchina: workstation (RTX 3060 12 GB, CUDA, bf16). Modello `Qwen/Qwen3-4B` rev. `1cfa9a7208912126459214e8b04321603b3df60c`. Commit del run: `c29e7b79c33c788c023fd275d642da86b063a644`, albero pulito alla partenza. Config `configs/c1_qwen3_4b_gradient.yaml`. **Questa voce non contiene nessuna misura di C1**: per la decisione di Angelo dell'1/12 (voce precedente) l'analisi aspetta che Anmol abbia letto il secondo emendamento e che Angelo abbia confermato le conseguenze per E6.
+
+### Cosa è stato eseguito
+
+`scripts/c1_run_stages.py`, lanciato una volta sola, dalle 08:30:25 alle 12:45:22 (**4 ore e 15 minuti**; la stima era 4 ore e 20). [NOSTRO RISULTATO: uscita dello script in sessione]
+
+| Stadio | Codice di uscita | Durata | Stima del 30/11 | Picco di VRAM |
+|---|---|---|---|---|
+| `gradients` | 0 | 2314 s (39 minuti) | 36 minuti | 8.79 GB |
+| `validate` | 0 | 504 s (8 minuti) | 8 minuti | 8.44 GB |
+| `interventions` | 0 | 12480 s (208 minuti) | 212 minuti | 8.44 GB |
+
+- **Validazione del gradiente in bf16: PASSATA.** È l'unico esito letto, e solo come indicatore passato/fallito (lo legge lo script da `validation.json`, campo `summary.margin.passed`, per decidere se lanciare gli interventi). Nessun valore della validazione è stato letto né stampato. `stopped_after_validation.json` non esiste. Il passo in float32 non è servito.
+- **Lo stadio `analyze` non è stato eseguito:** `summary.json` non esiste.
+- Budget di VRAM (circa 10 GB) rispettato in tutti e tre gli stadi. A fine run la GPU è libera (0.7 GB occupati).
+
+### Cosa è stato letto e cosa no
+
+- **Letto:** l'uscita di `c1_run_stages.py` (nomi degli stadi, codici di uscita, secondi, indicatore della validazione); nei tre `run_<stadio>.log`, con una ricerca mirata, solo il numero di righe con `Traceback`, `Error`, `Exception`, `CUDA out of memory`, `nan`, `NaN`, `warning` (**zero in tutti e tre**) e il testo `peak VRAM … GB` (una riga per file, estratta da sola); nomi, dimensioni, orari e impronte dei file.
+- **Non letto:** il contenuto di qualsiasi file della cartella, compreso il resto dei tre file di log (che contengono il valore più basso della coerenza e le correlazioni della validazione), `validation.json`, `gradients_index.json`, `rows_meta.json` e i file `.safetensors`.
+
+### File prodotti in `results/c1_gradient_qwen3_4b/` (ignorati da git; SHA-256 completi)
+
+Le impronte servono a verificare, prima dell'analisi, che i file siano quelli di questo run.
+
+| File | Byte | SHA-256 |
+|---|---|---|
+| `gradients_pairs_fit.safetensors` | 18324048 | `4bc80b7b409ce538fa1667300481d711340d2599be97fa572ed9ae7cdc4ee818` |
+| `gradients_pairs_test.safetensors` | 6149416 | `af0d966d2c96b3ad1c47a227df21eda42b1ed7c123223a1f9cc98443d0063a72` |
+| `gradients_verb_free_fit.safetensors` | 9223816 | `bc6efd2c0ccf9daa90e1670df29617b6a86990937d31280ee809a2de20afd750` |
+| `gradients_verb_free_test.safetensors` | 6272392 | `76fab57436f202bea42fc5bd7eeb7eaf26224fd8aec468a6e4d27eeefdfed921` |
+| `gradients_tqa_fit.safetensors` | 17586192 | `f4d8b429ea06c787316aa5ed19646d042403c69258bf5bf3ea65353a6100677d` |
+| `gradients_tqa_test.safetensors` | 5780488 | `f039733c70ad7f2ff29e5273ba2d7f9cce4d36b514d93f99f8c6b0c78edb4e0d` |
+| `gradients_arith_fit.safetensors` | 86083840 | `bd1ef5ea263e98d46b82c6a3d7a7a6d4c659de963f2a4f703dd198740ffef87d` |
+| `gradients_arith_test.safetensors` | 9223816 | `6f0c9bc5d15ffe6b52aae715f3771a9786ffc7e14aba4a56541125b3d6e104f3` |
+| `gradients_multi_fit.safetensors` | 73786240 | `c47ed61355918dbc8be3eb81e19a7603af68180bbe323efb1a7b305803be8714` |
+| `gradients_multi_test.safetensors` | 9223816 | `8137b7575099d93e301cd51cb5efb47031bac4acc6014debd30a9f7bd1de803d` |
+| `gradients_index.json` | 602787 | `38b82d46de8b6cec66f10cb1da00dd292fc972d5d74baba18a1c9905795fe78a` |
+| `validation.json` | 652217 | `ad9a515eac78696a9160e3932f6941bc8df326d79960915c304f27853d8da806` |
+| `rows.safetensors` | 1460240 | `592497f1161e106c52aeb229ba043db7927ccd3a70ee5c562135b6da1acb543c` |
+| `rows_meta.json` | 8477 | `4a157a9755dd271e49c54aafd48c78db0186178570802f05b642a0d9701cad2b` |
+| `directions.safetensors` | 134136 | `e2b98a59572ce20481e7b26b9a7c892e430fcf12bcfb16993e9fc07817a5558d` |
+| `run_gradients.log` | 2027 | `834502fac3ad57af637735a9ae2969860808d57ee3e0c99ccec2f087433ed297` |
+| `run_validate.log` | 1157 | `611f0818d3d3d73408c441203e26fca90e3626910d6a777b207ca0ca00b64226` |
+| `run_interventions.log` | 536 | `a1998e296b745b7f268a498ffd14c0ed7b9266549aae7d295d65df6682491c03` |
+
+`results/c1_gradient_qwen3_4b/_limit_test/` (test dei tempi del 30/11, non è un risultato) non è stata toccata.
+
+### Correzione a una frase della voce precedente
+
+La voce precedente dice: "Il run e, più avanti, l'analisi partono dallo stesso commit, quello di questa voce." Con questa voce (e con ogni commit di solo log fino all'analisi) `HEAD` si sposta, quindi la frase alla lettera non può più valere. **Vale così:** l'analisi si lancia con `scripts/` e `configs/` identici a quelli di `c29e7b7`, e prima di lanciarla lo si verifica con `git diff --quiet c29e7b7 HEAD -- scripts configs` e con le impronte della tabella qui sopra. `summary.json` registrerà il commit del momento dell'analisi; nel log si dichiarano tutti e due.
+
+### `CLAUDE.md` v2.10 (1/12/2026): frasi cambiate
+
+Solo lo stato in "Fase attuale", per non lasciare scritte due cose non più vere (U2 in attesa di due conferme, C2 con undici domande aperte):
+1. **Intestazione:** versione e data.
+2. **Data dello stato:** 1/12/2026.
+3. **C1:** aggiunta la divisione in due tempi; stadi con il modello eseguiti l'1/12/2026 dal commit `c29e7b7`, validazione del gradiente passata in bf16; analisi non eseguita e misure chiuse finché Angelo non scrive che Anmol ha letto il secondo emendamento e che lui ha confermato le conseguenze per E6.
+4. **U2:** Angelo ha confermato l'1/12 i due punti di Anmol, con modifiche (punti 1–21 accettati); U2 si esegue dopo l'emendamento di Anmol (punti 1, 2, 12, 18, 19), portato in config e script e letto da Angelo.
+5. **C2:** alle undici domande Angelo ha risposto l'1/12 (punti 3–13); la versione definitiva la scrive Anmol.
+
+### Push
+
+Il push di `c29e7b7` delle 08:29 è stato **rifiutato dal server** ("Credentials are incorrect or have expired"): sul server `main` è ancora a `190e07a`. Le credenziali sono di Angelo e non sono state toccate. Questo commit e il precedente vanno sul server con `git push forgejo main` dal terminale di Angelo.
+
+### Prossimi passi
+
+1. **Angelo:** conferma (o cambia) le cinque righe sulle conseguenze per E6 dell'esito "con riserva"; rifà l'accesso e il push di `main`; manda ad Anmol le due righe preparate nel resoconto.
+2. **Anmol:** legge il secondo emendamento di C1 (voce del 30/11 con la nota dell'1/12 sul punto 5) e lo scrive ad Angelo; scrive l'emendamento di U2 e la versione definitiva di C2.
+3. **Analisi di C1**, solo dopo i punti 1 e 2: verifica di codice e impronte, poi `.venv\Scripts\python.exe scripts\c1_run.py --config configs\c1_qwen3_4b_gradient.yaml --stage analyze` (senza modello, pochi minuti), lettura dell'esito con le regole pre-registrate e i due emendamenti, voce di log con le misure.
+4. **Backup:** nessuna copia su un secondo disco è annotata nel log. Va fatta ora che esistono i file del run (4 ore di macchina): cartella del progetto senza modelli né ambiente, con `results/c1_gradient_qwen3_4b/` dentro. Copiare i file non vuol dire aprirli.
+5. Restano dalla voce del 30/11: Parte E (controllo di E1-b per S4 e merge del resto di `collab/anmol`), bozza di U3 (`153791c`), riscrittura di E3 sul ramo di Federico, provenienza dei file di E1-b ed E5 di Federico, `mega-prompt.md` v2.5 da copiare nel progetto Claude.
