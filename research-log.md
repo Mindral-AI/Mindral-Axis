@@ -3840,3 +3840,11 @@ Valgono la bozza della voce "BOZZA di pre-registrazione di C3" di oggi e queste 
 - **Modello:** `Qwen/Qwen3-4B` rev. `1cfa9a7208912126459214e8b04321603b3df60c`, bf16, CUDA (RTX 3060). **VRAM stimata** 8.2–8.8 GB (E3 in generazione: 8.21). **Tempo stimato:** fino a un'ora, se tutte le generazioni lunghe arrivano a 400 token.
 - **Non sono risultati.** Di quei file non si apre niente; dell'uscita si leggono solo le righe dei tempi, il picco di VRAM e gli errori. Le pre-registrazioni di C2 e C3 non sono ancora definitive: questa prova non è il run.
 - GPU prima della prova: 1.5 GB occupati da altre applicazioni.
+
+## 2026-12-01 — Prima stesura del paper e raccolta delle evidenze
+
+Preparata una bozza scientifica interna in inglese in `paper/manuscript.tex` con i risultati E1–E5, C1 sulla workstation, la replica RTX 5060 di Federico e C0/U1 di Anmol. La figura di C1 si ricostruisce dal log ufficiale di `865ed93` con `paper/plot_c1.py`. Le altre figure vengono dagli esperimenti E1, E2 ed E4. I ruoli sono attribuiti dai registri. Ordine degli autori e affiliazioni restano da concordare.
+
+Il volume delle evidenze raccoglie separatamente prove esplorative, esiti nulli, risultati di introspezione e verifica selettiva, mappa parametrica, percorso fra i blocchi 14 e 21 e confronto indipendente R33. Include i rapporti originali forniti per R33 e un campione di dieci righe letto dall'indice del vero archivio della mappa. Il registro generato riporta 110 artefatti locali, 4 archivi e 18 riferimenti Git. Sono stati ricontrollati i conteggi di E3 dai JSONL del pacchetto r4 e l'esito della replica dai dati locali.
+
+C2, C3 e il percorso U2/U3/E6 sono riportati con il loro stato documentato. Il file originale `summary.json` ufficiale di C1 non è disponibile in questo checkout. Le misure ufficiali citate provengono dalla voce committata della workstation. La prova tecnica locale di C3 è indicizzata secondo la decisione del progetto. Sorgenti e procedura di compilazione in `paper/`, copia PDF interna e inventario JSON negli artefatti della chat. Nessun run aggiuntivo.
