@@ -98,21 +98,26 @@ def add_c1_direction(cfg, folder, vectors):
     label = result.get("outcome", {}).get("label")
     if result.get("meta", {}).get("revision") != cfg["revision"]:
         raise ValueError("C1 and C2 must use the same checkpoint revision")
-    if result.get("meta", {}).get("result_role") == "replica":
-        raise ValueError("choose the C1 artifacts from the official workstation")
+    # The outcome of C1 is read from summary.json, so that file too must be the official one (decision of Angelo,
+    # 2026-12-01; it replaces a check on a "result_role" field that c1_run.py never writes).
+    summary_digest = sha256(folder / "summary.json")
+    if summary_digest != cfg["c1_summary_sha256"]:
+        raise ValueError("the C1 summary does not match the official workstation run (c1_summary_sha256)")
     source = folder / "directions.safetensors"
     digest = sha256(source)
     if digest != cfg["c1_directions_sha256"]:
         raise ValueError("the C1 directions do not match the official workstation manifest")
-    summary = {"outcome": label, "summary_sha256": sha256(folder / "summary.json"), "directions_sha256": digest}
+    summary = {"outcome": label, "summary_sha256": summary_digest, "directions_sha256": digest}
     if result.get("anchor_check", {}).get("passed") and label and label.startswith(("OUTCOME 1:", "OUTCOME 2:")):
         vectors["g_hat"] = load_file(str(source))["g_hat"]
     return summary
 
 
 def conditions(cfg, vectors, arm, n_random):
-    names = list(cfg[f"{arm}_directions"])
-    if arm == "main" and "g_hat" in vectors:
+    # g_hat is a condition only when C1 made it available: appended in the main arm (decision 11), and listed in
+    # removal_directions of the config for the removal arm (decision of Angelo on question 8, 2026-12-01).
+    names = [name for name in cfg[f"{arm}_directions"] if name != "g_hat" or "g_hat" in vectors]
+    if arm == "main" and "g_hat" in vectors and "g_hat" not in names:
         names.append("g_hat")
     norm = vectors["v_pair"].float().norm().item()
     rng = torch.Generator().manual_seed(cfg["seed"] + 2)

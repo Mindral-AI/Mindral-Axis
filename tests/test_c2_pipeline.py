@@ -126,8 +126,11 @@ class AmendmentTest(unittest.TestCase):
         self.assertIsNone(main["prefill"])
         self.assertIsNone(main["baseline"])
         removal = c2_generate.conditions(self.cfg, vectors, "removal", 3)
-        self.assertEqual(list(removal), ["baseline", "v_pair", "v_nat", "random 0", "random 1", "random 2"])
+        self.assertEqual(list(removal), ["baseline", "v_pair", "v_nat", "g_hat", "random 0", "random 1", "random 2"])
         self.assertTrue(torch.allclose(removal["v_pair"], -vectors["v_pair"], atol=1e-5))
+        self.assertTrue(torch.allclose(removal["g_hat"], -main["g_hat"], atol=1e-5))   # same direction and dose, subtracted
+        removal_without = c2_generate.conditions(self.cfg, self.vectors(with_g_hat=False), "removal", 3)
+        self.assertEqual(list(removal_without), ["baseline", "v_pair", "v_nat", "random 0", "random 1", "random 2"])
         without = c2_generate.conditions(self.cfg, self.vectors(with_g_hat=False), "main", 5)
         self.assertEqual(list(without)[-1], "prefill")
         self.assertFalse(any(name.startswith("g_hat") for name in without))
@@ -166,6 +169,33 @@ class AmendmentTest(unittest.TestCase):
         self.assertEqual(set(self.cfg["e5_sha256"]), {"rows_meta.json", "directions.safetensors", "summary.json",
                                                       "items_verb_free.jsonl", "items_tqa.jsonl"})
         self.assertTrue(self.cfg["require_g_hat"])
+
+    def test_g_hat_comes_only_from_the_official_c1_files(self):
+        from safetensors.torch import save_file
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            g_hat = torch.arange(8, dtype=torch.float32)
+            save_file({"g_hat": g_hat}, str(folder / "directions.safetensors"))
+            summary = {"meta": {"revision": self.cfg["revision"]}, "anchor_check": {"passed": True},
+                       "outcome": {"label": "OUTCOME 2: the axis is g (with reservation)"}}
+            (folder / "summary.json").write_text(json.dumps(summary), encoding="utf-8")
+            cfg = dict(self.cfg, c1_summary_sha256=c2_generate.sha256(folder / "summary.json"),
+                       c1_directions_sha256=c2_generate.sha256(folder / "directions.safetensors"))
+            vectors = {}
+            info = c2_generate.add_c1_direction(cfg, folder, vectors)
+            self.assertTrue(torch.equal(vectors["g_hat"], g_hat))
+            self.assertEqual(info["summary_sha256"], cfg["c1_summary_sha256"])
+            for key in ("c1_summary_sha256", "c1_directions_sha256"):   # another file with the same content rules
+                with self.assertRaisesRegex(ValueError, "official workstation"):
+                    c2_generate.add_c1_direction(dict(cfg, **{key: "0" * 64}), folder, {})
+            for label, anchors in (("OUTCOME 3a: the axis changes", True), ("OUTCOME 2: the axis is g", False), (None, True)):
+                changed = dict(summary, outcome={"label": label}, anchor_check={"passed": anchors})
+                (folder / "summary.json").write_text(json.dumps(changed), encoding="utf-8")
+                vectors = {}
+                c2_generate.add_c1_direction(dict(cfg, c1_summary_sha256=c2_generate.sha256(folder / "summary.json")), folder, vectors)
+                self.assertNotIn("g_hat", vectors)   # no outcome 1 or 2, or anchors failed: g_hat is not a condition
+        self.assertEqual(len(self.cfg["c1_summary_sha256"]), 64)
+        self.assertEqual(self.cfg["removal_directions"], ["v_pair", "v_nat", "g_hat"])
 
     def test_timing_sample_is_spread_over_each_set(self):
         requests = ([{"dataset": "verb_free", "index": i} for i in range(20)]
