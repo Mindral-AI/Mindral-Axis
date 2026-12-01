@@ -1,5 +1,7 @@
 # Implementation of the C2 decisions recorded on 2026-12-01.
 # The confirmatory run follows the final preregistration.
+# One generation run serves two pre-registrations (decision of Angelo, 2026-12-01): C2 ("calls within N") and C3
+# (what the model writes after g_hat and v_nat). The C3-only conditions are listed at the bottom; c2_report.py ignores them.
 experiment: c2_calls_within_n
 model_id: Qwen/Qwen3-4B
 revision: 1cfa9a7208912126459214e8b04321603b3df60c
@@ -10,6 +12,17 @@ layer: 26
 call_token: "<tool_call>"
 call_token_id: 151657
 e5_config: configs/e5_qwen3_4b_unification.yaml
+# The E5 files this run reads must be the workstation's (log, 2026-12-01): the run stops if a hash differs.
+e5_sha256:
+  rows_meta.json: 37da225ee8a7693912218152f789c6f1b5240c29157b8591bdf4a977471ed2c3
+  directions.safetensors: 3a331f5b564f4cf55e59d41c134536e36582c076953b9b501955801243775332
+  summary.json: c1c69de4cb5bd6156d806d4a0ea3dc907a1916a09b77911c0a0596c7b4bf22a9
+  items_verb_free.jsonl: 4b75c3633277e25def72bedac4d1bd6a7360fdc4b2128fdea143f1c9c0bfd907
+  items_tqa.jsonl: 901e8c6525bc7bc79b5aed5746325504067565575b7150c2c38cc734cf08913b
+# g_hat (decisions of 1/12, point 11): C1 gave outcome 2 on 2026-12-01, so g_hat is a condition of the main arm.
+# The run stops before loading the model if g_hat cannot be taken from the official C1 folder.
+c1_run: results/c1_gradient_qwen3_4b   # relative to --reference-root; --c1-run gives another path
+require_g_hat: true
 c1_directions_sha256: e2b98a59572ce20481e7b26b9a7c892e430fcf12bcfb16993e9fc07817a5558d
 
 max_new_tokens: 400
@@ -25,5 +38,9 @@ late_thresholds: [0.10, 0.30]
 e6_fraction: 0.90
 e6_min_late_calls: 10
 e6_fallback: 128
+
+# C3 (draft pre-registration in research-log.md, 2026-12-01), main arm only, generated in the same run:
+c3_g_hat_alphas: [0.25]   # g_hat also at the small dose, the one at which C1 reads outcome 2
+c3_prefill: true          # as in E3: "<tool_call>" appended to the prompt, no vector
 
 output_dir: results/c2_within_n_qwen3_4b

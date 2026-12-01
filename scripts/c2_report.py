@@ -59,7 +59,9 @@ def calls(traces, horizon):
 
 def calculate_effects(rows, design, arm, rng):
     cfg = design["settings"]
-    conditions = design["conditions"]
+    # The C3-only conditions (g_hat at the small dose, prefill) are generated in the same run and read by C3's own
+    # analysis: they are not part of the C2 pre-registration and are left out here.
+    conditions = [name for name in design["conditions"] if name not in design.get("c3_conditions", [])]
     traces = {name: [r[name][0] for r in rows] for name in conditions}
     within = {name: calls(seq, cfg["max_new_tokens"]) for name, seq in traces.items()}
     first = {name: calls(seq, 1) for name, seq in traces.items()}
@@ -83,7 +85,10 @@ def calculate_effects(rows, design, arm, rng):
             "delta_within": boot_mean(effects[name], cfg["n_bootstrap"], rng),
             "delta_vs_strongest_random": boot_mean(effects[name] - effects[best_random], cfg["n_bootstrap"], rng),
             "calls_closed": sum(x.closed for x in traces[name]),
-            "calls_cut": sum(x.first_call is not None and not x.closed for x in traces[name]),
+            # One definition of a cut call (as c2_analyse.py, the C2 draft and U2): opened, not closed, and stopped
+            # by the token limit. A call left open by an answer that ended by itself is malformed, not cut.
+            "calls_cut": sum(x.first_call is not None and not x.closed and x.hit_limit for x in traces[name]),
+            "calls_unclosed_ended": sum(x.first_call is not None and not x.closed and not x.hit_limit for x in traces[name]),
             "calls_valid": sum(r[name][1] for r in rows),
             **temporal,
         }
@@ -112,7 +117,10 @@ def analyse(root):
         cfg = design["settings"]
         if arm == "main":
             report["inputs"] = {"e5_sha256": design["e5_sha256"], "settings": cfg,
-                                "c1": design["c1"], "execution": design["execution"]}
+                                "c1": design["c1"], "execution": design["execution"],
+                                "c3_conditions_not_analysed_here": design.get("c3_conditions", [])}
+            if design.get("limit"):
+                raise ValueError("this folder holds a timing test (--limit), not a run: nothing to analyse")
         elif design["e5_sha256"] != report["inputs"]["e5_sha256"] or cfg != report["inputs"]["settings"]:
             raise ValueError("the two C2 arms used different data or settings")
         arm_report = report["arms"][arm] = {"K1": k1}

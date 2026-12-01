@@ -1,4 +1,14 @@
-"""Generate C2 tool-call traces with a single intervention during prefill."""
+"""Generate C2 tool-call traces with a single intervention during prefill.
+
+The same run also generates the two C3-only conditions of the main arm (config: c3_g_hat_alphas, c3_prefill):
+g_hat at the small dose and the E3 "prefill" condition ("<tool_call>" appended to the prompt, no vector).
+c2_report.py ignores them. A prefill row stores the appended opener as the first element of token_ids
+(prefilled_tokens: 1) and generates one token less, so that it has the same budget as a call induced at the
+first token and the same readers apply.
+
+--limit N is a timing test: N requests per set, spread over the E5 sample, written to <out>/_limit_test.
+Its files are not results.
+"""
 
 import argparse
 import hashlib
@@ -17,6 +27,7 @@ from e3_generate import CALL_CLOSE, CALL_OPEN, analyse as check_call, first_step
 
 
 DATASETS = ("verb_free", "tqa")
+PREFILL = "prefill"
 E5_COUNTS = {"main": {"verb_free": 204, "tqa": 188}, "removal": {"verb_free": 83, "tqa": 55}}
 
 
@@ -35,6 +46,13 @@ def dump_json(path, obj):
     temporary.replace(path)
 
 
+def check_hashes(found, expected):
+    """The E5 files must be the workstation's: same names, same SHA-256 as the config."""
+    wrong = sorted(name for name in set(found) | set(expected) if found.get(name) != expected.get(name))
+    if wrong:
+        raise ValueError(f"E5 files differ from the config (e5_sha256): {wrong}")
+
+
 def load_e5(cfg, root):
     e5cfg = lib.load_config(lib.ROOT / cfg["e5_config"])
     for key in ("model_id", "revision", "dataset_revision", "layer", "seed"):
@@ -42,6 +60,7 @@ def load_e5(cfg, root):
             raise ValueError(f"{key} must match E5")
     directory = root / e5cfg["output_dir"]
     paths = [directory / name for name in ("rows_meta.json", "directions.safetensors", "summary.json")]
+    check_hashes({f.name: sha256(f) for f in paths + [directory / f"items_{d}.jsonl" for d in DATASETS]}, cfg["e5_sha256"])
     meta = read_json(paths[0])
     e5_directions = load_file(str(paths[1]))
     e5_summary = read_json(paths[2])
@@ -106,15 +125,38 @@ def conditions(cfg, vectors, arm, n_random):
         if vector.shape != vectors["v_pair"].shape or not torch.isfinite(vector).all() or vector.norm() == 0:
             raise ValueError(f"invalid direction {name}")
         result[name] = (vector.float() / vector.float().norm()) * dose
+    for name in c3_conditions(cfg, vectors, arm):   # C3 only, after every C2 condition
+        if name == PREFILL:
+            result[name] = None
+        else:
+            unit = vectors["g_hat"].float() / vectors["g_hat"].float().norm()
+            result[name] = unit * float(name.split(" @ ")[1]) * norm
     return result
 
 
+def c3_conditions(cfg, vectors, arm):
+    """Names of the C3-only conditions (main arm): g_hat at the extra doses, then the prefill."""
+    if arm != "main":
+        return []
+    names = [f"g_hat @ {a}" for a in cfg.get("c3_g_hat_alphas", [])] if "g_hat" in vectors else []
+    return names + ([PREFILL] if cfg.get("c3_prefill") else [])
+
+
+def spread(requests, limit):
+    """Timing test: `limit` requests per set, evenly spaced over the E5 sample (so every domain is touched)."""
+    picked = []
+    for dataset in DATASETS:
+        rows = [r for r in requests if r["dataset"] == dataset]
+        picked += rows[::max(1, len(rows) // limit)][:limit]
+    return picked
+
+
 class StopAtFirstClosedCall(StoppingCriteria):
-    def __init__(self, prompt_length, call_id, close_ids):
+    def __init__(self, prompt_length, call_id, close_ids, open_index=None):
         self.prompt_length = prompt_length
         self.call_id = call_id
         self.close_ids = close_ids
-        self.open_index = None
+        self.open_index = open_index   # set by the caller when the opener is the last prompt token (prefill)
         self.closed = False
 
     def __call__(self, input_ids, scores, **kwargs):
@@ -135,11 +177,14 @@ def tag_ids(tokenizer, cfg):
 
 
 @torch.inference_mode()
-def generate(model, tok, cfg, request, condition, delta, arm, tags):
+def generate(model, tok, cfg, request, condition, delta, arm, tags, prefill=False):
     call_id, closing = tags
-    ids = lib.encode(tok, request["prompt"])
-    budget = cfg["max_new_tokens"]
-    stopper = StopAtFirstClosedCall(ids.shape[1], call_id, closing)
+    ids = lib.encode(tok, request["prompt"] + (CALL_OPEN if prefill else ""))
+    if prefill and (delta is not None or ids[0, -1].item() != call_id):
+        raise ValueError("prefill: no vector, and the prompt must end with the call opener")
+    # Prefill: the opener counts as the first token of the call, so one token less is generated.
+    budget = cfg["max_new_tokens"] - (1 if prefill else 0)
+    stopper = StopAtFirstClosedCall(ids.shape[1], call_id, closing, ids.shape[1] - 1 if prefill else None)
     handle = None
     started = time.monotonic()
     if delta is not None:
@@ -151,7 +196,7 @@ def generate(model, tok, cfg, request, condition, delta, arm, tags):
     finally:
         if handle is not None:
             handle.remove()
-    new = out[0, ids.shape[1]:].tolist()
+    new = ([call_id] if prefill else []) + out[0, ids.shape[1]:].tolist()
     eos = model.generation_config.eos_token_id
     eos = {eos} if isinstance(eos, int) else set(eos or ())
     stop = "call_closed" if stopper.closed else "eos" if new[-1] in eos else "token_limit"
@@ -159,7 +204,9 @@ def generate(model, tok, cfg, request, condition, delta, arm, tags):
     if row["domain"] is None:
         del row["domain"]
     row.update(arm=arm, condition=condition, token_ids=new, stop_reason=stop, seconds=time.monotonic() - started)
-    trace = read_generation(row, call_id, closing, budget)
+    if prefill:
+        row["prefilled_tokens"] = 1
+    trace = read_generation(row, call_id, closing, cfg["max_new_tokens"])
     row.update(first_call=trace.first_call, closed=trace.closed,
                repeated_4gram=max(Counter(zip(new, new[1:], new[2:], new[3:])).values(), default=0) >= 5,
                empty=not tok.decode([i for i in new if i not in eos], skip_special_tokens=True).strip())
@@ -176,6 +223,7 @@ def run_arm(model, tok, cfg, jobs, treatment, arm, out, meta):
     manifest_path = out / f"design_{arm}.json"
     tags = tag_ids(tok, cfg)
     manifest = {**meta, "arm": arm, "conditions": list(treatment), "settings": cfg,
+                "c3_conditions": [name for name in treatment if name == PREFILL or name.startswith("g_hat @ ")],
                 "call_open_id": tags[0], "call_close_ids": tags[1],
                 "requests": [{k: v for k, v in job.items() if k != "prompt"} for job in jobs]}
     if manifest_path.exists() and read_json(manifest_path) != manifest:
@@ -194,7 +242,7 @@ def run_arm(model, tok, cfg, jobs, treatment, arm, out, meta):
             baseline = generate(model, tok, cfg, job, "baseline", None, arm, tags)
             saved = [baseline]
             if (baseline["first_call"] == 1) == job["expected_first_call"]:
-                saved += [generate(model, tok, cfg, job, name, vector, arm, tags)
+                saved += [generate(model, tok, cfg, job, name, vector, arm, tags, prefill=name == PREFILL)
                           for name, vector in treatment.items() if name != "baseline"]
             dump_json(path, saved)
         rows.extend(saved)
@@ -206,6 +254,23 @@ def run_arm(model, tok, cfg, jobs, treatment, arm, out, meta):
             stream.write(json.dumps(row, ensure_ascii=False, allow_nan=False) + "\n")
     temp.replace(result)
     print(result, flush=True)
+    return rows
+
+
+def print_timing(rows, jobs, all_jobs, arm):
+    """Seconds only (no measure of the experiment): what was spent, and the projection to the whole arm."""
+    projected = 0.0
+    for dataset in DATASETS:
+        done = sum(1 for job in jobs if job["dataset"] == dataset)
+        total = sum(1 for job in all_jobs if job["dataset"] == dataset)
+        subset = [row["seconds"] for row in rows if row["dataset"] == dataset]
+        if done:
+            projected += sum(subset) / done * total
+            print(f"timing {arm}/{dataset}: {done} requests, {len(subset)} generations, {sum(subset):.0f} s, "
+                  f"{sum(subset) / done:.1f} s per request; whole sample {total} requests", flush=True)
+    print(f"timing {arm}: projected generation time for the whole arm {projected / 3600:.2f} h (model loading excluded)", flush=True)
+    if torch.cuda.is_available():
+        print(f"peak VRAM {torch.cuda.max_memory_allocated() / 1e9:.2f} GB", flush=True)
 
 
 def main(load_model=lib.load_model):
@@ -215,14 +280,21 @@ def main(load_model=lib.load_model):
     parser.add_argument("--part", choices=("dry-run", "main", "removal"), default="dry-run")
     parser.add_argument("--reference-root", type=Path, default=lib.ROOT)
     parser.add_argument("--out", type=Path)
-    parser.add_argument("--c1-run", type=Path)
+    parser.add_argument("--c1-run", type=Path, help="official C1 folder (default: c1_run of the config, under --reference-root)")
     parser.add_argument("--random-controls", type=int, choices=(5, 20))
+    parser.add_argument("--limit", type=int, default=0,
+                        help="timing test: N requests per set, written to <out>/_limit_test; its files are not results")
     args = parser.parse_args()
     cfg = lib.load_config(args.config)
     if args.random_controls and args.part == "removal":
         parser.error("--random-controls applies to the main arm")
+    if args.limit < 0:
+        parser.error("--limit must be positive")
     jobs, vectors, k2, hashes = load_e5(cfg, args.reference_root)
-    c1 = add_c1_direction(cfg, args.c1_run, vectors)
+    c1_folder = args.c1_run or (args.reference_root / cfg["c1_run"] if cfg.get("c1_run") else None)
+    c1 = add_c1_direction(cfg, c1_folder, vectors)
+    if cfg.get("require_g_hat") and "g_hat" not in vectors:
+        parser.error(f"the config requires g_hat, but it could not be taken from {c1_folder} (C1: {c1}). Nothing was started.")
     if args.part == "dry-run":
         for arm, requests in jobs.items():
             n_random = (args.random_controls or cfg["main_random"]) if arm == "main" else cfg["removal_random"]
@@ -231,12 +303,21 @@ def main(load_model=lib.load_model):
     n_random = (args.random_controls or cfg["main_random"]) if args.part == "main" else cfg["removal_random"]
     treatment = conditions(cfg, vectors, args.part, n_random)
     out = args.out or lib.ROOT / cfg["output_dir"]
+    selected = jobs[args.part]
+    if args.limit:
+        out, selected = out / "_limit_test", spread(selected, args.limit)
     out.mkdir(parents=True, exist_ok=True)
     if (out / f"generations_{args.part}.jsonl").exists():
         parser.error(f"{args.part} is already complete in {out}")
+    print(f"{args.part}: {len(selected)} requests x {len(treatment)} conditions {list(treatment)}"
+          + (f" | LIMIT {args.limit}: not a result" if args.limit else ""), flush=True)
     tok, model = load_model(cfg)
-    metadata = {"execution": lib.run_metadata(cfg), "e5_sha256": hashes, "e5_k2_intervals": k2, "c1": c1}
-    run_arm(model, tok, cfg, jobs[args.part], treatment, args.part, out, metadata)
+    execution = lib.run_metadata(cfg)
+    print(f"{execution['model_id']} @ {execution['revision'][:12]} | {execution['dtype']} | {execution['device']} | "
+          f"git {execution['git_commit'][:12]} dirty={execution['git_dirty']}", flush=True)
+    metadata = {"execution": execution, "e5_sha256": hashes, "e5_k2_intervals": k2, "c1": c1, "limit": args.limit}
+    rows = run_arm(model, tok, cfg, selected, treatment, args.part, out, metadata)
+    print_timing(rows, selected, jobs[args.part], args.part)
 
 
 if __name__ == "__main__":

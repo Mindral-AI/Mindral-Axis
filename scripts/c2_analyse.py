@@ -4,6 +4,8 @@ Each JSONL row has dataset, item_id, arm, condition, token_ids and stop_reason.
 The IDs are generated tokens only, including any closing tag or EOS that
 stopped generation. stop_reason is eos, call_closed or token_limit. An optional
 domain field adds a per-domain breakdown alongside the dataset aggregate.
+One exception: a row of the C3 "prefill" condition (prefilled_tokens: 1) starts with the call opener that was
+appended to the prompt, so that the same reader applies; it generated one token less.
 The input defines the sample. The analyser retains every row in its group.
 """
 
