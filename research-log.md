@@ -3430,3 +3430,28 @@ Angelo ha chiesto in chat di registrare il punto 1 e di procedere con `analyze`.
 Su conferma di Angelo valgono le conseguenze già scritte nell'emendamento. Con esito 1 si usa il gradiente medio ĝ come direzione di riferimento per E6. Con esito 2 si confronta con ĝ ogni direzione. In un esito con riserva le affermazioni riguardano l'effetto medio sulle richieste. Su Granite si riportano anche coerenza, affidabilità a metà campione e P_prompt accanto a P_globale. U3 si costruisce secondo l'esito 1 o 2, includendo queste misure. L'etichetta con riserva riporta la coerenza, come stabilito l'1/12.
 
 La conferma autorizza la lettura del run ufficiale della RTX 3060. La verifica prima di `analyze` confronta `scripts/` e `configs/` con `c29e7b7` e i file del run con le impronte della voce precedente. I valori già circolati provengono dal run separato sulla RTX 5060, codice `77f4bb4` e log del ramo `codex/c1-tool-calling` in `bc2094b`. Il ricalcolo di quella replica usa una cartella separata e mantiene esplicita la provenienza delle misure.
+
+## 2026-12-01 — U2, lettura e via libera sul Mac
+
+Angelo conferma in chat la lettura dell'emendamento `86dafab` e le quattro letture operative di Anmol. U2 può partire sul Mac dal codice emendato, seguendo la procedura del 30/11 per memoria di base, comandi e impronta di `splits.json`.
+
+1. S3 si legge sugli insiemi rimasti dopo S2. Si applicano il controllo di validità definita e il tetto delle tagliate prima del confronto con le soglie di validità.
+2. Il tetto delle tagliate è per insieme. Per un dominio verb-free con almeno dieci chiamanti, se tutte le chiamate sono tagliate S3 è non definita.
+3. Il tetto scatta oltre il 10%. Al 10% esatto il tetto è rispettato.
+4. Il denominatore di S0 comprende tutte le generazioni di M2(a) e M2(b) dell'insieme. I pareggi restano nel denominatore e sono esclusi dal conteggio delle differenze.
+
+**Due note per Anmol.**
+
+- Nel testo della voce U2 l'impronta abbreviata di `items_verb_free.jsonl` finisce per errore in `f0bd907`. Il SHA-256 verificato dal file e già corretto nel config è `4b75c3633277e25def72bedac4d1bd6a7360fdc4b2128fdea143f1c9c0bfd907`. Verificata anche l'impronta di `items_tqa.jsonl` contro il config.
+- Con TruthfulQA escluso, verb-free oltre il 10% e fino al 30% e verb-free oltre il 30% danno entrambe l'etichetta «PASSA CON RISERVA senza TruthfulQA». Per E6 su Granite, solo il secondo caso rende primaria la metrica «chiama entro N» sulle verb-free, affiancata dalla metrica al primo token. Riportare la quota e la nota diagnostica insieme all'etichetta. Verificato con due casi sintetici sul codice di `86dafab`.
+
+## 2026-12-01 — C1, ricalcolo D3 della replica RTX 5060 con il secondo emendamento
+
+Eseguito `--stage analyze` senza modello, con `scripts/` e `configs/` identici a `c29e7b7`, commit di analisi `8ff0dce`. Il ricalcolo usa i gradienti e gli interventi della replica RTX 5060 `77f4bb4`. Il report originale della replica è conservato. Il run ufficiale RTX 3060 ha artefatti distinti. Ad esempio, lo SHA-256 ufficiale di `rows.safetensors` in `af32f16` inizia per `592497f1`, quello della replica per `528e127a`. I file ufficiali `results/c1_gradient_qwen3_4b/` non sono disponibili in questo checkout su Windows. L'analisi di quei file resta da eseguire dopo la verifica delle impronte.
+
+- **Validazione BF16:** Pearson 0,90735, rapporto mediano 0,92750, segno 750/750 a norma 5. Confronto E5 superato, con massimi 0,1875 e 0,21510 logit contro il limite 0,25. Richieste incluse 1186.
+- **Esito 2 con riserva sulla replica.** Coerenza minima 0,595, affidabilità a metà campione 0,9995. A dose `alpha=0.25`, Pearson sulle 35 celle 0,907 per P_globale, 0,990 per P_insieme e 0,993 per P_prompt. Media delle correlazioni di P_globale dentro gli insiemi 0,976. I coseni con `v_pair` e `v_nat`, 0,170 e 0,186, escludono l'esito 1.
+- **Bootstrap appaiato.** Nei cinque insiemi il limite inferiore dell'IC95% della differenza fra ĝ e ciascuna direzione E5 a dose 0,25 è positivo. I minimi per insieme sono +15,820, +10,654, +11,714, +10,263 e +17,023 logit, nell'ordine coppie, verb-free, TruthfulQA, aritmetica, multi-tool.
+- **Provenienza dei numeri citati.** `summary.json`, campo `decomposition.directions`, a dose 0,25. Per `v_pair`, `v_nat`, `v_prop` e `v_act_tqa`, `energy_along` è la quota di norma al quadrato della proiezione su ĝ e vale rispettivamente circa 2,9%, 3,4%, 1,7% e 1,8%. `mean_share_along` è la media, sui cinque insiemi, del rapporto fra lo spostamento del margine della sola proiezione e quello del vettore intero in E5. I valori sono circa 101%, 97%, 114% e 108%. La componente residua ha uno spostamento medio opposto, compatibile con quote superiori a 100% in alcuni casi.
+
+Artefatto del ricalcolo locale `c1/replica-d3-amended/results/c1_gradient_qwen3_4b/summary.json`. Le conseguenze definitive per E6 si leggono dall'esito del run ufficiale. Con esito 2 si usa ĝ come riferimento per ciascuna direzione, riportando le misure aggiuntive per la riserva confermata sopra.
