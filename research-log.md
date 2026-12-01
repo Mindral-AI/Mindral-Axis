@@ -3587,7 +3587,7 @@ Macchina: workstation. Nessun run. Voce scritta l'1/12 alle 20:20, **dopo** l'an
 
 ### Cosa dichiara Angelo
 
-- Ha letto questo messaggio di Federico **nel pomeriggio dell'1/12**, prima dell'analisi. **Ora e canale non sono indicati:** nel messaggio con cui Angelo ha dato il testo sono rimasti i segnaposto "ORA" e "CANALE". [DA COMPLETARE da Angelo]
+- Ha letto questo messaggio di Federico **nel pomeriggio dell'1/12**, prima dell'analisi. **Ora e canale non sono indicati:** nel messaggio con cui Angelo ha dato il testo sono rimasti i segnaposto "ORA" e "CANALE". [DA COMPLETARE da Angelo] **[Chiuso l'1/12/2026, sera: Angelo decide di non annotare ora e canale; vale "letto nel pomeriggio dell'1/12, prima dell'analisi". Vedi la voce "decisioni di Angelo sul generatore di C2 e su C3; punto chiuso su ora e canale" dell'1/12.]**
 - **Federico ha poi chiarito** che i numeri vengono dalla sua replica sulla RTX 5060: **esito 2 con riserva, coerenza 0.595, correlazione 0.907**. [riferito da Angelo, che riferisce Federico]
 
 ### Stato di questi numeri
@@ -3736,3 +3736,46 @@ Il confronto con il prefill e l'IC (bootstrap sulle richieste, 10 000, seed 0) s
 1. Angelo: decide le otto correzioni di C2 e i punti aperti di C3; dice a Federico che sul ramo di C3 il programma non c'è.
 2. Anmol: versione definitiva di C2 (ora con ĝ a α = 1).
 3. Restano: ora e canale del messaggio di Federico, le quattro condizioni della replica di C1, backup, U3, Parte E.
+
+## 2026-12-01 — Workstation: decisioni di Angelo sul generatore di C2 e su C3; punto chiuso su ora e canale del messaggio di Federico; impronte dei file di E5 della workstation
+
+Macchina: workstation. Nessun run, nessun modello, niente unito. Voce scritta l'1/12 alle 21:15.
+
+### Punto chiuso: ora e canale del messaggio di Federico
+
+**Decisione di Angelo:** ora e canale non si annotano. Vale la dichiarazione "letto nel pomeriggio dell'1/12, prima dell'analisi". Nella voce con il testo del messaggio il "[DA COMPLETARE]" ha ora un rimando datato a questa voce. Niente altro cambia: la verifica con git copre comunque tutto il pomeriggio (ultimo commit su codice, config ed emendamenti alle 08:29; `af32f16` sul server dalle 12:50 circa).
+
+### Decisioni di Angelo sul generatore di C2 (in chat, 1/12 sera; testo che manda a Federico)
+
+1. **Il generatore di C2 di Federico (`codex/c2-generator`, `b3bc508`) va bene e lo usano tutte e due le macchine.**
+2. **Entra in `main` con quattro correzioni** (i punti 1–4 della lettura di oggi): ĝ obbligatoria quando è prevista; prova dei tempi; una sola definizione di chiamata tagliata; confronto delle impronte dei file di E5.
+3. **E con due aggiunte per C3:** ĝ anche a α = 0.25; condizione prefill.
+4. **C3 si fa con lo stesso generatore.** Sul ramo `codex/c3-generation` non c'è un programma, solo note di log.
+5. **Federico prende il codice da `main` per la replica.**
+6. **Angelo chiede a Federico** le impronte SHA-256 dei file di E5 letti dalla sua replica di C1 (`rows.safetensors` e `directions.safetensors`).
+
+Le correzioni 5–8 della lettura (K2 richiesta per richiesta, cose mancanti nel report, import nelle prove, limite della prova con il modello finto) non sono tra quelle decise oggi: restano proposte. Non è ancora deciso se C3 si ferma a `v_nat` e ĝ. **Niente di questo è stato ancora fatto nel codice:** l'unione e le modifiche sono il prossimo passo, da fare su istruzione di Angelo.
+
+### Impronte dei file di E5 della workstation, per il confronto con quelle di Federico [NOSTRO RISULTATO: `sha256sum`, 1/12 21:11]
+
+`results/e5_unification_qwen3_4b/`:
+
+| File | SHA-256 |
+|---|---|
+| `rows.safetensors` (864960 byte) | `da61d1f70f8a2e783114f35059532a172ab83ab4062a7275d57b67e29fad3846` |
+| `directions.safetensors` (2704912 byte) | `3a331f5b564f4cf55e59d41c134536e36582c076953b9b501955801243775332` |
+| `rows_meta.json` | `37da225ee8a7693912218152f789c6f1b5240c29157b8591bdf4a977471ed2c3` |
+| `summary.json` | `c1c69de4cb5bd6156d806d4a0ea3dc907a1916a09b77911c0a0596c7b4bf22a9` |
+| `items_verb_free.jsonl` | `4b75c3633277e25def72bedac4d1bd6a7360fdc4b2128fdea143f1c9c0bfd907` (già nel log il 30/11) |
+| `items_tqa.jsonl` | `901e8c6525bc7bc79b5aed5746325504067565575b7150c2c38cc734cf08913b` (già nel log il 30/11) |
+| `items_arith.jsonl` | `af0e2c699d7d11ea30e1eb4a02d6eb405c6d4582c7b08cf86c9824a2ead412c5` |
+| `items_multi_fit.jsonl` | `b61c1eae6023385ce26132e08c1210055825a1caeef7e410c4c5e4bb72c6ff17` |
+| `items_multi_test.jsonl` | `2420a91a12cb5b1b1c57eca39a9ba6a67c9a454986b5eba855f91696f6b70d1e` |
+
+**Da sapere per la richiesta a Federico.** C1 non legge solo `rows.safetensors` e `directions.safetensors` di E5: legge anche `rows_meta.json`, i cinque `items_*.jsonl` e gli stati `states_*.safetensors` [NOSTRO RISULTATO: lettura di `scripts/c1_run.py` e `scripts/c1_splits.py`]. Per le condizioni della replica (30/11) servono quindi anche quelle impronte, e per gli stati va detto se sono copie di quelli della workstation o rigenerati sul suo PC (in bf16 tra macchine non sono identici). Il generatore di C2 legge `rows_meta.json`, `directions.safetensors`, `summary.json`, `items_verb_free.jsonl` e `items_tqa.jsonl`: sono queste cinque impronte che la correzione 4 metterà nel config.
+
+### Prossimi passi
+
+1. **Portare il generatore di C2 in `main`** con le quattro correzioni e le due aggiunte, su istruzione di Angelo. Da decidere prima: i tre commit di Federico portano anche 41 righe del suo log (voci non lette qui). Proposta: prendere solo i sei file di codice, con un commit che cita `b3bc508` e l'autore, e lasciare le sue voci di log sul suo ramo.
+2. Dopo le modifiche: prove senza modello, poi la prova dei tempi quando la pre-registrazione definitiva di C2 è scritta e letta.
+3. Restano: le quattro condizioni della replica di C1, backup, U3, Parte E, punti aperti di C3.
