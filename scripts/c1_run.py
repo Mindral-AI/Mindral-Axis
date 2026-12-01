@@ -571,6 +571,10 @@ def analyze(cfg, problem, agg, agg_lo, test_grads, rows, columns, validation, ca
     }
     summary["measures_for_outcome"] = measures
     outcome = decide(measures, cfg)
+    if "with reservation" in outcome["label"]:
+        # Decision of Angelo, 2026-12-01 (before any run): an outcome with a reservation is always reported with the coherence next to it.
+        reliability = measures["split_half_reliability"]
+        outcome["label"] += f" [coherence, lowest value {lowest:.3f}; split-half reliability of g_hat {'not computed' if reliability is None else format(reliability, '.3f')}]"
     if not summary["anchor_check"]["passed"]:
         # Second amendment, point 3: comparisons with E5 are not valid, so no outcome label is declared. Everything measured
         # stays in the summary, to look for the cause; the conditions are kept, marked as not read.
@@ -1034,6 +1038,11 @@ def self_test(device):
            and summary["outcome"]["label"].split(":")[0] in ("OUTCOME 1", "OUTCOME 2", "OUTCOME 3a", "OUTCOME 3b", "OUTCOME 3 (not diagnosed)", "OUTCOME 3 (mean axis without coherence)", "NOT INTERPRETABLE"),
            summary["outcome"]["label"])
 
+    tagged = dict(summary["measures_for_outcome"], coherence_band="reserve", spearman_strength=0.1, cells={k: {"pearson": 0.95, "mean_within_set_pearson": 0.9} for k in KINDS},
+                  lower={"strength": {s: 1.0 for s in sets}, "random": {s: 1.0 for s in sets}, "steepest": {s: {n: 1.0 for n in DIRECTIONS} for s in sets}})
+    report("an outcome with a reservation carries the coherence value in its label (the label read by the tree is unchanged)",
+           decide(tagged, cfg)["label"].startswith("OUTCOME 2: the axis is g (with reservation")
+           and (("with reservation" in summary["outcome"]["label"]) == ("[coherence, lowest value" in summary["outcome"]["label"])), summary["outcome"]["label"])
     # ---- second amendment (2026-11-30), point by point
     # point 1: condition 1(ii) uses the strength order fixed in the config, not the one recomputed on this run's requests
     fixed = cfg["outcome1"]["strength_order"]
