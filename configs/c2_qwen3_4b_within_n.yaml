@@ -1,0 +1,29 @@
+# Implementation of the C2 decisions recorded on 2026-12-01.
+# The confirmatory run follows the final preregistration.
+experiment: c2_calls_within_n
+model_id: Qwen/Qwen3-4B
+revision: 1cfa9a7208912126459214e8b04321603b3df60c
+dataset_revision: 4b59c40f081a876b06ad718af2e92e29c7a0f108
+dtype: bfloat16
+seed: 0
+layer: 26
+call_token: "<tool_call>"
+call_token_id: 151657
+e5_config: configs/e5_qwen3_4b_unification.yaml
+c1_directions_sha256: e2b98a59572ce20481e7b26b9a7c892e430fcf12bcfb16993e9fc07817a5558d
+
+max_new_tokens: 400
+horizons: [1, 8, 16, 32, 64, 128, 256, 400]
+alpha: 1.0
+main_directions: [v_pair, v_nat, v_act_late]
+removal_directions: [v_pair, v_nat]
+main_random: 5
+removal_random: 3
+n_bootstrap: 10000
+max_baseline_mismatch: 0.03
+late_thresholds: [0.10, 0.30]
+e6_fraction: 0.90
+e6_min_late_calls: 10
+e6_fallback: 128
+
+output_dir: results/c2_within_n_qwen3_4b
