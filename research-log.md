@@ -3779,3 +3779,64 @@ Le correzioni 5–8 della lettura (K2 richiesta per richiesta, cose mancanti nel
 1. **Portare il generatore di C2 in `main`** con le quattro correzioni e le due aggiunte, su istruzione di Angelo. Da decidere prima: i tre commit di Federico portano anche 41 righe del suo log (voci non lette qui). Proposta: prendere solo i sei file di codice, con un commit che cita `b3bc508` e l'autore, e lasciare le sue voci di log sul suo ramo.
 2. Dopo le modifiche: prove senza modello, poi la prova dei tempi quando la pre-registrazione definitiva di C2 è scritta e letta.
 3. Restano: le quattro condizioni della replica di C1, backup, U3, Parte E, punti aperti di C3.
+
+## 2026-12-01 — Workstation: decisioni di Angelo (generatore di C2 in `main`, un solo run per C2 e C3, replica di C1 di Federico); correzioni al generatore; bozza di C3 rivista; dichiarazione della prova dei tempi
+
+Macchina: workstation. Voce scritta e committata **prima della prova dei tempi** (1/12, tarda sera). Fin qui nessun modello caricato.
+
+### Decisioni di Angelo (in chat, 1/12 tarda sera)
+
+- **Il generatore entra in `main` prendendo solo i sei file di codice**; le voci di log di Federico restano sul suo ramo.
+- **C3 si ferma a `v_nat` e ĝ** (niente `v_prop` né `v_act_tqa`).
+1. Sui sei file si applicano le quattro correzioni e le due aggiunte per C3 (ĝ anche a α = 0.25, condizione prefill) e si rifanno le prove senza modello. **Le correzioni 5–8 si fanno dopo il run.**
+2. **C2 e C3 usano un solo run di generazione, con due pre-registrazioni distinte:** quella di C2 la chiude Anmol; quella di C3 è la bozza dell'1/12 scritta in questa sessione, che deve dire quali generazioni condivide con C2.
+3. **Prova dei tempi sulla workstation, come per C1:** poche richieste, nessuna misura riportata; ne esce la stima del run completo.
+4. **Replica di C1 di Federico.** Per il caricamento vale "bf16, nessuna quantizzazione, tutto il calcolo su CUDA". Come verifica della macchina vale il controllo delle àncore del suo run contro le righe di E5, se i suoi file di E5 hanno le nostre impronte.
+5. **La prova tecnica di C3 di Federico resta chiusa** finché la pre-registrazione di C3 non è fissata.
+
+**La decisione 4 cambia due delle condizioni scritte il 30/11, e va letta così:** "modello per intero sulla GPU in bf16" diventa "bf16, nessuna quantizzazione, tutto il calcolo su CUDA"; "verifica della macchina con i controlli e le soglie di C0 (V1, V3, V4, V5)" diventa, per questa replica, il controllo delle àncore di C1 (riga di base, `v_pair` e `v_nat` rimisurate contro le righe di E5, soglie 0.25 logit), valido solo se le impronte dei suoi file di E5 sono quelle della workstation (tabella della voce precedente). Restano come erano: commit e provenienza dei file dichiarati, analisi con il codice del secondo emendamento. Da sapere: il controllo delle àncore copre il forward e gli interventi al layer 26, non il gradiente, che nel suo run è coperto dalla validazione di C1; la prova degli hook (9 su 9) non è coperta. [nota di chi scrive, non cambia la decisione]
+
+### Cosa è stato fatto nel codice [NOSTRO RISULTATO: comandi in sessione]
+
+- **`cfbabc6`** (autore Federico Barros): i sei file di `codex/c2-generator` (`b3bc508`), identici byte per byte (`git diff` vuoto contro il suo commit). Le sue prove, così come sono: **7 su 7**. Controllo a secco: 392 richieste nel braccio principale, 138 nella rimozione.
+- **`a2961a2`**: le quattro correzioni e le due aggiunte.
+  1. **ĝ obbligatoria quando prevista:** nel config `c1_run: results/c1_gradient_qwen3_4b` e `require_g_hat: true`. Se ĝ non si può prendere dalla cartella ufficiale di C1 (impronta, àncore passate, esito 1 o 2) lo script si ferma prima di caricare il modello. La lista delle condizioni viene stampata prima del caricamento.
+  2. **Prova dei tempi:** `--limit N`, N richieste per insieme prese a passo regolare sul campione di E5, scritte in `<output_dir>/_limit_test`; stampa solo secondi, numero di generazioni, proiezione sull'intero braccio e picco di VRAM. `c2_report.py` si rifiuta di analizzare una cartella di prova.
+  3. **Una sola definizione di chiamata tagliata:** aperta, non chiusa, fermata dal limite di token. Le chiamate lasciate aperte da una risposta finita da sola si contano a parte (`calls_unclosed_ended`).
+  4. **Impronte di E5:** le cinque impronte dei file che il run legge sono nel config (`e5_sha256`) e si confrontano prima di tutto il resto.
+  5. **ĝ a α = 0.25** (`c3_g_hat_alphas: [0.25]`), condizione `g_hat @ 0.25`, solo braccio principale.
+  6. **Prefill** (`c3_prefill: true`), solo braccio principale: `<tool_call>` aggiunto al prompt, nessun vettore. La riga salva l'apertura come primo elemento degli id (campo `prefilled_tokens: 1`) e genera un token in meno (399), così ha lo stesso budget di una chiamata indotta al primo token e si legge con le stesse funzioni.
+  - Le due condizioni di C3 vengono dopo tutte quelle di C2, sono elencate nel file di disegno (`c3_conditions`) e `c2_report.py` le lascia fuori.
+- **Prove senza modello: 12 su 12** (le 7 di Federico invariate, 5 nuove: ordine e dosi delle condizioni, prefill e suo budget, impronte, campione della prova dei tempi, definizione di tagliata e condizioni di C3 fuori dal report). Controlli a secco: lista di 12 condizioni nel braccio principale e 6 nella rimozione; arresto con una cartella di C1 senza esito; arresto con un'impronta di E5 cambiata.
+- Non fatto: correzioni 5–8 (dopo il run, per decisione); il programma di analisi di C3 (senza modello: si scrive e si prova prima di aprire le generazioni).
+
+### C3: revisione della bozza dell'1/12
+
+Valgono la bozza della voce "BOZZA di pre-registrazione di C3" di oggi e queste modifiche.
+
+- **Direzioni: solo `v_nat` e ĝ** (decisione di Angelo). `v_pair` resta come àncora verso E3.
+- **Un solo run di generazione con C2.** Generazioni **condivise** (C2 le usa per "entro N", C3 per la validità), braccio principale, 204 + 188 silenziose di test di E5:
+
+| Condizione | C2 | C3 |
+|---|---|---|
+| riga di base | sì | sì (controllo K1) |
+| `v_pair` a α = 1 | sì | sì, àncora verso E3 |
+| `v_nat` a α = 1 | sì | sì, direzione letta |
+| ĝ a α = 1 | sì | sì, direzione letta |
+| casuali 0–4 a α = 1 | sì | descrittive (poche chiamate attese) |
+| `v_act_late` a α = 1 | sì | no |
+| ĝ a α = 0.25 | no | sì, direzione letta |
+| prefill | no | sì, confronto descrittivo |
+
+  Dal braccio di rimozione (83 + 55 chiamanti di test di E5) C3 usa **solo la riga di base**, come riferimento "naturale"; le altre righe di quel braccio sono solo di C2.
+- **Prefill:** 399 token generati dopo l'apertura (400 contando l'apertura), invece dei 400 di E3: è il budget di una chiamata indotta al primo token.
+- **Chiamata tagliata:** una sola definizione, quella del generatore; nella lettura primaria di C3 conta come non valida (come in E3).
+- **Una prova fatta con una direzione diversa da quella ufficiale non è C3.** La prova tecnica di Federico resta chiusa finché questa pre-registrazione non è fissata (decisione 5).
+- Restano da fare prima della versione definitiva: la ricerca dei lavori vicini (regola 9); decidere chi la legge.
+
+### Prova dei tempi: dichiarazione
+
+- **Cosa:** `scripts/c2_generate.py --part main --limit 8` e poi `--part removal --limit 8`: 16 richieste per braccio (8 verb-free, 8 TruthfulQA), 12 condizioni nel principale e 6 nella rimozione, cioè fino a 192 + 96 generazioni. File in `results/c2_within_n_qwen3_4b/_limit_test/` (cartella nuova).
+- **Modello:** `Qwen/Qwen3-4B` rev. `1cfa9a7208912126459214e8b04321603b3df60c`, bf16, CUDA (RTX 3060). **VRAM stimata** 8.2–8.8 GB (E3 in generazione: 8.21). **Tempo stimato:** fino a un'ora, se tutte le generazioni lunghe arrivano a 400 token.
+- **Non sono risultati.** Di quei file non si apre niente; dell'uscita si leggono solo le righe dei tempi, il picco di VRAM e gli errori. Le pre-registrazioni di C2 e C3 non sono ancora definitive: questa prova non è il run.
+- GPU prima della prova: 1.5 GB occupati da altre applicazioni.
