@@ -1,5 +1,3 @@
-<img src="./assets/mindral-logo.jpg" alt="Mindral logo" width="240">
-
 # Mindral-Axis
 
 Mechanistic interpretability research on tool-call initiation in Qwen and Granite, including causal interventions, replication studies, and the R33 comparison with CGLM.
