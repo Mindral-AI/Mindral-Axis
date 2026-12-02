@@ -1,0 +1,195 @@
+a2c94b22d9b49705f097a117e7ba6e17037dd0a2 2026-12-01 Confirm no objections to the final C3 thresholds
+d179cd035effd2dbd0ea1caf2e810ff88c4e0797 2026-12-01 Record independent reading of the final C3 preregistration
+7b4cc71f0ab88097cb4f46cb67d8e93d55bc2146 2026-12-01 C2 addition to the final pre-registration (Angelo's answers to the nine questions: C1 summary hash, -g_hat in removal, one cut definition, no Mac replica, rule-9 exception; five touch-ups; counts 966/4886/5670 checked on 9a2c40c) and U2 second addition (10% cap on unclosed calls = cut + ended open -> to investigate; s3_max_unclosed_rate; tiny test 50/50); not run
+020ddf6ec3c403e3cf0c97031e8676e71d87a76c 2026-12-01 Merge mindral/main (7a2dbf9) into collab/anmol: C2/C3 timing test, C3 final pre-registration and c3_report.py, reading of the C2 pre-registration, Angelo's answers to the nine questions, generator changes, CLAUDE.md v2.16
+7a2dbf9aa51ebf32b8bf75f8fadd22dfa17a4011 2026-12-01 Log 2026-12-01: Angelo's answers to the nine questions of the C2 pre-registration; cap on unclosed calls in U2; exception to rule 9 for C2 with what today's reading covers; two changes to the generator; what is still missing for the C2/C3 run; CLAUDE.md v2.16
+9a2c40cc9c84ce3e82168cc107e1550ce4e16512 2026-12-01 C2 generator: the C1 summary must be the official one (hash in the config; replaces the check on a field c1_run.py never writes); -g_hat in the removal arm (decisions of Angelo on questions 3 and 8 of the C2 pre-registration, 2026-12-01)
+2603108b6f2bc5ea35bf3aea060855194dd0cb06 2026-12-01 Log 2026-12-01: reading of Anmol's final C2 pre-registration (1a3171d): conforms to the decisions of 1/12 and to the generator, five small fixes; his nine questions with proposals; one definition of a cut call for U2 too, with the 10% cap on all unclosed calls; CLAUDE.md v2.15
+19cc66ec45d8ea561a86216fb5656d981b768a31 2026-12-01 Log 2026-12-01: C3, final pre-registration (what Qwen3-4B writes after g_hat and v_nat): nearby-work search read in the browser by keywords, conditions shared with C2, E3's thresholds unchanged, controls, consequences, replica; CLAUDE.md v2.14
+632024e8bfddda9083d4683aad35b6275487f1d3 2026-12-01 C3: analysis program without the model (c3_report.py) and its tests; reading rules of C3 in the config
+8fab474baa48cd67a0d6517a914f66f024d9a2a0 2026-12-01 Log 2026-12-01: correction to one line of the timing-test entry (main on the server is already at ef8990f)
+b2d9fcb98957b89cd2b742b4980d794402d71f21 2026-12-01 Log 2026-12-01: timing test of the C2/C3 generator on the workstation (not a result, no measures): peak VRAM 8.21 GB, full run estimated at about 4.9 h of generation (3 to 7 h)
+14ab27c52a731357564f9a73f11031c4ef1756f2 2026-12-01 U2 addition (Angelo, 1/12): one cut-call definition as in C2 - "cut" only when the token limit stops an unclosed call; an unclosed call ended by end-of-text is invalid and stays in the S3 denominator; call_status() plus 7 tiny-test cases (46/46); log entry; not run
+1a3171dfecd16d735a2dc3bb5e58553fc79faa9d 2026-12-01 Log: FINAL C2 pre-registration ("calls within N", Qwen3-4B), matched to the code in main (ef8990f: cfbabc6 + a2961a2): 392 + 138 requests, 4748 C2 generations (5532 with the C3 conditions of the same run), g_hat mandatory, inputs checked, timing test first, machines; nearby work (Federico's two papers are 2610.09624 and 2608.22985); draft/decisions/code disagreements; questions for Angelo; not run
+4fa8f00bef62a476f20f9a4d49e66a7dc8f13e33 2026-12-01 Merge mindral/main (ef8990f) into collab/anmol: C1 analysis and outcome, C2 generator (cfbabc6 + a2961a2), Angelo's decisions of 1/12, CLAUDE.md v2.13
+86dafabb0eaf6aef14ce157587f1342ea916758d 2026-12-01 U2 amendment (Angelo's decisions of 1/12, points 1, 2, 12, 18, 19, 21): verb-free above 30% late calls stay, cap of 10% on cut calls, S3 undefined -> to investigate, S0 tolerance, 128 tokens for late calls, E5 item hashes checked; config, gate script and tiny test updated (39/39); log entry; not run
+21cd23d5734f800df48cbc7fd345edf792508dda 2026-12-01 Log: C1 second amendment compared with Anmol's reading notes (8fbffcd), point by point: no difference in substance (11/14 corrects the rounded 0.786); workstation additions checked; reading of the 0.95 reliability threshold; follow-ups for U2 and U3; nothing run
+fdbceb278125d1f35420f6654908a3e7498e62f2 2026-12-01 Merge mindral/main (af32f16) into collab/anmol: C1 second amendment and code, Angelo's decisions of 1/12, C1 model stages run, CLAUDE.md v2.10
+153791ccadd902c831e1644cf4c06d910d6fdb11 2026-11-30 Log: U3 DRAFT pre-registration (Granite contrasts): nearby-work search incl. Nov 2026 preprints, model-free facts (which E5 directions have a Granite equivalent, layer and norm, pair rebuilding options), what U2 must measure first, one branch per C1 outcome, proposed thresholds, questions for Angelo; not run
+48d011a985b6a2c022ff0ba1113b6808c3901787 2026-11-30 Log: U2 ready to start (code 5b3de12, tiny-model test 26/26, implementation choices not fixed by the pre-registration, memory baseline procedure and exact run commands); not run
+5b3de1260f7e3fe4fdbb53c403965b04dcc332d8 2026-11-30 U2: config, gate script (decide/split/batch/generate/report) and model-free test on a tiny random Granite; not run on the real model
+55f383c23b1b06a4ecd025ae088d65b3b5238751 2026-11-30 Log: Angelo's decisions of 30/11 as reported by Angelo (C1 second amendment accepted as proposed, official run on the workstation, Federico's run as replica only, channels via Forgejo, audit fixes merged after the E1-b check); note on the fetch
+177c49f9288dbdaed1bcda25db28ab6b040f9cf6 2026-12-01 Record manuscript author names and research roles
+2fb2e454e56e17fe4853dcf1b4d920ddcbda1707 2026-12-01 Draft Mindral-Axis manuscript and compile evidence register
+ef8990faf807f1a7bf86476e47ea9016b9ca6fec 2026-12-01 Log 2026-12-01: decisions of Angelo (C2 generator in main, one generation run for C2 and C3, conditions for Federico's C1 replica); corrections to the generator; revised C3 draft with the generations shared with C2; declaration of the timing test; CLAUDE.md v2.13
+a2961a2ca9a0681a4cfffc505700bc71280b2a01 2026-12-01 C2 generator: four corrections and the two C3 conditions (decisions of Angelo, 2026-12-01)
+cfbabc6116eb96ea001dcc2a91ec7aac728ea356 2026-12-01 C2: generator, offline analyser, paired report and tests, taken unmodified from Federico's branch codex/c2-generator (b3bc508); code files only, his log entries stay on his branch
+0e499d21e1854d7da5acd78c805ba13b8043b6f7 2026-12-01 Log 2026-12-01: decisions of Angelo on the C2 generator (goes to main with four corrections and two additions for C3; C3 uses the same generator); time and channel of Federico's message not recorded, point closed; SHA-256 of the workstation's E5 files
+baddbe63807f11ff6a9c718de7ddfd354ec5fa8f 2026-12-01 Log 2026-12-01: decision of Angelo on C2 and C3 (two machines, same code); Federico's branches codex/c2-generator and codex/c3-generation read (code only, nothing merged): review of the three C2 programs with eight proposed corrections; no C3 program exists; draft pre-registration of C3; CLAUDE.md v2.12
+f46745875a90cc81ee144dee380fe262e0ab1ee8 2026-12-01 Log 2026-12-01: Federico's message with C1 results, read by Angelo before the analysis, copied in full as reported; his replica (outcome 2 with reservation, coherence 0.595) is reported, not yet a replica under the conditions of 30/11; git check: nothing changed since the run commit
+172b48ae483a2e9e8770ab2149467d81bea99aa7 2026-12-01 Document RTX 5060 model loading and C3 technical pilot
+865ed9379f1e777b2ad1b203ca0b4d98b0119da7 2026-12-01 Log 2026-12-01: C1 analysis and outcome on Qwen3-4B (OUTCOME 2, the axis is g, with the coherence reservation; lowest coherence 0.597; outcome 1 fails on the cosines); reading of Anmol's U2 amendment (86dafab), confirmed by Angelo with its four reading choices; open items; CLAUDE.md v2.11
+037db9a47369465caa2812aa151ed964d891eb8b 2026-12-01 Log 2026-12-01: C1, both conditions for the analysis are given (E6 consequences confirmed by Angelo, amendment read by Anmol [reported]); statement on a message from Federico with C1 results (text to follow); git check: nothing changed since the run commit; file hashes checked before the analysis
+b3bc5089b767320c83140d3c4eea5cc6d257599a 2026-12-01 Prepare C2 generation and paired analysis
+00f6df2a7012bf42a15bf1b48353f6883c9e8512 2026-12-01 Confirm U2 amendment and record amended C1 replica analysis
+8ff0dce63c5c235d1590a0640364cbdaa3ae3251 2026-12-01 Record C1 amendment reading and E6 confirmation
+af32f160becbaa945d31336e5efd668589667a55 2026-12-01 Log 2026-12-01: C1 model stages run on the workstation (gradients, validation, interventions; validation passed in bf16; analysis NOT run, no measures in the log); file hashes; CLAUDE.md v2.10 (state of C1, U2, C2)
+c29e7b79c33c788c023fd275d642da86b063a644 2026-12-01 Log 2026-12-01: decisions of Angelo (points 1-21 accepted, reliability threshold kept at 0.95, nothing merged from Federico's branch); C1 in two steps (model stages now, analysis later): wrapper script, coherence value in the label of outcomes with a reservation; self-test 34/34
+190e07af2430c2f5c9ee92aeb86ab9a70030a424 2026-12-01 Log 2026-11-30: C1 code of the second amendment, nearby-work search, timing test and restart; Federico's branch (code diff only); readings of U2 and C2 with 21 numbered proposals; CLAUDE.md v2.9 (Forgejo, channels, Federico, U1 confirmed); mega-prompt.md v2.5
+08ff20c8dc35359ef333c1d9bf6af03e821c292d 2026-11-30 C1: the anchor check fails on a margin that is not a number (max() and <= would let it through); self-test 33/33
+f3e5e20bff24fddd8d6eb517d51192a7bd67253c 2026-11-30 C1: dataset_revision in the config (tc_lib.run_metadata needs it; the run stopped right after loading the model in the timing test); dry run now builds the run metadata
+3861b3b4124b3fa31d1d28194a10cc15d3c48f2a 2026-11-30 C1: second amendment applied to config and script (fixed strength order, rho >= 11/14, no outcome when the anchor check fails, undefined shares below 1.0 logit, low coherence with a stable mean axis, paired bootstrap for 1(iii) and 2(ii)); self-test 32/32 on a tiny random model, dry run 13/13
+28a56249761c2afad35864e2c8e772f367409763 2026-11-30 Log 2026-11-30: second amendment to the C1 pre-registration (fixed strength order, rho >= 11/14, no outcome when anchors fail, undefined shares below 1.0 logit, low coherence with stable mean axis, paired bootstrap for 1(iii) and 2(ii)); written before any change to config and code
+d3886b9fb391b824d71ec30b8ae76153369b7450 2026-11-30 Log 2026-11-30: Forgejo remote and branches, Anmol's branch read, U1 confirmed (completed after the corrected 2a check), partial merge up to 3c70146
+d43c5f93b83228a180555b16c4f8530d8749d25c 2026-11-30 Merge collab/anmol up to 3c70146 (parent of the tc_lib change): reading notes on C1, U1 corrected check with (a) and (b), U2 final pre-registration; log entries in time order
+20121ef8719a47a7018ad378de7ec18e877aed1f 2026-11-30 Log 2026-11-30: statements and decisions of Angelo (workstation state, Forgejo, channels, Federico in the project, C1 official run and replica conditions)
+2f6e966f98ebafc0591211772276219c99686fdc 2026-11-28 Log 2026-11-28: decisions of Angelo on U2 (five answers, four corrections to the draft) and on U1 on the workstation
+bc2094b5f1166eec7ce37fa41b1ddba33823d756 2026-12-01 Record the verified C1 preregistered outcome
+77f4bb4ff430a24dd79bc2292f3034f2ebf9e5dd 2026-11-30 Prepare the preregistered C1 gradient run on RTX 5060
+1fae63c741f863e10040034c2acce1a6e08f42bd 2026-11-30 Record free-answer transfer and delayed reading of the selection cue
+1c97a7bb69439ec82411897c01f412cf6f2f8544 2026-11-30 Check fixed heads across the full cue-to-answer region
+b152ae26918e2b7ad0c5fd4fc73d94b9d0bc7f99 2026-11-30 Test frozen record-routing attention heads with free answers
+cbbfc02f2702426f95ceb76ef06fd2715198c961 2026-11-30 Record blocked and restored attention paths through answer options
+2e973a0c56ac0deecb441125699d0abfdafd3539 2026-11-30 Track the intermediate readers and late attention heads
+f5281c8ab8d412342fcf597dbac9f322231cd5b4 2026-11-30 Freeze a head and token level test of record-choice routing
+b23ea6b34d0d9ff39187f9533a899e0e3da3732c 2026-11-30 Record causal routing from cue attention to the layer 21 readout
+0ce5d87f65eed5f3fd1f2ef05ef3e72ef5cfbd1f 2026-11-30 Isolate receiver positions of the selected attention channel
+e7a7083a148ca84c4d6a5a69828ab8776d1323de 2026-11-30 Freeze the positional and attention-channel bridge assay
+f7f76d204af5a071edd65053a424d87db22582ed 2026-11-30 Record the dissociation between decoded role and causal choice
+f3f0aa5a0268c2735a21ac63c1f47b5e1aba73fe 2026-11-30 Contrast the neutral marker with the original selection token
+c8a0b13298fedc8937c2606b57e969fc4e751229 2026-11-30 Test a causal attention bottleneck around the neutral marker
+c1a72d2d4d6c2300aa60405ae9cec96c11b7d8df 2026-11-30 Test transfer on the two qualified fields and the shared control
+969b18c8d93e6ddec5160f28605cf0cd019a88df 2026-11-30 Calibrate a clearer record-selection prompt before intervention
+ec9ff5f801ca85756e007b58deab4ddb00ac3be9 2026-11-30 Freeze a cross-task role transfer and restricted J-lens test
+75e764bcc1087730c9c404417fc94d7aa5106aed 2026-11-30 Record cross-format prediction and the ablation null result
+c1fea464343ef2cf91f577e47057b6928faf5cc5 2026-11-30 Repair the alternate response format on development data only
+84cd56116b691d03ed464b25a39b6794eae20b05 2026-11-30 Freeze the cross-format error probe and causal controls
+0d63e7ffaa406986d2a3afa074fd2d866ccf8604 2026-11-30 Record selective verification results and sensitivity to action order
+1bad5a54b3c00ea64336da61ae24b594f3f30790 2026-11-30 Use action codes disjoint from the draft answers
+aa2b986aace69413754ad22d7f18f748bf19deca 2026-11-30 Make answer options numeric and control the order of verification actions
+17455bc328c4ad2d1b86196ccc1dd4ad9c2babae 2026-11-30 Separate draft solving from the verification prompt
+7dce1cf395c5471b5498dbb76cb1e73d4dab8a4d 2026-11-30 Freeze a draft-and-verify behavioral test for Qwen
+c9157cd004e57a146f94e54fb7f9ea49c7dbdc10 2026-11-30 Record validated row retrieval and C02 intervention outcomes
+6bedbd7bda289a921c1b7e0b767ee395de04f655 2026-11-30 Record weak natural delivery and calibrate a stronger semantic intervention
+cf53ee7321b74bebf10058eb0cd2784e48245731 2026-11-30 Freeze a row-based evidence task with a none option for C02
+2d1cdb92814a5e8c986992e5b67bfddde3379ad3 2026-11-30 Integrate the original R33 package and field-order evidence
+da63a49a44b29d94acc94652b618cd1fa4fbf7f6 2026-11-30 Freeze a counterbalanced title field-order test for R33
+f0afd48a92a0fe0216d1f84455c30c1bdf52e74e 2026-11-30 Record frozen Qwen credit assignment and downstream restoration
+6af5d7326b8e8d3630337c1f3a351e48ed8942cf 2026-11-30 Restore downstream attention after the title intervention
+5263d9d24936ecd49601609379765db4098dc8d6 2026-11-30 Add an explicit signing instruction control without a name or cue
+b517c06bfecf776544438287d51f125bd3c86600 2026-11-30 Enumerate generation controls by module and intervention
+056fccf9fa1d46ae047c14a6c10d7b79ca25e0dd 2026-11-30 Document archive and separate title binding from signature readout
+9cd376c3061011b8a1a8572dd878e02f4f9b51f5 2026-11-30 Stream BF16 checkpoint bytes without mapped Torch storage
+575c1efbf47f10ca15d4306e0c14208a87758e3e 2026-11-30 Verify the tied embedding and vocabulary head alias
+c14e3731ff23207f26488916b75c666b82a3e2e0 2026-11-30 Read verified safetensors directly when loading Qwen on Windows
+1f6ddd9629042d42f47332b79898cb3111f982c0 2026-11-30 Load the frozen checkpoint outside inference mode
+4382a453421a6dc26bae57b75ca4640d6b3ed178 2026-11-30 Define frozen Qwen sender-credit contrast before calibration
+7ae9a14f583105bd8600ed83d140a41c855eb016 2026-11-30 Record source discrimination and response gate failures
+8405c51cc766d9137f7cb9bf440e582c7df263be 2026-11-30 Measure the first source label after Qwen's Markdown prefix
+ba622ac26ba0671b1951bebef9a6ebbaab6b1a18 2026-11-30 Test a source response gate and natural activation controls
+1f4878de4ced5741df9d490b517930d4b8e7c487 2026-11-30 Remove token leakage from the implicit lemon clue
+2b0327ba9f99fbb347863c635c7512fd7b856fb3 2026-11-30 Fix twenty-concept source discrimination protocol before execution
+369916424a1c43083f74cf28101a2d31d91cd23b 2026-11-30 Record localized concept competition on RTX 5060
+b904f9642e19f2195d45bd24688febeac42c93c9 2026-11-30 Test whether two injected concepts retain distinct locations
+4e0ae6a753bfb08da039b9087dca8918d2cce6fa 2026-11-30 Fit concepts from matched post-object activations
+5c722cdfc9cbf6d7b9f0faaf39b13f1bb4bfd8a6 2026-11-30 Define matched-list calibration and localization controls
+d200a3a73a20a1416e55a2815982b178e1d3b094 2026-11-30 Measure Qwen concept injection and localization in C01
+1a66aeb54f05b4d1afeba41f959047b2d716cbbf 2026-11-30 Map every Qwen weight to its operands throughout CUDA generation
+591705e35049e91088f5637b9d49b56778991833 2026-11-30 Test causal latent state access on CPU and RTX 5060
+edc2fa2a82a1576623a858077ae0081dcae2259e 2026-11-29 Read Qwen block 14 throughout a complete general answer
+beed5d17933f619bde225626f269530083fcf7f1 2026-11-29 Test transfer of block 14 direction to a fictional refusal rule
+326d2edafd8a07305c8fae5b1c540d5f34488297 2026-11-29 Read Qwen block 14 tokens and test matched instruction transfers
+47de7519c4015fd1ddb5e4c1695a189088372f1f 2026-11-29 Restore Qwen block 14 components and trace attention source positions
+4b642e11196caba588cda60753edf194f8d24cdb 2026-11-29 Trace residual, attention and MLP responses inside Qwen block 14
+0cba733510f23e56935310c50780899a4782386c 2026-11-29 Manually steer Qwen tool selection at block 14
+25f27aca602f1ff6463f2d988a7807f46299879a 2026-11-29 Pilot J-lens interventions and Granite expert weight analysis
+0ff07e814f2e24c9aee7d5be3e24b9bc73a0b6b8 2026-11-29 Stop C1 outcome reporting when E5 anchors fail
+47310798066805392f99ca148a05ff5e0a17d829 2026-11-29 Measure C2 tool calls within token horizons offline
+a9a7ca2b17993ff84bb26a79ac6016149c96567f 2026-11-29 Correct E3 tool-call validation and replay archived scores offline
+f85022471a0f448eb39f90b0f11c61d4741ce625 2026-11-28 Log: Federico's answers on the Forgejo server (Angelo merges and pushes his own work; everyone pushes their own; playit.gg tunnel, encryption per Federico, not verified); note for Angelo to update CLAUDE.md
+6256a1e536942b7e0d80f06575a02a20c1dcaff0 2026-11-28 Log: note that Federico's approval of the Forgejo push was given on Discord (28/11); complements the previous entry, which is unchanged
+8d2b8e2d97659fba058a5bae65753ec6e42b176e 2026-11-28 Log: push of collab/anmol to the Mindral Forgejo server on 28/11 (approved by Federico; Angelo to review; collab/anmol default branch until main is pushed)
+c5b62874775efca50eafc88ac31fc6ba27345e33 2026-11-28 Log: C2 draft pre-registration ("calls within N tokens", Qwen3-4B, workstation run), written before Angelo's decisions on the C1 notes; proposals and questions for Angelo; not run
+bdc21ffdfe6b0ddf2a9ad3d2022f71d5bddd34fd 2026-11-28 U1: record the <tool_call> id computed from the tokenizer (id, encoding, single token, match with config) instead of a constant; step 3 uses the computed id
+f1c79aba4b7e433c26956ba1bc409846472f66f3 2026-11-28 Audit S5: U1 step-1 memory field renamed to pass_script_sampler_only, with a pointer to the monitor's log for the other half; threshold unchanged
+0d1f0e50e4179b8515a513ad18f8cac512bbdd99 2026-11-28 Audit S4: stop when HF_HOME is unset outside Windows (tc_lib, e5_download, first_tool_call_probe); Windows default D:\hf unchanged; for Angelo's review
+3c70146a997288238f9a087d8eae1c330fe52afc 2026-11-28 Log: correction of how arXiv 2609.36138 was read (Appendices D incl. D.4 and G read by Anmol on 27/11 from the arXiv HTML, with an AI assistant explaining)
+57f9a218ab5bf1660654804d7f2f13745aaf2930 2026-11-28 U1 note on what the corrected 2a check saves; U2 final pre-registration (Angelo's answers to the five questions and fixes; precedence rule and cut-call reading added by Anmol, to be confirmed; not run)
+493c2b1fcffea5d005c793b840fac2539e060299 2026-11-28 Ignore .DS_Store (macOS Finder metadata)
+d34c60f919fe58037812d5ca711ec7799bf7a30b 2026-11-28 Merge workstation/main (main-20261128): Angelo's reading of 27/11 files, CLAUDE.md v2.8, C1 comment fixes; log entries in time order (27/11 before 28/11)
+271aa9b637471bca18243c76da52dddc6971e546 2026-11-28 Log 2026-11-28: Anmol's files of 27/11 read (U1 stays to be investigated until the corrected check and steps a and b arrive; U2 draft and its five questions); CLAUDE.md v2.8
+110b99988cacf9d6213a18589530462db55734c5 2026-11-28 Merge collab/anmol: U1 final pre-registration, code and results log (outcome: to be investigated), states export and download entries, U2 draft pre-registration
+e5c7a4dbbc33dd12a4b25e33debe747742f409f8 2026-11-28 Log 2026-11-28: layer-type remap checked in transformers, criteria for reading U1, three corrections (C1 comments, CLAUDE.md v2.7, restart note for the C1 run)
+e6e1ac52ecbed1e0b8feeb12a64d0dd67760641e 2026-11-28 Log 2026-11-28: statements and decisions of Angelo, written before reading Anmol's files of 27/11 on the workstation
+3ccc374810818693e3ea27896f437933480e3e6c 2026-11-27 U1 log: corrected step 2a, (a) recheck on saved values PASS, (b) one re-run PASS and identical to the first run; first run stays DA INDAGARE, re-run outcome U1 COMPLETATO
+c643b39fb2f7b620f2bdbf986668af19f4e29b87 2026-11-27 U1: corrected step-2a check (loaded full_attention x40, raw config.json attention x40, 0 Mamba); --part recheck-2a (no model); --out for re-runs, never overwrite results
+35a437f97081654f8d0030c37b956603a856f66c 2026-11-27 U1 log: step-2a fix approved by Angelo, written before applying it (normalised full_attention, raw config.json, 0 Mamba; first run stays DA INDAGARE; (a) recheck on saved values, then (b) one re-run to new files)
+8fbffcd819e30051e81877a04b3df1d017418e82 2026-11-27 C1 log: Anmol's reading notes on the final pre-registration, the amendment and c1_run.py (four code/config findings, positions on Angelo's three points; all proposals for Angelo, no config or code change)
+7674bc077f94280c926521c61340607f7a467a38 2026-11-27 Merge workstation/main (main-20261126-b): C0 confirmed, C1 code, CLAUDE.md v2.6; log entries interleaved in time order
+e0b240e18c0c9f158d37a5fc2286ed566a1672eb 2026-11-26 Log 2026-11-26: random-control check of E1-b (same draws as the Mac give the same controls on the workstation); end of session
+64e04138ec236f1168ed1a9d3242115dca41c7ef 2026-11-26 Log 2026-11-26: Anmol's bundle and U1 draft read, his four questions, CLAUDE.md v2.6 (names, state, device rule); criterion and scripts for the random-control check of E1-b
+d61a1c9eec92704f84f218716cc67193ffa31deb 2026-11-26 Merge collab/anmol: U1 draft pre-registration (Granite 4.0 Micro) and mega-prompt section 6; mega-prompt.md v2.4 holds both corrections of 26/11
+c122027bd52419ee28aef2a5333fc086336f0b5e 2026-11-26 Log 2026-11-26: C0, V4(e) recomputed from the Mac's layer-26 states; full confirmation (Mac verified up to Qwen3-4B, MPS, bf16)
+bd0692c1b3e7ff1368e7c07b3caadefcd00acb0f 2026-11-26 Log 2026-11-26: statements of Angelo and criteria, written before opening Anmol's new bundle and the Mac states file
+b46dff94c315aeec078a1631279e349ba220ca69 2026-11-26 C1: decisions of Angelo (exclude 4 shared-text requests, incoherent gradients give outcome 3, D2 decomposition as a secondary measure); amendment in the log, script, config, self-test
+9cc86eeb2d82c832c17a8aaec256640fdda715a4 2026-11-26 Log 2026-11-26: merge, channels (NAS and Element, no Discord), corrections; CLAUDE.md v2.5, mega-prompt.md v2.3
+3c71ec016e7ae546b92b1b05d76e5680ceb80b2a 2026-11-26 C1: run script and config (gradients, validation, interventions, analysis); self-test on a tiny random model
+f371f11e863d359caa0fbb54874778d8aa94a767 2026-11-26 Log 2026-11-26: final pre-registration of C1 (margin-gradient direction test), nearby work, three points left to the project lead
+574ab849e998c3cbe38686105e995bc65557b3e8 2026-11-26 Merge collab/anmol: MPS device selection, Mac lock files, C0 verification scripts and log entries
+89c6601db466876b49f4b450bd9ae30cd0d44728 2026-11-26 Log 2026-11-26: E1-b port check with the collaborator's tc_lib.py passes (identical to the original run); config of the check
+2178a23202462931bcf582df0eda5732149c9cf4 2026-11-26 Log 2026-11-26: C0 read from the collaborator's branch and results zip; confirmed with a reservation on V4(e) only (Mac states not in the zip)
+527f5c553634401d7381c27c8afe1094b1a74070 2026-11-26 Log 2026-11-26: statements of the project lead and criteria for C0 and the E1-b port check, written before opening the collaborator's files
+d9f01aa2dc5b41b8ed74da9b40c94bd3a8dfe11c 2026-11-25 Log: local backup in _backup/2026-11-25 verified file by file (same disk; second disk still to do)
+d11f0b648631d985a9bf6399cc26de1d7b85ae0b 2026-11-25 Ignore _backup/ (local backups inside the project folder)
+710e0e279329396c4d8d62fbc2b82a0ea61f00fa 2026-11-25 Log 2026-11-25: r4 bundle applied, C1 gradient code, technical check, proposals for the open points of C1
+1b308be40659860e3fbe077645e2da196842ecc9 2026-11-25 C1: E5 splits reproduced without the model, technical check script
+a6b239b1a0ca56692be1bcfb084191ee0160eefa 2026-11-25 C1: gradient of the margin and of the log-odds with respect to the layer state
+e9f14c00e2a086de90f102bc89486ecc981d907d 2026-11-27 U2: draft pre-registration for the behavioural gate on Granite 4.0 Micro (nearby-work search, proposed thresholds S0-S4, outcomes, memory/time estimate, questions for the lead)
+6c5d97f1133f09cca4184e7f7f63c24fed8d95d6 2026-11-27 U1 log: step 4 (descriptive batch memory, 8/16 rows x 304 tokens), run while step 2a awaits the lead's decision
+74f24f56254e94b69ec0a7da63fc44a1b4d343db 2026-11-27 U1 log: steps 1-3 results; outcome by the pre-registered rules U1 DA INDAGARE (step-2a check used the pre-normalisation layer-type name; model as expected); proposed correction pending the lead
+1a6cc363d3e1088f3b9c978284dbcc80c6dcfe3f 2026-11-27 U1 log: the lead's answers to questions 1 (memory criterion accepted) and 2 (Granite 4.0 Micro rev 56111ae1 confirmed for E6; 4.2-3B only as a possible extension after C2)
+53bcadef01e5edb8085a22153e8deb372bdf806b 2026-11-27 U1: final pre-registration (lead's answers: margin >= 1.0 on returned logits plus log-odds, do_sample=False and argmax check, rendered prompt in the log, descriptive 8/16-row memory step) and its code
+bd04ca0e0e15bce072738d005d5dc54491cbf2ad 2026-11-26 U1 log: Granite 4.0 Micro weights downloaded at the pinned revision and verified (not loaded); U1 still waits for the lead's answers
+49e59d1f54fe20acb6bdf6214eb0040c2e1d5270 2026-11-26 C0 log: layer-26 states extract from the Mac's E1-b gate, for the project lead to recompute V4(e)
+fefbc59b2bc334b1baee2d6552fdd7551204116f 2026-11-26 mega-prompt v2.3: Granite 4.0 Micro vs H-Micro is not a controlled pair (facts from U1)
+71af9e5f00cefd4194c6332361378cbe5011f38a 2026-11-26 U1: draft pre-registration for Granite 4.0 Micro (model-free facts: licence, checkpoint, template, decision token, no reasoning mode; memory/time estimate)
+4b5fdddb8092b4122ba2093be51ad762343639ce 2026-11-25 C0 log: V5 passed; outcome by pre-registered criteria VERIFIED (up to Qwen3-4B), pending the project lead's confirmation
+0ecdc4aba31dbcfa95f47dc6613e9aadbdf3bb14 2026-11-25 C0 log: V3 (bit-identical repeats) and V4 (E1-b gate, all criteria) passed on MPS
+223548bc23f0bc95387e09ad064bef3fc19b4f6f 2026-11-25 C0: V5 comparison (vector, sufficiency/necessity, outcome, no-op, nnsight), written before V5 runs
+efb892f8c8173485bc618fc56d5dbf38fe74dffe 2026-11-25 C0 log: one documented retry of V3 on Qwen3-4B (Claude desktop app also closed), written before the run
+cafad2890856f2a55b8454f00f3f05573ccb5110 2026-11-25 C0 log: V1 passed 9/9 on MPS; V3 on Qwen3-4B stopped by the memory stop rule at load
+6c136cc9797346c3ba639f81aa84b93d7e566996 2026-11-25 C0: memory monitor with stop rule, V3 repeat script, Mac-vs-workstation comparison (V3, V4, checksums)
+03161ba9c06209a2852cd0da9cb99228b894ae1d 2026-11-25 C0 log: auto permission mode authorised for this session (as reported)
+527ba844320a0aea070e89bd56d3e663db58b57a 2026-11-25 C0 log: full wording of the go-ahead; run before reading, thresholds fixed in 5e01efb
+7aa2565ce46a1cda29b453d1b4c622fd133310fe 2026-11-25 Device selection cuda -> mps -> cpu (cpu only with MINDRAL_ALLOW_CPU=1); CUDA path unchanged
+f0734ac4d4a2049c03d4c6290accc0012d6f7b24 2026-11-25 C0: record the project lead's go-ahead (pre-registration not yet read)
+2c8841533e055b985f4ec951155d2373c256bb07 2026-11-25 C1: draft pre-registration of the margin-gradient direction test
+5e01efb185acf9bc71268475368731340d576c7b 2026-11-25 C0: pre-registration of the Mac verification; Mac lock and constraints files
+6f4c70eb92c674e8c99fac8ba3a9143f9767c844 2026-11-25 Handoff r4: collaborator machine has no CUDA, revised division of work, channels
+2c5ee57d56112a6cf723d8893687488b91a1ae2c 2026-11-24 Handoff r2 after package audit: restore general rule in CLAUDE.md, portability rules, log entry
+11806d950d07df9816ca0e504a68810cf53f816e 2026-11-24 Handoff to collaborator: machine-independent CLAUDE.md, mega-prompt v2.2, log entry
+60322ea9665b65b74ad7636f78d98e5cf180f8d5 2026-11-24 E5: second run reproduces the first; exploratory analyses on per-request outputs
+860d250af7c1e64e3a4498e9040720184c3947eb 2026-11-24 E5: causal results of the first run (partial, asymmetric transfer)
+faaa9d1aae64fab7039cd4531a19262347e30382 2026-11-24 E5: fix the final save, keep per-request outputs, apply gate G3 to question 2
+1d2c6b612d486f7d20d187c627e852708660859e 2026-11-24 E5: geometry results (cosines between directions of different groups, probe cosines depend on regularization)
+a6eab6f513c35ddf87d717f8bd54fa9a41f68697 2026-11-24 E5: gates G1/G2 and amendment to the pre-registration (arithmetic has no first-token calls), intervention script
+745d72f9a099d95237cefc1ce44e2a5d0cb6272b 2026-11-24 E5: download script, config and capture script (baseline decisions, states of all layers, gate G1)
+8237a2af02a74de5ce7d2942eff12a8caa34a556 2026-11-24 Pre-register experiment E5: are tool-call directions from different groups the same direction? (Qwen3-4B)
+a2c534bdaba469b013ec1489560df591351c0796 2026-11-24 Novelty check after E4: reference paper read in full, nearby work on direction comparison and post-steering generation
+0795ce4b3955a47e8f2c9c67bf64c3ebd7ad6fe9 2026-11-24 E4: call directions are causally interchangeable at equal norm but not the same direction (cos 0.67)
+0931401762d4d2903916e5b14b8d02814758a9a0 2026-11-24 E4: direction comparison script (mean differences, probes, cross-effects, decomposition)
+1f1f9d3f739f180a5048692f1a8b065afb7042bd 2026-11-24 Pre-register experiment E4 (reduced T1): are differently extracted call directions the same? (Qwen3-4B)
+27aac80924e5ce5c2c7c0283b40ef33d23531852 2026-11-24 E3: induced calls are schema-valid and mostly identical to prefill; first-token metric undercounts calls
+75f7fb729d11846ca67c35b1905f1d87d38d2be8 2026-11-24 E3: exploratory uncapped baseline (does the model call later in its answer?)
+730812ef2dd040f5af4f2082c8b83cfa1e0aec2f 2026-11-24 E3: generation after induction (vector, random, prefill, natural) with schema checks
+ff5260a960dbf9649b4ca77da3c9b9fefc068447 2026-11-24 Pre-register experiment E3: generated calls after induction (Qwen3-4B)
+944fc5b4433f4c690b0b380ce7380899a9cb7802 2026-11-24 E2: tool-call vector transfers to verb-free requests and other tools (Qwen3-4B)
+290aec7332765dabe2c82288447f575c1e0c48de 2026-11-24 E2: transfer script (induction and removal arms, random controls) and figure
+fa00a947b9d3cbd499b203ff5a49704888a029bc 2026-11-24 Pre-register experiment E2: transfer of the tool-call vector to verb-free requests (Qwen3-4B)
+70d46d5ed90ce4b11a3a3b0fddc8a15d2c7dfb03 2026-11-24 E1-b: tool-call vector replicated on Qwen3-4B (suff 0.969, necc 0.709 at layer 26)
+defba060aa3b026a382eee2fa9b84850e3406367 2026-11-24 E1: tool-call vector script (layer sweep, held-out tests, controls) and figures
+60454a16145bf026fda6fd189bd82a4d14d6fa2b 2026-11-24 E1-b: Qwen3-4B config and manifest comparison in the gate script
+2140d57ae1ae59964db62b3310f071c7d9f503fd 2026-11-24 Log E1-a gate failure on Qwen3-1.7B and pre-register E1-b on Qwen3-4B
+f9e2f5eec7fe84a4e4eb918baf893cf61e7f0848 2026-11-24 E1: shared helpers and behavioural gate script
+ea5f061c0aece9de3c8a49bb91692b2c4f9022a8 2026-11-24 Pre-register experiment E1: tool-call vector on Qwen3-1.7B
+374c285f35b322ff9948acf45cb0e08ec00653f1 2026-11-24 Phase 0: environment setup, smoke test and first tool-call probe

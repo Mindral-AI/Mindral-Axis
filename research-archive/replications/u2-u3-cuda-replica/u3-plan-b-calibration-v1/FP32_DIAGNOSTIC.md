@@ -1,0 +1,3 @@
+# Diagnostica FP32 dopo il mancato passaggio BF16 a norma 5
+
+Si ripetono sullo stesso checkpoint le differenze finite sugli stessi 50 esempi di calibrazione. Si tengono fissi ĝ e v_pair stimati in BF16. Il gradiente individuale e il relativo verso sono ricalcolati in FP32, con TF32 disabilitato. Si riportano le statistiche per dose e verso, più il coseno fra gradienti BF16 e FP32. Lo scopo è diagnosticare la sensibilità alla precisione. La soglia primaria a norma 5 e il verdetto BF16 restano nel registro. Nessun esempio di test di E6 è impiegato.

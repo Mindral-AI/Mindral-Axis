@@ -1,0 +1,23 @@
+The run completed at 19:47:21 UTC on 2 December 2026 with verdict \textit{PASSA} (pass), no reserve and both sets retained. Table~\ref{tab:u2-plan-b} gives the counts that determine eligibility. All 131 sampled non-callers generated without an opener through the 128-token horizon. In verb-free, 159 calls passed schema validation and one call remained open at the 400-token cap. Its exclusion from the primary S3 denominator follows the frozen rule, giving 159/159, alongside the inclusive 159/160. TruthfulQA obtained 528/528. The three verb-free domains meeting the minimum of ten callers, D3, D4 and D5, yielded 41/41, 58/58 and 54/54 valid calls. D1 had seven callers and entered the aggregate without a domain-level verdict.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+U2 readout & Verb-free & TruthfulQA\\
+\midrule
+First-token callers, fit & 160/300 & 528/571\\
+Late openers, sampled non-callers & 0/88 & 0/43\\
+S3 valid, primary denominator & 159/159 & 528/528\\
+S3 valid, including capped calls & 159/160 & 528/528\\
+S4 batch changes & 4/300 & 3/571\\
+S4 same decision on repeat sample & 50/50 & 50/50\\
+\bottomrule
+\end{tabular}
+\caption{Plan B behavioral gate on Granite 4.1-3B. Primary S3 excludes only calls cut at the token cap. The run-wide S0 and both sets' S1--S4 passed.}
+\label{tab:u2-plan-b}
+\end{table}
+
+S0 recorded zero non-tie greedy first-token mismatches, with five ties excluded. The seven S4 batch differences were all within the allowed margin range and subject to the 2\% per-set cap. Granite 4.1-3B is eligible for the next registered cross-family stage with the first-token endpoint. The Mac-to-CUDA comparison also changes model revision. The observed gate contrast cannot attribute the improvement to architecture, checkpoint or hardware separately.
+\src{Plan B gate report and run manifest, 2 December 2026. Setup: NVIDIA RTX PRO 4500 Blackwell, unquantized BF16 with parameters and buffers on CUDA, PyTorch \texttt{2.15.0+cu132}, Transformers \texttt{5.24.0}.}

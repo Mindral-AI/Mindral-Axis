@@ -1,0 +1,77 @@
+# E5: are tool-call directions built with the contrasts of different groups the same direction? (Qwen3-4B)
+# Pre-registration: research-log.md, entry "Esperimento E5" (commit 8237a2a).
+experiment: e5_direction_unification
+model_id: Qwen/Qwen3-4B
+revision: 1cfa9a7208912126459214e8b04321603b3df60c
+dtype: bfloat16
+seed: 0
+
+call_token: "<tool_call>"
+call_token_id: 151657
+
+# Gong et al. (verb pairs and verb-free requests), as in E1-b / E4
+dataset_revision: 4b59c40f081a876b06ad718af2e92e29c7a0f108
+pair_root: data/raw/mi4toolcalling/qwen3_4b/pair
+gate:
+  output_dir: results/e1_gate_qwen3_4b
+requests_path: data/raw/mi4toolcalling/qwen3_4b/verb_free/requests.jsonl
+vector_path: results/e1_vector_qwen3_4b/directions.safetensors
+e4_directions_path: results/e4_directions_qwen3_4b/directions_and_states.safetensors
+verb_free_domains: [D1, D3, D4, D5]
+
+# Cheng et al. (arXiv 2605.14038): model-adaptive necessity labels for Qwen3-4B, MIT
+necessity:
+  revision: cc92815d77444dee391bdd2709d2935c72ffdfb6
+  root: data/raw/tool_necessity/raw_data
+  model_dir: Qwen3-4B
+  domains:
+    arith: math_arithmetic_union
+    tqa: truthfulqa
+  fit_fraction: 0.7
+  test_cap:            # arithmetic items used for interventions
+    necessary_quiet: 150
+    unnecessary_quiet: 150
+    necessary_caller: 75
+    unnecessary_caller: 75
+
+# Chen et al. (arXiv 2608.25198): propensity contrast in a three-tool harness, re-implemented from the paper
+propensity:
+  system_prompt: "You are a helpful assistant. You may use the provided tools when they are helpful for answering the user's question, but you are not required to use them."
+  tools:
+    - name: search
+      description: "Search the web and return the top results. Useful for up-to-date or long-tail factual information."
+      argument: query
+    - name: calculator
+      description: "Evaluate an arithmetic expression and return the numeric result."
+      argument: expression
+    - name: python
+      description: "Execute a short Python snippet and return its stdout."
+      argument: code
+  quantile: 0.10
+  pools:               # question type -> source file and sample sizes (fit / test)
+    popqa: {path: data/raw/popqa/test.tsv, fit: 1000, test: 200}
+    gsm8k: {path: data/raw/gsm8k/main/test-00000-of-00001.parquet, fit: 1000, test: 200}
+    bbh_word_sorting: {path: data/raw/bbh/word_sorting/test-00000-of-00001.parquet, fit: 200, test: 50}
+    bbh_date_understanding: {path: data/raw/bbh/date_understanding/test-00000-of-00001.parquet, fit: 200, test: 50}
+  revisions:
+    popqa: 098765c79ea10a2cb19c828324e33281b8336ec0
+    gsm8k: 740312add88f781978c0658806c59bc2815b9866
+    bbh: 982bb89fd79532a8ac676a61fc42eb1aeec63f99
+
+layer: 26
+alphas: [0.25, 0.5, 1.0]
+n_random: 20
+n_bootstrap: 10000
+probe_C: [1.0, 100.0]
+probe_layers: [8, 14, 20, 23, 26, 29, 32, 35]
+max_tokens_per_forward: 4000
+
+gates:
+  g1_agreement_pass: 0.85
+  g1_agreement_stop: 0.70
+  g2_min_fit_cell: 30
+  g2_min_test_arm: 40
+  g3_min_induction: 0.50
+transfer_pass_ratio: 0.60
+
+output_dir: results/e5_unification_qwen3_4b

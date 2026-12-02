@@ -1,0 +1,83 @@
+{
+  "model": "ibm-granite/granite-4.1-3b",
+  "revision": "c0650403e44e78ec0262dab1c90914c65b196c4e",
+  "precision": "bfloat16 CUDA all parameters and buffers",
+  "torch": "2.15.0+cu132",
+  "gpu": "NVIDIA RTX PRO 4500 Blackwell",
+  "status": "fit-only technical calibration complete",
+  "selected_block_zero_based": 34,
+  "pair_fit_admitted": 243,
+  "natural_fit_per_arm": {
+    "D3": 34,
+    "D4": 17,
+    "D5": 21
+  },
+  "gradient_fit_counts": {
+    "verb_free": 100,
+    "tqa": 43
+  },
+  "gradient_baseline_mismatches": [],
+  "E6_test_state_captures": 0,
+  "norms": {
+    "v_pair": 17.981704711914062,
+    "v_nat": 6.314001083374023,
+    "g_hat": 0.9999998807907104
+  },
+  "cosines": {
+    "pair_vs_gradient": 0.08710376918315887,
+    "natural_vs_gradient": 0.25765010714530945,
+    "pair_vs_natural": 0.3173850476741791,
+    "gradient_across_sets": 0.7828443050384521
+  },
+  "coherence": {
+    "verb_free": 0.7752041220664978,
+    "tqa": 0.8319715261459351
+  },
+  "split_half": {
+    "v_pair": {
+      "draws": 100,
+      "median": 0.9976641535758972,
+      "p05": 0.9951982498168945
+    },
+    "v_nat": {
+      "draws": 100,
+      "median": 0.8468106985092163,
+      "p05": 0.787789523601532
+    },
+    "g_hat": {
+      "draws": 100,
+      "median": 0.9908859729766846,
+      "p05": 0.985748291015625
+    }
+  },
+  "validation": {
+    "passed": false,
+    "by_norm": {
+      "1.0": {
+        "n": 150,
+        "n_eligible": 121,
+        "pearson": 0.9928592228635511,
+        "median_ratio": 1.0073036900787626,
+        "sign_agreement": 1.0
+      },
+      "2.0": {
+        "n": 150,
+        "n_eligible": 148,
+        "pearson": 0.9539393390788204,
+        "median_ratio": 0.9883210326427543,
+        "sign_agreement": 1.0
+      },
+      "5.0": {
+        "n": 150,
+        "n_eligible": 150,
+        "pearson": 0.8358263758444797,
+        "median_ratio": 0.9090524336153442,
+        "sign_agreement": 1.0
+      }
+    },
+    "requests": 50
+  },
+  "directions_sha256": "de656a8d3e47dc96e9988ff2328207f88ac24bf33855f3f03005db48a7cd36b9",
+  "peak_cuda_gib": 6.617037773132324,
+  "seconds": 52.14151732507162
+}

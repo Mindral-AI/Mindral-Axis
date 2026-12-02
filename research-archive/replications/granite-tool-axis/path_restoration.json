@@ -1,0 +1,82 @@
+{
+  "internal_block_zero_based": 29,
+  "modules": {
+    "attention": {
+      "writer_block_zero_based": 28,
+      "suppression": {
+        "n": 48,
+        "signed_margin_change": -0.03125,
+        "margin_ci95": [
+          -0.078125,
+          0.018229
+        ],
+        "signed_log_probability_change": -4e-06,
+        "first_token_calls_before": 48,
+        "first_token_calls_after": 48,
+        "new_first_token_calls": 0,
+        "removed_first_token_calls": 0
+      },
+      "restoration": {
+        "n": 48,
+        "signed_margin_change": 0.007812,
+        "margin_ci95": [
+          -0.026042,
+          0.041667
+        ],
+        "signed_log_probability_change": 0.0,
+        "first_token_calls_before": 48,
+        "first_token_calls_after": 48,
+        "new_first_token_calls": 0,
+        "removed_first_token_calls": 0
+      },
+      "restored_share_of_margin_loss": null,
+      "mean_axis_projection_lost_after_replacement": 0.597455,
+      "mean_axis_projection_error_after_restoration": 0.003853,
+      "orthogonal_same_norm_restoration_controls": [
+        -0.020833,
+        -0.010417,
+        -0.002604,
+        -0.005208
+      ]
+    },
+    "mlp": {
+      "writer_block_zero_based": 29,
+      "suppression": {
+        "n": 48,
+        "signed_margin_change": -0.054688,
+        "margin_ci95": [
+          -0.09375,
+          -0.013021
+        ],
+        "signed_log_probability_change": -3e-06,
+        "first_token_calls_before": 48,
+        "first_token_calls_after": 48,
+        "new_first_token_calls": 0,
+        "removed_first_token_calls": 0
+      },
+      "restoration": {
+        "n": 48,
+        "signed_margin_change": 0.03125,
+        "margin_ci95": [
+          -0.007812,
+          0.072917
+        ],
+        "signed_log_probability_change": 2e-06,
+        "first_token_calls_before": 48,
+        "first_token_calls_after": 48,
+        "new_first_token_calls": 0,
+        "removed_first_token_calls": 0
+      },
+      "restored_share_of_margin_loss": null,
+      "mean_axis_projection_lost_after_replacement": 0.821652,
+      "mean_axis_projection_error_after_restoration": 0.003691,
+      "orthogonal_same_norm_restoration_controls": [
+        -0.018229,
+        0.013021,
+        0.054688,
+        -0.013021
+      ]
+    }
+  },
+  "seconds": 17.09
+}

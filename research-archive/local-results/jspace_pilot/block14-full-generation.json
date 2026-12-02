@@ -1,0 +1,2318 @@
+{
+  "model": "Qwen/Qwen3-0.6B",
+  "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+  "block": 14,
+  "block_indexing": "zero-based",
+  "device": "cpu",
+  "dtype": "float32",
+  "torch": "2.14.1+cpu",
+  "transformers": "4.57.6",
+  "method": "read block output with the model's final RMSNorm and vocabulary head",
+  "decoding": "greedy with cache and thinking disabled",
+  "ended_at_eos": true,
+  "prompt": "Perch\u00e9 il cielo \u00e8 blu? Rispondi in due frasi.",
+  "max_new_tokens": 192,
+  "answer": "Il cielo \u00e8 blu perch\u00e9 la luce che entra nel cielo \u00e8 principalmente raggi ultravioletti, che non possono raggiungere la Terra. Il cielo \u00e8 anche un'immagine della materia che ci circonda, con la sua composizione.",
+  "block14_candidates_on_generated_context": "<|endoftext|> mostavebill becauseometryinary\u0d2b lightower emitted light into_photic' not aoriasuitsiorields and whichpotostint\u0e31\u591fablein light'sens mostave's also the\ufffd\u00f3jies ofsless light\u00f3slicityh especially whichcor ownelal<|endoftext|>",
+  "generated_tokens_excluding_special": 55,
+  "block14_top1_matches": 0,
+  "block14_top5_matches": 1,
+  "steps": [
+    {
+      "step": 1,
+      "emitted": {
+        "id": 12050,
+        "piece": "Il",
+        "text": "Il"
+      },
+      "block14_top": [
+        {
+          "id": 151643,
+          "piece": "<|endoftext|>",
+          "text": "<|endoftext|>",
+          "logit": 11.053494453430176
+        },
+        {
+          "id": 82,
+          "piece": "s",
+          "text": "s",
+          "logit": 9.589559555053711
+        },
+        {
+          "id": 16,
+          "piece": "1",
+          "text": "1",
+          "logit": 9.580546379089355
+        },
+        {
+          "id": 9693,
+          "piece": "yes",
+          "text": "yes",
+          "logit": 8.81668472290039
+        },
+        {
+          "id": 17,
+          "piece": "2",
+          "text": "2",
+          "logit": 8.37267780303955
+        }
+      ],
+      "emitted_rank_at_block14": 88608
+    },
+    {
+      "step": 2,
+      "emitted": {
+        "id": 11825,
+        "piece": "\u0120ci",
+        "text": " ci"
+      },
+      "block14_top": [
+        {
+          "id": 1429,
+          "piece": "\u0120most",
+          "text": " most",
+          "logit": 9.580032348632812
+        },
+        {
+          "id": 3562,
+          "piece": "most",
+          "text": "most",
+          "logit": 7.56326961517334
+        },
+        {
+          "id": 15893,
+          "piece": "\u0120Georgia",
+          "text": " Georgia",
+          "logit": 6.866540908813477
+        },
+        {
+          "id": 145935,
+          "piece": "\u00e1\u00b9\u0127",
+          "text": "\u1e45",
+          "logit": 6.480612277984619
+        },
+        {
+          "id": 151643,
+          "piece": "<|endoftext|>",
+          "text": "<|endoftext|>",
+          "logit": 6.319249629974365
+        }
+      ],
+      "emitted_rank_at_block14": 101653
+    },
+    {
+      "step": 3,
+      "emitted": {
+        "id": 20172,
+        "piece": "elo",
+        "text": "elo"
+      },
+      "block14_top": [
+        {
+          "id": 523,
+          "piece": "ave",
+          "text": "ave",
+          "logit": 11.45848560333252
+        },
+        {
+          "id": 92823,
+          "piece": "udades",
+          "text": "udades",
+          "logit": 9.465654373168945
+        },
+        {
+          "id": 41506,
+          "piece": "ographer",
+          "text": "ographer",
+          "logit": 8.951471328735352
+        },
+        {
+          "id": 960,
+          "piece": "ose",
+          "text": "ose",
+          "logit": 8.728912353515625
+        },
+        {
+          "id": 16155,
+          "piece": "ologist",
+          "text": "ologist",
+          "logit": 8.483323097229004
+        }
+      ],
+      "emitted_rank_at_block14": 1122
+    },
+    {
+      "step": 4,
+      "emitted": {
+        "id": 11422,
+        "piece": "\u0120\u00c3\u00a8",
+        "text": " \u00e8"
+      },
+      "block14_top": [
+        {
+          "id": 29642,
+          "piece": "bill",
+          "text": "bill",
+          "logit": 9.813338279724121
+        },
+        {
+          "id": 57518,
+          "piece": "scape",
+          "text": "scape",
+          "logit": 9.762094497680664
+        },
+        {
+          "id": 105133,
+          "piece": "\u00e4\u00b9\u012d\u00e6\u012b\u0122\u00e4\u00bb\u00a5",
+          "text": "\u4e4b\u6240\u4ee5",
+          "logit": 9.024369239807129
+        },
+        {
+          "id": 6,
+          "piece": "'",
+          "text": "'",
+          "logit": 8.970755577087402
+        },
+        {
+          "id": 6324,
+          "piece": "/w",
+          "text": "/w",
+          "logit": 7.955008029937744
+        }
+      ],
+      "emitted_rank_at_block14": 945
+    },
+    {
+      "step": 5,
+      "emitted": {
+        "id": 1501,
+        "piece": "\u0120bl",
+        "text": " bl"
+      },
+      "block14_top": [
+        {
+          "id": 1576,
+          "piece": "\u0120because",
+          "text": " because",
+          "logit": 8.457636833190918
+        },
+        {
+          "id": 64172,
+          "piece": "volution",
+          "text": "volution",
+          "logit": 7.11991024017334
+        },
+        {
+          "id": 264,
+          "piece": "\u0120a",
+          "text": " a",
+          "logit": 6.930289268493652
+        },
+        {
+          "id": 537,
+          "piece": "\u0120not",
+          "text": " not",
+          "logit": 6.336746692657471
+        },
+        {
+          "id": 99519,
+          "piece": "\u00e5\u013d\u0142\u00e4\u00b8\u00ba",
+          "text": "\u56e0\u4e3a",
+          "logit": 6.063223838806152
+        }
+      ],
+      "emitted_rank_at_block14": 1096
+    },
+    {
+      "step": 6,
+      "emitted": {
+        "id": 84,
+        "piece": "u",
+        "text": "u"
+      },
+      "block14_top": [
+        {
+          "id": 6988,
+          "piece": "ometry",
+          "text": "ometry",
+          "logit": 13.069416046142578
+        },
+        {
+          "id": 960,
+          "piece": "ose",
+          "text": "ose",
+          "logit": 12.426050186157227
+        },
+        {
+          "id": 23375,
+          "piece": "ometric",
+          "text": "ometric",
+          "logit": 11.728047370910645
+        },
+        {
+          "id": 120,
+          "piece": "\u00bc",
+          "text": "\ufffd",
+          "logit": 10.783783912658691
+        },
+        {
+          "id": 13678,
+          "piece": "earing",
+          "text": "earing",
+          "logit": 10.438042640686035
+        }
+      ],
+      "emitted_rank_at_block14": 16692
+    },
+    {
+      "step": 7,
+      "emitted": {
+        "id": 60955,
+        "piece": "\u0120perch\u00c3\u00a9",
+        "text": " perch\u00e9"
+      },
+      "block14_top": [
+        {
+          "id": 3287,
+          "piece": "inary",
+          "text": "inary",
+          "logit": 10.329235076904297
+        },
+        {
+          "id": 1576,
+          "piece": "\u0120because",
+          "text": " because",
+          "logit": 9.377218246459961
+        },
+        {
+          "id": 15977,
+          "piece": "eman",
+          "text": "eman",
+          "logit": 9.17335033416748
+        },
+        {
+          "id": 11,
+          "piece": ",",
+          "text": ",",
+          "logit": 9.075206756591797
+        },
+        {
+          "id": 2404,
+          "piece": "ification",
+          "text": "ification",
+          "logit": 9.035675048828125
+        }
+      ],
+      "emitted_rank_at_block14": 3441
+    },
+    {
+      "step": 8,
+      "emitted": {
+        "id": 1187,
+        "piece": "\u0120la",
+        "text": " la"
+      },
+      "block14_top": [
+        {
+          "id": 150445,
+          "piece": "\u00e0\u00b4\u00ab",
+          "text": "\u0d2b",
+          "logit": 7.041200160980225
+        },
+        {
+          "id": 148973,
+          "piece": "\u00e0\u00a8\u0128",
+          "text": "\u0a06",
+          "logit": 6.664511203765869
+        },
+        {
+          "id": 76283,
+          "piece": "annis",
+          "text": "annis",
+          "logit": 6.642447471618652
+        },
+        {
+          "id": 21306,
+          "piece": "ologists",
+          "text": "ologists",
+          "logit": 6.604671001434326
+        },
+        {
+          "id": 72101,
+          "piece": "zug",
+          "text": "zug",
+          "logit": 5.975076675415039
+        }
+      ],
+      "emitted_rank_at_block14": 14665
+    },
+    {
+      "step": 9,
+      "emitted": {
+        "id": 326,
+        "piece": "\u0120l",
+        "text": " l"
+      },
+      "block14_top": [
+        {
+          "id": 3100,
+          "piece": "\u0120light",
+          "text": " light",
+          "logit": 8.846983909606934
+        },
+        {
+          "id": 145935,
+          "piece": "\u00e1\u00b9\u0127",
+          "text": "\u1e45",
+          "logit": 8.314250946044922
+        },
+        {
+          "id": 18957,
+          "piece": "elect",
+          "text": "elect",
+          "logit": 8.165705680847168
+        },
+        {
+          "id": 138346,
+          "piece": "\u00c3\u013eR",
+          "text": "\u00dcR",
+          "logit": 8.044949531555176
+        },
+        {
+          "id": 57603,
+          "piece": "fund",
+          "text": "fund",
+          "logit": 8.038517951965332
+        }
+      ],
+      "emitted_rank_at_block14": 582
+    },
+    {
+      "step": 10,
+      "emitted": {
+        "id": 10521,
+        "piece": "uce",
+        "text": "uce"
+      },
+      "block14_top": [
+        {
+          "id": 1202,
+          "piece": "ower",
+          "text": "ower",
+          "logit": 12.68338394165039
+        },
+        {
+          "id": 23375,
+          "piece": "ometric",
+          "text": "ometric",
+          "logit": 12.393664360046387
+        },
+        {
+          "id": 509,
+          "piece": "oc",
+          "text": "oc",
+          "logit": 11.811920166015625
+        },
+        {
+          "id": 531,
+          "piece": "act",
+          "text": "act",
+          "logit": 11.751436233520508
+        },
+        {
+          "id": 15261,
+          "piece": "iph",
+          "text": "iph",
+          "logit": 11.452384948730469
+        }
+      ],
+      "emitted_rank_at_block14": 8662
+    },
+    {
+      "step": 11,
+      "emitted": {
+        "id": 3016,
+        "piece": "\u0120che",
+        "text": " che"
+      },
+      "block14_top": [
+        {
+          "id": 46942,
+          "piece": "\u0120emitted",
+          "text": " emitted",
+          "logit": 13.317773818969727
+        },
+        {
+          "id": 68139,
+          "piece": "\u0120eman",
+          "text": " eman",
+          "logit": 11.193634033203125
+        },
+        {
+          "id": 6469,
+          "piece": "aming",
+          "text": "aming",
+          "logit": 10.982913970947266
+        },
+        {
+          "id": 33599,
+          "piece": "\u0120transmitted",
+          "text": " transmitted",
+          "logit": 10.183014869689941
+        },
+        {
+          "id": 4145,
+          "piece": "light",
+          "text": "light",
+          "logit": 9.54891300201416
+        }
+      ],
+      "emitted_rank_at_block14": 107517
+    },
+    {
+      "step": 12,
+      "emitted": {
+        "id": 82686,
+        "piece": "\u0120entra",
+        "text": " entra"
+      },
+      "block14_top": [
+        {
+          "id": 3100,
+          "piece": "\u0120light",
+          "text": " light",
+          "logit": 9.83360481262207
+        },
+        {
+          "id": 3949,
+          "piece": "\u0120received",
+          "text": " received",
+          "logit": 9.593313217163086
+        },
+        {
+          "id": 53468,
+          "piece": "\u0120deposited",
+          "text": " deposited",
+          "logit": 9.38328742980957
+        },
+        {
+          "id": 3042,
+          "piece": "\u0120present",
+          "text": " present",
+          "logit": 9.278395652770996
+        },
+        {
+          "id": 1961,
+          "piece": "oin",
+          "text": "oin",
+          "logit": 8.66011905670166
+        }
+      ],
+      "emitted_rank_at_block14": 58355
+    },
+    {
+      "step": 13,
+      "emitted": {
+        "id": 24340,
+        "piece": "\u0120nel",
+        "text": " nel"
+      },
+      "block14_top": [
+        {
+          "id": 1119,
+          "piece": "\u0120into",
+          "text": " into",
+          "logit": 15.725666999816895
+        },
+        {
+          "id": 18122,
+          "piece": "into",
+          "text": "into",
+          "logit": 11.782808303833008
+        },
+        {
+          "id": 45514,
+          "piece": "_into",
+          "text": "_into",
+          "logit": 11.475244522094727
+        },
+        {
+          "id": 504,
+          "piece": "\u0120from",
+          "text": " from",
+          "logit": 11.392863273620605
+        },
+        {
+          "id": 1499,
+          "piece": "from",
+          "text": "from",
+          "logit": 9.704346656799316
+        }
+      ],
+      "emitted_rank_at_block14": 49641
+    },
+    {
+      "step": 14,
+      "emitted": {
+        "id": 11825,
+        "piece": "\u0120ci",
+        "text": " ci"
+      },
+      "block14_top": [
+        {
+          "id": 9782,
+          "piece": "_ph",
+          "text": "_ph",
+          "logit": 8.87564754486084
+        },
+        {
+          "id": 319,
+          "piece": "\u010d\u010a",
+          "text": "\r\n",
+          "logit": 8.620928764343262
+        },
+        {
+          "id": 267,
+          "piece": "st",
+          "text": "st",
+          "logit": 8.459747314453125
+        },
+        {
+          "id": 279,
+          "piece": "\u0120the",
+          "text": " the",
+          "logit": 7.976790904998779
+        },
+        {
+          "id": 1458,
+          "piece": "trans",
+          "text": "trans",
+          "logit": 7.846810340881348
+        }
+      ],
+      "emitted_rank_at_block14": 31475
+    },
+    {
+      "step": 15,
+      "emitted": {
+        "id": 20172,
+        "piece": "elo",
+        "text": "elo"
+      },
+      "block14_top": [
+        {
+          "id": 14212,
+          "piece": "otic",
+          "text": "otic",
+          "logit": 12.432953834533691
+        },
+        {
+          "id": 960,
+          "piece": "ose",
+          "text": "ose",
+          "logit": 12.342977523803711
+        },
+        {
+          "id": 23375,
+          "piece": "ometric",
+          "text": "ometric",
+          "logit": 12.277856826782227
+        },
+        {
+          "id": 523,
+          "piece": "ave",
+          "text": "ave",
+          "logit": 11.78842544555664
+        },
+        {
+          "id": 74860,
+          "piece": "templ",
+          "text": "templ",
+          "logit": 11.007238388061523
+        }
+      ],
+      "emitted_rank_at_block14": 2177
+    },
+    {
+      "step": 16,
+      "emitted": {
+        "id": 11422,
+        "piece": "\u0120\u00c3\u00a8",
+        "text": " \u00e8"
+      },
+      "block14_top": [
+        {
+          "id": 6,
+          "piece": "'",
+          "text": "'",
+          "logit": 11.985225677490234
+        },
+        {
+          "id": 1380,
+          "piece": "\u0120where",
+          "text": " where",
+          "logit": 9.602043151855469
+        },
+        {
+          "id": 594,
+          "piece": "'s",
+          "text": "'s",
+          "logit": 9.3158540725708
+        },
+        {
+          "id": 29642,
+          "piece": "bill",
+          "text": "bill",
+          "logit": 9.119696617126465
+        },
+        {
+          "id": 57518,
+          "piece": "scape",
+          "text": "scape",
+          "logit": 8.775507926940918
+        }
+      ],
+      "emitted_rank_at_block14": 4205
+    },
+    {
+      "step": 17,
+      "emitted": {
+        "id": 94337,
+        "piece": "\u0120principalmente",
+        "text": " principalmente"
+      },
+      "block14_top": [
+        {
+          "id": 537,
+          "piece": "\u0120not",
+          "text": " not",
+          "logit": 8.7456693649292
+        },
+        {
+          "id": 71,
+          "piece": "h",
+          "text": "h",
+          "logit": 7.984904766082764
+        },
+        {
+          "id": 151643,
+          "piece": "<|endoftext|>",
+          "text": "<|endoftext|>",
+          "logit": 7.6291093826293945
+        },
+        {
+          "id": 2293,
+          "piece": "\u00e2\u0122\u0136",
+          "text": "\u2014",
+          "logit": 7.604132175445557
+        },
+        {
+          "id": 25849,
+          "piece": "oton",
+          "text": "oton",
+          "logit": 7.538313388824463
+        }
+      ],
+      "emitted_rank_at_block14": 23190
+    },
+    {
+      "step": 18,
+      "emitted": {
+        "id": 20475,
+        "piece": "\u0120rag",
+        "text": " rag"
+      },
+      "block14_top": [
+        {
+          "id": 264,
+          "piece": "\u0120a",
+          "text": " a",
+          "logit": 9.02871322631836
+        },
+        {
+          "id": 320,
+          "piece": "\u0120(",
+          "text": " (",
+          "logit": 8.945908546447754
+        },
+        {
+          "id": 220,
+          "piece": "\u0120",
+          "text": " ",
+          "logit": 7.7907185554504395
+        },
+        {
+          "id": 364,
+          "piece": "\u0120'",
+          "text": " '",
+          "logit": 7.649261474609375
+        },
+        {
+          "id": 279,
+          "piece": "\u0120the",
+          "text": " the",
+          "logit": 7.492639541625977
+        }
+      ],
+      "emitted_rank_at_block14": 94027
+    },
+    {
+      "step": 19,
+      "emitted": {
+        "id": 8212,
+        "piece": "gi",
+        "text": "gi"
+      },
+      "block14_top": [
+        {
+          "id": 67263,
+          "piece": "orias",
+          "text": "orias",
+          "logit": 17.140539169311523
+        },
+        {
+          "id": 28775,
+          "piece": "neg",
+          "text": "neg",
+          "logit": 15.52135181427002
+        },
+        {
+          "id": 15261,
+          "piece": "iph",
+          "text": "iph",
+          "logit": 14.27482795715332
+        },
+        {
+          "id": 3936,
+          "piece": "ival",
+          "text": "ival",
+          "logit": 14.094587326049805
+        },
+        {
+          "id": 446,
+          "piece": "qu",
+          "text": "qu",
+          "logit": 14.024988174438477
+        }
+      ],
+      "emitted_rank_at_block14": 8666
+    },
+    {
+      "step": 20,
+      "emitted": {
+        "id": 36132,
+        "piece": "\u0120ultr",
+        "text": " ultr"
+      },
+      "block14_top": [
+        {
+          "id": 11797,
+          "piece": "uits",
+          "text": "uits",
+          "logit": 14.516765594482422
+        },
+        {
+          "id": 240,
+          "piece": "\u0134",
+          "text": "\ufffd",
+          "logit": 12.826681137084961
+        },
+        {
+          "id": 17709,
+          "piece": "-light",
+          "text": "-light",
+          "logit": 12.054792404174805
+        },
+        {
+          "id": 126299,
+          "piece": "\u00ec\u0128\u012f",
+          "text": "\uc18d",
+          "logit": 11.925517082214355
+        },
+        {
+          "id": 52136,
+          "piece": "://\"",
+          "text": "://\"",
+          "logit": 11.422428131103516
+        }
+      ],
+      "emitted_rank_at_block14": 6127
+    },
+    {
+      "step": 21,
+      "emitted": {
+        "id": 84211,
+        "piece": "aviolet",
+        "text": "aviolet"
+      },
+      "block14_top": [
+        {
+          "id": 2462,
+          "piece": "ior",
+          "text": "ior",
+          "logit": 15.758193016052246
+        },
+        {
+          "id": 19154,
+          "piece": "wind",
+          "text": "wind",
+          "logit": 14.300384521484375
+        },
+        {
+          "id": 318,
+          "piece": "im",
+          "text": "im",
+          "logit": 13.882953643798828
+        },
+        {
+          "id": 1202,
+          "piece": "ower",
+          "text": "ower",
+          "logit": 13.680314064025879
+        },
+        {
+          "id": 2377,
+          "piece": "ittle",
+          "text": "ittle",
+          "logit": 13.365510940551758
+        }
+      ],
+      "emitted_rank_at_block14": 604
+    },
+    {
+      "step": 22,
+      "emitted": {
+        "id": 10251,
+        "piece": "ti",
+        "text": "ti"
+      },
+      "block14_top": [
+        {
+          "id": 6907,
+          "piece": "ields",
+          "text": "ields",
+          "logit": 14.426661491394043
+        },
+        {
+          "id": 71023,
+          "piece": "-minus",
+          "text": "-minus",
+          "logit": 14.114495277404785
+        },
+        {
+          "id": 577,
+          "piece": "ide",
+          "text": "ide",
+          "logit": 13.645790100097656
+        },
+        {
+          "id": 367,
+          "piece": "ation",
+          "text": "ation",
+          "logit": 13.584397315979004
+        },
+        {
+          "id": 21220,
+          "piece": "mic",
+          "text": "mic",
+          "logit": 13.191405296325684
+        }
+      ],
+      "emitted_rank_at_block14": 13561
+    },
+    {
+      "step": 23,
+      "emitted": {
+        "id": 11,
+        "piece": ",",
+        "text": ","
+      },
+      "block14_top": [
+        {
+          "id": 323,
+          "piece": "\u0120and",
+          "text": " and",
+          "logit": 12.0297269821167
+        },
+        {
+          "id": 11,
+          "piece": ",",
+          "text": ",",
+          "logit": 10.905326843261719
+        },
+        {
+          "id": 11797,
+          "piece": "uits",
+          "text": "uits",
+          "logit": 10.125797271728516
+        },
+        {
+          "id": 2293,
+          "piece": "\u00e2\u0122\u0136",
+          "text": "\u2014",
+          "logit": 9.587610244750977
+        },
+        {
+          "id": 476,
+          "piece": "\u0120or",
+          "text": " or",
+          "logit": 9.2122220993042
+        }
+      ],
+      "emitted_rank_at_block14": 2
+    },
+    {
+      "step": 24,
+      "emitted": {
+        "id": 3016,
+        "piece": "\u0120che",
+        "text": " che"
+      },
+      "block14_top": [
+        {
+          "id": 892,
+          "piece": "\u0120which",
+          "text": " which",
+          "logit": 12.350594520568848
+        },
+        {
+          "id": 5310,
+          "piece": "\u0120especially",
+          "text": " especially",
+          "logit": 10.899495124816895
+        },
+        {
+          "id": 714,
+          "piece": "\u0120but",
+          "text": " but",
+          "logit": 10.077265739440918
+        },
+        {
+          "id": 4518,
+          "piece": "\u0120instead",
+          "text": " instead",
+          "logit": 9.345157623291016
+        },
+        {
+          "id": 19836,
+          "piece": "\u0120unlike",
+          "text": " unlike",
+          "logit": 9.304779052734375
+        }
+      ],
+      "emitted_rank_at_block14": 41942
+    },
+    {
+      "step": 25,
+      "emitted": {
+        "id": 2477,
+        "piece": "\u0120non",
+        "text": " non"
+      },
+      "block14_top": [
+        {
+          "id": 19099,
+          "piece": "pot",
+          "text": "pot",
+          "logit": 10.28614330291748
+        },
+        {
+          "id": 3100,
+          "piece": "\u0120light",
+          "text": " light",
+          "logit": 9.713675498962402
+        },
+        {
+          "id": 20868,
+          "piece": "inh",
+          "text": "inh",
+          "logit": 9.705330848693848
+        },
+        {
+          "id": 21893,
+          "piece": "\u0120physically",
+          "text": " physically",
+          "logit": 9.122207641601562
+        },
+        {
+          "id": 81106,
+          "piece": "olecules",
+          "text": "olecules",
+          "logit": 9.016656875610352
+        }
+      ],
+      "emitted_rank_at_block14": 5340
+    },
+    {
+      "step": 26,
+      "emitted": {
+        "id": 81018,
+        "piece": "\u0120possono",
+        "text": " possono"
+      },
+      "block14_top": [
+        {
+          "id": 535,
+          "piece": "ost",
+          "text": "ost",
+          "logit": 9.52105712890625
+        },
+        {
+          "id": 1543,
+          "piece": "ines",
+          "text": "ines",
+          "logit": 9.093015670776367
+        },
+        {
+          "id": 586,
+          "piece": "ve",
+          "text": "ve",
+          "logit": 8.531362533569336
+        },
+        {
+          "id": 7183,
+          "piece": "allow",
+          "text": "allow",
+          "logit": 8.475568771362305
+        },
+        {
+          "id": 9130,
+          "piece": "oving",
+          "text": "oving",
+          "logit": 8.470797538757324
+        }
+      ],
+      "emitted_rank_at_block14": 89121
+    },
+    {
+      "step": 27,
+      "emitted": {
+        "id": 20475,
+        "piece": "\u0120rag",
+        "text": " rag"
+      },
+      "block14_top": [
+        {
+          "id": 396,
+          "piece": "int",
+          "text": "int",
+          "logit": 14.691312789916992
+        },
+        {
+          "id": 495,
+          "piece": "str",
+          "text": "str",
+          "logit": 9.475241661071777
+        },
+        {
+          "id": 443,
+          "piece": "con",
+          "text": "con",
+          "logit": 8.763643264770508
+        },
+        {
+          "id": 302,
+          "piece": "ct",
+          "text": "ct",
+          "logit": 8.608892440795898
+        },
+        {
+          "id": 387,
+          "piece": "\u0120be",
+          "text": " be",
+          "logit": 8.599177360534668
+        }
+      ],
+      "emitted_rank_at_block14": 127480
+    },
+    {
+      "step": 28,
+      "emitted": {
+        "id": 8212,
+        "piece": "gi",
+        "text": "gi"
+      },
+      "block14_top": [
+        {
+          "id": 23271,
+          "piece": "\u00e0\u00b8\u00b1",
+          "text": "\u0e31",
+          "logit": 15.74637222290039
+        },
+        {
+          "id": 2391,
+          "piece": "\u00c3\u00bc",
+          "text": "\u00fc",
+          "logit": 13.92130184173584
+        },
+        {
+          "id": 124388,
+          "piece": "\u00d9\u0124\u00d9\u0126",
+          "text": "\u0642\u0644",
+          "logit": 13.86226749420166
+        },
+        {
+          "id": 74249,
+          "piece": ".Tween",
+          "text": ".Tween",
+          "logit": 13.791311264038086
+        },
+        {
+          "id": 15060,
+          "piece": "egative",
+          "text": "egative",
+          "logit": 13.297059059143066
+        }
+      ],
+      "emitted_rank_at_block14": 14914
+    },
+    {
+      "step": 29,
+      "emitted": {
+        "id": 2185,
+        "piece": "ung",
+        "text": "ung"
+      },
+      "block14_top": [
+        {
+          "id": 99521,
+          "piece": "\u00e5\u00a4\u0141",
+          "text": "\u591f",
+          "logit": 14.021625518798828
+        },
+        {
+          "id": 240,
+          "piece": "\u0134",
+          "text": "\ufffd",
+          "logit": 13.486001968383789
+        },
+        {
+          "id": 70216,
+          "piece": ".rt",
+          "text": ".rt",
+          "logit": 12.804192543029785
+        },
+        {
+          "id": 126299,
+          "piece": "\u00ec\u0128\u012f",
+          "text": "\uc18d",
+          "logit": 12.711557388305664
+        },
+        {
+          "id": 30785,
+          "piece": "\u00e0\u00b8\u00b4",
+          "text": "\u0e34",
+          "logit": 12.457479476928711
+        }
+      ],
+      "emitted_rank_at_block14": 58163
+    },
+    {
+      "step": 30,
+      "emitted": {
+        "id": 485,
+        "piece": "ere",
+        "text": "ere"
+      },
+      "block14_top": [
+        {
+          "id": 480,
+          "piece": "able",
+          "text": "able",
+          "logit": 16.88313865661621
+        },
+        {
+          "id": 82,
+          "piece": "s",
+          "text": "s",
+          "logit": 16.77610969543457
+        },
+        {
+          "id": 288,
+          "piece": "es",
+          "text": "es",
+          "logit": 16.664165496826172
+        },
+        {
+          "id": 1238,
+          "piece": "ible",
+          "text": "ible",
+          "logit": 15.881253242492676
+        },
+        {
+          "id": 433,
+          "piece": "ess",
+          "text": "ess",
+          "logit": 15.348034858703613
+        }
+      ],
+      "emitted_rank_at_block14": 888
+    },
+    {
+      "step": 31,
+      "emitted": {
+        "id": 1187,
+        "piece": "\u0120la",
+        "text": " la"
+      },
+      "block14_top": [
+        {
+          "id": 258,
+          "piece": "in",
+          "text": "in",
+          "logit": 10.954277038574219
+        },
+        {
+          "id": 88,
+          "piece": "y",
+          "text": "y",
+          "logit": 10.368217468261719
+        },
+        {
+          "id": 268,
+          "piece": "en",
+          "text": "en",
+          "logit": 10.154816627502441
+        },
+        {
+          "id": 1496,
+          "piece": "\u0120even",
+          "text": " even",
+          "logit": 10.055148124694824
+        },
+        {
+          "id": 16788,
+          "piece": "even",
+          "text": "even",
+          "logit": 9.975595474243164
+        }
+      ],
+      "emitted_rank_at_block14": 3274
+    },
+    {
+      "step": 32,
+      "emitted": {
+        "id": 49426,
+        "piece": "\u0120Terra",
+        "text": " Terra"
+      },
+      "block14_top": [
+        {
+          "id": 3100,
+          "piece": "\u0120light",
+          "text": " light",
+          "logit": 11.14758014678955
+        },
+        {
+          "id": 4722,
+          "piece": "\u0120lower",
+          "text": " lower",
+          "logit": 10.945832252502441
+        },
+        {
+          "id": 2329,
+          "piece": "\u0120law",
+          "text": " law",
+          "logit": 9.854084014892578
+        },
+        {
+          "id": 270,
+          "piece": "\u0120th",
+          "text": " th",
+          "logit": 9.086194038391113
+        },
+        {
+          "id": 5080,
+          "piece": "\u0120higher",
+          "text": " higher",
+          "logit": 9.074785232543945
+        }
+      ],
+      "emitted_rank_at_block14": 24902
+    },
+    {
+      "step": 33,
+      "emitted": {
+        "id": 13,
+        "piece": ".",
+        "text": "."
+      },
+      "block14_top": [
+        {
+          "id": 594,
+          "piece": "'s",
+          "text": "'s",
+          "logit": 9.600772857666016
+        },
+        {
+          "id": 37724,
+          "piece": "mind",
+          "text": "mind",
+          "logit": 9.52718448638916
+        },
+        {
+          "id": 66,
+          "piece": "c",
+          "text": "c",
+          "logit": 8.518454551696777
+        },
+        {
+          "id": 2024,
+          "piece": "bl",
+          "text": "bl",
+          "logit": 8.377779960632324
+        },
+        {
+          "id": 64,
+          "piece": "a",
+          "text": "a",
+          "logit": 8.373144149780273
+        }
+      ],
+      "emitted_rank_at_block14": 21
+    },
+    {
+      "step": 34,
+      "emitted": {
+        "id": 7543,
+        "piece": "\u0120Il",
+        "text": " Il"
+      },
+      "block14_top": [
+        {
+          "id": 724,
+          "piece": "ens",
+          "text": "ens",
+          "logit": 7.6994476318359375
+        },
+        {
+          "id": 151643,
+          "piece": "<|endoftext|>",
+          "text": "<|endoftext|>",
+          "logit": 7.526015758514404
+        },
+        {
+          "id": 715,
+          "piece": "\u0120\u010a",
+          "text": " \n",
+          "logit": 7.028287410736084
+        },
+        {
+          "id": 826,
+          "piece": "eng",
+          "text": "eng",
+          "logit": 6.865630149841309
+        },
+        {
+          "id": 362,
+          "piece": "\u0120A",
+          "text": " A",
+          "logit": 6.801854610443115
+        }
+      ],
+      "emitted_rank_at_block14": 25934
+    },
+    {
+      "step": 35,
+      "emitted": {
+        "id": 11825,
+        "piece": "\u0120ci",
+        "text": " ci"
+      },
+      "block14_top": [
+        {
+          "id": 1429,
+          "piece": "\u0120most",
+          "text": " most",
+          "logit": 9.635284423828125
+        },
+        {
+          "id": 82795,
+          "piece": "athering",
+          "text": "athering",
+          "logit": 9.563998222351074
+        },
+        {
+          "id": 18174,
+          "piece": "oret",
+          "text": "oret",
+          "logit": 9.282013893127441
+        },
+        {
+          "id": 50767,
+          "piece": "uding",
+          "text": "uding",
+          "logit": 8.870100021362305
+        },
+        {
+          "id": 462,
+          "piece": "\u0120pro",
+          "text": " pro",
+          "logit": 8.678030014038086
+        }
+      ],
+      "emitted_rank_at_block14": 25110
+    },
+    {
+      "step": 36,
+      "emitted": {
+        "id": 20172,
+        "piece": "elo",
+        "text": "elo"
+      },
+      "block14_top": [
+        {
+          "id": 523,
+          "piece": "ave",
+          "text": "ave",
+          "logit": 10.52004337310791
+        },
+        {
+          "id": 41506,
+          "piece": "ographer",
+          "text": "ographer",
+          "logit": 10.506135940551758
+        },
+        {
+          "id": 83253,
+          "piece": "\u0120raining",
+          "text": " raining",
+          "logit": 10.31033706665039
+        },
+        {
+          "id": 23375,
+          "piece": "ometric",
+          "text": "ometric",
+          "logit": 10.155367851257324
+        },
+        {
+          "id": 16155,
+          "piece": "ologist",
+          "text": "ologist",
+          "logit": 10.070840835571289
+        }
+      ],
+      "emitted_rank_at_block14": 6819
+    },
+    {
+      "step": 37,
+      "emitted": {
+        "id": 11422,
+        "piece": "\u0120\u00c3\u00a8",
+        "text": " \u00e8"
+      },
+      "block14_top": [
+        {
+          "id": 594,
+          "piece": "'s",
+          "text": "'s",
+          "logit": 12.040648460388184
+        },
+        {
+          "id": 6,
+          "piece": "'",
+          "text": "'",
+          "logit": 11.325312614440918
+        },
+        {
+          "id": 748,
+          "piece": "\u00e2\u0122\u013bs",
+          "text": "\u2019s",
+          "logit": 9.352629661560059
+        },
+        {
+          "id": 57518,
+          "piece": "scape",
+          "text": "scape",
+          "logit": 8.766007423400879
+        },
+        {
+          "id": 29642,
+          "piece": "bill",
+          "text": "bill",
+          "logit": 8.655038833618164
+        }
+      ],
+      "emitted_rank_at_block14": 779
+    },
+    {
+      "step": 38,
+      "emitted": {
+        "id": 28057,
+        "piece": "\u0120anche",
+        "text": " anche"
+      },
+      "block14_top": [
+        {
+          "id": 1083,
+          "piece": "\u0120also",
+          "text": " also",
+          "logit": 12.183124542236328
+        },
+        {
+          "id": 8916,
+          "piece": "\u0120therefore",
+          "text": " therefore",
+          "logit": 10.869468688964844
+        },
+        {
+          "id": 1075,
+          "piece": "\u0120like",
+          "text": " like",
+          "logit": 9.914041519165039
+        },
+        {
+          "id": 5937,
+          "piece": "\u0120otherwise",
+          "text": " otherwise",
+          "logit": 9.570554733276367
+        },
+        {
+          "id": 1172,
+          "piece": "\u0120only",
+          "text": " only",
+          "logit": 9.417094230651855
+        }
+      ],
+      "emitted_rank_at_block14": 7433
+    },
+    {
+      "step": 39,
+      "emitted": {
+        "id": 650,
+        "piece": "\u0120un",
+        "text": " un"
+      },
+      "block14_top": [
+        {
+          "id": 279,
+          "piece": "\u0120the",
+          "text": " the",
+          "logit": 8.333812713623047
+        },
+        {
+          "id": 264,
+          "piece": "\u0120a",
+          "text": " a",
+          "logit": 8.316635131835938
+        },
+        {
+          "id": 330,
+          "piece": "\u0120\"",
+          "text": " \"",
+          "logit": 8.219124794006348
+        },
+        {
+          "id": 1083,
+          "piece": "\u0120also",
+          "text": " also",
+          "logit": 7.697202205657959
+        },
+        {
+          "id": 354,
+          "piece": "ot",
+          "text": "ot",
+          "logit": 7.448240280151367
+        }
+      ],
+      "emitted_rank_at_block14": 17
+    },
+    {
+      "step": 40,
+      "emitted": {
+        "id": 6,
+        "piece": "'",
+        "text": "'"
+      },
+      "block14_top": [
+        {
+          "id": 112,
+          "piece": "\u00b4",
+          "text": "\ufffd",
+          "logit": 9.227324485778809
+        },
+        {
+          "id": 3286,
+          "piece": "ixed",
+          "text": "ixed",
+          "logit": 9.05699348449707
+        },
+        {
+          "id": 41506,
+          "piece": "ographer",
+          "text": "ographer",
+          "logit": 9.041779518127441
+        },
+        {
+          "id": 5654,
+          "piece": "ipping",
+          "text": "ipping",
+          "logit": 8.778624534606934
+        },
+        {
+          "id": 78354,
+          "piece": "ographers",
+          "text": "ographers",
+          "logit": 8.538718223571777
+        }
+      ],
+      "emitted_rank_at_block14": 800
+    },
+    {
+      "step": 41,
+      "emitted": {
+        "id": 12543,
+        "piece": "imm",
+        "text": "imm"
+      },
+      "block14_top": [
+        {
+          "id": 61324,
+          "piece": "\u00c3\u00b3j",
+          "text": "\u00f3j",
+          "logit": 16.432485580444336
+        },
+        {
+          "id": 747,
+          "piece": "ep",
+          "text": "ep",
+          "logit": 15.828733444213867
+        },
+        {
+          "id": 2678,
+          "piece": "ording",
+          "text": "ording",
+          "logit": 13.142416000366211
+        },
+        {
+          "id": 7490,
+          "piece": "gener",
+          "text": "gener",
+          "logit": 12.753761291503906
+        },
+        {
+          "id": 68407,
+          "piece": "NavController",
+          "text": "NavController",
+          "logit": 12.609583854675293
+        }
+      ],
+      "emitted_rank_at_block14": 12259
+    },
+    {
+      "step": 42,
+      "emitted": {
+        "id": 23392,
+        "piece": "agine",
+        "text": "agine"
+      },
+      "block14_top": [
+        {
+          "id": 550,
+          "piece": "ies",
+          "text": "ies",
+          "logit": 15.166596412658691
+        },
+        {
+          "id": 2695,
+          "piece": "resent",
+          "text": "resent",
+          "logit": 14.96904468536377
+        },
+        {
+          "id": 724,
+          "piece": "ens",
+          "text": "ens",
+          "logit": 13.473551750183105
+        },
+        {
+          "id": 5696,
+          "piece": "ography",
+          "text": "ography",
+          "logit": 13.28585147857666
+        },
+        {
+          "id": 12958,
+          "piece": "ogram",
+          "text": "ogram",
+          "logit": 13.06744384765625
+        }
+      ],
+      "emitted_rank_at_block14": 98
+    },
+    {
+      "step": 43,
+      "emitted": {
+        "id": 15230,
+        "piece": "\u0120della",
+        "text": " della"
+      },
+      "block14_top": [
+        {
+          "id": 315,
+          "piece": "\u0120of",
+          "text": " of",
+          "logit": 13.365235328674316
+        },
+        {
+          "id": 1717,
+          "piece": "less",
+          "text": "less",
+          "logit": 12.714618682861328
+        },
+        {
+          "id": 530,
+          "piece": "ial",
+          "text": "ial",
+          "logit": 10.748931884765625
+        },
+        {
+          "id": 8768,
+          "piece": "ervation",
+          "text": "ervation",
+          "logit": 10.56817626953125
+        },
+        {
+          "id": 1262,
+          "piece": "ful",
+          "text": "ful",
+          "logit": 10.18252944946289
+        }
+      ],
+      "emitted_rank_at_block14": 34888
+    },
+    {
+      "step": 44,
+      "emitted": {
+        "id": 44458,
+        "piece": "\u0120materia",
+        "text": " materia"
+      },
+      "block14_top": [
+        {
+          "id": 82,
+          "piece": "s",
+          "text": "s",
+          "logit": 11.380671501159668
+        },
+        {
+          "id": 471,
+          "piece": "art",
+          "text": "art",
+          "logit": 11.236692428588867
+        },
+        {
+          "id": 34845,
+          "piece": "artin",
+          "text": "artin",
+          "logit": 10.030969619750977
+        },
+        {
+          "id": 151643,
+          "piece": "<|endoftext|>",
+          "text": "<|endoftext|>",
+          "logit": 9.88594913482666
+        },
+        {
+          "id": 1805,
+          "piece": "image",
+          "text": "image",
+          "logit": 9.6270751953125
+        }
+      ],
+      "emitted_rank_at_block14": 98138
+    },
+    {
+      "step": 45,
+      "emitted": {
+        "id": 3016,
+        "piece": "\u0120che",
+        "text": " che"
+      },
+      "block14_top": [
+        {
+          "id": 1717,
+          "piece": "less",
+          "text": "less",
+          "logit": 11.400177001953125
+        },
+        {
+          "id": 64,
+          "piece": "a",
+          "text": "a",
+          "logit": 10.31882381439209
+        },
+        {
+          "id": 89553,
+          "piece": "-mort",
+          "text": "-mort",
+          "logit": 9.255510330200195
+        },
+        {
+          "id": 323,
+          "piece": "\u0120and",
+          "text": " and",
+          "logit": 8.825159072875977
+        },
+        {
+          "id": 1786,
+          "piece": "-c",
+          "text": "-c",
+          "logit": 8.78513240814209
+        }
+      ],
+      "emitted_rank_at_block14": 13488
+    },
+    {
+      "step": 46,
+      "emitted": {
+        "id": 11825,
+        "piece": "\u0120ci",
+        "text": " ci"
+      },
+      "block14_top": [
+        {
+          "id": 3100,
+          "piece": "\u0120light",
+          "text": " light",
+          "logit": 10.987324714660645
+        },
+        {
+          "id": 20868,
+          "piece": "inh",
+          "text": "inh",
+          "logit": 9.59871768951416
+        },
+        {
+          "id": 54417,
+          "piece": "\u0120diffuse",
+          "text": " diffuse",
+          "logit": 9.463543891906738
+        },
+        {
+          "id": 60514,
+          "piece": "deposit",
+          "text": "deposit",
+          "logit": 9.294011116027832
+        },
+        {
+          "id": 113,
+          "piece": "\u00b5",
+          "text": "\ufffd",
+          "logit": 9.166259765625
+        }
+      ],
+      "emitted_rank_at_block14": 58729
+    },
+    {
+      "step": 47,
+      "emitted": {
+        "id": 29470,
+        "piece": "\u0120cir",
+        "text": " cir"
+      },
+      "block14_top": [
+        {
+          "id": 28732,
+          "piece": "\u00c3\u00b3s",
+          "text": "\u00f3s",
+          "logit": 12.594216346740723
+        },
+        {
+          "id": 37120,
+          "piece": "ulatory",
+          "text": "ulatory",
+          "logit": 11.015396118164062
+        },
+        {
+          "id": 97988,
+          "piece": "ynet",
+          "text": "ynet",
+          "logit": 10.73006820678711
+        },
+        {
+          "id": 10066,
+          "piece": "adian",
+          "text": "adian",
+          "logit": 10.583888053894043
+        },
+        {
+          "id": 79996,
+          "piece": "iglia",
+          "text": "iglia",
+          "logit": 10.275508880615234
+        }
+      ],
+      "emitted_rank_at_block14": 144853
+    },
+    {
+      "step": 48,
+      "emitted": {
+        "id": 63753,
+        "piece": "conda",
+        "text": "conda"
+      },
+      "block14_top": [
+        {
+          "id": 24779,
+          "piece": "licity",
+          "text": "licity",
+          "logit": 14.512428283691406
+        },
+        {
+          "id": 1229,
+          "piece": "ning",
+          "text": "ning",
+          "logit": 13.945460319519043
+        },
+        {
+          "id": 13586,
+          "piece": "ounding",
+          "text": "ounding",
+          "logit": 13.444414138793945
+        },
+        {
+          "id": 530,
+          "piece": "ial",
+          "text": "ial",
+          "logit": 13.380797386169434
+        },
+        {
+          "id": 43238,
+          "piece": "inha",
+          "text": "inha",
+          "logit": 13.222747802734375
+        }
+      ],
+      "emitted_rank_at_block14": 82149
+    },
+    {
+      "step": 49,
+      "emitted": {
+        "id": 11,
+        "piece": ",",
+        "text": ","
+      },
+      "block14_top": [
+        {
+          "id": 71,
+          "piece": "h",
+          "text": "h",
+          "logit": 8.827070236206055
+        },
+        {
+          "id": 323,
+          "piece": "\u0120and",
+          "text": " and",
+          "logit": 8.184674263000488
+        },
+        {
+          "id": 2163,
+          "piece": "\u0120around",
+          "text": " around",
+          "logit": 7.981140613555908
+        },
+        {
+          "id": 22882,
+          "piece": ".world",
+          "text": ".world",
+          "logit": 7.729384422302246
+        },
+        {
+          "id": 1523,
+          "piece": "_h",
+          "text": "_h",
+          "logit": 7.614437103271484
+        }
+      ],
+      "emitted_rank_at_block14": 11
+    },
+    {
+      "step": 50,
+      "emitted": {
+        "id": 390,
+        "piece": "\u0120con",
+        "text": " con"
+      },
+      "block14_top": [
+        {
+          "id": 5310,
+          "piece": "\u0120especially",
+          "text": " especially",
+          "logit": 10.492087364196777
+        },
+        {
+          "id": 1380,
+          "piece": "\u0120where",
+          "text": " where",
+          "logit": 9.69166374206543
+        },
+        {
+          "id": 892,
+          "piece": "\u0120which",
+          "text": " which",
+          "logit": 9.576530456542969
+        },
+        {
+          "id": 3156,
+          "piece": "\u0120along",
+          "text": " along",
+          "logit": 9.001872062683105
+        },
+        {
+          "id": 773,
+          "piece": "\u0120so",
+          "text": " so",
+          "logit": 8.851289749145508
+        }
+      ],
+      "emitted_rank_at_block14": 1174
+    },
+    {
+      "step": 51,
+      "emitted": {
+        "id": 1187,
+        "piece": "\u0120la",
+        "text": " la"
+      },
+      "block14_top": [
+        {
+          "id": 892,
+          "piece": "\u0120which",
+          "text": " which",
+          "logit": 10.789082527160645
+        },
+        {
+          "id": 902,
+          "piece": "\u0120no",
+          "text": " no",
+          "logit": 10.730730056762695
+        },
+        {
+          "id": 279,
+          "piece": "\u0120the",
+          "text": " the",
+          "logit": 10.66574764251709
+        },
+        {
+          "id": 2280,
+          "piece": "sw",
+          "text": "sw",
+          "logit": 10.658973693847656
+        },
+        {
+          "id": 13267,
+          "piece": "serve",
+          "text": "serve",
+          "logit": 10.468209266662598
+        }
+      ],
+      "emitted_rank_at_block14": 5352
+    },
+    {
+      "step": 52,
+      "emitted": {
+        "id": 19345,
+        "piece": "\u0120sua",
+        "text": " sua"
+      },
+      "block14_top": [
+        {
+          "id": 6005,
+          "piece": "cor",
+          "text": "cor",
+          "logit": 11.154540061950684
+        },
+        {
+          "id": 12159,
+          "piece": "\u0120corresponding",
+          "text": " corresponding",
+          "logit": 10.47770881652832
+        },
+        {
+          "id": 7664,
+          "piece": "ads",
+          "text": "ads",
+          "logit": 10.44992733001709
+        },
+        {
+          "id": 38649,
+          "piece": "extr",
+          "text": "extr",
+          "logit": 9.229252815246582
+        },
+        {
+          "id": 18174,
+          "piece": "oret",
+          "text": "oret",
+          "logit": 8.994019508361816
+        }
+      ],
+      "emitted_rank_at_block14": 43150
+    },
+    {
+      "step": 53,
+      "emitted": {
+        "id": 39221,
+        "piece": "\u0120compos",
+        "text": " compos"
+      },
+      "block14_top": [
+        {
+          "id": 1828,
+          "piece": "\u0120own",
+          "text": " own",
+          "logit": 13.019095420837402
+        },
+        {
+          "id": 6,
+          "piece": "'",
+          "text": "'",
+          "logit": 11.947293281555176
+        },
+        {
+          "id": 3684,
+          "piece": "\u0120material",
+          "text": " material",
+          "logit": 10.374545097351074
+        },
+        {
+          "id": 1293,
+          "piece": "\u0120long",
+          "text": " long",
+          "logit": 10.05630874633789
+        },
+        {
+          "id": 301,
+          "piece": "el",
+          "text": "el",
+          "logit": 9.699115753173828
+        }
+      ],
+      "emitted_rank_at_block14": 3274
+    },
+    {
+      "step": 54,
+      "emitted": {
+        "id": 38361,
+        "piece": "izione",
+        "text": "izione"
+      },
+      "block14_top": [
+        {
+          "id": 301,
+          "piece": "el",
+          "text": "el",
+          "logit": 17.43368148803711
+        },
+        {
+          "id": 278,
+          "piece": "al",
+          "text": "al",
+          "logit": 15.392152786254883
+        },
+        {
+          "id": 77,
+          "piece": "n",
+          "text": "n",
+          "logit": 15.164346694946289
+        },
+        {
+          "id": 349,
+          "piece": "ate",
+          "text": "ate",
+          "logit": 13.860854148864746
+        },
+        {
+          "id": 66,
+          "piece": "c",
+          "text": "c",
+          "logit": 13.745431900024414
+        }
+      ],
+      "emitted_rank_at_block14": 18782
+    },
+    {
+      "step": 55,
+      "emitted": {
+        "id": 13,
+        "piece": ".",
+        "text": "."
+      },
+      "block14_top": [
+        {
+          "id": 278,
+          "piece": "al",
+          "text": "al",
+          "logit": 15.068893432617188
+        },
+        {
+          "id": 315,
+          "piece": "\u0120of",
+          "text": " of",
+          "logit": 11.005006790161133
+        },
+        {
+          "id": 77,
+          "piece": "n",
+          "text": "n",
+          "logit": 10.591724395751953
+        },
+        {
+          "id": 1717,
+          "piece": "less",
+          "text": "less",
+          "logit": 10.374754905700684
+        },
+        {
+          "id": 41978,
+          "piece": "nal",
+          "text": "nal",
+          "logit": 9.265591621398926
+        }
+      ],
+      "emitted_rank_at_block14": 111
+    },
+    {
+      "step": 56,
+      "emitted": {
+        "id": 151645,
+        "piece": "<|im_end|>",
+        "text": "<|im_end|>"
+      },
+      "block14_top": [
+        {
+          "id": 151643,
+          "piece": "<|endoftext|>",
+          "text": "<|endoftext|>",
+          "logit": 10.929658889770508
+        },
+        {
+          "id": 22406,
+          "piece": "\u0120Additionally",
+          "text": " Additionally",
+          "logit": 7.972678184509277
+        },
+        {
+          "id": 104043,
+          "piece": "\u00e6\u0143\u00a4\u00e5\u00a4\u0138",
+          "text": "\u6b64\u5916",
+          "logit": 7.841390609741211
+        },
+        {
+          "id": 8450,
+          "piece": "\u0120thus",
+          "text": " thus",
+          "logit": 6.850975513458252
+        },
+        {
+          "id": 826,
+          "piece": "eng",
+          "text": "eng",
+          "logit": 6.836380958557129
+        }
+      ],
+      "emitted_rank_at_block14": 132918
+    }
+  ]
+}

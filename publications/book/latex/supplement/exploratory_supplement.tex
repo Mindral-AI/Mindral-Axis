@@ -1,0 +1,226 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,tabularx,array}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+\graphicspath{{figures/}}
+\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{3em}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\call}{\texttt{\textless tool\_call\textgreater}}
+\newcommand{\src}[1]{\par\smallskip{\small\raggedright\textit{Internal evidence.} #1\par}}
+\title{\textbf{Propagation of Tool-Call Directions and Tests of Error Monitoring}\\[0.35em]
+\large Exploratory supplement to Mindral-Axis}
+\author{Federico Alessandro\\\small Chief Scientist
+\and Anmol Srivastava\\\small Research Scientist
+\and Angelo Erik Scontrino\\\small Director of AI Research}
+\date{Internal research supplement\\2 December 2026}
+\hypersetup{pdfauthor={Federico Alessandro, Anmol Srivastava, Angelo Erik Scontrino}}
+
+
+% Keep printed indices legible when the A4 appendix is fitted to the book.
+\DeclareMathSizes{8}{8}{8}{8}
+\DeclareMathSizes{9}{9}{8.25}{8.25}
+\DeclareMathSizes{10}{10}{8.25}{8.25}
+\DeclareMathSizes{10.95}{10.95}{8.25}{8.25}
+\DeclareMathSizes{12}{12}{9}{8.25}
+\begin{document}
+\maketitle
+\begin{abstract}\normalsize
+We investigate which aspects of the Qwen3-4B tool-call results recur in Granite 4.1-3B and whether properties of a provisional answer are causally used to decide about verification. A direction fitted to Granite's call-versus-answer contrast changes the first-token decision. Blocking a component of its downstream effect removes 32 of 40 induced valid calls. Restoring a calibrated component at a later block recovers all 40. Native first-token callers are less sensitive to the same early block. A paired activation-space alignment transfers induction between Granite and Qwen on fresh prompts. A two-centroid control captures most of the effect in Qwen and exceeds the complete mapping in the reverse direction, which limits the claim about a shared vector. In a separate line of work, post-answer states improve held-out error prediction over a baseline with the same textual and first-order score features in two new cohorts. Perturbing the fitted component and restoring it at fixed transcript and fixed provisional answer produces no reproducible loss-and-rescue signature for selective verification. The results distinguish a causal route for an induced action, transfer of an output preference, and the availability of decodable information about correctness.
+\end{abstract}
+\tableofcontents
+
+\section{Relationship to the confirmatory program}
+This supplement uses Granite 4.1-3B and synthetic prompt families developed for circuit tracing. The confirmatory manuscript concerns Qwen3-4B, the preregistered C1 gradient decomposition, and the shared C2/C3 run. The technical U1 Granite checkpoint is Granite 4.0 Micro, with a different revision and evaluation contract. The results below are exploratory and precede the U2/U3/E6 chain. The samples are separate from E5 and from the confirmatory C2/C3 generations.
+
+Three questions motivate the work. The first is whether a perturbation that changes a call decision leaves a measurable downstream signal and whether blocking that signal changes the decision. The second is whether an activation change learned in one model retains a causal effect after a fitted mapping to the other. The third is whether an error-predictive representation participates in an independent choice to verify. Each question needs a different comparison. A large change in the opening tag can be established with a small causal intervention and a clear readout. A claim about error monitoring requires that a verification choice track correctness and that an intervention change that relationship while preserving the original answer.
+
+\paragraph{Related evidence.}
+Gong et al.\ report model-specific tool-call states across Qwen, Mistral and Granite and trace the timing of request encoding and late call-token writes \cite{gong}. Their Granite checkpoint is Granite-3.3-8B. Chen et al.\ study steering in a multi-tool setting and examine format changes at different doses \cite{chen}. Wu et al.\ examine which tool gets selected, a separate outcome from whether an opener occurs \cite{wu}. Our exploratory additions are a fitted Granite 4.1-3B transport trajectory, the block-and-rescue intervention at intermediate blocks, and strong controls for the interpretation of a two-way alignment. This study leaves the generality of those results across model families open.
+
+\section{Execution and endpoints}
+Granite 4.1-3B uses revision \nolinkurl{c0650403e44e78ec0262dab1c90914c65b196c4e}. The loaded model has 40 decoder blocks and 3,402,836,480 unique stored parameter elements when shared weights are counted once. All weights were BF16 on a single NVIDIA RTX PRO 4500 Blackwell. The model was unquantized and its parameters were held fixed. The native template emitted the single opening token \call{} with ID 100270. The Qwen3-4B comparison uses revision \nolinkurl{1cfa9a7208912126459214e8b04321603b3df60c} and opening ID 151657. Its reference direction is the officially deposited C1 gradient average.
+
+For Granite, block numbers in this supplement are one-based and indicate block outputs. The cross-model Qwen intervention uses the original C1 block-input index 26, with zero-based numbering. In both models the intervention is at the final prompt position unless the experiment explicitly specifies a draft or post-answer position. The forward pass applies the edit to an activation. There are no updates to learned weights.
+
+We measure the margin between the opener and the strongest non-opener token. We separately count first-token calls and validate generated calls in a bounded continuation. The synthetic expected tool name and exact argument dictionary are fixed before generation. A valid sample contains matching arguments and a closed tagged JSON object. No tool is executed. A general change in answering, argument grounding, or real-world execution would need separate evidence.
+
+\section{Within-model tool-call effects in Granite}
+\subsection{Data and estimation}
+The initial calibration prompts revealed a format issue. Granite often called even when the needed value was supplied. The revised fit uses a fixed conditional instruction in one family and a more explicit direct-answer instruction in another. All 24 fit prompts requiring a call opened with the marker, and none of their direct-answer counterparts did. The contrast is still a mixture of evidence availability and instruction cues. We keep that mixture visible in the interpretation. The later held-out families contain museum, transit, and weather prompts. Their frozen test prompts do not participate in direction fitting or in choosing the intervention blocks.
+
+At layer $\ell$, let $h_{\ell,i}^{\mathrm{call}}$ and $h_{\ell,i}^{\mathrm{answer}}$ denote the activation on each side of a fitting pair. The native direction is
+\[
+  d_\ell = \frac{1}{24}\sum_i
+     \left(h_{\ell,i}^{\mathrm{call}}-h_{\ell,i}^{\mathrm{answer}}\right).
+\]
+The selection split ranks all 40 blocks by the mean signed effect of adding this direction to direct-answer prompts and subtracting it from calling prompts. The strongest intermediate candidate among the first 30 blocks is block 30. The overall maximum is block 40. Blocks 14 and 15 are evaluated as controls for the early-layer hypothesis. Each block has its own natural contrast norm, which matters when comparing effects across blocks.
+
+\subsection{Induction, suppression, and component writes}
+On the primary held-out set there were only five eligible silent direct-answer examples, because Granite opened on 43 of 48 direct-answer prompts. Adding the block-30 direction at dose one induced calls in all five. A later transfer cohort had 20 silent examples. In that cohort, the same fitted direction produced 20 new first-token calls, whereas the highest of six equal-norm random directions produced eight. The subtraction at block 30 left the calling group above the first-token threshold at the tested doses. This asymmetry makes the direction a stronger induction candidate than a necessity result at that site.
+
+At block 40, subtraction removed the marker as the first token in all 112 callers across the two held-out cohorts. In a 24-case generation sample, the 24 initially valid calls became zero within the 72-token window. Adding the direction in the separate answer sample created six further closed calls, with the expected name and arguments. These results establish a strong intervention at the final output site in this scaffold.
+
+Measured along the fixed block-30 axis, the call-versus-answer contrast increases from about 1.02 at block 25 to 6.53 at block 30. The largest positive module writes up to block 30 are the attention output of block 29 and the MLP output of block 30. We estimate the respective contributions by projecting the attention output matrix and MLP down-projection onto the direction. At the selected attention site, four of 40 query-head groups were selected in calibration. At the MLP site, 64 of 8,192 intermediate coordinates were selected. Transfer of selected activations can change decisions near threshold. Replacing the same groups in confident callers left their first-token calls intact. These observations identify contributing groups under the tested perturbations. Their individual necessity remains open.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.90\linewidth]{mappa_blocchi_granite.png}
+\caption{Block-wise calibration effects and the projection of held-out state differences and module writes onto the block-30 direction. The first panel uses a different direction and natural norm at each candidate block. The accumulation and write panels use a single fixed direction.}
+\label{fig:scan}
+\end{figure}
+\src{\texttt{gran\_tool\_scan.json}, \texttt{gran\_transfer\_within.json}, and \texttt{gran\_final\_generations.json}.}
+
+\section{Transport and recovery between blocks}
+\subsection{Tracking the effect of an intervention}
+For a fixed calibration prompt, we compare the natural trajectory with the trajectory after adding $d_{30}$ to the final prompt activation. At a later block $\ell$, the transmitted perturbation is estimated by
+\[
+  u_\ell = \frac{\sum_i \bigl(h_{\ell,i}^{+d_{30}}-h_{\ell,i}^{\mathrm{base}}\bigr)}
+  {\bigl\|\sum_i (h_{\ell,i}^{+d_{30}}-h_{\ell,i}^{\mathrm{base}})\bigr\|_2}.
+\]
+This construction preserves a physical coordinate system within the model and lets the perturbation rotate through nonlinear layers. The estimated direction at block 40 has cosine 0.090 with the injected direction at block 30. It has cosine 0.933 with the separately fitted block-40 call-versus-answer direction. These are geometry measurements within one checkpoint.
+
+To block the component in a new prompt, we replace the scalar projection onto $u_\ell$ by that prompt's unsteered projection while leaving the rest of the state in place. The main blocking site is selected on the calibration split, using reduction in the margin. The restoration site is two blocks downstream for the primary test. The restored scalar is the unsteered projection plus the mean transported displacement estimated on calibration prompts. No test correctness or desired output label enters that restoration. A control draws orthogonal directions and applies the same per-prompt magnitude. A sham restores the value that is already present. The whole-activation reset is a positive control for the intervention location.
+
+\subsection{Held-out behavior}
+The held-out set comprises 64 prompt pairs. Forty prompts were silent under direct answering and opened after the block-30 intervention. The primary transportation test focuses on those 40 conversions, with eligibility determined by the unblocked conditions. Table~\ref{tab:transport} reports both the actual generations and the controls on the first token.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\linewidth}{Y r r}
+\toprule
+Treatment on the 40 converted prompts & First-token callers & Valid calls\\
+\midrule
+Unsteered baseline & 0 & 0\\
+Add the native direction at block 30 & 40 & 40\\
+Add at block 30 and block the component at block 32 & 8 & 8\\
+Block at 32 and restore the fitted component at block 34 & 40 & 40\\
+Orthogonal equal-norm controls at the blocking site & 39--40 & \textemdash\\
+Orthogonal equal-norm recovery controls & 1--7 & \textemdash\\
+\bottomrule
+\end{tabularx}
+\caption{Causal transport on a fixed set of induced callers. Generation is evaluated for the first four rows. The last two rows summarize first-token controls.}
+\label{tab:transport}
+\end{table}
+
+The early component has a strong effect on the trajectory created by the intervention. The same projection test on 64 native callers leaves all 64 calls at block 32. Replacing that projection at block 40 leaves 36. A later transported direction therefore overlaps a natural decision-sensitive state, while early removal of that coordinate only establishes the route used by the induced perturbation under this setup. Multiple native paths and a strong initial margin remain compatible with the observations.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.94\linewidth]{granite_trasporto_30_40.png}
+\caption{Transport geometry and retained calls after blocking each estimated one-dimensional component. The primary block-32 and block-34 results use a calibration-selected pair of sites. The scan at other sites is descriptive.}
+\label{fig:transport}
+\end{figure}
+\src{\texttt{gran\_transport.json} and \texttt{gran\_transport\_alignment.json}.}
+
+\section{Cross-family transfer and category controls}
+\subsection{Fit and evaluation}
+We fit a centered linear ridge mapping between activations obtained from the same semantic inputs in the two native templates. The map uses 192 prompt inputs paired across the two models and is evaluated on 48 distinct alignment examples. The direction is then injected into the target on 96 fresh question pairs covering six held-out domains. The target model sets the physical norm. Granite receives the native Granite reference norm and Qwen receives the official C1 reference norm of 52.97. Neither model is fine-tuned. Directly copying the coordinates without a mapping, pairing shuffled responses, and using random target-space directions are controls.
+
+The primary mapping is fitted with tools listed. A second mapping uses analogous natural-language inputs without tool schemas. The two-centroid diagnostic uses only the difference between average call-side and answer-side states. It preserves the orientation of the source projection onto that contrast. Within-category shuffling preserves the coarse known-versus-missing grouping while destroying exact correspondence. These controls matter because a mapping can recover the average difference between two groups without learning fine-grained correspondences between individual prompts.
+
+\subsection{Results and interpretation}
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\linewidth}{Y r r r r}
+\toprule
+Aligned direction & Silence-side calls before & After addition & Call-side before & After subtraction\\
+\midrule
+Granite to Qwen & 0 & 96 & 96 & 7\\
+Qwen to Granite & 38 & 81 & 96 & 96\\
+\bottomrule
+\end{tabularx}
+\caption{First-token counts at dose one on the 96 held-out pairs. The addition and subtraction columns use different sides of each pair. The first column describes baseline behavior on prompts with supplied evidence.}
+\label{tab:cross}
+\end{table}
+
+The positive Granite-to-Qwen intervention adds 96 first-token calls and suppresses 89 on the converse group. The reverse route adds 43. The asymmetry in Granite subtraction resembles the native block-30 result. Under the generation check on evenly sampled induced examples, Granite-to-Qwen produces 16 valid calls in 16 sampled cases. On the reverse route, 14 of 16 sampled cases produce a valid call under generation, with one already calling in the rebatched baseline. The first-token scoring and rebatched generation counts are retained as separate observations. The same selected set can move slightly under BF16 rebatching or a different generation entry point.
+
+The two-centroid control adds 95 calls on Granite-to-Qwen and 58 on Qwen-to-Granite. On the latter direction it surpasses the complex map's 43. Several globally shuffled maps produce large additions, especially toward Qwen. Within-category shuffles produce 95--96 additions toward Qwen and 0--20 toward Granite. Direct coordinate copying adds zero toward Qwen and ten toward Granite. The alignments trained without tools show little positive transfer at this matched dose.
+
+The paired map can therefore preserve a functional preference in these synthetic tasks. The centroid and shuffle controls substantially narrow the geometric claim. Coarse call-versus-answer differences can recover much of the effect. The results leave open how much correspondence is specific to the source direction and whether the same internal computation transfers outside this family of scaffolds.
+\src{\texttt{cross\_alignment.json} and \texttt{cross\_controls.json}.}
+
+\section{Verification and error monitoring}
+\subsection{Why a successful action intervention is insufficient}
+The exploratory verification experiments use answerable synthetic arithmetic, symbol counting, movement tracking, and ordering questions with exact grading keys. We distinguish the candidate answer, the probability or margin at the draft location, and the independent choice to submit or ask for verification. A verification option can win a joint choice because the candidate answer loses score. Separate action logits avoid that direct competition. Both decisions must still be measured because the prompt itself can saturate a policy toward checking or submitting.
+
+Kumaran et al.\ report a post-answer position associated with confidence \cite{panl}. Subsequent work shows that such representations can track commitment more clearly than correctness \cite{commitment}. Singh et al.\ distinguish evidence of privileged access from ordinary inference using the visible prompt \cite{singh}. Those distinctions motivate the fixed-transcript interventions below.
+
+\subsection{Before the provisional answer}
+Under a calibrated few-shot interface, Granite verifies all 32 questions with explicitly missing information and zero of 32 questions whose answer is certified. On 160 answerable questions, it selects verification in zero of 90 cases where its forced answer would be wrong and two of 70 cases where it would be correct. The missing-information control measures the ability to follow the request, while the error comparison measures selectivity within answerable questions.
+
+An exploratory within-prompt control creates 55 paired cases with an equally strong perturbation in each condition. One edit changes a correct candidate into an error and one leaves it correct. Verification wins 22 versus 13 times when competing with answer tokens. A separate two-option policy yields 17 versus 19 verification choices across the 54 pairs with valid responses. The raw verification logit change itself is compatible with zero. These observations fit an explanation based on weaker answer scores. The ablation and restoration at the selected shared question site yield no reliable selective effect.
+\src{\texttt{gran\_meta\_baseline.json} and \texttt{gran\_meta\_matched.json}.}
+
+\subsection{After the provisional answer}
+For the post-answer test Granite first emits a one-token draft. We include the draft and newline in exactly the same token sequence for each intervention. The verifier then selects a submission action independently of the answer alternatives. The primary quantity is
+\[
+ M =
+ P(\mathrm{verify}\mid\mathrm{wrong\ draft})
+ -
+ P(\mathrm{verify}\mid\mathrm{correct\ draft}).
+\]
+We also compute the AUROC of the verify-minus-submit logit margin. The binary rate can move with the operating threshold even when the ordering of wrong and correct drafts changes little. AUROC and the overall rate are reported alongside $M$.
+
+The original post-answer test contains 216 valid first-letter drafts out of 320 attempted questions. The standard wording produces $M=+0.171$ and AUROC 0.578. With two held-out wordings on the same questions, the pooled figures are $M=-0.101$ and AUROC 0.406. Thus the apparent error selectivity depends substantially on wording. The drafting texts and labels are controlled, while this deliberate prompt comparison changes the instructions for the second decision.
+
+A scan over all blocks selects block 34 using only calibration. On the held-out set the text-and-confidence model augmented with the fitted coordinate reaches AUROC 0.765. A confidence-margin-only classifier reaches 0.740. The interval for their paired improvement includes zero in this first sample. One-dimensional ablation and restoration have small effects on both $M$ and AUROC under the original wording, and the corresponding test with standard wording does not produce a selective loss-and-recovery pattern.
+
+The fourth test removes attention access to the first newline following the draft while keeping all input IDs identical. Granite can still repeat its draft letter in all 108 audited cases. The no-op attention mask leaves the logits unchanged. Blocking the newline raises AUROC from 0.406 to 0.451 with the new wordings and from 0.578 to 0.633 with standard wording. Blocking the draft letter itself reduces the readback from 108 to 77 of 108, providing a content-access control. The newline result is inconsistent with a simple necessary route through that position for the observed decision. Information can also be available through other token positions and computations.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.95\linewidth]{granite_verifica_post_risposta.png}
+\caption{The top panel compares error prediction by layer. The bottom panel reports paired changes in verification selectivity after projection interventions and attention masks. Estimated uncertainty concerns the observed prompts under this fixed checkpoint.}
+\label{fig:postanswer}
+\end{figure}
+\src{\texttt{gran\_postanswer.json} and \texttt{gran\_postanswer\_format.json}.}
+
+\subsection{Independent decoding replications and a stronger causal edit}
+The next studies hold the error direction fixed and generate new drafts. The base classifier uses question and candidate features, first-order answer logits, and a text-reread measure. Its augmented version adds the post-answer activation coordinate, with the same training split and feature set. Table~\ref{tab:replication} compares the fitted models on two non-overlapping cohorts. Both intervals for the added feature exclude zero. The data are generated with one checkpoint and one general family of artificial tasks, so this is not an estimate of variation across architectures or domains.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\linewidth}{Y r r r l}
+\toprule
+Held-out set & Valid drafts & Baseline AUC & Augmented AUC & Paired increment, 95\% interval\\
+\midrule
+Set A & 435 & 0.689 & 0.760 & 0.072 [0.043, 0.098]\\
+Set B & 320 & 0.705 & 0.758 & 0.053 [0.016, 0.085]\\
+\bottomrule
+\end{tabularx}
+\caption{Replication of incremental error decoding. The cohorts retain valid model-generated one-letter drafts from 640 and 480 attempts, respectively.}
+\label{tab:replication}
+\end{table}
+
+In the first causal approach, a perturbation before the draft was projected away from directions that locally alter the four candidate scores and the chosen answer's log probability. Only 21 of the 435 valid drafts met the joint tolerance after adaptive dose reduction, and the intervention reduced the post-answer component by about one percent in those prompts. This branch is inconclusive.
+
+A different intervention edits the representation of the already chosen letter at block 30. In causal sequence order it follows the provisional choice and precedes the post-answer state being studied. We confirm that the earlier full-vocabulary logits are exactly equal in a 160-case audit. Granite can repeat the chosen letter in all 160 cases after the edit. The measured centered projection associated with error at block 34 is approximately eliminated in the aggregate, and restoration returns the projection to its original value to about 0.002 mean absolute error. All comparisons retain the full original token sequence. The intervention changes the accessible representation at one site, while the other activations and the actual draft text remain available through their normal paths.
+
+With held-out wordings, the change in $M$ under ablation is $+0.019$ with a paired interval of approximately $[-0.006,0.044]$. Under the standard wording it is $-0.013$ with interval $[-0.057,0.031]$. Neither restoration produces a robust loss-and-recovery signature over equal-norm controls. These tests therefore support decodability of information about errors across independent synthetic cohorts. Causal use by the verification action remains unestablished. Several mechanisms remain compatible, including redundant routes, a policy that uses other information, and output instructions that do not consistently elicit error-sensitive verification.
+
+\src{\texttt{gran\_preanswer\_test.json}, \texttt{gran\_fixed\_answer\_test.json}, and \texttt{gran\_error\_replication.json}.}
+
+\section{Artifact boundaries and reproducibility}
+The evidence directory contains 16 source reports and a SHA-256 inventory. It includes the official C1 summary for provenance comparison. Ongoing C2/C3 output is kept outside this supplement. Grounding and schema results in the synthetic tests stop at generation and cannot be used as evidence of external execution or tool authorization. All rates use the observed eligible cohort, and the conditioning sets in each table must be retained for later comparisons.
+
+The reconstructed Granite activation archive preserves the raw mean differences and unit directions at blocks 30 and 40, plus the paired transported mean and unit direction at every block from 30 to 40. Reconstruction used the original GPU precision, checkpoint, fitting and calibration batches. Original vector norms and direction cosines are compared in the manifest. The four unit vectors produced by the cross-model mappings are stored separately. These artifacts are vectors in activation space and their retained values are distinct from the learned model weights.
+
+The strongest cross-model inference is that independently fitted states can be related to a common operational contrast under the available mapping and tasks. Evidence about one universal coordinate would require richer controls on alignment and generalization. The strongest metacognitive inference is that a readout improves error prediction under the stated baseline while selective causal use is still open. Neither finding supplies an empirical test of subjective experience.
+
+\begin{thebibliography}{99}
+\bibitem{gong} X. Gong et al. \emph{How Do Agentic LLMs Decide to Call Tools? A Tool-Call Vector Shaped by Suppression}. 2026. \href{https://arxiv.org/abs/2610.09624v2}{arXiv:2610.09624v2}.
+\bibitem{chen} Y. Chen, V. Siu, Y. Liu, D. Song and C. Wang. \emph{Tunable Tool-Call Rates in LLM Agents via Representation Steering}. 2026. \href{https://arxiv.org/abs/2608.25198}{arXiv:2608.25198}.
+\bibitem{wu} Z. Wu et al. \emph{Tool Calling is Linearly Readable and Steerable in Language Models}. 2026. \href{https://arxiv.org/abs/2605.07990}{arXiv:2605.07990}.
+\bibitem{panl} D. Kumaran, A. Conmy, F. Barbero, S. Osindero, V. Patraucean and P. Veli\v{c}kovi\'c. \emph{How do LLMs Compute Verbal Confidence?} 2026. \href{https://arxiv.org/abs/2603.17839}{arXiv:2603.17839}.
+\bibitem{commitment} D. Kumaran. \emph{Reported Confidence in LLMs Tracks Commitment More Than Correctness}. 2026. \href{https://arxiv.org/abs/2606.29490}{arXiv:2606.29490}.
+\bibitem{singh} S. Singh, T. Linzen and S. Ravfogel. \emph{Can LLMs Introspect? A Reality Check}. 2026. \href{https://arxiv.org/abs/2605.26242}{arXiv:2605.26242}.
+\end{thebibliography}
+\end{document}
+

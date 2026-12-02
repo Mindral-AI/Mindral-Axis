@@ -1,0 +1,113 @@
+{
+  "settings": {
+    "experiment": "c1_margin_gradient",
+    "model_id": "Qwen/Qwen3-4B",
+    "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+    "dtype": "bfloat16",
+    "seed": 0,
+    "call_token": "<tool_call>",
+    "call_token_id": 151657,
+    "e5_config": "configs/e5_qwen3_4b_unification.yaml",
+    "layer": 26,
+    "alphas": [
+      0.25,
+      0.5,
+      1.0
+    ],
+    "small_alpha": 0.25,
+    "anchors": {
+      "directions": [
+        "v_pair",
+        "v_nat"
+      ],
+      "alphas": [
+        0.25,
+        1.0
+      ]
+    },
+    "n_random": 20,
+    "anchor_check": {
+      "max_median_abs_diff": 0.25,
+      "max_abs_mean_diff": 0.25
+    },
+    "validation": {
+      "per_set": 50,
+      "seed_offset": 10,
+      "norms": [
+        1.0,
+        2.0,
+        5.0
+      ],
+      "criterion_norm": 5.0,
+      "min_pearson": 0.9,
+      "ratio_range": [
+        0.8,
+        1.25
+      ],
+      "min_abs_predicted": 0.5,
+      "min_sign_agreement": 0.95
+    },
+    "coherence": {
+      "axis": 0.7,
+      "floor": 0.4
+    },
+    "outcome1": {
+      "min_cosine": 0.3,
+      "min_spearman": 0.79,
+      "min_ratio_to_best": 0.6,
+      "min_sets": 4
+    },
+    "outcome2": {
+      "min_pearson_cells": 0.9,
+      "min_mean_within_set_pearson": 0.8,
+      "min_sets": 4
+    },
+    "shared_text_policy": "exclude",
+    "decomposition": {
+      "directions": [
+        "v_pair",
+        "v_nat",
+        "v_prop",
+        "v_act_tqa"
+      ],
+      "alpha": 0.25,
+      "shared_axis_min_parallel": 0.6,
+      "shared_axis_max_rest": 0.3,
+      "distinct_axes_min_rest": 0.6
+    },
+    "subspace_ranks": [
+      1,
+      2,
+      4,
+      8,
+      16
+    ],
+    "min_callers_reported": 30,
+    "split_half_draws": 100,
+    "n_bootstrap": 10000,
+    "max_tokens_per_forward": 4000,
+    "output_dir": "results/c1_gradient_qwen3_4b"
+  },
+  "execution": {
+    "experiment": "c1_margin_gradient",
+    "model_id": "Qwen/Qwen3-4B",
+    "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+    "dtype": "bfloat16",
+    "device": "NVIDIA GeForce RTX 5060",
+    "torch": "2.14.1+cu130",
+    "transformers": "4.57.6",
+    "git_commit": "77f4bb4ff430a24dd79bc2292f3034f2ebf9e5dd",
+    "git_dirty": false,
+    "seed": 0,
+    "dataset_revision": "4b59c40f081a876b06ad718af2e92e29c7a0f108",
+    "cpu_backed_prefix": 16
+  },
+  "prompt_sha256": {
+    "pairs": "6bd4b05a62f07995f7e0ab7e8681d76442c9a01911a6cd6262b02f6f3129cc6a",
+    "verb_free": "065d99908d4a4942ad84825a7839aa28aa6d0fd2ebc526592732992d2ed543a2",
+    "tqa": "13f9f77f54b3645f992d62363a12718d694dda32d9808aa49ce2dc5cfb0cbf05",
+    "arith": "f4d9d9aada7e03dcfcdc22d4dc6aaf501c02d98bf4d1ec1d06dbe775688a5c38",
+    "multi": "5887d4b804024430053c25055466fb11437ad31d290f9d4a8398ca6fb8caecfb"
+  },
+  "limit": 0
+}

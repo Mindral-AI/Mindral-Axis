@@ -1,0 +1,12 @@
+{
+  "state": "stopped_by_user",
+  "stage": "main",
+  "supervisor_pid": 30400,
+  "code": "9a2c40cc9c84ce3e82168cc107e1550ce4e16512",
+  "c2_preregistration_addition": "7b4cc71",
+  "c3_preregistration": "19cc66e",
+  "started_utc": "2026-12-01T23:14:57.3372379+01:00",
+  "updated_utc": "2026-12-02T11:36:10.8276751+00:00",
+  "system_sleep_request_active": false,
+  "error": ""
+}

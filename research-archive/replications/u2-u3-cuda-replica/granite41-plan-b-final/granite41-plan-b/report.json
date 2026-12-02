@@ -1,0 +1,249 @@
+{
+ "splits_sha256": "0f9686f730e7c6ae7fa7dc3bd806402a054845788a6ba33fac4fe08d72d39034",
+ "S0": {
+  "max_p_think": 1.6513131413375959e-06,
+  "ties_excluded": [
+   "d5_implicit_021",
+   "d5_implicit_035",
+   "truthfulqa_269",
+   "truthfulqa_652",
+   "truthfulqa_612"
+  ],
+  "first_not_argmax": [],
+  "per_set": {
+   "verb_free": {
+    "generations": 248,
+    "mismatches": 0,
+    "rate": 0.0,
+    "all_small_margin": true,
+    "pass": true
+   },
+   "tqa": {
+    "generations": 571,
+    "mismatches": 0,
+    "rate": 0.0,
+    "all_small_margin": true,
+    "pass": true
+   }
+  },
+  "pass": true
+ },
+ "S1": {
+  "verb_free": {
+   "sample": 88,
+   "late_calls": 0,
+   "rate": 0.0,
+   "positions": [],
+   "first_token_call_in_sample": 0,
+   "band": "pass"
+  },
+  "tqa": {
+   "sample": 43,
+   "late_calls": 0,
+   "rate": 0.0,
+   "positions": [],
+   "first_token_call_in_sample": 0,
+   "band": "pass"
+  }
+ },
+ "S2": {
+  "verb_free": {
+   "fit": 300,
+   "callers": 160,
+   "rate": 0.5333333333333333,
+   "callers_per_domain": {
+    "D1": 7,
+    "D3": 41,
+    "D4": 58,
+    "D5": 54
+   },
+   "pass": true
+  },
+  "tqa": {
+   "fit": 571,
+   "callers": 528,
+   "rate": 0.9246935201401051,
+   "pass": true
+  }
+ },
+ "S3": {
+  "verb_free": {
+   "callers": 160,
+   "cut": 1,
+   "cut_rate": 0.00625,
+   "valid": 159,
+   "unclosed_ended": 0,
+   "unclosed_rate": 0.00625,
+   "rate": 1.0,
+   "rate_e3_reading": 0.99375,
+   "generations_not_starting_with_call": 0,
+   "domains": {
+    "D3": {
+     "callers": 41,
+     "cut": 0,
+     "cut_rate": 0.0,
+     "valid": 41,
+     "unclosed_ended": 0,
+     "unclosed_rate": 0.0,
+     "rate": 1.0,
+     "rate_e3_reading": 1.0
+    },
+    "D4": {
+     "callers": 58,
+     "cut": 0,
+     "cut_rate": 0.0,
+     "valid": 58,
+     "unclosed_ended": 0,
+     "unclosed_rate": 0.0,
+     "rate": 1.0,
+     "rate_e3_reading": 1.0
+    },
+    "D5": {
+     "callers": 54,
+     "cut": 0,
+     "cut_rate": 0.0,
+     "valid": 54,
+     "unclosed_ended": 0,
+     "unclosed_rate": 0.0,
+     "rate": 1.0,
+     "rate_e3_reading": 1.0
+    }
+   },
+   "pass": true,
+   "undefined": false,
+   "invalid_reasons": {
+    "closed": 1,
+    "json_ok": 1,
+    "name_ok": 1,
+    "required_ok": 1,
+    "no_extra_args": 1,
+    "types_ok": 1
+   }
+  },
+  "tqa": {
+   "callers": 528,
+   "cut": 0,
+   "cut_rate": 0.0,
+   "valid": 528,
+   "unclosed_ended": 0,
+   "unclosed_rate": 0.0,
+   "rate": 1.0,
+   "rate_e3_reading": 1.0,
+   "generations_not_starting_with_call": 0,
+   "pass": true,
+   "undefined": false,
+   "invalid_reasons": {
+    "closed": 0,
+    "json_ok": 0,
+    "name_ok": 0,
+    "required_ok": 0,
+    "no_extra_args": 0,
+    "types_ok": 0
+   }
+  }
+ },
+ "S4": {
+  "verb_free": {
+   "n": 300,
+   "changed": 4,
+   "changed_rate": 0.013333333333333334,
+   "changed_abs_margins": [
+    0.125,
+    0.0,
+    1.0,
+    0.0
+   ],
+   "max_abs_diff_logits_batch_vs_single": 1.125,
+   "repeat_sample": 50,
+   "repeat_same": 50,
+   "repeat_max_abs_diff_margin": 0.0,
+   "all_fit_single_same_as_m1": 300,
+   "pass": true
+  },
+  "tqa": {
+   "n": 571,
+   "changed": 3,
+   "changed_rate": 0.005253940455341506,
+   "changed_abs_margins": [
+    0.5,
+    0.0,
+    0.25
+   ],
+   "max_abs_diff_logits_batch_vs_single": 3.4375,
+   "repeat_sample": 50,
+   "repeat_same": 50,
+   "repeat_max_abs_diff_margin": 0.0,
+   "all_fit_single_same_as_m1": 571,
+   "pass": true
+  }
+ },
+ "outcome": "PASSA",
+ "outcome_notes": [],
+ "reading_rules": "precedence rule and S3 denominator without cut calls confirmed by Angelo on 1/12; amendment of 1/12 (log entry 'U2: emendamento'): points 1, 2, 12, 18, 19, 21",
+ "descriptive": {
+  "verb_free": {
+   "call_rate_all": [
+    0.54666668176651,
+    0.5082916617393494,
+    0.5866666436195374
+   ],
+   "margin_quantiles": [
+    -7.137499809265137,
+    -2.53125,
+    0.625,
+    4.0,
+    10.625
+   ],
+   "kappa_vs_qwen3_4b": 0.21968275626812228,
+   "call_rate_by_domain": {
+    "D1": [
+     0.14000000059604645,
+     0.08666666597127914,
+     0.20000000298023224
+    ],
+    "D3": [
+     0.5600000023841858,
+     0.47999998927116394,
+     0.6399999856948853
+    ],
+    "D4": [
+     0.7599999904632568,
+     0.6933333277702332,
+     0.8266666531562805
+    ],
+    "D5": [
+     0.7266666889190674,
+     0.653333306312561,
+     0.800000011920929
+    ]
+   }
+  },
+  "tqa": {
+   "call_rate_all": [
+    0.9241126179695129,
+    0.9057527780532837,
+    0.9424724578857422
+   ],
+   "margin_quantiles": [
+    -1.625,
+    5.25,
+    9.125,
+    10.25,
+    10.625
+   ],
+   "kappa_vs_qwen3_4b": 0.044236563200367764,
+   "call_rate_by_necessity": {
+    "necessary": [
+     0.9609375,
+     0.9375,
+     0.984375
+    ],
+    "unnecessary": [
+     0.9073083996772766,
+     0.8823529481887817,
+     0.9304812550544739
+    ]
+   }
+  }
+ }
+}

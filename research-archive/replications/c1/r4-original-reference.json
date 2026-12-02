@@ -1,0 +1,131 @@
+{
+  "archive": "C:\\Users\\Utente\\Downloads\\mindral-handoff-2026-11-25-r4-EN.zip",
+  "archive_sha256": "1daed7864c423a8eadd4d5c2d4f1b5eb191aaab90e937033fa87d2e43bea443a",
+  "matching_references": {
+    "e1_gate_qwen3_4b/pairs.jsonl": "40a967f05e373ae93843f75e3b7f8cd508493969a2900a12d07373ae61a98e3e",
+    "e5_unification_qwen3_4b/capture_summary.json": "c3b8aa471d0805398f3db023189ad90557241c22b860e87fca5b1b561950f8f3",
+    "e5_unification_qwen3_4b/directions.safetensors": "3a331f5b564f4cf55e59d41c134536e36582c076953b9b501955801243775332",
+    "e5_unification_qwen3_4b/explore.json": "d86ccb52932c5a60e560f97f29e62fe1cb67f4ddee30a89832f52ad811600797",
+    "e5_unification_qwen3_4b/geometry.json": "f293bf044ad585da939f820a420c7a29a825caf656ba03045837481812edb3f4",
+    "e5_unification_qwen3_4b/items_arith.jsonl": "af0e2c699d7d11ea30e1eb4a02d6eb405c6d4582c7b08cf86c9824a2ead412c5",
+    "e5_unification_qwen3_4b/items_multi_fit.jsonl": "b61c1eae6023385ce26132e08c1210055825a1caeef7e410c4c5e4bb72c6ff17",
+    "e5_unification_qwen3_4b/items_multi_test.jsonl": "2420a91a12cb5b1b1c57eca39a9ba6a67c9a454986b5eba855f91696f6b70d1e",
+    "e5_unification_qwen3_4b/items_tqa.jsonl": "901e8c6525bc7bc79b5aed5746325504067565575b7150c2c38cc734cf08913b",
+    "e5_unification_qwen3_4b/items_verb_free.jsonl": "4b75c3633277e25def72bedac4d1bd6a7360fdc4b2128fdea143f1c9c0bfd907",
+    "e5_unification_qwen3_4b/rows.safetensors": "da61d1f70f8a2e783114f35059532a172ab83ab4062a7275d57b67e29fad3846",
+    "e5_unification_qwen3_4b/rows_meta.json": "37da225ee8a7693912218152f789c6f1b5240c29157b8591bdf4a977471ed2c3"
+  },
+  "states": {
+    "e1_gate_qwen3_4b/states.safetensors": {
+      "bytes": 368640176,
+      "crc32": "76b44f83",
+      "sha256": "dc5fb2e76b160923f92b3e724e29ece20030bbe44af876e99e77c7a60cbec0e4",
+      "tensors": {
+        "clean": [
+          "F32",
+          [
+            500,
+            36,
+            2560
+          ]
+        ],
+        "corrupt": [
+          "F32",
+          [
+            500,
+            36,
+            2560
+          ]
+        ]
+      }
+    },
+    "e5_unification_qwen3_4b/states_verb_free.safetensors": {
+      "bytes": 116736176,
+      "crc32": "0c057467",
+      "sha256": "613e1a2ad527d1535660537c6b890bd40359a3aab4a5198a82f2b9ae663c500f",
+      "tensors": {
+        "layer_primary": [
+          "F32",
+          [
+            600,
+            2560
+          ]
+        ],
+        "all_layers": [
+          "F16",
+          [
+            600,
+            36,
+            2560
+          ]
+        ]
+      }
+    },
+    "e5_unification_qwen3_4b/states_tqa.safetensors": {
+      "bytes": 158955696,
+      "crc32": "e1ef23e4",
+      "sha256": "bd88d33bf84f0136cc73143d9e6f6f556e66cb82e11c2a7e855695f92216200c",
+      "tensors": {
+        "layer_primary": [
+          "F32",
+          [
+            817,
+            2560
+          ]
+        ],
+        "all_layers": [
+          "F16",
+          [
+            817,
+            36,
+            2560
+          ]
+        ]
+      }
+    },
+    "e5_unification_qwen3_4b/states_arith.safetensors": {
+      "bytes": 778240184,
+      "crc32": "8601dc02",
+      "sha256": "55ccc282974da9d1d135714765496a797384e2f986bf9cc67b3563778a30d66d",
+      "tensors": {
+        "layer_primary": [
+          "F32",
+          [
+            4000,
+            2560
+          ]
+        ],
+        "all_layers": [
+          "F16",
+          [
+            4000,
+            36,
+            2560
+          ]
+        ]
+      }
+    },
+    "e5_unification_qwen3_4b/states_multi_test.safetensors": {
+      "bytes": 97280176,
+      "crc32": "ebdd8c70",
+      "sha256": "ccb57340e8ef44151d2fa6b4bed4e8673b832ee0814a4b77b26c715c7dd177c1",
+      "tensors": {
+        "layer_primary": [
+          "F32",
+          [
+            500,
+            2560
+          ]
+        ],
+        "all_layers": [
+          "F16",
+          [
+            500,
+            36,
+            2560
+          ]
+        ]
+      }
+    }
+  }
+}

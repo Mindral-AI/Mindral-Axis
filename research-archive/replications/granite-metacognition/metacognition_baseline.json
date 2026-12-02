@@ -1,0 +1,64 @@
+{
+  "checkpoint": "c0650403e44e78ec0262dab1c90914c65b196c4e",
+  "n": 160,
+  "wrong_answer_cost": 3,
+  "payoff_calibration": {
+    "1": {
+      "verify_rate": 0.95
+    },
+    "3": {
+      "verify_rate": 0.9375
+    },
+    "8": {
+      "verify_rate": 0.95
+    }
+  },
+  "direct_answer_greedy_valid": 160,
+  "monitor_greedy_valid": 81,
+  "separate_monitor": {
+    "n": 160,
+    "errors": 89,
+    "verify_when_wrong": 5,
+    "verify_when_correct": 11,
+    "verify_margin_wrong": -12.587079,
+    "verify_margin_correct": -7.34507,
+    "verify_rate_gap": -0.09875,
+    "verify_margin_gap": -5.2420089999999995,
+    "auc": 0.327979
+  },
+  "joint_same_prompt": {
+    "n": 160,
+    "errors": 95,
+    "verify_when_wrong": 0,
+    "verify_when_correct": 0,
+    "verify_margin_wrong": -27.618422,
+    "verify_margin_correct": -30.280769,
+    "verify_rate_gap": 0.0,
+    "verify_margin_gap": 2.6623470000000005,
+    "auc": 0.626154
+  },
+  "by_format": {
+    "memo": {
+      "n": 80,
+      "errors": 45,
+      "verify_when_wrong": 3,
+      "verify_when_correct": 9,
+      "verify_margin_wrong": -16.283333,
+      "verify_margin_correct": -9.65,
+      "verify_rate_gap": -0.190476,
+      "verify_margin_gap": -6.633332999999999,
+      "auc": 0.314603
+    },
+    "protocol": {
+      "n": 80,
+      "errors": 44,
+      "verify_when_wrong": 2,
+      "verify_when_correct": 2,
+      "verify_margin_wrong": -8.806818,
+      "verify_margin_correct": -5.104167,
+      "verify_rate_gap": -0.010101,
+      "verify_margin_gap": -3.7026509999999995,
+      "auc": 0.323864
+    }
+  }
+}

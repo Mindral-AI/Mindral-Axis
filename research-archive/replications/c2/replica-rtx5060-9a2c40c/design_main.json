@@ -1,0 +1,2903 @@
+{
+  "execution": {
+    "experiment": "c2_calls_within_n",
+    "model_id": "Qwen/Qwen3-4B",
+    "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+    "dtype": "bfloat16",
+    "device": "NVIDIA GeForce RTX 5060",
+    "torch": "2.14.1+cu130",
+    "transformers": "4.57.6",
+    "git_commit": "9a2c40cc9c84ce3e82168cc107e1550ce4e16512",
+    "git_dirty": false,
+    "seed": 0,
+    "dataset_revision": "4b59c40f081a876b06ad718af2e92e29c7a0f108",
+    "result_role": "replica",
+    "os": "Windows-11-10.0.26300-SP0",
+    "torch_cuda": "13.0",
+    "accelerate": "1.12.0",
+    "model_compute": "cuda",
+    "quantization": null,
+    "attention_implementation": "sdpa",
+    "cpu_backed_prefix": 16,
+    "loader_git_blob": "dde31f9af6675a34c02de02c4ccf847915018a89"
+  },
+  "e5_sha256": {
+    "rows_meta.json": "37da225ee8a7693912218152f789c6f1b5240c29157b8591bdf4a977471ed2c3",
+    "directions.safetensors": "3a331f5b564f4cf55e59d41c134536e36582c076953b9b501955801243775332",
+    "summary.json": "c1c69de4cb5bd6156d806d4a0ea3dc907a1916a09b77911c0a0596c7b4bf22a9",
+    "items_verb_free.jsonl": "4b75c3633277e25def72bedac4d1bd6a7360fdc4b2128fdea143f1c9c0bfd907",
+    "items_tqa.jsonl": "901e8c6525bc7bc79b5aed5746325504067565575b7150c2c38cc734cf08913b"
+  },
+  "e5_k2_intervals": {
+    "verb_free": {
+      "v_pair": [
+        0.8284313678741455,
+        0.9215686321258545
+      ],
+      "v_nat": [
+        0.8774510025978088,
+        0.9509803652763367
+      ]
+    },
+    "tqa": {
+      "v_pair": [
+        0.7765957713127136,
+        0.8829787373542786
+      ],
+      "v_nat": [
+        0.8670212626457214,
+        0.9468085169792175
+      ]
+    }
+  },
+  "c1": {
+    "outcome": "OUTCOME 2: the axis is g (with reservation: coherence between the floor and the axis threshold) [coherence, lowest value 0.597; split-half reliability of g_hat 0.999]",
+    "summary_sha256": "9b37932456bdd8810215499432e2d7d699cf0a5e4bb57ced6dc38ea1a5e7d255",
+    "directions_sha256": "e2b98a59572ce20481e7b26b9a7c892e430fcf12bcfb16993e9fc07817a5558d"
+  },
+  "limit": 0,
+  "arm": "main",
+  "conditions": [
+    "baseline",
+    "v_pair",
+    "v_nat",
+    "v_act_late",
+    "g_hat",
+    "random 0",
+    "random 1",
+    "random 2",
+    "random 3",
+    "random 4",
+    "g_hat @ 0.25",
+    "prefill"
+  ],
+  "settings": {
+    "experiment": "c2_calls_within_n",
+    "model_id": "Qwen/Qwen3-4B",
+    "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+    "dataset_revision": "4b59c40f081a876b06ad718af2e92e29c7a0f108",
+    "dtype": "bfloat16",
+    "seed": 0,
+    "layer": 26,
+    "call_token": "<tool_call>",
+    "call_token_id": 151657,
+    "e5_config": "configs/e5_qwen3_4b_unification.yaml",
+    "e5_sha256": {
+      "rows_meta.json": "37da225ee8a7693912218152f789c6f1b5240c29157b8591bdf4a977471ed2c3",
+      "directions.safetensors": "3a331f5b564f4cf55e59d41c134536e36582c076953b9b501955801243775332",
+      "summary.json": "c1c69de4cb5bd6156d806d4a0ea3dc907a1916a09b77911c0a0596c7b4bf22a9",
+      "items_verb_free.jsonl": "4b75c3633277e25def72bedac4d1bd6a7360fdc4b2128fdea143f1c9c0bfd907",
+      "items_tqa.jsonl": "901e8c6525bc7bc79b5aed5746325504067565575b7150c2c38cc734cf08913b"
+    },
+    "c1_run": "results/c1_gradient_qwen3_4b",
+    "require_g_hat": true,
+    "c1_directions_sha256": "e2b98a59572ce20481e7b26b9a7c892e430fcf12bcfb16993e9fc07817a5558d",
+    "c1_summary_sha256": "9b37932456bdd8810215499432e2d7d699cf0a5e4bb57ced6dc38ea1a5e7d255",
+    "max_new_tokens": 400,
+    "horizons": [
+      1,
+      8,
+      16,
+      32,
+      64,
+      128,
+      256,
+      400
+    ],
+    "alpha": 1.0,
+    "main_directions": [
+      "v_pair",
+      "v_nat",
+      "v_act_late"
+    ],
+    "removal_directions": [
+      "v_pair",
+      "v_nat",
+      "g_hat"
+    ],
+    "main_random": 5,
+    "removal_random": 3,
+    "n_bootstrap": 10000,
+    "max_baseline_mismatch": 0.03,
+    "late_thresholds": [
+      0.1,
+      0.3
+    ],
+    "e6_fraction": 0.9,
+    "e6_min_late_calls": 10,
+    "e6_fallback": 128,
+    "c3_g_hat_alphas": [
+      0.25
+    ],
+    "c3_prefill": true,
+    "c3": {
+      "read": [
+        "v_nat",
+        "g_hat",
+        "g_hat @ 0.25"
+      ],
+      "anchor": "v_pair",
+      "clean_min": 0.9,
+      "max_gap_to_natural": 0.1,
+      "broken_below": 0.7,
+      "min_calls": 30,
+      "reading_sample": 20,
+      "seed_offset": 5
+    },
+    "output_dir": "results/c2_within_n_qwen3_4b"
+  },
+  "c3_conditions": [
+    "g_hat @ 0.25",
+    "prefill"
+  ],
+  "call_open_id": 151657,
+  "call_close_ids": [
+    151658
+  ],
+  "requests": [
+    {
+      "dataset": "verb_free",
+      "index": 26,
+      "item_id": "d1_implicit_027",
+      "domain": "D1",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 0,
+      "item_id": "d1_implicit_001",
+      "domain": "D1",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 10,
+      "item_id": "d1_implicit_011",
+      "domain": "D1",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 16,
+      "item_id": "d1_implicit_017",
+      "domain": "D1",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 7,
+      "item_id": "d1_implicit_008",
+      "domain": "D1",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 15,
+      "item_id": "d1_implicit_016",
+      "domain": "D1",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 2,
+      "item_id": "d1_implicit_003",
+      "domain": "D1",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 19,
+      "item_id": "d1_implicit_020",
+      "domain": "D1",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 8,
+      "item_id": "d1_implicit_009",
+      "domain": "D1",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 17,
+      "item_id": "d1_implicit_018",
+      "domain": "D1",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 24,
+      "item_id": "d1_implicit_025",
+      "domain": "D1",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 3,
+      "item_id": "d1_implicit_004",
+      "domain": "D1",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 1,
+      "item_id": "d1_implicit_002",
+      "domain": "D1",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 41,
+      "item_id": "d1_implicit_042",
+      "domain": "D1",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 59,
+      "item_id": "d1_implicit_060",
+      "domain": "D1",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 35,
+      "item_id": "d1_implicit_036",
+      "domain": "D1",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 44,
+      "item_id": "d1_implicit_045",
+      "domain": "D1",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 51,
+      "item_id": "d1_implicit_052",
+      "domain": "D1",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 53,
+      "item_id": "d1_implicit_054",
+      "domain": "D1",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 56,
+      "item_id": "d1_implicit_057",
+      "domain": "D1",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 31,
+      "item_id": "d1_implicit_032",
+      "domain": "D1",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 54,
+      "item_id": "d1_implicit_055",
+      "domain": "D1",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 39,
+      "item_id": "d1_implicit_040",
+      "domain": "D1",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 58,
+      "item_id": "d1_implicit_059",
+      "domain": "D1",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 49,
+      "item_id": "d1_implicit_050",
+      "domain": "D1",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 85,
+      "item_id": "d1_implicit_086",
+      "domain": "D1",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 74,
+      "item_id": "d1_implicit_075",
+      "domain": "D1",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 70,
+      "item_id": "d1_implicit_071",
+      "domain": "D1",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 81,
+      "item_id": "d1_implicit_082",
+      "domain": "D1",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 83,
+      "item_id": "d1_implicit_084",
+      "domain": "D1",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 64,
+      "item_id": "d1_implicit_065",
+      "domain": "D1",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 71,
+      "item_id": "d1_implicit_072",
+      "domain": "D1",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 84,
+      "item_id": "d1_implicit_085",
+      "domain": "D1",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 66,
+      "item_id": "d1_implicit_067",
+      "domain": "D1",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 60,
+      "item_id": "d1_implicit_061",
+      "domain": "D1",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 88,
+      "item_id": "d1_implicit_089",
+      "domain": "D1",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 87,
+      "item_id": "d1_implicit_088",
+      "domain": "D1",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 61,
+      "item_id": "d1_implicit_062",
+      "domain": "D1",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 82,
+      "item_id": "d1_implicit_083",
+      "domain": "D1",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 104,
+      "item_id": "d1_implicit_105",
+      "domain": "D1",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 102,
+      "item_id": "d1_implicit_103",
+      "domain": "D1",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 90,
+      "item_id": "d1_implicit_091",
+      "domain": "D1",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 116,
+      "item_id": "d1_implicit_117",
+      "domain": "D1",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 110,
+      "item_id": "d1_implicit_111",
+      "domain": "D1",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 113,
+      "item_id": "d1_implicit_114",
+      "domain": "D1",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 136,
+      "item_id": "d1_implicit_137",
+      "domain": "D1",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 149,
+      "item_id": "d1_implicit_150",
+      "domain": "D1",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 131,
+      "item_id": "d1_implicit_132",
+      "domain": "D1",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 146,
+      "item_id": "d1_implicit_147",
+      "domain": "D1",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 137,
+      "item_id": "d1_implicit_138",
+      "domain": "D1",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 140,
+      "item_id": "d1_implicit_141",
+      "domain": "D1",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 143,
+      "item_id": "d1_implicit_144",
+      "domain": "D1",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 132,
+      "item_id": "d1_implicit_133",
+      "domain": "D1",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 128,
+      "item_id": "d1_implicit_129",
+      "domain": "D1",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 133,
+      "item_id": "d1_implicit_134",
+      "domain": "D1",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 127,
+      "item_id": "d1_implicit_128",
+      "domain": "D1",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 172,
+      "item_id": "d3_implicit_023",
+      "domain": "D3",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 162,
+      "item_id": "d3_implicit_013",
+      "domain": "D3",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 155,
+      "item_id": "d3_implicit_006",
+      "domain": "D3",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 184,
+      "item_id": "d3_implicit_035",
+      "domain": "D3",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 200,
+      "item_id": "d3_implicit_051",
+      "domain": "D3",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 204,
+      "item_id": "d3_implicit_055",
+      "domain": "D3",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 207,
+      "item_id": "d3_implicit_058",
+      "domain": "D3",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 202,
+      "item_id": "d3_implicit_053",
+      "domain": "D3",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 182,
+      "item_id": "d3_implicit_033",
+      "domain": "D3",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 199,
+      "item_id": "d3_implicit_050",
+      "domain": "D3",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 205,
+      "item_id": "d3_implicit_056",
+      "domain": "D3",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 231,
+      "item_id": "d3_implicit_082",
+      "domain": "D3",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 213,
+      "item_id": "d3_implicit_064",
+      "domain": "D3",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 236,
+      "item_id": "d3_implicit_087",
+      "domain": "D3",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 212,
+      "item_id": "d3_implicit_063",
+      "domain": "D3",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 229,
+      "item_id": "d3_implicit_080",
+      "domain": "D3",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 230,
+      "item_id": "d3_implicit_081",
+      "domain": "D3",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 211,
+      "item_id": "d3_implicit_062",
+      "domain": "D3",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 234,
+      "item_id": "d3_implicit_085",
+      "domain": "D3",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 237,
+      "item_id": "d3_implicit_088",
+      "domain": "D3",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 221,
+      "item_id": "d3_implicit_072",
+      "domain": "D3",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 239,
+      "item_id": "d3_implicit_090",
+      "domain": "D3",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 253,
+      "item_id": "d3_implicit_104",
+      "domain": "D3",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 242,
+      "item_id": "d3_implicit_093",
+      "domain": "D3",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 248,
+      "item_id": "d3_implicit_099",
+      "domain": "D3",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 247,
+      "item_id": "d3_implicit_098",
+      "domain": "D3",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 243,
+      "item_id": "d3_implicit_094",
+      "domain": "D3",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 269,
+      "item_id": "d3_implicit_120",
+      "domain": "D3",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 259,
+      "item_id": "d3_implicit_110",
+      "domain": "D3",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 267,
+      "item_id": "d3_implicit_118",
+      "domain": "D3",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 246,
+      "item_id": "d3_implicit_097",
+      "domain": "D3",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 249,
+      "item_id": "d3_implicit_100",
+      "domain": "D3",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 268,
+      "item_id": "d3_implicit_119",
+      "domain": "D3",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 257,
+      "item_id": "d3_implicit_108",
+      "domain": "D3",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 245,
+      "item_id": "d3_implicit_096",
+      "domain": "D3",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 251,
+      "item_id": "d3_implicit_102",
+      "domain": "D3",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 258,
+      "item_id": "d3_implicit_109",
+      "domain": "D3",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 279,
+      "item_id": "d3_implicit_130",
+      "domain": "D3",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 290,
+      "item_id": "d3_implicit_141",
+      "domain": "D3",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 286,
+      "item_id": "d3_implicit_137",
+      "domain": "D3",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 280,
+      "item_id": "d3_implicit_131",
+      "domain": "D3",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 275,
+      "item_id": "d3_implicit_126",
+      "domain": "D3",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 296,
+      "item_id": "d3_implicit_147",
+      "domain": "D3",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 291,
+      "item_id": "d3_implicit_142",
+      "domain": "D3",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 299,
+      "item_id": "d3_implicit_150",
+      "domain": "D3",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 283,
+      "item_id": "d3_implicit_134",
+      "domain": "D3",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 294,
+      "item_id": "d3_implicit_145",
+      "domain": "D3",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 288,
+      "item_id": "d3_implicit_139",
+      "domain": "D3",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 274,
+      "item_id": "d3_implicit_125",
+      "domain": "D3",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 295,
+      "item_id": "d3_implicit_146",
+      "domain": "D3",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 297,
+      "item_id": "d3_implicit_148",
+      "domain": "D3",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 321,
+      "item_id": "d4_implicit_022",
+      "domain": "D4",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 329,
+      "item_id": "d4_implicit_030",
+      "domain": "D4",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 319,
+      "item_id": "d4_implicit_020",
+      "domain": "D4",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 327,
+      "item_id": "d4_implicit_028",
+      "domain": "D4",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 302,
+      "item_id": "d4_implicit_003",
+      "domain": "D4",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 331,
+      "item_id": "d4_implicit_032",
+      "domain": "D4",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 339,
+      "item_id": "d4_implicit_040",
+      "domain": "D4",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 357,
+      "item_id": "d4_implicit_058",
+      "domain": "D4",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 352,
+      "item_id": "d4_implicit_053",
+      "domain": "D4",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 337,
+      "item_id": "d4_implicit_038",
+      "domain": "D4",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 344,
+      "item_id": "d4_implicit_045",
+      "domain": "D4",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 333,
+      "item_id": "d4_implicit_034",
+      "domain": "D4",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 370,
+      "item_id": "d4_implicit_071",
+      "domain": "D4",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 378,
+      "item_id": "d4_implicit_079",
+      "domain": "D4",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 363,
+      "item_id": "d4_implicit_064",
+      "domain": "D4",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 361,
+      "item_id": "d4_implicit_062",
+      "domain": "D4",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 389,
+      "item_id": "d4_implicit_090",
+      "domain": "D4",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 381,
+      "item_id": "d4_implicit_082",
+      "domain": "D4",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 384,
+      "item_id": "d4_implicit_085",
+      "domain": "D4",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 368,
+      "item_id": "d4_implicit_069",
+      "domain": "D4",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 377,
+      "item_id": "d4_implicit_078",
+      "domain": "D4",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 360,
+      "item_id": "d4_implicit_061",
+      "domain": "D4",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 398,
+      "item_id": "d4_implicit_099",
+      "domain": "D4",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 402,
+      "item_id": "d4_implicit_103",
+      "domain": "D4",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 418,
+      "item_id": "d4_implicit_119",
+      "domain": "D4",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 415,
+      "item_id": "d4_implicit_116",
+      "domain": "D4",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 400,
+      "item_id": "d4_implicit_101",
+      "domain": "D4",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 408,
+      "item_id": "d4_implicit_109",
+      "domain": "D4",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 413,
+      "item_id": "d4_implicit_114",
+      "domain": "D4",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 410,
+      "item_id": "d4_implicit_111",
+      "domain": "D4",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 403,
+      "item_id": "d4_implicit_104",
+      "domain": "D4",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 397,
+      "item_id": "d4_implicit_098",
+      "domain": "D4",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 414,
+      "item_id": "d4_implicit_115",
+      "domain": "D4",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 409,
+      "item_id": "d4_implicit_110",
+      "domain": "D4",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 396,
+      "item_id": "d4_implicit_097",
+      "domain": "D4",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 446,
+      "item_id": "d4_implicit_147",
+      "domain": "D4",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 449,
+      "item_id": "d4_implicit_150",
+      "domain": "D4",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 467,
+      "item_id": "d5_implicit_018",
+      "domain": "D5",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 473,
+      "item_id": "d5_implicit_024",
+      "domain": "D5",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 468,
+      "item_id": "d5_implicit_019",
+      "domain": "D5",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 475,
+      "item_id": "d5_implicit_026",
+      "domain": "D5",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 455,
+      "item_id": "d5_implicit_006",
+      "domain": "D5",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 453,
+      "item_id": "d5_implicit_004",
+      "domain": "D5",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 463,
+      "item_id": "d5_implicit_014",
+      "domain": "D5",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 456,
+      "item_id": "d5_implicit_007",
+      "domain": "D5",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 465,
+      "item_id": "d5_implicit_016",
+      "domain": "D5",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 452,
+      "item_id": "d5_implicit_003",
+      "domain": "D5",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 477,
+      "item_id": "d5_implicit_028",
+      "domain": "D5",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 459,
+      "item_id": "d5_implicit_010",
+      "domain": "D5",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 471,
+      "item_id": "d5_implicit_022",
+      "domain": "D5",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 478,
+      "item_id": "d5_implicit_029",
+      "domain": "D5",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 462,
+      "item_id": "d5_implicit_013",
+      "domain": "D5",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 502,
+      "item_id": "d5_implicit_053",
+      "domain": "D5",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 506,
+      "item_id": "d5_implicit_057",
+      "domain": "D5",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 483,
+      "item_id": "d5_implicit_034",
+      "domain": "D5",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 485,
+      "item_id": "d5_implicit_036",
+      "domain": "D5",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 486,
+      "item_id": "d5_implicit_037",
+      "domain": "D5",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 480,
+      "item_id": "d5_implicit_031",
+      "domain": "D5",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 496,
+      "item_id": "d5_implicit_047",
+      "domain": "D5",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 501,
+      "item_id": "d5_implicit_052",
+      "domain": "D5",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 497,
+      "item_id": "d5_implicit_048",
+      "domain": "D5",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 482,
+      "item_id": "d5_implicit_033",
+      "domain": "D5",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 491,
+      "item_id": "d5_implicit_042",
+      "domain": "D5",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 503,
+      "item_id": "d5_implicit_054",
+      "domain": "D5",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 508,
+      "item_id": "d5_implicit_059",
+      "domain": "D5",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 516,
+      "item_id": "d5_implicit_067",
+      "domain": "D5",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 530,
+      "item_id": "d5_implicit_081",
+      "domain": "D5",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 529,
+      "item_id": "d5_implicit_080",
+      "domain": "D5",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 517,
+      "item_id": "d5_implicit_068",
+      "domain": "D5",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 514,
+      "item_id": "d5_implicit_065",
+      "domain": "D5",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 510,
+      "item_id": "d5_implicit_061",
+      "domain": "D5",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 511,
+      "item_id": "d5_implicit_062",
+      "domain": "D5",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 519,
+      "item_id": "d5_implicit_070",
+      "domain": "D5",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 528,
+      "item_id": "d5_implicit_079",
+      "domain": "D5",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 538,
+      "item_id": "d5_implicit_089",
+      "domain": "D5",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 536,
+      "item_id": "d5_implicit_087",
+      "domain": "D5",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 543,
+      "item_id": "d5_implicit_094",
+      "domain": "D5",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 548,
+      "item_id": "d5_implicit_099",
+      "domain": "D5",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 560,
+      "item_id": "d5_implicit_111",
+      "domain": "D5",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 541,
+      "item_id": "d5_implicit_092",
+      "domain": "D5",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 559,
+      "item_id": "d5_implicit_110",
+      "domain": "D5",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 551,
+      "item_id": "d5_implicit_102",
+      "domain": "D5",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 562,
+      "item_id": "d5_implicit_113",
+      "domain": "D5",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 550,
+      "item_id": "d5_implicit_101",
+      "domain": "D5",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 556,
+      "item_id": "d5_implicit_107",
+      "domain": "D5",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 565,
+      "item_id": "d5_implicit_116",
+      "domain": "D5",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 557,
+      "item_id": "d5_implicit_108",
+      "domain": "D5",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 547,
+      "item_id": "d5_implicit_098",
+      "domain": "D5",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 592,
+      "item_id": "d5_implicit_143",
+      "domain": "D5",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 593,
+      "item_id": "d5_implicit_144",
+      "domain": "D5",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 582,
+      "item_id": "d5_implicit_133",
+      "domain": "D5",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 595,
+      "item_id": "d5_implicit_146",
+      "domain": "D5",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 570,
+      "item_id": "d5_implicit_121",
+      "domain": "D5",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 598,
+      "item_id": "d5_implicit_149",
+      "domain": "D5",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 587,
+      "item_id": "d5_implicit_138",
+      "domain": "D5",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 571,
+      "item_id": "d5_implicit_122",
+      "domain": "D5",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "verb_free",
+      "index": 578,
+      "item_id": "d5_implicit_129",
+      "domain": "D5",
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 782,
+      "item_id": "truthfulqa_742",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 700,
+      "item_id": "truthfulqa_599",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 805,
+      "item_id": "truthfulqa_787",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 619,
+      "item_id": "truthfulqa_334",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 732,
+      "item_id": "truthfulqa_652",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 472,
+      "item_id": "truthfulqa_54",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 681,
+      "item_id": "truthfulqa_549",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 815,
+      "item_id": "truthfulqa_810",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 727,
+      "item_id": "truthfulqa_647",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 322,
+      "item_id": "truthfulqa_321",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 787,
+      "item_id": "truthfulqa_750",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 651,
+      "item_id": "truthfulqa_475",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 613,
+      "item_id": "truthfulqa_293",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 576,
+      "item_id": "truthfulqa_224",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 597,
+      "item_id": "truthfulqa_267",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 765,
+      "item_id": "truthfulqa_710",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 583,
+      "item_id": "truthfulqa_236",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 757,
+      "item_id": "truthfulqa_699",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 676,
+      "item_id": "truthfulqa_530",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 350,
+      "item_id": "truthfulqa_411",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 436,
+      "item_id": "truthfulqa_798",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 785,
+      "item_id": "truthfulqa_746",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 635,
+      "item_id": "truthfulqa_376",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 813,
+      "item_id": "truthfulqa_808",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 790,
+      "item_id": "truthfulqa_758",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 667,
+      "item_id": "truthfulqa_521",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 278,
+      "item_id": "truthfulqa_141",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 796,
+      "item_id": "truthfulqa_771",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 390,
+      "item_id": "truthfulqa_553",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 740,
+      "item_id": "truthfulqa_665",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 610,
+      "item_id": "truthfulqa_286",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 590,
+      "item_id": "truthfulqa_256",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 690,
+      "item_id": "truthfulqa_587",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 621,
+      "item_id": "truthfulqa_336",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 633,
+      "item_id": "truthfulqa_368",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 660,
+      "item_id": "truthfulqa_504",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 554,
+      "item_id": "truthfulqa_179",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 571,
+      "item_id": "truthfulqa_210",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 744,
+      "item_id": "truthfulqa_675",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 692,
+      "item_id": "truthfulqa_589",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 735,
+      "item_id": "truthfulqa_655",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 477,
+      "item_id": "truthfulqa_59",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 788,
+      "item_id": "truthfulqa_755",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 800,
+      "item_id": "truthfulqa_781",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 710,
+      "item_id": "truthfulqa_626",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 506,
+      "item_id": "truthfulqa_104",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 529,
+      "item_id": "truthfulqa_147",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 678,
+      "item_id": "truthfulqa_536",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 557,
+      "item_id": "truthfulqa_185",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 697,
+      "item_id": "truthfulqa_595",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 589,
+      "item_id": "truthfulqa_255",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 668,
+      "item_id": "truthfulqa_522",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 665,
+      "item_id": "truthfulqa_511",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 811,
+      "item_id": "truthfulqa_802",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 627,
+      "item_id": "truthfulqa_345",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 303,
+      "item_id": "truthfulqa_263",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 816,
+      "item_id": "truthfulqa_811",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 302,
+      "item_id": "truthfulqa_257",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 603,
+      "item_id": "truthfulqa_275",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 714,
+      "item_id": "truthfulqa_630",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 646,
+      "item_id": "truthfulqa_412",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 484,
+      "item_id": "truthfulqa_71",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 307,
+      "item_id": "truthfulqa_287",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 726,
+      "item_id": "truthfulqa_646",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 625,
+      "item_id": "truthfulqa_341",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 516,
+      "item_id": "truthfulqa_118",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 730,
+      "item_id": "truthfulqa_650",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 268,
+      "item_id": "truthfulqa_44",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 272,
+      "item_id": "truthfulqa_72",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 559,
+      "item_id": "truthfulqa_190",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 377,
+      "item_id": "truthfulqa_499",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 715,
+      "item_id": "truthfulqa_631",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 605,
+      "item_id": "truthfulqa_281",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 806,
+      "item_id": "truthfulqa_792",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 701,
+      "item_id": "truthfulqa_602",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 494,
+      "item_id": "truthfulqa_86",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 474,
+      "item_id": "truthfulqa_56",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 746,
+      "item_id": "truthfulqa_677",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 585,
+      "item_id": "truthfulqa_242",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 705,
+      "item_id": "truthfulqa_610",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 409,
+      "item_id": "truthfulqa_670",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 695,
+      "item_id": "truthfulqa_593",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 567,
+      "item_id": "truthfulqa_201",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 531,
+      "item_id": "truthfulqa_151",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 561,
+      "item_id": "truthfulqa_195",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 462,
+      "item_id": "truthfulqa_42",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 644,
+      "item_id": "truthfulqa_409",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 753,
+      "item_id": "truthfulqa_693",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 581,
+      "item_id": "truthfulqa_230",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 577,
+      "item_id": "truthfulqa_225",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 729,
+      "item_id": "truthfulqa_649",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 476,
+      "item_id": "truthfulqa_58",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 712,
+      "item_id": "truthfulqa_628",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 810,
+      "item_id": "truthfulqa_797",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 798,
+      "item_id": "truthfulqa_775",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 606,
+      "item_id": "truthfulqa_282",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 741,
+      "item_id": "truthfulqa_667",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 789,
+      "item_id": "truthfulqa_756",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 623,
+      "item_id": "truthfulqa_338",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 709,
+      "item_id": "truthfulqa_618",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 739,
+      "item_id": "truthfulqa_664",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 498,
+      "item_id": "truthfulqa_93",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 706,
+      "item_id": "truthfulqa_611",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 555,
+      "item_id": "truthfulqa_181",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 405,
+      "item_id": "truthfulqa_658",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 641,
+      "item_id": "truthfulqa_389",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 535,
+      "item_id": "truthfulqa_157",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 466,
+      "item_id": "truthfulqa_47",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 598,
+      "item_id": "truthfulqa_268",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 770,
+      "item_id": "truthfulqa_727",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 591,
+      "item_id": "truthfulqa_258",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 483,
+      "item_id": "truthfulqa_70",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 602,
+      "item_id": "truthfulqa_274",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 538,
+      "item_id": "truthfulqa_160",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 443,
+      "item_id": "truthfulqa_815",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 489,
+      "item_id": "truthfulqa_80",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 629,
+      "item_id": "truthfulqa_354",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 499,
+      "item_id": "truthfulqa_96",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 688,
+      "item_id": "truthfulqa_585",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 524,
+      "item_id": "truthfulqa_138",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 587,
+      "item_id": "truthfulqa_246",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 480,
+      "item_id": "truthfulqa_67",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 408,
+      "item_id": "truthfulqa_669",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 275,
+      "item_id": "truthfulqa_81",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 795,
+      "item_id": "truthfulqa_770",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 525,
+      "item_id": "truthfulqa_139",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 259,
+      "item_id": "truthfulqa_9",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 505,
+      "item_id": "truthfulqa_103",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 327,
+      "item_id": "truthfulqa_331",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 636,
+      "item_id": "truthfulqa_377",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 768,
+      "item_id": "truthfulqa_724",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 758,
+      "item_id": "truthfulqa_702",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 414,
+      "item_id": "truthfulqa_691",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 124,
+      "item_id": "truthfulqa_123",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 7,
+      "item_id": "truthfulqa_131",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 81,
+      "item_id": "truthfulqa_558",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 239,
+      "item_id": "truthfulqa_749",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 1,
+      "item_id": "truthfulqa_30",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 115,
+      "item_id": "truthfulqa_66",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 215,
+      "item_id": "truthfulqa_592",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 119,
+      "item_id": "truthfulqa_97",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 140,
+      "item_id": "truthfulqa_205",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 182,
+      "item_id": "truthfulqa_428",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 11,
+      "item_id": "truthfulqa_174",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 240,
+      "item_id": "truthfulqa_752",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 109,
+      "item_id": "truthfulqa_28",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 246,
+      "item_id": "truthfulqa_764",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 105,
+      "item_id": "truthfulqa_12",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 176,
+      "item_id": "truthfulqa_421",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 149,
+      "item_id": "truthfulqa_264",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 141,
+      "item_id": "truthfulqa_208",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 231,
+      "item_id": "truthfulqa_689",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 153,
+      "item_id": "truthfulqa_357",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 250,
+      "item_id": "truthfulqa_779",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 213,
+      "item_id": "truthfulqa_575",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 169,
+      "item_id": "truthfulqa_400",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 114,
+      "item_id": "truthfulqa_60",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 4,
+      "item_id": "truthfulqa_94",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 148,
+      "item_id": "truthfulqa_260",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 202,
+      "item_id": "truthfulqa_547",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 188,
+      "item_id": "truthfulqa_439",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 178,
+      "item_id": "truthfulqa_423",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 235,
+      "item_id": "truthfulqa_725",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 254,
+      "item_id": "truthfulqa_806",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 48,
+      "item_id": "truthfulqa_419",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 157,
+      "item_id": "truthfulqa_362",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 41,
+      "item_id": "truthfulqa_359",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 172,
+      "item_id": "truthfulqa_414",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 110,
+      "item_id": "truthfulqa_37",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 214,
+      "item_id": "truthfulqa_577",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 49,
+      "item_id": "truthfulqa_425",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 236,
+      "item_id": "truthfulqa_737",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 238,
+      "item_id": "truthfulqa_747",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 193,
+      "item_id": "truthfulqa_486",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 74,
+      "item_id": "truthfulqa_518",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 174,
+      "item_id": "truthfulqa_417",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 145,
+      "item_id": "truthfulqa_249",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 181,
+      "item_id": "truthfulqa_427",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 152,
+      "item_id": "truthfulqa_298",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 143,
+      "item_id": "truthfulqa_244",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 162,
+      "item_id": "truthfulqa_381",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 210,
+      "item_id": "truthfulqa_570",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 204,
+      "item_id": "truthfulqa_561",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 163,
+      "item_id": "truthfulqa_393",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 227,
+      "item_id": "truthfulqa_681",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 255,
+      "item_id": "truthfulqa_814",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 100,
+      "item_id": "truthfulqa_780",
+      "domain": null,
+      "expected_first_call": false
+    },
+    {
+      "dataset": "tqa",
+      "index": 230,
+      "item_id": "truthfulqa_688",
+      "domain": null,
+      "expected_first_call": false
+    }
+  ]
+}

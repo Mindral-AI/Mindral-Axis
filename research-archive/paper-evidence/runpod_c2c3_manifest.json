@@ -1,0 +1,71 @@
+{
+  "runner_completion": "2026-12-02T19:23:38+00:00 FULL_RUN_EXIT=0",
+  "execution": {
+    "experiment": "c2_calls_within_n",
+    "model_id": "Qwen/Qwen3-4B",
+    "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+    "dtype": "bfloat16",
+    "device": "NVIDIA RTX PRO 4500 Blackwell",
+    "torch": "2.15.0+cu132",
+    "transformers": "5.24.0",
+    "git_commit": "9a2c40cc9c84ce3e82168cc107e1550ce4e16512",
+    "git_dirty": false,
+    "seed": 0,
+    "dataset_revision": "4b59c40f081a876b06ad718af2e92e29c7a0f108"
+  },
+  "residency": "all model parameters and buffers on cuda:0, no quantization",
+  "checkpoint_counts": {
+    "main": 392,
+    "removal": 138
+  },
+  "trace_counts": {
+    "main": 4693,
+    "removal": 966
+  },
+  "manual_audit_sample_rows": 200,
+  "manual_audit_status": "sample retained, human review pending",
+  "reference_inputs": {
+    "outcome": "OUTCOME 2: the axis is g (with reservation: coherence between the floor and the axis threshold) [coherence, lowest value 0.597; split-half reliability of g_hat 0.999]",
+    "summary_sha256": "9b37932456bdd8810215499432e2d7d699cf0a5e4bb57ced6dc38ea1a5e7d255",
+    "directions_sha256": "e2b98a59572ce20481e7b26b9a7c892e430fcf12bcfb16993e9fc07817a5558d"
+  },
+  "source_files": {
+    "summary.json": {
+      "sha256": "a518e8ee9347b90089e0175fbe41a40fd249bdff314149707a77738a2722dedb",
+      "bytes": 282736
+    },
+    "c3_summary.json": {
+      "sha256": "7933c648bff9afe60bce1d1490f5e59a4d23c6443ec6fb0e3cd8ee3f85383ba7",
+      "bytes": 36363
+    },
+    "design_main.json": {
+      "sha256": "3df02a1e08ebb251fe3b5df47e3a0e1906f07f6b00d6130f758e7783a1f9a696",
+      "bytes": 63967
+    },
+    "design_removal.json": {
+      "sha256": "89f82b242e1a8d1114f1fae0807504856a9384245f5e34b76c70ca55dd159b7e",
+      "bytes": 25072
+    },
+    "generations_main.jsonl": {
+      "sha256": "1d2170f3ec7eaba1ed8351b2d2f6caed9dd3f4525d2db441cec406ff23f5154f",
+      "bytes": 4171117
+    },
+    "generations_removal.jsonl": {
+      "sha256": "dfe527201a4b4ea30d8230561ad065f4db27c2fbed52235d4038590aa99a3677",
+      "bytes": 830598
+    },
+    "c3_reading_sample.jsonl": {
+      "sha256": "54cd88519b8353a8ff65e1b1ba48d73b2ffdcaf317bc6e1347a90abec6d693dd",
+      "bytes": 99925
+    }
+  },
+  "retained_granite_native_axes": {
+    "name": "granite_native_transport_axes.safetensors",
+    "sha256": "81197ff44e1379687806d9b9bf9ea3f508f79b735cb27d679d372e3f7f68ff64",
+    "tensor_count": 26
+  },
+  "retained_granite_cross_family_axes": {
+    "name": "cross_alignment_axes.safetensors",
+    "sha256": "947684c55c14b4bd32e110d5db5426ded0e0e84fca59a7a4c206c54aabb07686"
+  }
+}

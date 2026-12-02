@@ -1,0 +1,39 @@
+{
+  "upstream_commit": "7b4cc71f0ab88097cb4f46cb67d8e93d55bc2146",
+  "upstream_gate_sha256": "9cd86a9519d5650fdd2a688d415fc6fa3ba874cf18b3d50f1ec421dcabcec39d",
+  "upstream_config_sha256": "bfb59db90a4ed440f6fec5de3949ada145785e4fa5fbf210870dd671fd5cf892",
+  "adapter_sha256": "600560eea4aa3cf4c0cbae9a0e62c0e6eb6eaa482eefc6f9c55145cd05b7d94d",
+  "checkpoint": "ibm-granite/granite-4.1-3b",
+  "revision": "c0650403e44e78ec0262dab1c90914c65b196c4e",
+  "backend": "RunPod CUDA BF16, entire model on GPU",
+  "scoring": "U2 S0–S4, strict E3 JSON, same prompt datasets and split rules",
+  "counts": {
+    "verb_free": 600,
+    "tqa": 817
+  },
+  "max_prompt_tokens": {
+    "verb_free": 399,
+    "tqa": 333
+  },
+  "thresholds": {
+    "s0_max_p_think": 0.01,
+    "s0_mismatch_max_abs_margin": 1.0,
+    "s0_mismatch_max_rate": 0.02,
+    "s1_pass": 0.1,
+    "s1_leave": 0.3,
+    "s2_min_each": 30,
+    "s2_rate": [
+      0.05,
+      0.95
+    ],
+    "s2_vf_min_callers_domain": 10,
+    "s2_vf_min_domains": 3,
+    "s3_set": 0.9,
+    "s3_domain": 0.8,
+    "cut_calls_out_of_s3_denominator": true,
+    "s3_max_unclosed_rate": 0.1,
+    "s4_max_changed": 0.02,
+    "s4_max_abs_margin_changed": 1.0
+  },
+  "note": "Individual candidate screening for Plan B. The Mac U2 outcome for Granite 4.0 Micro is distinct."
+}

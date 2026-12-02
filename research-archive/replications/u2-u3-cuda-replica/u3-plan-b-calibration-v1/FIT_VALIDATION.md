@@ -1,0 +1,3 @@
+# U3, stima e validazione tecnica
+
+Regole congelate prima della stima. L'analisi usa il blocco determinato dalla scansione registrata e si ferma se la soglia del patching non viene raggiunta. Il backward passa per il forward nativo di Granite a pesi congelati, includendo il riscalamento dei logit. La validazione usa 25 richieste di calibrazione per insieme con seed 10, lungo il gradiente individuale, ĝ e v_pair. Si misura la derivata del margine. Il confronto confermativo E6 resta fuori da questo pilot.

@@ -1,0 +1,22 @@
+{
+  "status": "diagnostic_before_original_state_anchor_check",
+  "completed_gradient_rows": 1300,
+  "reference_tolerance": 0.25,
+  "per_set": {
+    "pairs": {
+      "n": 200,
+      "median_abs_native_vs_e5": 0.3125,
+      "p90_abs": 0.875,
+      "mean_signed": -0.04390624910593033,
+      "max_partial_vs_full": 0.0
+    },
+    "verb_free": {
+      "n": 201,
+      "median_abs_native_vs_e5": 0.375,
+      "p90_abs": 0.875,
+      "mean_signed": -0.14536692202091217,
+      "max_partial_vs_full": 0.0
+    }
+  },
+  "caveat": "Current native unbatched margins are compared with the historical saved-state intervention baseline. This is not the preregistered anchor check."
+}

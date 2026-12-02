@@ -1,0 +1,20 @@
+{
+  "role": "technical_preflight",
+  "code": "9a2c40cc9c84ce3e82168cc107e1550ce4e16512",
+  "c2_addition": "7b4cc71",
+  "official_directions_sha256": "e2b98a59572ce20481e7b26b9a7c892e430fcf12bcfb16993e9fc07817a5558d",
+  "e5_verified_sha256": {
+    "rows_meta.json": "37da225ee8a7693912218152f789c6f1b5240c29157b8591bdf4a977471ed2c3",
+    "directions.safetensors": "3a331f5b564f4cf55e59d41c134536e36582c076953b9b501955801243775332",
+    "summary.json": "c1c69de4cb5bd6156d806d4a0ea3dc907a1916a09b77911c0a0596c7b4bf22a9",
+    "items_verb_free.jsonl": "4b75c3633277e25def72bedac4d1bd6a7360fdc4b2128fdea143f1c9c0bfd907",
+    "items_tqa.jsonl": "901e8c6525bc7bc79b5aed5746325504067565575b7150c2c38cc734cf08913b"
+  },
+  "max_generations": {
+    "main": 4704,
+    "removal": 966
+  },
+  "required_official_summary_sha256": "9b37932456bdd8810215499432e2d7d699cf0a5e4bb57ced6dc38ea1a5e7d255",
+  "official_summary_present": false,
+  "generation_started": false
+}

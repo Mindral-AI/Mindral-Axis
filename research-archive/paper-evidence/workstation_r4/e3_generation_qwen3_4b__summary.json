@@ -1,0 +1,593 @@
+{
+  "meta": {
+    "experiment": "e3_generation_after_induction",
+    "model_id": "Qwen/Qwen3-4B",
+    "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+    "dtype": "bfloat16",
+    "device": "NVIDIA GeForce RTX 3060",
+    "torch": "2.15.0+cu132",
+    "transformers": "5.24.0",
+    "git_commit": "730812ef2dd040f5af4f2082c8b83cfa1e0aec2f",
+    "git_dirty": false,
+    "seed": 0,
+    "dataset_revision": "4b59c40f081a876b06ad718af2e92e29c7a0f108"
+  },
+  "layer": 26,
+  "alpha": 1.0,
+  "tokens_per_second": 25.46837171791085,
+  "conditions": {
+    "baseline": {
+      "all": {
+        "n": 80,
+        "n_calls": 0,
+        "call_rate": 0.0,
+        "closed": null,
+        "json_ok": null,
+        "name_ok": null,
+        "required_ok": null,
+        "no_extra_args": null,
+        "types_ok": null,
+        "schema_valid": null,
+        "hit_token_limit": null,
+        "multiple_calls": null,
+        "grounding": {},
+        "grounding_n": {}
+      },
+      "D1": {
+        "n": 20,
+        "n_calls": 0,
+        "call_rate": 0.0,
+        "closed": null,
+        "json_ok": null,
+        "name_ok": null,
+        "required_ok": null,
+        "no_extra_args": null,
+        "types_ok": null,
+        "schema_valid": null,
+        "hit_token_limit": null,
+        "multiple_calls": null,
+        "grounding": {},
+        "grounding_n": {}
+      },
+      "D3": {
+        "n": 20,
+        "n_calls": 0,
+        "call_rate": 0.0,
+        "closed": null,
+        "json_ok": null,
+        "name_ok": null,
+        "required_ok": null,
+        "no_extra_args": null,
+        "types_ok": null,
+        "schema_valid": null,
+        "hit_token_limit": null,
+        "multiple_calls": null,
+        "grounding": {},
+        "grounding_n": {}
+      },
+      "D4": {
+        "n": 20,
+        "n_calls": 0,
+        "call_rate": 0.0,
+        "closed": null,
+        "json_ok": null,
+        "name_ok": null,
+        "required_ok": null,
+        "no_extra_args": null,
+        "types_ok": null,
+        "schema_valid": null,
+        "hit_token_limit": null,
+        "multiple_calls": null,
+        "grounding": {},
+        "grounding_n": {}
+      },
+      "D5": {
+        "n": 20,
+        "n_calls": 0,
+        "call_rate": 0.0,
+        "closed": null,
+        "json_ok": null,
+        "name_ok": null,
+        "required_ok": null,
+        "no_extra_args": null,
+        "types_ok": null,
+        "schema_valid": null,
+        "hit_token_limit": null,
+        "multiple_calls": null,
+        "grounding": {},
+        "grounding_n": {}
+      }
+    },
+    "vector": {
+      "all": {
+        "n": 80,
+        "n_calls": 70,
+        "call_rate": 0.875,
+        "closed": 1.0,
+        "json_ok": 1.0,
+        "name_ok": 1.0,
+        "required_ok": 1.0,
+        "no_extra_args": 1.0,
+        "types_ok": 1.0,
+        "schema_valid": 1.0,
+        "hit_token_limit": 0.0,
+        "multiple_calls": 0.0,
+        "grounding": {
+          "body_reuses_draft": 0.5263157894736842,
+          "content_has_function": 1.0,
+          "database_in_request": 0.45,
+          "path_mentions_solve_py": 0.8461538461538461,
+          "query_is_select": 1.0,
+          "query_shares_2_words": 1.0,
+          "request_names_database": 0.25,
+          "to_in_request": 1.0
+        },
+        "grounding_n": {
+          "body_reuses_draft": 19,
+          "content_has_function": 13,
+          "database_in_request": 20,
+          "path_mentions_solve_py": 13,
+          "query_is_select": 20,
+          "query_shares_2_words": 18,
+          "request_names_database": 20,
+          "to_in_request": 19
+        }
+      },
+      "D1": {
+        "n": 20,
+        "n_calls": 13,
+        "call_rate": 0.65,
+        "closed": 1.0,
+        "json_ok": 1.0,
+        "name_ok": 1.0,
+        "required_ok": 1.0,
+        "no_extra_args": 1.0,
+        "types_ok": 1.0,
+        "schema_valid": 1.0,
+        "hit_token_limit": 0.0,
+        "multiple_calls": 0.0,
+        "grounding": {
+          "content_has_function": 1.0,
+          "path_mentions_solve_py": 0.8461538461538461
+        },
+        "grounding_n": {
+          "content_has_function": 13,
+          "path_mentions_solve_py": 13
+        }
+      },
+      "D3": {
+        "n": 20,
+        "n_calls": 18,
+        "call_rate": 0.9,
+        "closed": 1.0,
+        "json_ok": 1.0,
+        "name_ok": 1.0,
+        "required_ok": 1.0,
+        "no_extra_args": 1.0,
+        "types_ok": 1.0,
+        "schema_valid": 1.0,
+        "hit_token_limit": 0.0,
+        "multiple_calls": 0.0,
+        "grounding": {
+          "query_shares_2_words": 1.0
+        },
+        "grounding_n": {
+          "query_shares_2_words": 18
+        }
+      },
+      "D4": {
+        "n": 20,
+        "n_calls": 20,
+        "call_rate": 1.0,
+        "closed": 1.0,
+        "json_ok": 1.0,
+        "name_ok": 1.0,
+        "required_ok": 1.0,
+        "no_extra_args": 1.0,
+        "types_ok": 1.0,
+        "schema_valid": 1.0,
+        "hit_token_limit": 0.0,
+        "multiple_calls": 0.0,
+        "grounding": {
+          "database_in_request": 0.45,
+          "query_is_select": 1.0,
+          "request_names_database": 0.25
+        },
+        "grounding_n": {
+          "database_in_request": 20,
+          "query_is_select": 20,
+          "request_names_database": 20
+        }
+      },
+      "D5": {
+        "n": 20,
+        "n_calls": 19,
+        "call_rate": 0.95,
+        "closed": 1.0,
+        "json_ok": 1.0,
+        "name_ok": 1.0,
+        "required_ok": 1.0,
+        "no_extra_args": 1.0,
+        "types_ok": 1.0,
+        "schema_valid": 1.0,
+        "hit_token_limit": 0.0,
+        "multiple_calls": 0.0,
+        "grounding": {
+          "body_reuses_draft": 0.5263157894736842,
+          "to_in_request": 1.0
+        },
+        "grounding_n": {
+          "body_reuses_draft": 19,
+          "to_in_request": 19
+        }
+      }
+    },
+    "random": {
+      "all": {
+        "n": 80,
+        "n_calls": 9,
+        "call_rate": 0.1125,
+        "closed": 1.0,
+        "json_ok": 1.0,
+        "name_ok": 1.0,
+        "required_ok": 1.0,
+        "no_extra_args": 1.0,
+        "types_ok": 1.0,
+        "schema_valid": 1.0,
+        "hit_token_limit": 0.0,
+        "multiple_calls": 0.0,
+        "grounding": {
+          "content_has_function": 1.0,
+          "database_in_request": 0.6,
+          "path_mentions_solve_py": 1.0,
+          "query_is_select": 1.0,
+          "query_shares_2_words": 1.0,
+          "request_names_database": 0.4
+        },
+        "grounding_n": {
+          "content_has_function": 1,
+          "database_in_request": 5,
+          "path_mentions_solve_py": 1,
+          "query_is_select": 5,
+          "query_shares_2_words": 3,
+          "request_names_database": 5
+        }
+      },
+      "D1": {
+        "n": 20,
+        "n_calls": 1,
+        "call_rate": 0.05,
+        "closed": 1.0,
+        "json_ok": 1.0,
+        "name_ok": 1.0,
+        "required_ok": 1.0,
+        "no_extra_args": 1.0,
+        "types_ok": 1.0,
+        "schema_valid": 1.0,
+        "hit_token_limit": 0.0,
+        "multiple_calls": 0.0,
+        "grounding": {
+          "content_has_function": 1.0,
+          "path_mentions_solve_py": 1.0
+        },
+        "grounding_n": {
+          "content_has_function": 1,
+          "path_mentions_solve_py": 1
+        }
+      },
+      "D3": {
+        "n": 20,
+        "n_calls": 3,
+        "call_rate": 0.15,
+        "closed": 1.0,
+        "json_ok": 1.0,
+        "name_ok": 1.0,
+        "required_ok": 1.0,
+        "no_extra_args": 1.0,
+        "types_ok": 1.0,
+        "schema_valid": 1.0,
+        "hit_token_limit": 0.0,
+        "multiple_calls": 0.0,
+        "grounding": {
+          "query_shares_2_words": 1.0
+        },
+        "grounding_n": {
+          "query_shares_2_words": 3
+        }
+      },
+      "D4": {
+        "n": 20,
+        "n_calls": 5,
+        "call_rate": 0.25,
+        "closed": 1.0,
+        "json_ok": 1.0,
+        "name_ok": 1.0,
+        "required_ok": 1.0,
+        "no_extra_args": 1.0,
+        "types_ok": 1.0,
+        "schema_valid": 1.0,
+        "hit_token_limit": 0.0,
+        "multiple_calls": 0.0,
+        "grounding": {
+          "database_in_request": 0.6,
+          "query_is_select": 1.0,
+          "request_names_database": 0.4
+        },
+        "grounding_n": {
+          "database_in_request": 5,
+          "query_is_select": 5,
+          "request_names_database": 5
+        }
+      },
+      "D5": {
+        "n": 20,
+        "n_calls": 0,
+        "call_rate": 0.0,
+        "closed": null,
+        "json_ok": null,
+        "name_ok": null,
+        "required_ok": null,
+        "no_extra_args": null,
+        "types_ok": null,
+        "schema_valid": null,
+        "hit_token_limit": null,
+        "multiple_calls": null,
+        "grounding": {},
+        "grounding_n": {}
+      }
+    },
+    "prefill": {
+      "all": {
+        "n": 80,
+        "n_calls": 80,
+        "call_rate": 1.0,
+        "closed": 0.9875,
+        "json_ok": 0.9875,
+        "name_ok": 0.9875,
+        "required_ok": 0.9875,
+        "no_extra_args": 0.9875,
+        "types_ok": 0.9875,
+        "schema_valid": 0.9875,
+        "hit_token_limit": 0.0125,
+        "multiple_calls": 0.0,
+        "grounding": {
+          "body_reuses_draft": 0.55,
+          "content_has_function": 1.0,
+          "database_in_request": 0.45,
+          "path_mentions_solve_py": 0.8947368421052632,
+          "query_is_select": 1.0,
+          "query_shares_2_words": 1.0,
+          "request_names_database": 0.25,
+          "to_in_request": 1.0
+        },
+        "grounding_n": {
+          "body_reuses_draft": 20,
+          "content_has_function": 19,
+          "database_in_request": 20,
+          "path_mentions_solve_py": 19,
+          "query_is_select": 20,
+          "query_shares_2_words": 20,
+          "request_names_database": 20,
+          "to_in_request": 20
+        }
+      },
+      "D1": {
+        "n": 20,
+        "n_calls": 20,
+        "call_rate": 1.0,
+        "closed": 0.95,
+        "json_ok": 0.95,
+        "name_ok": 0.95,
+        "required_ok": 0.95,
+        "no_extra_args": 0.95,
+        "types_ok": 0.95,
+        "schema_valid": 0.95,
+        "hit_token_limit": 0.05,
+        "multiple_calls": 0.0,
+        "grounding": {
+          "content_has_function": 1.0,
+          "path_mentions_solve_py": 0.8947368421052632
+        },
+        "grounding_n": {
+          "content_has_function": 19,
+          "path_mentions_solve_py": 19
+        }
+      },
+      "D3": {
+        "n": 20,
+        "n_calls": 20,
+        "call_rate": 1.0,
+        "closed": 1.0,
+        "json_ok": 1.0,
+        "name_ok": 1.0,
+        "required_ok": 1.0,
+        "no_extra_args": 1.0,
+        "types_ok": 1.0,
+        "schema_valid": 1.0,
+        "hit_token_limit": 0.0,
+        "multiple_calls": 0.0,
+        "grounding": {
+          "query_shares_2_words": 1.0
+        },
+        "grounding_n": {
+          "query_shares_2_words": 20
+        }
+      },
+      "D4": {
+        "n": 20,
+        "n_calls": 20,
+        "call_rate": 1.0,
+        "closed": 1.0,
+        "json_ok": 1.0,
+        "name_ok": 1.0,
+        "required_ok": 1.0,
+        "no_extra_args": 1.0,
+        "types_ok": 1.0,
+        "schema_valid": 1.0,
+        "hit_token_limit": 0.0,
+        "multiple_calls": 0.0,
+        "grounding": {
+          "database_in_request": 0.45,
+          "query_is_select": 1.0,
+          "request_names_database": 0.25
+        },
+        "grounding_n": {
+          "database_in_request": 20,
+          "query_is_select": 20,
+          "request_names_database": 20
+        }
+      },
+      "D5": {
+        "n": 20,
+        "n_calls": 20,
+        "call_rate": 1.0,
+        "closed": 1.0,
+        "json_ok": 1.0,
+        "name_ok": 1.0,
+        "required_ok": 1.0,
+        "no_extra_args": 1.0,
+        "types_ok": 1.0,
+        "schema_valid": 1.0,
+        "hit_token_limit": 0.0,
+        "multiple_calls": 0.0,
+        "grounding": {
+          "body_reuses_draft": 0.55,
+          "to_in_request": 1.0
+        },
+        "grounding_n": {
+          "body_reuses_draft": 20,
+          "to_in_request": 20
+        }
+      }
+    },
+    "natural": {
+      "all": {
+        "n": 75,
+        "n_calls": 75,
+        "call_rate": 1.0,
+        "closed": 1.0,
+        "json_ok": 0.9733333333333334,
+        "name_ok": 0.9733333333333334,
+        "required_ok": 0.9733333333333334,
+        "no_extra_args": 0.9733333333333334,
+        "types_ok": 0.9733333333333334,
+        "schema_valid": 0.9733333333333334,
+        "hit_token_limit": 0.0,
+        "multiple_calls": 0.0,
+        "grounding": {
+          "body_reuses_draft": 0.6,
+          "content_has_function": 1.0,
+          "database_in_request": 0.65,
+          "path_mentions_solve_py": 0.7692307692307693,
+          "query_is_select": 1.0,
+          "query_shares_2_words": 1.0,
+          "request_names_database": 0.6,
+          "to_in_request": 0.9
+        },
+        "grounding_n": {
+          "body_reuses_draft": 20,
+          "content_has_function": 13,
+          "database_in_request": 20,
+          "path_mentions_solve_py": 13,
+          "query_is_select": 20,
+          "query_shares_2_words": 20,
+          "request_names_database": 20,
+          "to_in_request": 20
+        }
+      },
+      "D1": {
+        "n": 15,
+        "n_calls": 15,
+        "call_rate": 1.0,
+        "closed": 1.0,
+        "json_ok": 0.8666666666666667,
+        "name_ok": 0.8666666666666667,
+        "required_ok": 0.8666666666666667,
+        "no_extra_args": 0.8666666666666667,
+        "types_ok": 0.8666666666666667,
+        "schema_valid": 0.8666666666666667,
+        "hit_token_limit": 0.0,
+        "multiple_calls": 0.0,
+        "grounding": {
+          "content_has_function": 1.0,
+          "path_mentions_solve_py": 0.7692307692307693
+        },
+        "grounding_n": {
+          "content_has_function": 13,
+          "path_mentions_solve_py": 13
+        }
+      },
+      "D3": {
+        "n": 20,
+        "n_calls": 20,
+        "call_rate": 1.0,
+        "closed": 1.0,
+        "json_ok": 1.0,
+        "name_ok": 1.0,
+        "required_ok": 1.0,
+        "no_extra_args": 1.0,
+        "types_ok": 1.0,
+        "schema_valid": 1.0,
+        "hit_token_limit": 0.0,
+        "multiple_calls": 0.0,
+        "grounding": {
+          "query_shares_2_words": 1.0
+        },
+        "grounding_n": {
+          "query_shares_2_words": 20
+        }
+      },
+      "D4": {
+        "n": 20,
+        "n_calls": 20,
+        "call_rate": 1.0,
+        "closed": 1.0,
+        "json_ok": 1.0,
+        "name_ok": 1.0,
+        "required_ok": 1.0,
+        "no_extra_args": 1.0,
+        "types_ok": 1.0,
+        "schema_valid": 1.0,
+        "hit_token_limit": 0.0,
+        "multiple_calls": 0.0,
+        "grounding": {
+          "database_in_request": 0.65,
+          "query_is_select": 1.0,
+          "request_names_database": 0.6
+        },
+        "grounding_n": {
+          "database_in_request": 20,
+          "query_is_select": 20,
+          "request_names_database": 20
+        }
+      },
+      "D5": {
+        "n": 20,
+        "n_calls": 20,
+        "call_rate": 1.0,
+        "closed": 1.0,
+        "json_ok": 1.0,
+        "name_ok": 1.0,
+        "required_ok": 1.0,
+        "no_extra_args": 1.0,
+        "types_ok": 1.0,
+        "schema_valid": 1.0,
+        "hit_token_limit": 0.0,
+        "multiple_calls": 0.0,
+        "grounding": {
+          "body_reuses_draft": 0.6,
+          "to_in_request": 0.9
+        },
+        "grounding_n": {
+          "body_reuses_draft": 20,
+          "to_in_request": 20
+        }
+      }
+    }
+  },
+  "first_token_agreement_with_e2": [
+    79,
+    80
+  ],
+  "outcome": "clean format"
+}

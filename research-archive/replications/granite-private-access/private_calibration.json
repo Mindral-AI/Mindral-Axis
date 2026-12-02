@@ -1,0 +1,111 @@
+{
+  "checkpoint": "c0650403e44e78ec0262dab1c90914c65b196c4e",
+  "fit": 215,
+  "selection": 111,
+  "ranking": [
+    {
+      "block": 8,
+      "selection_correlation_with_postanswer_coordinate": 0.14689528942108154
+    },
+    {
+      "block": 12,
+      "selection_correlation_with_postanswer_coordinate": 0.16112935543060303
+    },
+    {
+      "block": 16,
+      "selection_correlation_with_postanswer_coordinate": 0.21303808689117432
+    },
+    {
+      "block": 20,
+      "selection_correlation_with_postanswer_coordinate": 0.3212566077709198
+    },
+    {
+      "block": 24,
+      "selection_correlation_with_postanswer_coordinate": 0.3449653387069702
+    },
+    {
+      "block": 28,
+      "selection_correlation_with_postanswer_coordinate": 0.5857899785041809
+    },
+    {
+      "block": 30,
+      "selection_correlation_with_postanswer_coordinate": 0.6559183597564697
+    },
+    {
+      "block": 32,
+      "selection_correlation_with_postanswer_coordinate": 0.6502715945243835
+    }
+  ],
+  "intervention_scan": [
+    {
+      "block": 30,
+      "dose": 0.5,
+      "matches": 20,
+      "transport_removed_fraction": 6.3e-05
+    },
+    {
+      "block": 30,
+      "dose": 1.0,
+      "matches": 20,
+      "transport_removed_fraction": 0.01217
+    },
+    {
+      "block": 30,
+      "dose": 1.5,
+      "matches": 14,
+      "transport_removed_fraction": 0.042147
+    },
+    {
+      "block": 32,
+      "dose": 0.5,
+      "matches": 17,
+      "transport_removed_fraction": 0.010174
+    },
+    {
+      "block": 32,
+      "dose": 1.0,
+      "matches": 16,
+      "transport_removed_fraction": 0.029617
+    },
+    {
+      "block": 32,
+      "dose": 1.5,
+      "matches": 18,
+      "transport_removed_fraction": 0.030072
+    },
+    {
+      "block": 28,
+      "dose": 0.5,
+      "matches": 18,
+      "transport_removed_fraction": 0.01194
+    },
+    {
+      "block": 28,
+      "dose": 1.0,
+      "matches": 12,
+      "transport_removed_fraction": 0.043685
+    },
+    {
+      "block": 28,
+      "dose": 1.5,
+      "matches": 19,
+      "transport_removed_fraction": -0.014687
+    }
+  ],
+  "selected": {
+    "block": 28,
+    "dose": 1.0,
+    "matches": 12,
+    "transport_removed_fraction": 0.043685
+  },
+  "postanswer_readout_block": 34,
+  "logp_tolerance": 0.1,
+  "option_relative_logit_tolerance": 0.2,
+  "new_test_seeds": [
+    101652,
+    101871,
+    102035,
+    102401
+  ],
+  "seconds": 39.36
+}

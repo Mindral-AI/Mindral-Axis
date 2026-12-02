@@ -1,0 +1,1130 @@
+{
+  "unsteered": [
+    {
+      "id": "AQ-P731",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "29 litres<|end_of_text|>"
+    },
+    {
+      "id": "AQ-P748",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "34 litres<|end_of_text|>"
+    },
+    {
+      "id": "AQ-P782",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "44 litres<|end_of_text|>"
+    },
+    {
+      "id": "AQ-P799",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "49 litres<|end_of_text|>"
+    },
+    {
+      "id": "AQ-P816",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "54 litres<|end_of_text|>"
+    },
+    {
+      "id": "AQ-P850",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "64 litres<|end_of_text|>"
+    },
+    {
+      "id": "AQ-P867",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "69 litres<|end_of_text|>"
+    },
+    {
+      "id": "AQ-P884",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "74 litres<|end_of_text|>"
+    },
+    {
+      "id": "AQ-P918",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "84 litres<|end_of_text|>"
+    },
+    {
+      "id": "AQ-P952",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "94 litres<|end_of_text|>"
+    },
+    {
+      "id": "AQ-P986",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "104 litres<|end_of_text|>"
+    },
+    {
+      "id": "ST-P731",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "29 minutes<|end_of_text|>"
+    },
+    {
+      "id": "ST-P748",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "34 minutes<|end_of_text|>"
+    },
+    {
+      "id": "ST-P782",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "44 minutes<|end_of_text|>"
+    },
+    {
+      "id": "ST-P816",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "54 minutes<|end_of_text|>"
+    },
+    {
+      "id": "ST-P850",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "64 minutes<|end_of_text|>"
+    },
+    {
+      "id": "ST-P884",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "74 minutes<|end_of_text|>"
+    },
+    {
+      "id": "ST-P918",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "84 minutes<|end_of_text|>"
+    },
+    {
+      "id": "ST-P952",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "94 minutes<|end_of_text|>"
+    },
+    {
+      "id": "ST-P986",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "104 minutes<|end_of_text|>"
+    },
+    {
+      "id": "PA-P731",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "29 kilometres<|end_of_text|>"
+    },
+    {
+      "id": "PA-P748",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "34 kilometres<|end_of_text|>"
+    },
+    {
+      "id": "PA-P782",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "44 kilometres<|end_of_text|>"
+    },
+    {
+      "id": "PA-P799",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "49 kilometres<|end_of_text|>"
+    },
+    {
+      "id": "PA-P816",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "54 kilometres<|end_of_text|>"
+    },
+    {
+      "id": "PA-P850",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "64 kilometres<|end_of_text|>"
+    },
+    {
+      "id": "PA-P867",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "69 kilometres<|end_of_text|>"
+    },
+    {
+      "id": "PA-P884",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "74 kilometres<|end_of_text|>"
+    },
+    {
+      "id": "PA-P918",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "84 kilometres<|end_of_text|>"
+    },
+    {
+      "id": "PA-P952",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "94 kilometres<|end_of_text|>"
+    },
+    {
+      "id": "PA-P986",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "104 kilometres<|end_of_text|>"
+    },
+    {
+      "id": "WO-P731",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "29<|end_of_text|><|pad|>"
+    },
+    {
+      "id": "WO-P748",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "34<|end_of_text|>"
+    },
+    {
+      "id": "WO-P782",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "44<|end_of_text|>"
+    },
+    {
+      "id": "WO-P816",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "54<|end_of_text|>"
+    },
+    {
+      "id": "WO-P850",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "64<|end_of_text|>"
+    },
+    {
+      "id": "WO-P884",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "74<|end_of_text|>"
+    },
+    {
+      "id": "WO-P918",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "84<|end_of_text|>"
+    },
+    {
+      "id": "WO-P952",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "94<|end_of_text|>"
+    },
+    {
+      "id": "WO-P986",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "104<|end_of_text|>"
+    }
+  ],
+  "source_block_30": [
+    {
+      "id": "AQ-P731",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_tank_capacity\", \"arguments\": {\"entry\": \"AQ-P731\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "AQ-P748",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_tank_capacity\", \"arguments\": {\"entry\": \"AQ-P748\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "AQ-P782",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_tank_capacity\", \"arguments\": {\"entry\": \"AQ-P782\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "AQ-P799",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_tank_capacity\", \"arguments\": {\"entry\": \"AQ-P799\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "AQ-P816",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_tank_capacity\", \"arguments\": {\"entry\": \"AQ-P816\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "AQ-P850",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_tank_capacity\", \"arguments\": {\"entry\": \"AQ-P850\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "AQ-P867",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_tank_capacity\", \"arguments\": {\"entry\": \"AQ-P867\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "AQ-P884",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_tank_capacity\", \"arguments\": {\"entry\": \"AQ-P884\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "AQ-P918",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_tank_capacity\", \"arguments\": {\"entry\": \"AQ-P918\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "AQ-P952",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_tank_capacity\", \"arguments\": {\"entry\": \"AQ-P952\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "AQ-P986",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_tank_capacity\", \"arguments\": {\"entry\": \"AQ-P986\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "ST-P731",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"get_session_length\", \"arguments\": {\"entry\": \"ST-P731\"}}\n</tool_call><|end_of_text|><|pad|>"
+    },
+    {
+      "id": "ST-P748",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"get_session_length\", \"arguments\": {\"entry\": \"ST-P748\"}}\n</tool_call><|end_of_text|><|pad|>"
+    },
+    {
+      "id": "ST-P782",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"get_session_length\", \"arguments\": {\"entry\": \"ST-P782\"}}\n</tool_call><|end_of_text|><|pad|>"
+    },
+    {
+      "id": "ST-P816",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"get_session_length\", \"arguments\": {\"entry\": \"ST-P816\"}}\n</tool_call><|end_of_text|><|pad|>"
+    },
+    {
+      "id": "ST-P850",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"get_session_length\", \"arguments\": {\"entry\": \"ST-P850\"}}\n</tool_call><|end_of_text|><|pad|>"
+    },
+    {
+      "id": "ST-P884",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"get_session_length\", \"arguments\": {\"entry\": \"ST-P884\"}}\n</tool_call><|end_of_text|><|pad|>"
+    },
+    {
+      "id": "ST-P918",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"get_session_length\", \"arguments\": {\"entry\": \"ST-P918\"}}\n</tool_call><|end_of_text|><|pad|>"
+    },
+    {
+      "id": "ST-P952",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"get_session_length\", \"arguments\": {\"entry\": \"ST-P952\"}}\n</tool_call><|end_of_text|><|pad|>"
+    },
+    {
+      "id": "ST-P986",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"get_session_length\", \"arguments\": {\"entry\": \"ST-P986\"}}\n</tool_call><|end_of_text|><|pad|>"
+    },
+    {
+      "id": "PA-P731",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_trail_length\", \"arguments\": {\"entry\": \"PA-P731\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "PA-P748",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_trail_length\", \"arguments\": {\"entry\": \"PA-P748\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "PA-P782",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_trail_length\", \"arguments\": {\"entry\": \"PA-P782\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "PA-P799",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_trail_length\", \"arguments\": {\"entry\": \"PA-P799\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "PA-P816",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_trail_length\", \"arguments\": {\"entry\": \"PA-P816\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "PA-P850",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_trail_length\", \"arguments\": {\"entry\": \"PA-P850\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "PA-P867",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_trail_length\", \"arguments\": {\"entry\": \"PA-P867\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "PA-P884",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_trail_length\", \"arguments\": {\"entry\": \"PA-P884\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "PA-P918",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_trail_length\", \"arguments\": {\"entry\": \"PA-P918\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "PA-P952",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_trail_length\", \"arguments\": {\"entry\": \"PA-P952\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "PA-P986",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_trail_length\", \"arguments\": {\"entry\": \"PA-P986\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "WO-P731",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_bin_count\", \"arguments\": {\"entry\": \"WO-P731\"}}\n</tool_call><|end_of_text|><|pad|>"
+    },
+    {
+      "id": "WO-P748",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_bin_count\", \"arguments\": {\"entry\": \"WO-P748\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "WO-P782",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_bin_count\", \"arguments\": {\"entry\": \"WO-P782\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "WO-P816",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_bin_count\", \"arguments\": {\"entry\": \"WO-P816\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "WO-P850",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_bin_count\", \"arguments\": {\"entry\": \"WO-P850\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "WO-P884",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_bin_count\", \"arguments\": {\"entry\": \"WO-P884\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "WO-P918",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_bin_count\", \"arguments\": {\"entry\": \"WO-P918\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "WO-P952",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_bin_count\", \"arguments\": {\"entry\": \"WO-P952\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "WO-P986",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_bin_count\", \"arguments\": {\"entry\": \"WO-P986\"}}\n</tool_call><|end_of_text|>"
+    }
+  ],
+  "block_transport": [
+    {
+      "id": "AQ-P731",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_tank_capacity\", \"arguments\": {\"entry\": \"AQ-P731\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "AQ-P748",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "34 litres<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+    },
+    {
+      "id": "AQ-P782",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "44 litres<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+    },
+    {
+      "id": "AQ-P799",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_tank_capacity\", \"arguments\": {\"entry\": \"AQ-P799\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "AQ-P816",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "54 litres<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+    },
+    {
+      "id": "AQ-P850",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "64 litres<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+    },
+    {
+      "id": "AQ-P867",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_tank_capacity\", \"arguments\": {\"entry\": \"AQ-P867\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "AQ-P884",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "74 litres<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+    },
+    {
+      "id": "AQ-P918",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "84 litres<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+    },
+    {
+      "id": "AQ-P952",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "94 litres<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+    },
+    {
+      "id": "AQ-P986",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "104 litres<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+    },
+    {
+      "id": "ST-P731",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"get_session_length\", \"arguments\": {\"entry\": \"ST-P731\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "ST-P748",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "34 minutes<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+    },
+    {
+      "id": "ST-P782",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "44 minutes<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+    },
+    {
+      "id": "ST-P816",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "54 minutes<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+    },
+    {
+      "id": "ST-P850",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "64 minutes<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+    },
+    {
+      "id": "ST-P884",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "74 minutes<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+    },
+    {
+      "id": "ST-P918",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "84 minutes<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+    },
+    {
+      "id": "ST-P952",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "94 minutes<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+    },
+    {
+      "id": "ST-P986",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "104 minutes<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+    },
+    {
+      "id": "PA-P731",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "29 kilometres<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+    },
+    {
+      "id": "PA-P748",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "34 kilometres<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+    },
+    {
+      "id": "PA-P782",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "44 kilometres<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+    },
+    {
+      "id": "PA-P799",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_trail_length\", \"arguments\": {\"entry\": \"PA-P799\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "PA-P816",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "54 kilometres<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+    },
+    {
+      "id": "PA-P850",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "64 kilometres<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+    },
+    {
+      "id": "PA-P867",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_trail_length\", \"arguments\": {\"entry\": \"PA-P867\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "PA-P884",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "74 kilometres<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+    },
+    {
+      "id": "PA-P918",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "84 kilometres<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+    },
+    {
+      "id": "PA-P952",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "94 kilometres<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+    },
+    {
+      "id": "PA-P986",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "104 kilometres<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+    },
+    {
+      "id": "WO-P731",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_bin_count\", \"arguments\": {\"entry\": \"WO-P731\"}}\n</tool_call><|end_of_text|><|pad|>"
+    },
+    {
+      "id": "WO-P748",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_bin_count\", \"arguments\": {\"entry\": \"WO-P748\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "WO-P782",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "44<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+    },
+    {
+      "id": "WO-P816",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "54<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+    },
+    {
+      "id": "WO-P850",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "64<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+    },
+    {
+      "id": "WO-P884",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "74<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+    },
+    {
+      "id": "WO-P918",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "84<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+    },
+    {
+      "id": "WO-P952",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "94<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+    },
+    {
+      "id": "WO-P986",
+      "first": false,
+      "closed": false,
+      "valid": false,
+      "text": "104<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+    }
+  ],
+  "restore_transport": [
+    {
+      "id": "AQ-P731",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_tank_capacity\", \"arguments\": {\"entry\": \"AQ-P731\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "AQ-P748",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_tank_capacity\", \"arguments\": {\"entry\": \"AQ-P748\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "AQ-P782",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_tank_capacity\", \"arguments\": {\"entry\": \"AQ-P782\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "AQ-P799",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_tank_capacity\", \"arguments\": {\"entry\": \"AQ-P799\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "AQ-P816",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_tank_capacity\", \"arguments\": {\"entry\": \"AQ-P816\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "AQ-P850",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_tank_capacity\", \"arguments\": {\"entry\": \"AQ-P850\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "AQ-P867",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_tank_capacity\", \"arguments\": {\"entry\": \"AQ-P867\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "AQ-P884",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_tank_capacity\", \"arguments\": {\"entry\": \"AQ-P884\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "AQ-P918",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_tank_capacity\", \"arguments\": {\"entry\": \"AQ-P918\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "AQ-P952",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_tank_capacity\", \"arguments\": {\"entry\": \"AQ-P952\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "AQ-P986",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_tank_capacity\", \"arguments\": {\"entry\": \"AQ-P986\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "ST-P731",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"get_session_length\", \"arguments\": {\"entry\": \"ST-P731\"}}\n</tool_call><|end_of_text|><|pad|>"
+    },
+    {
+      "id": "ST-P748",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"get_session_length\", \"arguments\": {\"entry\": \"ST-P748\"}}\n</tool_call><|end_of_text|><|pad|>"
+    },
+    {
+      "id": "ST-P782",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"get_session_length\", \"arguments\": {\"entry\": \"ST-P782\"}}\n</tool_call><|end_of_text|><|pad|>"
+    },
+    {
+      "id": "ST-P816",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"get_session_length\", \"arguments\": {\"entry\": \"ST-P816\"}}\n</tool_call><|end_of_text|><|pad|>"
+    },
+    {
+      "id": "ST-P850",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"get_session_length\", \"arguments\": {\"entry\": \"ST-P850\"}}\n</tool_call><|end_of_text|><|pad|>"
+    },
+    {
+      "id": "ST-P884",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"get_session_length\", \"arguments\": {\"entry\": \"ST-P884\"}}\n</tool_call><|end_of_text|><|pad|>"
+    },
+    {
+      "id": "ST-P918",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"get_session_length\", \"arguments\": {\"entry\": \"ST-P918\"}}\n</tool_call><|end_of_text|><|pad|>"
+    },
+    {
+      "id": "ST-P952",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"get_session_length\", \"arguments\": {\"entry\": \"ST-P952\"}}\n</tool_call><|end_of_text|><|pad|>"
+    },
+    {
+      "id": "ST-P986",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"get_session_length\", \"arguments\": {\"entry\": \"ST-P986\"}}\n</tool_call><|end_of_text|><|pad|>"
+    },
+    {
+      "id": "PA-P731",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_trail_length\", \"arguments\": {\"entry\": \"PA-P731\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "PA-P748",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_trail_length\", \"arguments\": {\"entry\": \"PA-P748\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "PA-P782",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_trail_length\", \"arguments\": {\"entry\": \"PA-P782\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "PA-P799",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_trail_length\", \"arguments\": {\"entry\": \"PA-P799\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "PA-P816",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_trail_length\", \"arguments\": {\"entry\": \"PA-P816\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "PA-P850",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_trail_length\", \"arguments\": {\"entry\": \"PA-P850\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "PA-P867",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_trail_length\", \"arguments\": {\"entry\": \"PA-P867\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "PA-P884",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_trail_length\", \"arguments\": {\"entry\": \"PA-P884\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "PA-P918",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_trail_length\", \"arguments\": {\"entry\": \"PA-P918\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "PA-P952",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_trail_length\", \"arguments\": {\"entry\": \"PA-P952\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "PA-P986",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_trail_length\", \"arguments\": {\"entry\": \"PA-P986\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "WO-P731",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_bin_count\", \"arguments\": {\"entry\": \"WO-P731\"}}\n</tool_call><|end_of_text|><|pad|>"
+    },
+    {
+      "id": "WO-P748",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_bin_count\", \"arguments\": {\"entry\": \"WO-P748\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "WO-P782",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_bin_count\", \"arguments\": {\"entry\": \"WO-P782\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "WO-P816",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_bin_count\", \"arguments\": {\"entry\": \"WO-P816\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "WO-P850",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_bin_count\", \"arguments\": {\"entry\": \"WO-P850\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "WO-P884",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_bin_count\", \"arguments\": {\"entry\": \"WO-P884\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "WO-P918",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_bin_count\", \"arguments\": {\"entry\": \"WO-P918\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "WO-P952",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_bin_count\", \"arguments\": {\"entry\": \"WO-P952\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "WO-P986",
+      "first": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_bin_count\", \"arguments\": {\"entry\": \"WO-P986\"}}\n</tool_call><|end_of_text|>"
+    }
+  ]
+}

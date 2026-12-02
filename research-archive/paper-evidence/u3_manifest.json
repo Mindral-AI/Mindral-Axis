@@ -1,0 +1,42 @@
+{
+  "pair_screen_summary.json": {
+    "sha256": "ca1c0ac50af70a0cef257f56b4d6f1734df028d2665468cc597837ae6a258670",
+    "bytes": 173
+  },
+  "layer_scan.json": {
+    "sha256": "161ae732869a11fe3f9aa1a4123d905061112d24fa19b188911c8a5394610b37",
+    "bytes": 730
+  },
+  "u3_summary.json": {
+    "sha256": "0369b88805ab210873aef01a2c17ef52b2dbb336f78330bdeac0fd4683a8f56c",
+    "bytes": 2110
+  },
+  "u3_fp32_summary.json": {
+    "sha256": "430aa5be65404b1ec2c11633ebb1c13cd6c3f92fc54561d985e6260d7510da75",
+    "bytes": 6572
+  },
+  "README.md": {
+    "sha256": "ab620f959f5c47364e6523fe36c2475b51575334b1b877c88be5c39a65f7c954",
+    "bytes": 2617
+  },
+  "FIT_VALIDATION.md": {
+    "sha256": "b4bf2031a730ec1a9dc4f37310cd8cc9925e5d7f6e2e1bcae2c5d601a9c69369",
+    "bytes": 509
+  },
+  "FP32_DIAGNOSTIC.md": {
+    "sha256": "5ab1437e2751525ff05e17402b37d6f8257ebe08cccae0ee8e4c4b7795d58a1d",
+    "bytes": 557
+  },
+  "finite_difference_rows.jsonl": {
+    "sha256": "5db34b7fe6f6b7673b3e857cbfb5aded1f7623acd1cc37e483b0aa2659a9f3dd",
+    "bytes": 56298
+  },
+  "finite_difference_fp32_rows.jsonl": {
+    "sha256": "fe93ca1fa7d0750373a2c589aa0e66dc52a2a550250980f80533de7f6b3e8341",
+    "bytes": 61296
+  },
+  "directions_fit_only.safetensors": {
+    "sha256": "de656a8d3e47dc96e9988ff2328207f88ac24bf33855f3f03005db48a7cd36b9",
+    "bytes": 1516104
+  }
+}

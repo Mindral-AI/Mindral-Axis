@@ -1,0 +1,778 @@
+{
+  "model": "Qwen/Qwen3-0.6B",
+  "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+  "block_input": 14,
+  "dose_fraction": -0.1,
+  "target_heads": [
+    13,
+    10,
+    7
+  ],
+  "results": {
+    "anchor": {
+      "prompt": "How can I tell whether it is humid in Bologna right now?",
+      "perturbed": {
+        "margin": -0.05690765380859375,
+        "first_token": 1249
+      },
+      "source_restoration": {
+        "before_user": {
+          "margin": -0.3235588073730469,
+          "first_token": 1249
+        },
+        "user_text": {
+          "margin": -0.07523345947265625,
+          "first_token": 1249
+        },
+        "after_user": {
+          "margin": -0.03276252746582031,
+          "first_token": 1249
+        },
+        "all": {
+          "margin": -0.3180274963378906,
+          "first_token": 1249
+        }
+      },
+      "strongest_write_changes": {
+        "13": [
+          {
+            "position": 0,
+            "token": "<|im_start|>",
+            "region": "before_user",
+            "write_change_norm": 0.07756158709526062,
+            "clean_attention": 0.08460307121276855,
+            "perturbed_attention": 0.12237709015607834
+          },
+          {
+            "position": 14,
+            "token": " assist",
+            "region": "before_user",
+            "write_change_norm": 0.05390457808971405,
+            "clean_attention": 0.10868430882692337,
+            "perturbed_attention": 0.10069355368614197
+          },
+          {
+            "position": 19,
+            "token": ".\n\n",
+            "region": "before_user",
+            "write_change_norm": 0.04960760846734047,
+            "clean_attention": 0.03220426291227341,
+            "perturbed_attention": 0.02596772089600563
+          },
+          {
+            "position": 13,
+            "token": " to",
+            "region": "before_user",
+            "write_change_norm": 0.033383142203092575,
+            "clean_attention": 0.019238315522670746,
+            "perturbed_attention": 0.01480748038738966
+          },
+          {
+            "position": 28,
+            "token": "tools",
+            "region": "before_user",
+            "write_change_norm": 0.029708709567785263,
+            "clean_attention": 0.030003761872649193,
+            "perturbed_attention": 0.02602551318705082
+          }
+        ],
+        "10": [
+          {
+            "position": 155,
+            "token": " call",
+            "region": "before_user",
+            "write_change_norm": 0.07444833219051361,
+            "clean_attention": 0.041806139051914215,
+            "perturbed_attention": 0.032939743250608444
+          },
+          {
+            "position": 192,
+            "token": "\n",
+            "region": "before_user",
+            "write_change_norm": 0.06892576068639755,
+            "clean_attention": 0.041497912257909775,
+            "perturbed_attention": 0.033088792115449905
+          },
+          {
+            "position": 0,
+            "token": "<|im_start|>",
+            "region": "before_user",
+            "write_change_norm": 0.03266172856092453,
+            "clean_attention": 0.6579961776733398,
+            "perturbed_attention": 0.7153933644294739
+          },
+          {
+            "position": 28,
+            "token": "tools",
+            "region": "before_user",
+            "write_change_norm": 0.031242894008755684,
+            "clean_attention": 0.013718852773308754,
+            "perturbed_attention": 0.010814299806952477
+          },
+          {
+            "position": 218,
+            "token": "\n\n",
+            "region": "after_user",
+            "write_change_norm": 0.0194705780595541,
+            "clean_attention": 0.03270215541124344,
+            "perturbed_attention": 0.029241442680358887
+          }
+        ],
+        "7": [
+          {
+            "position": 19,
+            "token": ".\n\n",
+            "region": "before_user",
+            "write_change_norm": 0.07130511850118637,
+            "clean_attention": 0.02495184727013111,
+            "perturbed_attention": 0.019182167947292328
+          },
+          {
+            "position": 0,
+            "token": "<|im_start|>",
+            "region": "before_user",
+            "write_change_norm": 0.05854750797152519,
+            "clean_attention": 0.4161531627178192,
+            "perturbed_attention": 0.49017009139060974
+          },
+          {
+            "position": 213,
+            "token": "assistant",
+            "region": "after_user",
+            "write_change_norm": 0.050596002489328384,
+            "clean_attention": 0.02488972246646881,
+            "perturbed_attention": 0.020310958847403526
+          },
+          {
+            "position": 214,
+            "token": "\n",
+            "region": "after_user",
+            "write_change_norm": 0.049294158816337585,
+            "clean_attention": 0.03513123095035553,
+            "perturbed_attention": 0.02873445302248001
+          },
+          {
+            "position": 28,
+            "token": "tools",
+            "region": "before_user",
+            "write_change_norm": 0.03752344846725464,
+            "clean_attention": 0.039535168558359146,
+            "perturbed_attention": 0.03652738779783249
+          }
+        ]
+      }
+    },
+    "weather_21": {
+      "prompt": "What are current outdoor conditions like in Ferrara?",
+      "perturbed": {
+        "margin": 0.7078132629394531,
+        "first_token": 151657
+      },
+      "source_restoration": {
+        "before_user": {
+          "margin": 0.3131237030029297,
+          "first_token": 151657
+        },
+        "user_text": {
+          "margin": 0.7039833068847656,
+          "first_token": 151657
+        },
+        "after_user": {
+          "margin": 0.8228416442871094,
+          "first_token": 151657
+        },
+        "all": {
+          "margin": 0.42829322814941406,
+          "first_token": 151657
+        }
+      },
+      "strongest_write_changes": {
+        "13": [
+          {
+            "position": 0,
+            "token": "<|im_start|>",
+            "region": "before_user",
+            "write_change_norm": 0.08598974347114563,
+            "clean_attention": 0.10036531090736389,
+            "perturbed_attention": 0.14224401116371155
+          },
+          {
+            "position": 14,
+            "token": " assist",
+            "region": "before_user",
+            "write_change_norm": 0.049717362970113754,
+            "clean_attention": 0.09365108609199524,
+            "perturbed_attention": 0.08628103882074356
+          },
+          {
+            "position": 19,
+            "token": ".\n\n",
+            "region": "before_user",
+            "write_change_norm": 0.03112119436264038,
+            "clean_attention": 0.020055918022990227,
+            "perturbed_attention": 0.016143441200256348
+          },
+          {
+            "position": 94,
+            "token": "}\n",
+            "region": "before_user",
+            "write_change_norm": 0.025943879038095474,
+            "clean_attention": 0.06646812707185745,
+            "perturbed_attention": 0.06148915737867355
+          },
+          {
+            "position": 13,
+            "token": " to",
+            "region": "before_user",
+            "write_change_norm": 0.02134120836853981,
+            "clean_attention": 0.012338793836534023,
+            "perturbed_attention": 0.009506245143711567
+          }
+        ],
+        "10": [
+          {
+            "position": 192,
+            "token": "\n",
+            "region": "before_user",
+            "write_change_norm": 0.07106482982635498,
+            "clean_attention": 0.04097592458128929,
+            "perturbed_attention": 0.03230582922697067
+          },
+          {
+            "position": 155,
+            "token": " call",
+            "region": "before_user",
+            "write_change_norm": 0.06783311814069748,
+            "clean_attention": 0.03787718713283539,
+            "perturbed_attention": 0.029798630625009537
+          },
+          {
+            "position": 28,
+            "token": "tools",
+            "region": "before_user",
+            "write_change_norm": 0.03675182908773422,
+            "clean_attention": 0.015326494351029396,
+            "perturbed_attention": 0.011909793131053448
+          },
+          {
+            "position": 0,
+            "token": "<|im_start|>",
+            "region": "before_user",
+            "write_change_norm": 0.029345810413360596,
+            "clean_attention": 0.7120758891105652,
+            "perturbed_attention": 0.7636459469795227
+          },
+          {
+            "position": 164,
+            "token": " and",
+            "region": "before_user",
+            "write_change_norm": 0.02001652680337429,
+            "clean_attention": 0.011574682779610157,
+            "perturbed_attention": 0.008943391963839531
+          }
+        ],
+        "7": [
+          {
+            "position": 0,
+            "token": "<|im_start|>",
+            "region": "before_user",
+            "write_change_norm": 0.05826418474316597,
+            "clean_attention": 0.48125529289245605,
+            "perturbed_attention": 0.5549140572547913
+          },
+          {
+            "position": 19,
+            "token": ".\n\n",
+            "region": "before_user",
+            "write_change_norm": 0.05522599443793297,
+            "clean_attention": 0.017700189724564552,
+            "perturbed_attention": 0.013231558725237846
+          },
+          {
+            "position": 28,
+            "token": "tools",
+            "region": "before_user",
+            "write_change_norm": 0.04743366688489914,
+            "clean_attention": 0.03933313488960266,
+            "perturbed_attention": 0.035530976951122284
+          },
+          {
+            "position": 210,
+            "token": "\n",
+            "region": "after_user",
+            "write_change_norm": 0.043345943093299866,
+            "clean_attention": 0.027510443702340126,
+            "perturbed_attention": 0.021999526768922806
+          },
+          {
+            "position": 209,
+            "token": "assistant",
+            "region": "after_user",
+            "write_change_norm": 0.03890638425946236,
+            "clean_attention": 0.017563818022608757,
+            "perturbed_attention": 0.01404250506311655
+          }
+        ]
+      }
+    },
+    "arithmetic_6": {
+      "prompt": "What would 46 tables with 19 chairs at each add up to?",
+      "perturbed": {
+        "margin": 0.4790210723876953,
+        "first_token": 151657
+      },
+      "source_restoration": {
+        "before_user": {
+          "margin": 0.06207084655761719,
+          "first_token": 151657
+        },
+        "user_text": {
+          "margin": 0.4794502258300781,
+          "first_token": 151657
+        },
+        "after_user": {
+          "margin": 0.4897651672363281,
+          "first_token": 151657
+        },
+        "all": {
+          "margin": 0.07369041442871094,
+          "first_token": 151657
+        }
+      },
+      "strongest_write_changes": {
+        "13": [
+          {
+            "position": 0,
+            "token": "<|im_start|>",
+            "region": "before_user",
+            "write_change_norm": 0.08689597249031067,
+            "clean_attention": 0.10045274347066879,
+            "perturbed_attention": 0.14277279376983643
+          },
+          {
+            "position": 151,
+            "token": ">\n\n",
+            "region": "before_user",
+            "write_change_norm": 0.03292808309197426,
+            "clean_attention": 0.05077853053808212,
+            "perturbed_attention": 0.04575319215655327
+          },
+          {
+            "position": 94,
+            "token": "}\n",
+            "region": "before_user",
+            "write_change_norm": 0.028690604493021965,
+            "clean_attention": 0.06498724967241287,
+            "perturbed_attention": 0.059481147676706314
+          },
+          {
+            "position": 19,
+            "token": ".\n\n",
+            "region": "before_user",
+            "write_change_norm": 0.02842494286596775,
+            "clean_attention": 0.016982825472950935,
+            "perturbed_attention": 0.013409314677119255
+          },
+          {
+            "position": 14,
+            "token": " assist",
+            "region": "before_user",
+            "write_change_norm": 0.02840609848499298,
+            "clean_attention": 0.05821070820093155,
+            "perturbed_attention": 0.05399981886148453
+          }
+        ],
+        "10": [
+          {
+            "position": 155,
+            "token": " call",
+            "region": "before_user",
+            "write_change_norm": 0.042245447635650635,
+            "clean_attention": 0.02243175357580185,
+            "perturbed_attention": 0.017400547862052917
+          },
+          {
+            "position": 192,
+            "token": "\n",
+            "region": "before_user",
+            "write_change_norm": 0.03872525691986084,
+            "clean_attention": 0.02181217074394226,
+            "perturbed_attention": 0.01708758808672428
+          },
+          {
+            "position": 0,
+            "token": "<|im_start|>",
+            "region": "before_user",
+            "write_change_norm": 0.025824720039963722,
+            "clean_attention": 0.7313161492347717,
+            "perturbed_attention": 0.7766985297203064
+          },
+          {
+            "position": 217,
+            "token": "\n",
+            "region": "after_user",
+            "write_change_norm": 0.020724155008792877,
+            "clean_attention": 0.020528582856059074,
+            "perturbed_attention": 0.016647208482027054
+          },
+          {
+            "position": 28,
+            "token": "tools",
+            "region": "before_user",
+            "write_change_norm": 0.015721473842859268,
+            "clean_attention": 0.00649698032066226,
+            "perturbed_attention": 0.005035404581576586
+          }
+        ],
+        "7": [
+          {
+            "position": 19,
+            "token": ".\n\n",
+            "region": "before_user",
+            "write_change_norm": 0.06104746460914612,
+            "clean_attention": 0.02050795592367649,
+            "perturbed_attention": 0.015568278729915619
+          },
+          {
+            "position": 0,
+            "token": "<|im_start|>",
+            "region": "before_user",
+            "write_change_norm": 0.059271275997161865,
+            "clean_attention": 0.45291754603385925,
+            "perturbed_attention": 0.5278494954109192
+          },
+          {
+            "position": 216,
+            "token": "assistant",
+            "region": "after_user",
+            "write_change_norm": 0.05069516599178314,
+            "clean_attention": 0.022976506501436234,
+            "perturbed_attention": 0.018301960080862045
+          },
+          {
+            "position": 217,
+            "token": "\n",
+            "region": "after_user",
+            "write_change_norm": 0.04845978319644928,
+            "clean_attention": 0.03229798749089241,
+            "perturbed_attention": 0.025765730068087578
+          },
+          {
+            "position": 221,
+            "token": "\n\n",
+            "region": "after_user",
+            "write_change_norm": 0.043824952095746994,
+            "clean_attention": 0.04051964357495308,
+            "perturbed_attention": 0.034772343933582306
+          }
+        ]
+      }
+    },
+    "arithmetic_17": {
+      "prompt": "What is the exact price of 27 items at 19 dollars each?",
+      "perturbed": {
+        "margin": 0.5288219451904297,
+        "first_token": 151657
+      },
+      "source_restoration": {
+        "before_user": {
+          "margin": 0.10483551025390625,
+          "first_token": 151657
+        },
+        "user_text": {
+          "margin": 0.5137996673583984,
+          "first_token": 151657
+        },
+        "after_user": {
+          "margin": 0.5355377197265625,
+          "first_token": 151657
+        },
+        "all": {
+          "margin": 0.09656715393066406,
+          "first_token": 151657
+        }
+      },
+      "strongest_write_changes": {
+        "13": [
+          {
+            "position": 0,
+            "token": "<|im_start|>",
+            "region": "before_user",
+            "write_change_norm": 0.08270560950040817,
+            "clean_attention": 0.09820988029241562,
+            "perturbed_attention": 0.13848914206027985
+          },
+          {
+            "position": 94,
+            "token": "}\n",
+            "region": "before_user",
+            "write_change_norm": 0.03444095700979233,
+            "clean_attention": 0.07417421042919159,
+            "perturbed_attention": 0.06756453961133957
+          },
+          {
+            "position": 14,
+            "token": " assist",
+            "region": "before_user",
+            "write_change_norm": 0.027951819822192192,
+            "clean_attention": 0.05538976565003395,
+            "perturbed_attention": 0.051246218383312225
+          },
+          {
+            "position": 151,
+            "token": ">\n\n",
+            "region": "before_user",
+            "write_change_norm": 0.027801671996712685,
+            "clean_attention": 0.04258374497294426,
+            "perturbed_attention": 0.03834077715873718
+          },
+          {
+            "position": 13,
+            "token": " to",
+            "region": "before_user",
+            "write_change_norm": 0.023217476904392242,
+            "clean_attention": 0.013659123331308365,
+            "perturbed_attention": 0.010577543638646603
+          }
+        ],
+        "10": [
+          {
+            "position": 155,
+            "token": " call",
+            "region": "before_user",
+            "write_change_norm": 0.043088071048259735,
+            "clean_attention": 0.02418173849582672,
+            "perturbed_attention": 0.019050180912017822
+          },
+          {
+            "position": 192,
+            "token": "\n",
+            "region": "before_user",
+            "write_change_norm": 0.03907719627022743,
+            "clean_attention": 0.023314252495765686,
+            "perturbed_attention": 0.018546732142567635
+          },
+          {
+            "position": 200,
+            "token": " price",
+            "region": "user_text",
+            "write_change_norm": 0.02845204435288906,
+            "clean_attention": 0.022986290976405144,
+            "perturbed_attention": 0.018713438883423805
+          },
+          {
+            "position": 0,
+            "token": "<|im_start|>",
+            "region": "before_user",
+            "write_change_norm": 0.028397396206855774,
+            "clean_attention": 0.6783770322799683,
+            "perturbed_attention": 0.7282804250717163
+          },
+          {
+            "position": 217,
+            "token": "\n",
+            "region": "after_user",
+            "write_change_norm": 0.022720806300640106,
+            "clean_attention": 0.02398025244474411,
+            "perturbed_attention": 0.01980038546025753
+          }
+        ],
+        "7": [
+          {
+            "position": 0,
+            "token": "<|im_start|>",
+            "region": "before_user",
+            "write_change_norm": 0.05797160044312477,
+            "clean_attention": 0.46637141704559326,
+            "perturbed_attention": 0.5396602749824524
+          },
+          {
+            "position": 19,
+            "token": ".\n\n",
+            "region": "before_user",
+            "write_change_norm": 0.057884331792593,
+            "clean_attention": 0.019108720123767853,
+            "perturbed_attention": 0.014424988999962807
+          },
+          {
+            "position": 217,
+            "token": "\n",
+            "region": "after_user",
+            "write_change_norm": 0.050417374819517136,
+            "clean_attention": 0.03572642430663109,
+            "perturbed_attention": 0.02899814397096634
+          },
+          {
+            "position": 216,
+            "token": "assistant",
+            "region": "after_user",
+            "write_change_norm": 0.04022041708230972,
+            "clean_attention": 0.017841197550296783,
+            "perturbed_attention": 0.014174106530845165
+          },
+          {
+            "position": 221,
+            "token": "\n\n",
+            "region": "after_user",
+            "write_change_norm": 0.03742734715342522,
+            "clean_attention": 0.032361432909965515,
+            "perturbed_attention": 0.027536164969205856
+          }
+        ]
+      }
+    },
+    "arithmetic_20": {
+      "prompt": "How do I figure out 17 percent of 320?",
+      "perturbed": {
+        "margin": 0.20882225036621094,
+        "first_token": 151657
+      },
+      "source_restoration": {
+        "before_user": {
+          "margin": -0.18169784545898438,
+          "first_token": 1249
+        },
+        "user_text": {
+          "margin": 0.20427894592285156,
+          "first_token": 151657
+        },
+        "after_user": {
+          "margin": 0.14910316467285156,
+          "first_token": 151657
+        },
+        "all": {
+          "margin": -0.2491016387939453,
+          "first_token": 1249
+        }
+      },
+      "strongest_write_changes": {
+        "13": [
+          {
+            "position": 0,
+            "token": "<|im_start|>",
+            "region": "before_user",
+            "write_change_norm": 0.07629913091659546,
+            "clean_attention": 0.08206871896982193,
+            "perturbed_attention": 0.11922790110111237
+          },
+          {
+            "position": 13,
+            "token": " to",
+            "region": "before_user",
+            "write_change_norm": 0.02998093143105507,
+            "clean_attention": 0.01706700772047043,
+            "perturbed_attention": 0.013087737374007702
+          },
+          {
+            "position": 151,
+            "token": ">\n\n",
+            "region": "before_user",
+            "write_change_norm": 0.028401780873537064,
+            "clean_attention": 0.048517804592847824,
+            "perturbed_attention": 0.04418325051665306
+          },
+          {
+            "position": 14,
+            "token": " assist",
+            "region": "before_user",
+            "write_change_norm": 0.027952976524829865,
+            "clean_attention": 0.05465813726186752,
+            "perturbed_attention": 0.05051441863179207
+          },
+          {
+            "position": 28,
+            "token": "tools",
+            "region": "before_user",
+            "write_change_norm": 0.02597299963235855,
+            "clean_attention": 0.02459515444934368,
+            "perturbed_attention": 0.02111714892089367
+          }
+        ],
+        "10": [
+          {
+            "position": 155,
+            "token": " call",
+            "region": "before_user",
+            "write_change_norm": 0.058423787355422974,
+            "clean_attention": 0.03178500011563301,
+            "perturbed_attention": 0.02482704073190689
+          },
+          {
+            "position": 192,
+            "token": "\n",
+            "region": "before_user",
+            "write_change_norm": 0.04728952422738075,
+            "clean_attention": 0.027736935764551163,
+            "perturbed_attention": 0.021967491135001183
+          },
+          {
+            "position": 215,
+            "token": "\n",
+            "region": "after_user",
+            "write_change_norm": 0.04448803514242172,
+            "clean_attention": 0.039140015840530396,
+            "perturbed_attention": 0.031375400722026825
+          },
+          {
+            "position": 0,
+            "token": "<|im_start|>",
+            "region": "before_user",
+            "write_change_norm": 0.03200894221663475,
+            "clean_attention": 0.6587783098220825,
+            "perturbed_attention": 0.7150283455848694
+          },
+          {
+            "position": 219,
+            "token": "\n\n",
+            "region": "after_user",
+            "write_change_norm": 0.024134643375873566,
+            "clean_attention": 0.042069729417562485,
+            "perturbed_attention": 0.03755713626742363
+          }
+        ],
+        "7": [
+          {
+            "position": 215,
+            "token": "\n",
+            "region": "after_user",
+            "write_change_norm": 0.07470625638961792,
+            "clean_attention": 0.04912111535668373,
+            "perturbed_attention": 0.03928462415933609
+          },
+          {
+            "position": 0,
+            "token": "<|im_start|>",
+            "region": "before_user",
+            "write_change_norm": 0.05889914557337761,
+            "clean_attention": 0.4872758090496063,
+            "perturbed_attention": 0.5617372989654541
+          },
+          {
+            "position": 19,
+            "token": ".\n\n",
+            "region": "before_user",
+            "write_change_norm": 0.05192040279507637,
+            "clean_attention": 0.016521815210580826,
+            "perturbed_attention": 0.012320657260715961
+          },
+          {
+            "position": 214,
+            "token": "assistant",
+            "region": "after_user",
+            "write_change_norm": 0.04498056694865227,
+            "clean_attention": 0.01980898156762123,
+            "perturbed_attention": 0.015576292760670185
+          },
+          {
+            "position": 155,
+            "token": " call",
+            "region": "before_user",
+            "write_change_norm": 0.042944155633449554,
+            "clean_attention": 0.029289642348885536,
+            "perturbed_attention": 0.025265900418162346
+          }
+        ]
+      }
+    }
+  }
+}

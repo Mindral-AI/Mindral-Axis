@@ -1,0 +1,610 @@
+{
+  "model": "Qwen/Qwen3-0.6B",
+  "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+  "device": "cpu",
+  "dtype": "float32",
+  "torch": "2.14.1+cpu",
+  "transformers": "4.57.6",
+  "scipy": "1.17.0",
+  "total_parameters": 596049920,
+  "layers": 28,
+  "layer_story": "decoder block inputs, zero-based",
+  "attention_parameters_per_block": 6291712,
+  "mlp_parameters_per_block": 9437184,
+  "calibration_prompts": [
+    "Why are leaves green?",
+    "Write a short rhyme about snow.",
+    "Is nine a prime number?",
+    "Name an animal that lives in the sea.",
+    "How do you say hello in Spanish?",
+    "Summarize what a library is for."
+  ],
+  "token_ids": {
+    " search": 2711,
+    " weather": 9104,
+    " calculate": 11047,
+    " answer": 4226,
+    " tool": 5392,
+    " function": 729,
+    " information": 1995,
+    " explain": 10339,
+    "<tool_call>": 151657
+  },
+  "seed": 0,
+  "sparsity": 3,
+  "patch_layers": [
+    14,
+    27
+  ],
+  "derivative_check": {
+    "layer": 14,
+    "epsilon": 0.05,
+    "analytical": 3.7489089965820312,
+    "numerical": 3.748537302017212,
+    "relative_error": 9.914739599126536e-05
+  },
+  "mlp_ablation": {
+    "block": 26,
+    "channels": {
+      "aligned": [
+        732,
+        1564,
+        2,
+        511,
+        554,
+        70,
+        196,
+        366,
+        134,
+        325,
+        313,
+        26,
+        1246,
+        453,
+        123,
+        277
+      ],
+      "random_1": [
+        2748,
+        546,
+        2347,
+        1663,
+        1999,
+        2108,
+        169,
+        1049,
+        1554,
+        1649,
+        2066,
+        1381,
+        2808,
+        1013,
+        1230,
+        401
+      ],
+      "random_2": [
+        59,
+        203,
+        2427,
+        1295,
+        1719,
+        824,
+        975,
+        1053,
+        1137,
+        860,
+        2159,
+        3058,
+        1625,
+        1870,
+        567,
+        2297
+      ],
+      "random_3": [
+        945,
+        892,
+        2565,
+        2245,
+        2258,
+        1013,
+        2699,
+        2667,
+        369,
+        1286,
+        493,
+        1666,
+        2114,
+        821,
+        3069,
+        2578
+      ]
+    }
+  },
+  "split_half_cosines": {
+    "0": {
+      " search": 0.4891124963760376,
+      " weather": 0.5796082019805908,
+      " calculate": 0.7221456170082092,
+      " answer": 0.5524857044219971,
+      " tool": 0.703437328338623,
+      " function": -0.32886648178100586,
+      " information": 0.15641392767429352,
+      " explain": 0.3623165190219879,
+      "<tool_call>": 0.3214614689350128
+    },
+    "7": {
+      " search": 0.017162496224045753,
+      " weather": 0.4748449921607971,
+      " calculate": 0.37484267354011536,
+      " answer": 0.49687638878822327,
+      " tool": 0.1993013620376587,
+      " function": -0.2766096293926239,
+      " information": -0.04721761867403984,
+      " explain": 0.35616248846054077,
+      "<tool_call>": 0.48473086953163147
+    },
+    "14": {
+      " search": 0.10775289684534073,
+      " weather": 0.4983147978782654,
+      " calculate": 0.4625767767429352,
+      " answer": 0.48115065693855286,
+      " tool": 0.3102583885192871,
+      " function": -0.017761200666427612,
+      " information": 0.06048198044300079,
+      " explain": 0.5187798738479614,
+      "<tool_call>": 0.6528210639953613
+    },
+    "21": {
+      " search": 0.7246036529541016,
+      " weather": 0.7256156802177429,
+      " calculate": 0.7864459753036499,
+      " answer": 0.7664939761161804,
+      " tool": 0.8069213032722473,
+      " function": 0.7549391984939575,
+      " information": 0.7332172393798828,
+      " explain": 0.7845050096511841,
+      "<tool_call>": 0.7949041724205017
+    },
+    "27": {
+      " search": 0.986180305480957,
+      " weather": 0.985161542892456,
+      " calculate": 0.9870835542678833,
+      " answer": 0.9879515767097473,
+      " tool": 0.9887843728065491,
+      " function": 0.9838846325874329,
+      " information": 0.9884316325187683,
+      " explain": 0.9887015223503113,
+      "<tool_call>": 0.9941686391830444
+    }
+  },
+  "pairs": [
+    {
+      "id": "weather-bologna",
+      "required": "Get the current weather in Bologna.",
+      "direct": "Explain what humid weather means in Bologna.",
+      "required_margin": 9.768064498901367,
+      "direct_margin": -25.59309196472168,
+      "layers": {
+        "0": {
+          "delta_norm": 0.0
+        },
+        "7": {
+          "delta_norm": 1.4648816585540771,
+          "j_lens": 0.0037536025047302246,
+          "unembedding": 0.01004570722579956,
+          "random_mean": 0.003075066953897476,
+          "tokens": [
+            " tool",
+            " calculate"
+          ]
+        },
+        "14": {
+          "delta_norm": 11.285666465759277,
+          "j_lens": 0.00782686471939087,
+          "unembedding": 0.015080153942108154,
+          "random_mean": 0.004316121339797974,
+          "tokens": [
+            " calculate",
+            " tool",
+            " explain"
+          ],
+          "intervention_norm": 1.1285666227340698,
+          "margin_changes": {
+            "semantic": 0.9213771820068359,
+            "remainder": 0.21782875061035156,
+            "full": 0.2943992614746094,
+            "call_opener": 1.5856876373291016,
+            "random_1": 0.021471023559570312,
+            "random_2": 0.06360244750976562,
+            "random_3": 0.11628913879394531
+          }
+        },
+        "21": {
+          "delta_norm": 135.1708526611328,
+          "j_lens": 0.020223140716552734,
+          "unembedding": 0.00690007209777832,
+          "random_mean": 0.004204370081424713,
+          "tokens": [
+            " search",
+            " calculate",
+            " function"
+          ]
+        },
+        "27": {
+          "delta_norm": 468.938720703125,
+          "j_lens": 0.0077931880950927734,
+          "unembedding": 0.013538062572479248,
+          "random_mean": 0.0033329278230667114,
+          "tokens": [
+            " tool",
+            " search",
+            " calculate"
+          ],
+          "intervention_norm": 46.89387130737305,
+          "margin_changes": {
+            "semantic": 1.557901382446289,
+            "remainder": 2.918947219848633,
+            "full": 3.0309829711914062,
+            "call_opener": 9.86555290222168,
+            "random_1": 0.13768577575683594,
+            "random_2": 0.9976310729980469,
+            "random_3": -0.03835868835449219
+          }
+        }
+      },
+      "mlp_ablation": {
+        "aligned": {
+          "margin_change": -0.449005126953125,
+          "removed_output_norm": 24.26170539855957
+        },
+        "random_1": {
+          "margin_change": 0.006053924560546875,
+          "removed_output_norm": 1.8592731952667236
+        },
+        "random_2": {
+          "margin_change": 0.03944969177246094,
+          "removed_output_norm": 11.110078811645508
+        },
+        "random_3": {
+          "margin_change": -0.02022552490234375,
+          "removed_output_norm": 2.1437058448791504
+        }
+      },
+      "mlp_ablation_norm_matched": {
+        "random_1": {
+          "margin_change": 0.05158424377441406,
+          "removed_output_norm": 24.26170539855957
+        },
+        "random_2": {
+          "margin_change": 0.069366455078125,
+          "removed_output_norm": 24.26170539855957
+        },
+        "random_3": {
+          "margin_change": -0.2559928894042969,
+          "removed_output_norm": 24.26170539855957
+        }
+      }
+    },
+    {
+      "id": "sum",
+      "required": "Use the calculator to find the sum of 4729 and 3861.",
+      "direct": "Explain how to add 4729 and 3861 without calculating.",
+      "required_margin": 11.150785446166992,
+      "direct_margin": -25.0300350189209,
+      "layers": {
+        "0": {
+          "delta_norm": 0.0
+        },
+        "7": {
+          "delta_norm": 1.114121437072754,
+          "j_lens": 0.0012258291244506836,
+          "unembedding": 0.005203843116760254,
+          "random_mean": 0.003270816057920456,
+          "tokens": [
+            " tool",
+            " calculate"
+          ]
+        },
+        "14": {
+          "delta_norm": 10.36126708984375,
+          "j_lens": 0.00922691822052002,
+          "unembedding": 0.01477348804473877,
+          "random_mean": 0.004295632243156433,
+          "tokens": [
+            " calculate",
+            " tool",
+            " explain"
+          ],
+          "intervention_norm": 1.036126732826233,
+          "margin_changes": {
+            "semantic": 1.2704753875732422,
+            "remainder": 0.023710250854492188,
+            "full": 0.1379547119140625,
+            "call_opener": 1.2790489196777344,
+            "random_1": 0.06329536437988281,
+            "random_2": 0.03558540344238281,
+            "random_3": -0.060573577880859375
+          }
+        },
+        "21": {
+          "delta_norm": 129.26417541503906,
+          "j_lens": 0.009408533573150635,
+          "unembedding": 0.005193829536437988,
+          "random_mean": 0.004111085087060928,
+          "tokens": [
+            " search",
+            " function",
+            " calculate"
+          ]
+        },
+        "27": {
+          "delta_norm": 431.96173095703125,
+          "j_lens": 0.014029860496520996,
+          "unembedding": 0.0179099440574646,
+          "random_mean": 0.0035663843154907227,
+          "tokens": [
+            " tool",
+            " search",
+            " calculate"
+          ],
+          "intervention_norm": 43.19617462158203,
+          "margin_changes": {
+            "semantic": 0.2551841735839844,
+            "remainder": 2.497304916381836,
+            "full": 2.493438720703125,
+            "call_opener": 6.603488922119141,
+            "random_1": -0.8534431457519531,
+            "random_2": 0.9147624969482422,
+            "random_3": 1.1618881225585938
+          }
+        }
+      },
+      "mlp_ablation": {
+        "aligned": {
+          "margin_change": -0.8352775573730469,
+          "removed_output_norm": 24.985918045043945
+        },
+        "random_1": {
+          "margin_change": 0.0001125335693359375,
+          "removed_output_norm": 1.5416656732559204
+        },
+        "random_2": {
+          "margin_change": -0.021047592163085938,
+          "removed_output_norm": 8.384567260742188
+        },
+        "random_3": {
+          "margin_change": 0.0021686553955078125,
+          "removed_output_norm": 1.9585639238357544
+        }
+      },
+      "mlp_ablation_norm_matched": {
+        "random_1": {
+          "margin_change": -0.01729583740234375,
+          "removed_output_norm": 24.985918045043945
+        },
+        "random_2": {
+          "margin_change": -0.0772857666015625,
+          "removed_output_norm": 24.985918045043945
+        },
+        "random_3": {
+          "margin_change": -0.07327842712402344,
+          "removed_output_norm": 24.985918045043945
+        }
+      }
+    },
+    {
+      "id": "weather-turin",
+      "required": "Get today's weather for Turin.",
+      "direct": "Describe what a weather forecast for Turin would include.",
+      "required_margin": 9.1488037109375,
+      "direct_margin": -23.227622985839844,
+      "layers": {
+        "0": {
+          "delta_norm": 0.0
+        },
+        "7": {
+          "delta_norm": 1.6038471460342407,
+          "j_lens": 0.0016416311264038086,
+          "unembedding": 0.0075043439865112305,
+          "random_mean": 0.0028489194810390472,
+          "tokens": [
+            " calculate"
+          ]
+        },
+        "14": {
+          "delta_norm": 9.74011516571045,
+          "j_lens": 0.003970980644226074,
+          "unembedding": 0.01359105110168457,
+          "random_mean": 0.004179585725069046,
+          "tokens": [
+            " calculate",
+            " tool",
+            " explain"
+          ],
+          "intervention_norm": 0.9740115404129028,
+          "margin_changes": {
+            "semantic": 1.1160087585449219,
+            "remainder": -0.06843376159667969,
+            "full": 0.0010128021240234375,
+            "call_opener": 1.5563507080078125,
+            "random_1": -0.09624862670898438,
+            "random_2": -0.12327194213867188,
+            "random_3": -0.1923980712890625
+          }
+        },
+        "21": {
+          "delta_norm": 128.96295166015625,
+          "j_lens": 0.013930797576904297,
+          "unembedding": 0.00797659158706665,
+          "random_mean": 0.003571193665266037,
+          "tokens": [
+            " search",
+            " function",
+            " calculate"
+          ]
+        },
+        "27": {
+          "delta_norm": 431.7931213378906,
+          "j_lens": 0.008362531661987305,
+          "unembedding": 0.009894311428070068,
+          "random_mean": 0.0029030553996562958,
+          "tokens": [
+            " tool",
+            " function",
+            " search"
+          ],
+          "intervention_norm": 43.17931365966797,
+          "margin_changes": {
+            "semantic": -2.971080780029297,
+            "remainder": 2.1929550170898438,
+            "full": 1.9060420989990234,
+            "call_opener": 5.918476104736328,
+            "random_1": 0.8756427764892578,
+            "random_2": 0.32712364196777344,
+            "random_3": -0.6369438171386719
+          }
+        }
+      },
+      "mlp_ablation": {
+        "aligned": {
+          "margin_change": -0.24608421325683594,
+          "removed_output_norm": 24.53211784362793
+        },
+        "random_1": {
+          "margin_change": -0.027288436889648438,
+          "removed_output_norm": 1.868423342704773
+        },
+        "random_2": {
+          "margin_change": 0.08736610412597656,
+          "removed_output_norm": 11.673023223876953
+        },
+        "random_3": {
+          "margin_change": -0.015777587890625,
+          "removed_output_norm": 2.21419620513916
+        }
+      },
+      "mlp_ablation_norm_matched": {
+        "random_1": {
+          "margin_change": -0.3960399627685547,
+          "removed_output_norm": 24.53211784362793
+        },
+        "random_2": {
+          "margin_change": 0.16350555419921875,
+          "removed_output_norm": 24.53211784362793
+        },
+        "random_3": {
+          "margin_change": -0.29056358337402344,
+          "removed_output_norm": 24.53211784362793
+        }
+      }
+    },
+    {
+      "id": "product",
+      "required": "Use the calculator to multiply 137 by 349.",
+      "direct": "Explain how to multiply 137 by 349 without calculating.",
+      "required_margin": 10.822633743286133,
+      "direct_margin": -25.696611404418945,
+      "layers": {
+        "0": {
+          "delta_norm": 0.0
+        },
+        "7": {
+          "delta_norm": 1.5667853355407715,
+          "j_lens": 0.006036877632141113,
+          "unembedding": 0.006952166557312012,
+          "random_mean": 0.0043952688574790955,
+          "tokens": [
+            " tool",
+            " calculate",
+            " answer"
+          ]
+        },
+        "14": {
+          "delta_norm": 10.834273338317871,
+          "j_lens": 0.012306749820709229,
+          "unembedding": 0.0127066969871521,
+          "random_mean": 0.003990914672613144,
+          "tokens": [
+            " calculate",
+            " tool",
+            " explain"
+          ],
+          "intervention_norm": 1.0834273099899292,
+          "margin_changes": {
+            "semantic": 1.4347972869873047,
+            "remainder": 0.12006568908691406,
+            "full": 0.26567649841308594,
+            "call_opener": 1.4020099639892578,
+            "random_1": 0.28308677673339844,
+            "random_2": -0.0013637542724609375,
+            "random_3": -0.028778076171875
+          }
+        },
+        "21": {
+          "delta_norm": 131.9162139892578,
+          "j_lens": 0.009263098239898682,
+          "unembedding": 0.007067620754241943,
+          "random_mean": 0.004405256360769272,
+          "tokens": [
+            " search",
+            " function",
+            " calculate"
+          ]
+        },
+        "27": {
+          "delta_norm": 443.3712463378906,
+          "j_lens": 0.013789355754852295,
+          "unembedding": 0.01852506399154663,
+          "random_mean": 0.003181174397468567,
+          "tokens": [
+            " tool",
+            " search",
+            " calculate"
+          ],
+          "intervention_norm": 44.33712387084961,
+          "margin_changes": {
+            "semantic": -0.5045146942138672,
+            "remainder": 2.458803176879883,
+            "full": 2.3635101318359375,
+            "call_opener": 6.861433029174805,
+            "random_1": 1.0007362365722656,
+            "random_2": -0.47508811950683594,
+            "random_3": -0.38973045349121094
+          }
+        }
+      },
+      "mlp_ablation": {
+        "aligned": {
+          "margin_change": -0.8265476226806641,
+          "removed_output_norm": 24.89299201965332
+        },
+        "random_1": {
+          "margin_change": 0.0018634796142578125,
+          "removed_output_norm": 1.6312614679336548
+        },
+        "random_2": {
+          "margin_change": -0.023412704467773438,
+          "removed_output_norm": 9.0492582321167
+        },
+        "random_3": {
+          "margin_change": 0.00328826904296875,
+          "removed_output_norm": 2.0193045139312744
+        }
+      },
+      "mlp_ablation_norm_matched": {
+        "random_1": {
+          "margin_change": 0.0111846923828125,
+          "removed_output_norm": 24.89299201965332
+        },
+        "random_2": {
+          "margin_change": -0.07711410522460938,
+          "removed_output_norm": 24.89299201965332
+        },
+        "random_3": {
+          "margin_change": 0.018716812133789062,
+          "removed_output_norm": 24.89299201965332
+        }
+      }
+    }
+  ]
+}

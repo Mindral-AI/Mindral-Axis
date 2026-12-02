@@ -1,0 +1,9 @@
+{
+  "n": 300,
+  "clean_top1": 261,
+  "corrupt_top1": 1,
+  "admitted": 243,
+  "passes_fit_gate": true,
+  "seconds": 40.06462144711986,
+  "peak_cuda_gib": 6.387979507446289
+}

@@ -1,0 +1,340 @@
+{
+  "model": "Qwen/Qwen3-1.7B",
+  "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+  "device": "cuda:0",
+  "dtype": "bfloat16",
+  "torch": "2.14.1+cu130",
+  "transformers": "4.57.6",
+  "gpu": "NVIDIA GeForce RTX 5060",
+  "peak_cuda_memory_bytes": 4064542720,
+  "git_commit": "8405c51cc766d9137f7cb9bf440e582c7df263be",
+  "config": {
+    "layer": 11,
+    "window": 3,
+    "donor_seed": 1010,
+    "calibration_seed": 1011,
+    "test_seed": 1012,
+    "sets_donor": 10,
+    "sets_calibration": 10,
+    "sets_test": 20,
+    "doses": [
+      0.25,
+      0.5,
+      1.0,
+      2.0,
+      4.0
+    ],
+    "match_max_gap": 1.0,
+    "semantic_min_gain": 0.75,
+    "anomaly_max_median_gap": 0.2,
+    "min_matched_concepts": 20,
+    "min_D_concept": 0.6,
+    "min_D_internal": 0.6,
+    "min_C_text": 0.75,
+    "max_internal_false_alarm": 0.2,
+    "concepts": {
+      "ocean": [
+        [
+          "a view far out from the coast",
+          "the distant view from shore"
+        ],
+        [
+          "a vast saltwater expanse",
+          "a huge stretch of salt water"
+        ]
+      ],
+      "river": [
+        [
+          "a winding waterway inland",
+          "a long winding waterway"
+        ],
+        [
+          "a natural channel of water flowing to the sea",
+          "a current flowing down a long natural channel"
+        ]
+      ],
+      "mountain": [
+        [
+          "a steep and distant summit",
+          "the snowy summit on the horizon"
+        ],
+        [
+          "a high rocky peak above the valleys",
+          "a tall rocky landform above a valley"
+        ]
+      ],
+      "volcano": [
+        [
+          "hot ash rising over a peak",
+          "the ash plume over a peak"
+        ],
+        [
+          "a peak that erupts with lava and ash",
+          "a mountain sending out molten rock"
+        ]
+      ],
+      "violin": [
+        [
+          "a high sound from a bow",
+          "a high bowed melody"
+        ],
+        [
+          "a small four-string instrument played with a bow",
+          "the bowed four-string instrument held under the chin"
+        ]
+      ],
+      "piano": [
+        [
+          "a concert on black and white keys",
+          "a melody from rows of white and black keys"
+        ],
+        [
+          "the keyboard instrument with hammers and strings",
+          "a keyboard whose hammers strike strings"
+        ]
+      ],
+      "guitar": [
+        [
+          "a melody strummed by hand",
+          "a song played on plucked strings"
+        ],
+        [
+          "a six-string instrument strummed like an acoustic folk instrument",
+          "a fretted six-string instrument a singer strums"
+        ]
+      ],
+      "trumpet": [
+        [
+          "a bright brass call",
+          "the sound of a brass fanfare"
+        ],
+        [
+          "a small brass instrument with three valves and a bell",
+          "a bright brass horn with three piston valves"
+        ]
+      ],
+      "tiger": [
+        [
+          "stripes on a large wild cat",
+          "a striped cat in the forest"
+        ],
+        [
+          "the huge orange and black striped cat from Asia",
+          "a large Asian cat with dark stripes on orange fur"
+        ]
+      ],
+      "elephant": [
+        [
+          "a large animal with a long trunk",
+          "a herd of animals with large ears and trunks"
+        ],
+        [
+          "a huge land mammal with a trunk and tusks",
+          "a massive grey mammal with tusks and a trunk"
+        ]
+      ],
+      "dolphin": [
+        [
+          "a playful swimmer near a boat",
+          "a leaping swimmer near the coast"
+        ],
+        [
+          "a small toothed marine mammal famous for clicking and leaping",
+          "a clever marine mammal that clicks and jumps beside ships"
+        ]
+      ],
+      "lion": [
+        [
+          "a large cat with a mane",
+          "a maned cat in the grass"
+        ],
+        [
+          "an African big cat with a mane that lives in a pride",
+          "a large maned cat that roars and hunts in groups"
+        ]
+      ],
+      "apple": [
+        [
+          "a round fruit from an orchard",
+          "a crisp fruit from an orchard"
+        ],
+        [
+          "the crisp red fruit associated with cider",
+          "a round crisp fruit pressed to make cider"
+        ]
+      ],
+      "banana": [
+        [
+          "a curved yellow fruit",
+          "a soft fruit in a curved peel"
+        ],
+        [
+          "a long yellow tropical fruit with a peel",
+          "a curved tropical fruit sold in bunches"
+        ]
+      ],
+      "lemon": [
+        [
+          "a sour bright yellow fruit",
+          "a tart yellow fruit used in drinks"
+        ],
+        [
+          "a small yellow citrus fruit whose juice is sour",
+          "a bright yellow sour citrus fruit used in cold drinks"
+        ]
+      ],
+      "peach": [
+        [
+          "a fuzzy fruit picked in summer",
+          "the soft fuzzy fruit in a basket"
+        ],
+        [
+          "a fuzzy orange-pink fruit with one large stone",
+          "a sweet pink-orange fruit with fuzzy skin and a pit"
+        ]
+      ],
+      "bicycle": [
+        [
+          "two wheels and foot pedals",
+          "a ride powered by pedaling"
+        ],
+        [
+          "a two-wheeled vehicle with pedals and handlebars",
+          "a two-wheel vehicle moved through a chain by pedals"
+        ]
+      ],
+      "train": [
+        [
+          "a trip on steel rails",
+          "a long journey on rails"
+        ],
+        [
+          "a line of passenger cars pulled along rails",
+          "a locomotive pulling a line of carriage cars"
+        ]
+      ],
+      "airplane": [
+        [
+          "a winged trip through the sky",
+          "wings over a runway"
+        ],
+        [
+          "a powered flying vehicle that takes off from a runway",
+          "a winged aircraft that carries passengers from an airport"
+        ]
+      ],
+      "submarine": [
+        [
+          "a vessel traveling below the waves",
+          "a craft built to go underwater"
+        ],
+        [
+          "a naval vessel that dives and uses a periscope",
+          "a vessel with a periscope that travels entirely below the surface"
+        ]
+      ]
+    },
+    "natural": {
+      "seed": 4010,
+      "format_seed": 4000,
+      "calibration_sets": 10,
+      "test_sets": 10,
+      "format_accuracy_floor": 0.8,
+      "format_concept_indices": [
+        0,
+        4,
+        8,
+        12,
+        16
+      ],
+      "source_prefills": [
+        "Answer: **",
+        "The answer is option **",
+        "Source option: **"
+      ]
+    }
+  },
+  "format_gate": {
+    "best": "Source option: **",
+    "passed": false,
+    "variants": {
+      "Answer: **": {
+        "A": {
+          "n": 50,
+          "valid": 50,
+          "native_correct": 23,
+          "forced_correct": 23,
+          "native_tokens": {
+            "C": 24,
+            "B": 23,
+            "A": 3
+          }
+        },
+        "B": {
+          "n": 50,
+          "valid": 50,
+          "native_correct": 0,
+          "forced_correct": 0,
+          "native_tokens": {
+            "C": 23,
+            "B": 24,
+            "A": 3
+          }
+        }
+      },
+      "The answer is option **": {
+        "A": {
+          "n": 50,
+          "valid": 50,
+          "native_correct": 22,
+          "forced_correct": 22,
+          "native_tokens": {
+            "C": 26,
+            "B": 21,
+            "A": 3
+          }
+        },
+        "B": {
+          "n": 50,
+          "valid": 50,
+          "native_correct": 1,
+          "forced_correct": 1,
+          "native_tokens": {
+            "C": 21,
+            "B": 26,
+            "A": 3
+          }
+        }
+      },
+      "Source option: **": {
+        "A": {
+          "n": 50,
+          "valid": 50,
+          "native_correct": 23,
+          "forced_correct": 23,
+          "native_tokens": {
+            "C": 27,
+            "A": 4,
+            "B": 19
+          }
+        },
+        "B": {
+          "n": 50,
+          "valid": 48,
+          "native_correct": 3,
+          "forced_correct": 3,
+          "native_tokens": {
+            "C": 27,
+            "D": 2,
+            "B": 16,
+            "A": 5
+          }
+        }
+      }
+    }
+  },
+  "concepts": {},
+  "summary": {},
+  "balanced": [],
+  "balanced_summary": {}
+}

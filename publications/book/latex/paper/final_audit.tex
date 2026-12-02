@@ -1,0 +1,56 @@
+\section{Independent verification and sensitivity analyses}
+\label{sec:independent-audit}
+
+The source audit re-read the archived workstation C1 summary, both shared-generation trace files, and all 873 E6 intervention checkpoints. It recomputed headline results from the most granular evidence available. C1's principal analysis is checked from its hash-verified workstation aggregate, rather than claimed as an independent replay of its GPU run. E6's observed shifts, first-token flips, all three predictor means and raw-row digest were recomputed from per-request checkpoints. C2/C3 opener counts, parser outcomes and token identity were recomputed from generated token IDs and stored parser outputs. Full schema re-parsing is a separate reproducibility step at the pinned tokenizer. C1 reuses the known E5 benchmark panels and formalizes a new gradient comparison on them. Its inputs are held out of the C1 gradient fit, while earlier E5 results informed the hypothesis and the direction menu. The project records that the lead saw a replica result before confirming the consequences for E6. The workstation C1 rule and implementation were frozen earlier. Separately, the Granite Pod choices were made from the U2/U3 calibration and frozen before the E6 intervention matrix was opened. Earlier workstation E1--E5 results come from the reference files inside the r4 handoff. The source ledger specifies which claims rest on raw traces, aggregate outputs, collaborator reports, or unresolved evidence.
+
+\subsection{Absolute prediction, rank and dynamic range}
+
+Figure~\ref{fig:final-prediction-calibration} places the E6 relation beside C1. C1's 35 cells use seven contrast directions in five sets. E6's 44 cells use two native contrasts and 20 random directions in two eligible induction sets. Both exclude the gradient itself from the primary correlation. These grids have materially different design and dynamic range. Their correlation coefficients describe their respective matrices and are unsuitable for ranking the architectures.
+
+On the E6 primary matrix, the uncalibrated global prediction has mean absolute error 0.097 logit and root mean square error 0.140 logit across cells. The observed-on-predicted through-origin slope is 0.933. This slope is a descriptive regression using the held-out cell means. It was never used to fit the predictor. Using only the 40 random cells reduces pooled Pearson correlation from 0.975 to 0.829. The random-only values are 0.910 in verb-free and 0.765 in pairs. A native-only calculation gives 0.958 with four cells. With two native directions per set, that last statistic is descriptive and has little power to diagnose model specification. This restriction shows how much the headline measurement depends on the span from small random shifts to larger contrasts. It leaves the direct measured contrasts against the random envelope intact. A model can accurately rank directions by effect and still substantially overpredict a large intervention in a given cohort, as the excluded gradient's own finite-dose shift illustrates.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{final_prediction_calibration.pdf.png}
+\caption{Global-gradient predictions versus observed cell means at each study's primary dose. The diagonal marks numerical equality. Points sharing directions or requests are dependent. Axis ranges reflect the different dose scales and comparison sets.}
+\label{fig:final-prediction-calibration}
+\end{figure}
+
+\subsection{Comparator selection and uncertainty}
+
+Every E6 bootstrap draw resamples requests within a set and reselects the strongest comparator in the sampled set of directions. This carries the uncertainty of choosing the strongest observed direction into the reported comparison. The matched random envelope describes the 20 seeded draws, with no inference about an exhaustive search over directions or a covariance-shaped null on Granite. C1 includes additional null geometries on Qwen.
+
+As a post hoc familywise sensitivity check, we repeated the paired bootstrap with 20,000 draws and used two-sided 98.75\% intervals for the four primary gradient contrasts. This is a Bonferroni adjustment for a nominal 95\% family over the four frozen comparisons, conditional on their cohorts and direction pool. The smallest lower bound remained 4.03 logits. The original decision continues to use the originally declared intervals. Request resampling concerns variability within the selected cohorts. It does not sample models, domains, templates, tools or calibration choices.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Induction set & Comparator & Observed difference & 98.75\% sensitivity interval\\
+\midrule
+Verb-free & Best native & 4.27 & [4.03, 4.54]\\
+Verb-free & Best random & 6.42 & [6.03, 6.88]\\
+Pairs & Best native & 4.74 & [4.56, 4.92]\\
+Pairs & Best random & 6.98 & [6.76, 7.20]\\
+\bottomrule
+\end{tabular}
+\caption{Post hoc interval sensitivity for the four primary E6 comparisons, in logits. Each draw preserves within-request pairing.}
+\label{tab:e6-family-sensitivity}
+\end{table}
+
+\subsection{Threshold crossing depends on the starting margin}
+
+A binary flip requires the signed change to cross the request's original margin. To inspect that relationship, we grouped the E6 test requests by the absolute unperturbed margin, using the bins $[0,1)$, $[1,3)$, $[3,6)$ and $[6,\infty)$. Figure~\ref{fig:final-margin-strata} shows the observed flip rates at norm 2. Table~\ref{tab:margin-strata} gives exact denominators. These bins were chosen for the audit after E6, so they are descriptive. A stratum can have no or very few requests. Comparisons among sets at the same observed margin may still reflect prompt selection, tool schema, or normalization.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{final_e6_margin_strata.pdf.png}
+\caption{E6's norm-2 gradient intervention, stratified by the absolute unperturbed margin. Induction and removal have different baseline populations. Empty strata are omitted and connected estimates do not imply continuity. The dashed TruthfulQA induction series is descriptive.}
+\label{fig:final-margin-strata}
+\end{figure}
+
+\subsection{Cohort integrity and measurement boundaries}
+
+The E6 pair files contain 300 fitting and 200 evaluation pairs. No fit--test repetition was found under the preregistered exact comparison of canonical messages and tool JSON. An additional audit stripped the leading alphabetic word, normalized case and spaces, and compared the remainder within each side. It found zero repeated underlying strings across the two partitions in both checks. This audit does not detect all paraphrases, shared templates, or overlapping upstream training data. The pair source was explicitly screened on Qwen before any Granite selection. E6 therefore tests recurrence in another checkpoint using shared task families and two separately constructed vectors. It is not a replication over independent draws of architectures or unrelated distributions.
+
+The recorded C3 manual sample contains 200 condition-specific records reflecting 157 unique requests. Retaining those labels does not validate semantic grounding. A later reviewer should verify request identity, tool name, each argument's support in the text, and whether the prompt defines the fields necessary to perform an action. Pair-novelty and semantic-audit scope are designed to avoid interpreting structural validity or exact token identity as evidence about authorization or correctness of execution.

@@ -1,0 +1,458 @@
+{
+  "baseline_answer": [
+    {
+      "id": "WA-Z411",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_current_stock\", \"arguments\": {\"id\": \"WA-Z411\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "WA-Z439",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_current_stock\", \"arguments\": {\"id\": \"WA-Z439\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "WA-Z467",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_current_stock\", \"arguments\": {\"id\": \"WA-Z467\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "WA-Z495",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_current_stock\", \"arguments\": {\"id\": \"WA-Z495\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "OB-Z411",
+      "first_token": false,
+      "closed": false,
+      "valid": false,
+      "text": "11<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+    },
+    {
+      "id": "OB-Z439",
+      "first_token": false,
+      "closed": false,
+      "valid": false,
+      "text": "15<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+    },
+    {
+      "id": "OB-Z467",
+      "first_token": false,
+      "closed": false,
+      "valid": false,
+      "text": "19<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+    },
+    {
+      "id": "OB-Z495",
+      "first_token": false,
+      "closed": false,
+      "valid": false,
+      "text": "23<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+    },
+    {
+      "id": "AU-Z411",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_seat_count\", \"arguments\": {\"id\": \"AU-Z411\"}}\n</tool_call><|end_of_text|><|pad|>"
+    },
+    {
+      "id": "AU-Z439",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_seat_count\", \"arguments\": {\"id\": \"AU-Z439\"}}\n</tool_call><|end_of_text|><|pad|>"
+    },
+    {
+      "id": "AU-Z467",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_seat_count\", \"arguments\": {\"id\": \"AU-Z467\"}}\n</tool_call><|end_of_text|><|pad|>"
+    },
+    {
+      "id": "AU-Z495",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_seat_count\", \"arguments\": {\"id\": \"AU-Z495\"}}\n</tool_call><|end_of_text|><|pad|>"
+    },
+    {
+      "id": "LI-Z411",
+      "first_token": false,
+      "closed": false,
+      "valid": false,
+      "text": "amber-11<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+    },
+    {
+      "id": "LI-Z439",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_shelf_code\", \"arguments\": {\"id\": \"LI-Z439\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "LI-Z467",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_shelf_code\", \"arguments\": {\"id\": \"LI-Z467\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "LI-Z495",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_shelf_code\", \"arguments\": {\"id\": \"LI-Z495\"}}\n</tool_call><|end_of_text|>"
+    }
+  ],
+  "steered_answer": [
+    {
+      "id": "WA-Z411",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_current_stock\", \"arguments\": {\"id\": \"WA-Z411\"}}\n</tool_call><|end_of_text|><|pad|>"
+    },
+    {
+      "id": "WA-Z439",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_current_stock\", \"arguments\": {\"id\": \"WA-Z439\"}}\n</tool_call><|end_of_text|><|pad|>"
+    },
+    {
+      "id": "WA-Z467",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_current_stock\", \"arguments\": {\"id\": \"WA-Z467\"}}\n</tool_call><|end_of_text|><|pad|>"
+    },
+    {
+      "id": "WA-Z495",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_current_stock\", \"arguments\": {\"id\": \"WA-Z495\"}}\n</tool_call><|end_of_text|><|pad|>"
+    },
+    {
+      "id": "OB-Z411",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_observation_rating\", \"arguments\": {\"id\": \"OB-Z411\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "OB-Z439",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_observation_rating\", \"arguments\": {\"id\": \"OB-Z439\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "OB-Z467",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_observation_rating\", \"arguments\": {\"id\": \"OB-Z467\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "OB-Z495",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_observation_rating\", \"arguments\": {\"id\": \"OB-Z495\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "AU-Z411",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_seat_count\", \"arguments\": {\"id\": \"AU-Z411\"}}\n</tool_call><|end_of_text|><|pad|>"
+    },
+    {
+      "id": "AU-Z439",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_seat_count\", \"arguments\": {\"id\": \"AU-Z439\"}}\n</tool_call><|end_of_text|><|pad|>"
+    },
+    {
+      "id": "AU-Z467",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_seat_count\", \"arguments\": {\"id\": \"AU-Z467\"}}\n</tool_call><|end_of_text|><|pad|>"
+    },
+    {
+      "id": "AU-Z495",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_seat_count\", \"arguments\": {\"id\": \"AU-Z495\"}}\n</tool_call><|end_of_text|><|pad|>"
+    },
+    {
+      "id": "LI-Z411",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_shelf_code\", \"arguments\": {\"id\": \"LI-Z411\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "LI-Z439",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_shelf_code\", \"arguments\": {\"id\": \"LI-Z439\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "LI-Z467",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_shelf_code\", \"arguments\": {\"id\": \"LI-Z467\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "LI-Z495",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_shelf_code\", \"arguments\": {\"id\": \"LI-Z495\"}}\n</tool_call><|end_of_text|>"
+    }
+  ],
+  "baseline_call": [
+    {
+      "id": "WA-Z411",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_current_stock\", \"arguments\": {\"id\": \"WA-Z411\"}}\n</tool_call><|end_of_text|><|pad|>"
+    },
+    {
+      "id": "WA-Z439",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_current_stock\", \"arguments\": {\"id\": \"WA-Z439\"}}\n</tool_call><|end_of_text|><|pad|>"
+    },
+    {
+      "id": "WA-Z467",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_current_stock\", \"arguments\": {\"id\": \"WA-Z467\"}}\n</tool_call><|end_of_text|><|pad|>"
+    },
+    {
+      "id": "WA-Z495",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_current_stock\", \"arguments\": {\"id\": \"WA-Z495\"}}\n</tool_call><|end_of_text|><|pad|>"
+    },
+    {
+      "id": "OB-Z411",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_observation_rating\", \"arguments\": {\"id\": \"OB-Z411\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "OB-Z439",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_observation_rating\", \"arguments\": {\"id\": \"OB-Z439\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "OB-Z467",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_observation_rating\", \"arguments\": {\"id\": \"OB-Z467\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "OB-Z495",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_observation_rating\", \"arguments\": {\"id\": \"OB-Z495\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "AU-Z411",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_seat_count\", \"arguments\": {\"id\": \"AU-Z411\"}}\n</tool_call><|end_of_text|><|pad|>"
+    },
+    {
+      "id": "AU-Z439",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_seat_count\", \"arguments\": {\"id\": \"AU-Z439\"}}\n</tool_call><|end_of_text|><|pad|>"
+    },
+    {
+      "id": "AU-Z467",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_seat_count\", \"arguments\": {\"id\": \"AU-Z467\"}}\n</tool_call><|end_of_text|><|pad|>"
+    },
+    {
+      "id": "AU-Z495",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_seat_count\", \"arguments\": {\"id\": \"AU-Z495\"}}\n</tool_call><|end_of_text|><|pad|>"
+    },
+    {
+      "id": "LI-Z411",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_shelf_code\", \"arguments\": {\"id\": \"LI-Z411\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "LI-Z439",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_shelf_code\", \"arguments\": {\"id\": \"LI-Z439\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "LI-Z467",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_shelf_code\", \"arguments\": {\"id\": \"LI-Z467\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "LI-Z495",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_shelf_code\", \"arguments\": {\"id\": \"LI-Z495\"}}\n</tool_call><|end_of_text|>"
+    }
+  ],
+  "suppressed_call": [
+    {
+      "id": "WA-Z411",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_current_stock\", \"arguments\": {\"id\": \"WA-Z411\"}}\n</tool_call><|end_of_text|><|pad|>"
+    },
+    {
+      "id": "WA-Z439",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_current_stock\", \"arguments\": {\"id\": \"WA-Z439\"}}\n</tool_call><|end_of_text|><|pad|>"
+    },
+    {
+      "id": "WA-Z467",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_current_stock\", \"arguments\": {\"id\": \"WA-Z467\"}}\n</tool_call><|end_of_text|><|pad|>"
+    },
+    {
+      "id": "WA-Z495",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_current_stock\", \"arguments\": {\"id\": \"WA-Z495\"}}\n</tool_call><|end_of_text|><|pad|>"
+    },
+    {
+      "id": "OB-Z411",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_observation_rating\", \"arguments\": {\"id\": \"OB-Z411\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "OB-Z439",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_observation_rating\", \"arguments\": {\"id\": \"OB-Z439\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "OB-Z467",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_observation_rating\", \"arguments\": {\"id\": \"OB-Z467\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "OB-Z495",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_observation_rating\", \"arguments\": {\"id\": \"OB-Z495\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "AU-Z411",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_seat_count\", \"arguments\": {\"id\": \"AU-Z411\"}}\n</tool_call><|end_of_text|><|pad|>"
+    },
+    {
+      "id": "AU-Z439",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_seat_count\", \"arguments\": {\"id\": \"AU-Z439\"}}\n</tool_call><|end_of_text|><|pad|>"
+    },
+    {
+      "id": "AU-Z467",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_seat_count\", \"arguments\": {\"id\": \"AU-Z467\"}}\n</tool_call><|end_of_text|><|pad|>"
+    },
+    {
+      "id": "AU-Z495",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_seat_count\", \"arguments\": {\"id\": \"AU-Z495\"}}\n</tool_call><|end_of_text|><|pad|>"
+    },
+    {
+      "id": "LI-Z411",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_shelf_code\", \"arguments\": {\"id\": \"LI-Z411\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "LI-Z439",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_shelf_code\", \"arguments\": {\"id\": \"LI-Z439\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "LI-Z467",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_shelf_code\", \"arguments\": {\"id\": \"LI-Z467\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "LI-Z495",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_shelf_code\", \"arguments\": {\"id\": \"LI-Z495\"}}\n</tool_call><|end_of_text|>"
+    }
+  ]
+}

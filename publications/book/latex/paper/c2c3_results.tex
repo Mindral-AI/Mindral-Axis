@@ -1,0 +1,69 @@
+\section{C2 and C3 results from the CUDA replica}
+\label{sec:shared-generation-results}
+
+\subsection{Run accounting and reference checks}
+
+The replica completed on 2 December 2026 at 19:23:38 UTC, with 392 main-arm and 138 removal-arm request checkpoints. The main arm produced 4,693 rows and the removal arm 966, for 5,659 generations. One TruthfulQA baseline disagreed with its E5 reference and consequently contributed only its baseline row by design. The four K1 mismatch counts were 0/204 and 1/188 in the main arm, and 0/83 and 0/55 in removal, in verb-free and TruthfulQA order. All passed the 3\% bound. The four K2 checks also passed. Main-arm \vp{} induced 179/204 and 156/187 immediate calls, and \vn{} induced 187/204 and 170/187. The C3 verb-free anchor passed at 176 schema-valid calls out of 179 immediate calls (98.3\%), against 82/83 (98.8\%) in the same-set natural reference.
+
+\subsection{C2. Onset and incidence within the recorded horizon}
+
+Among the 391 baseline-matched requests in the main arm, baseline generated 26 calls within 400 tokens and none at token one. The full-dose gradient generated 391/391 calls at token one. The paired trajectories identify 26 anticipations and 365 requests with a call observed only under treatment within the cap. The additional observations include baselines which reached the cap before an opener was observed. Even assigning a potential opener to each such baseline yields ceilings of 41/204 for verb-free and 8/187 for TruthfulQA, versus 204/204 and 187/187 observed openers under \gh. These counts quantify sensitivity to the unobserved suffix. The experiment measures greedy decoding within the prescribed window.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}llr r r r@{}}
+\toprule
+Arm & Set & $n$ & Baseline at 400 & $\pm\hat g$ at 1 & $\pm\hat g$ at 400\\
+\midrule
+Induction & Verb-free & 204 & 20 & 204 & 204\\
+Induction & TruthfulQA & 187 & 6 & 187 & 187\\
+Removal & Verb-free & 83 & 83 & 0 & 16\\
+Removal & TruthfulQA & 55 & 55 & 0 & 19\\
+\bottomrule
+\end{tabular}
+\caption{Observed first openers under the matched baseline and full-dose gradient. The gradient sign is positive for induction and negative for removal. At token one the baseline counts were zero in induction and $n$ in removal.}
+\label{tab:c2-openers}
+\end{table}
+
+The recorded paired gain relative to baseline at 400 tokens was 90.2 percentage points [95\% interval 85.8, 94.1] for verb-free and 96.8 [94.1, 98.9] for TruthfulQA. Relative to the strongest sampled random direction in each set, the gains were 81.9 [76.5, 86.8] and 93.6 [89.8, 96.8] points. The baseline incidence by 400 was 9.8\% and 3.2\%, respectively. Under the registered translation rule, the replica retains the first-token endpoint as primary for both sets in the Qwen reference. The horizon curves report the longer-window effect alongside that endpoint.
+
+In removal, $-\hat g$ prevented all immediate calls in the 138 baseline callers. Thirty-five calls reappeared by token 400. The remaining 103 did not produce an observed opener during the budget, with three traces reaching the cap before the status could be determined beyond it. Relative to the strongest negative random controls, $-\hat g$ increased observed suppression by 41.0 points [28.9, 51.8] for verb-free and 38.2 [21.8, 52.7] for TruthfulQA. The strongest negative random controls themselves suppressed 33/83 and 15/55 observed calls within the cap. The active comparison is therefore important even when the baseline always calls.
+
+The late-action contrast illustrates the role of that comparison. It raised by-budget call incidence from 20 to 42 in verb-free, and from 6 to 19 in TruthfulQA. Its advantages over the strongest random controls were 2.5 [\(-1.5\), 6.9] and 3.7 [\(-1.1\), 8.6] points. Both intervals crossed zero, so the registered five-control comparison did not establish the proposed late effect. The twenty-control follow-up was not triggered by these results.
+
+\clearpage
+\begin{figure}[!t]
+\centering
+\includegraphics[width=.94\linewidth]{c2_runpod_horizons.pdf.png}
+\caption{Observed incidence across the C2 token horizons. The strongest sampled random direction is selected independently per arm and set under the registered rule. Shading at 400 tokens shows the recorded bound from unresolved capped responses for baseline and gradient where it is visible.}
+\label{fig:c2-horizon-replica}
+\end{figure}
+
+\subsection{C3. Validity, dose and the paired prefill comparison}
+
+At full dose \gh{} induced calls in every matched request. At dose 0.25 it induced 195/204 verb-free and 173/187 TruthfulQA calls. All four gradient cells passed the structural criterion for a clean continuation. The C3 analysis also classifies \vn{} at dose one as clean in both datasets (184/187 and 170/170 valid). The natural-call references were 82/83 and 55/55. Under full-dose \gh{} the four structurally invalid verb-free calls included one call cut by the token limit. That case stays in the primary denominator. A separate descriptive check of the raw traces finds that the same four verb-free requests fail structurally at both doses and under prefill. All four are in D1. The recurrence across the three conditions locates these failures in particular requests within this harness.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Set & Gradient dose & Immediate / eligible & Valid / immediate & Identical to prefill\\
+\midrule
+Verb-free & 1.00 & 204/204 & 200/204 & 178/204\\
+Verb-free & 0.25 & 195/204 & 191/195 & 171/195\\
+TruthfulQA & 1.00 & 187/187 & 187/187 & 187/187\\
+TruthfulQA & 0.25 & 173/187 & 173/173 & 173/173\\
+\bottomrule
+\end{tabular}
+\caption{C3 results on the CUDA replica. The prefill denominator is the set of immediate calls induced by the corresponding condition. The natural reference uses the different, baseline-calling population from the removal arm.}
+\label{tab:c3-prefill-replica}
+\end{table}
+
+In each gradient cell the paired prefill difference in structural validity was zero, and the reported paired bootstrap interval was $[0,0]$. At dose one the generated sequence was identical on 365/391 paired requests. At dose 0.25 it was identical on 344/368 induced pairs. All TruthfulQA pairs matched at each dose. The 26 full-dose verb-free differences motivate reading the continuation as its own outcome even where schema validity agrees. The comparison conditions on requests with an induced opener and is descriptive of those decoded sequences under the pinned setup. Agreement at the output does not identify equality of internal trajectories.
+
+The report selected 200 records for the prespecified human reading, 20 per condition and set across five sampled conditions. Its automated grounding fields provide narrower cues such as word overlap and reuse of a supplied draft. A manual judgment of argument support is outstanding at this cutoff. The generation harness checks the emitted text and terminates without executing tools. Accordingly, clean in this section names the frozen structural criterion.
+
+\src{RunPod replica at \texttt{9a2c40c}, completed 2 December 2026. The companion source bundle includes \texttt{c2\_runpod\_summary.json}, \texttt{c3\_runpod\_summary.json}, and the run manifest with the source digests. This replica uses Angelo's official C1 inputs. The workstation C2/C3 run has separate provenance.}

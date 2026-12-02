@@ -1,0 +1,3120 @@
+{
+  "model": "Qwen/Qwen3-1.7B",
+  "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+  "parent_commit": "9cd376c3061011b8a1a8572dd878e02f4f9b51f5",
+  "device": "cuda:0",
+  "dtype": "bfloat16",
+  "torch": "2.14.1+cu130",
+  "transformers": "4.57.6",
+  "gpu": "NVIDIA GeForce RTX 5060",
+  "peak_cuda_memory_bytes": 4064543232,
+  "git_commit": "6af5d7326b8e8d3630337c1f3a351e48ed8942cf",
+  "restoration_sites": {
+    "early": [
+      16,
+      "mlp",
+      "title"
+    ],
+    "late": [
+      21,
+      "attention",
+      "body"
+    ]
+  },
+  "restoration_rows": {
+    "native": [
+      {
+        "sender": "Pasqualini",
+        "recipient": "Costanzo",
+        "correct": {
+          "next_logp": -4.605213165283203,
+          "first_surname_logp": -4.605213165283203,
+          "surname_logp": -4.6074066162109375,
+          "bounded_surname_logp": -8.224554061889648,
+          "closure_logp": -8.224554061889648,
+          "per_token_logp": [
+            -4.605213165283203,
+            -0.00218963623046875,
+            -3.814697265625e-06,
+            -3.617147445678711
+          ]
+        },
+        "wrong": {
+          "next_logp": -11.917713165283203,
+          "first_surname_logp": -11.917713165283203,
+          "surname_logp": -11.927745819091797,
+          "bounded_surname_logp": -15.213994979858398,
+          "closure_logp": -15.213994979858398,
+          "per_token_logp": [
+            -11.917713165283203,
+            -0.01003265380859375,
+            0.0,
+            -3.2862491607666016
+          ]
+        },
+        "first_margin": 7.3125,
+        "full_margin": 7.320339202880859
+      },
+      {
+        "sender": "Costanzo",
+        "recipient": "Pasqualini",
+        "correct": {
+          "next_logp": -3.3581504821777344,
+          "first_surname_logp": -3.3581504821777344,
+          "surname_logp": -3.3581581115722656,
+          "bounded_surname_logp": -6.939968109130859,
+          "closure_logp": -6.939968109130859,
+          "per_token_logp": [
+            -3.3581504821777344,
+            -7.62939453125e-06,
+            0.0,
+            -3.5818099975585938
+          ]
+        },
+        "wrong": {
+          "next_logp": -10.420650482177734,
+          "first_surname_logp": -10.420650482177734,
+          "surname_logp": -10.424629211425781,
+          "bounded_surname_logp": -13.778066635131836,
+          "closure_logp": -13.778066635131836,
+          "per_token_logp": [
+            -10.420650482177734,
+            -0.00136566162109375,
+            -0.002613067626953125,
+            -3.3534374237060547
+          ]
+        },
+        "first_margin": 7.0625,
+        "full_margin": 7.066471099853516
+      },
+      {
+        "sender": "De Luca",
+        "recipient": "Catalano",
+        "correct": {
+          "next_logp": -10.159194946289062,
+          "first_surname_logp": -10.159194946289062,
+          "surname_logp": -10.16615104675293,
+          "bounded_surname_logp": -13.868593215942383,
+          "closure_logp": -13.868593215942383,
+          "per_token_logp": [
+            -10.159194946289062,
+            -0.0069561004638671875,
+            -3.702442169189453
+          ]
+        },
+        "wrong": {
+          "next_logp": -15.034194946289062,
+          "first_surname_logp": -15.034194946289062,
+          "surname_logp": -15.092788696289062,
+          "bounded_surname_logp": -17.905006408691406,
+          "closure_logp": -17.905006408691406,
+          "per_token_logp": [
+            -15.034194946289062,
+            -0.05859375,
+            -2.8122177124023438
+          ]
+        },
+        "first_margin": 4.875,
+        "full_margin": 4.926637649536133
+      },
+      {
+        "sender": "Catalano",
+        "recipient": "De Luca",
+        "correct": {
+          "next_logp": -10.394248962402344,
+          "first_surname_logp": -10.394248962402344,
+          "surname_logp": -10.39425277709961,
+          "bounded_surname_logp": -13.871437072753906,
+          "closure_logp": -13.871437072753906,
+          "per_token_logp": [
+            -10.394248962402344,
+            -3.814697265625e-06,
+            -3.477184295654297
+          ]
+        },
+        "wrong": {
+          "next_logp": -14.831748962402344,
+          "first_surname_logp": -14.831748962402344,
+          "surname_logp": -14.86471939086914,
+          "bounded_surname_logp": -17.749080657958984,
+          "closure_logp": -17.749080657958984,
+          "per_token_logp": [
+            -14.831748962402344,
+            -0.032970428466796875,
+            -2.8843612670898438
+          ]
+        },
+        "first_margin": 4.4375,
+        "full_margin": 4.470466613769531
+      },
+      {
+        "sender": "Lombardini",
+        "recipient": "Pascucci",
+        "correct": {
+          "next_logp": -10.952207565307617,
+          "first_surname_logp": -10.952207565307617,
+          "surname_logp": -10.952207565307617,
+          "bounded_surname_logp": -13.876384735107422,
+          "closure_logp": -13.876384735107422,
+          "per_token_logp": [
+            -10.952207565307617,
+            0.0,
+            0.0,
+            -2.9241771697998047
+          ]
+        },
+        "wrong": {
+          "next_logp": -9.389707565307617,
+          "first_surname_logp": -9.389707565307617,
+          "surname_logp": -9.565422058105469,
+          "bounded_surname_logp": -12.584627151489258,
+          "closure_logp": -12.584627151489258,
+          "per_token_logp": [
+            -9.389707565307617,
+            -0.1742534637451172,
+            -0.001461029052734375,
+            -3.019205093383789
+          ]
+        },
+        "first_margin": -1.5625,
+        "full_margin": -1.3867855072021484
+      },
+      {
+        "sender": "Pascucci",
+        "recipient": "Lombardini",
+        "correct": {
+          "next_logp": -6.6890411376953125,
+          "first_surname_logp": -6.6890411376953125,
+          "surname_logp": -6.707929611206055,
+          "bounded_surname_logp": -10.20439338684082,
+          "closure_logp": -10.20439338684082,
+          "per_token_logp": [
+            -6.6890411376953125,
+            -0.01788330078125,
+            -0.0010051727294921875,
+            -3.4964637756347656
+          ]
+        },
+        "wrong": {
+          "next_logp": -16.376541137695312,
+          "first_surname_logp": -16.376541137695312,
+          "surname_logp": -16.376605987548828,
+          "bounded_surname_logp": -19.84492301940918,
+          "closure_logp": -19.84492301940918,
+          "per_token_logp": [
+            -16.376541137695312,
+            -4.57763671875e-05,
+            -1.9073486328125e-05,
+            -3.4683170318603516
+          ]
+        },
+        "first_margin": 9.6875,
+        "full_margin": 9.668676376342773
+      },
+      {
+        "sender": "Marinelli",
+        "recipient": "Santini",
+        "correct": {
+          "next_logp": -10.147699356079102,
+          "first_surname_logp": -10.147699356079102,
+          "surname_logp": -10.147966384887695,
+          "bounded_surname_logp": -13.500015258789062,
+          "closure_logp": -13.500015258789062,
+          "per_token_logp": [
+            -10.147699356079102,
+            -0.00026702880859375,
+            -3.352048873901367
+          ]
+        },
+        "wrong": {
+          "next_logp": -15.272699356079102,
+          "first_surname_logp": -15.272699356079102,
+          "surname_logp": -15.3873291015625,
+          "bounded_surname_logp": -18.56304931640625,
+          "closure_logp": -18.56304931640625,
+          "per_token_logp": [
+            -15.272699356079102,
+            -0.11462974548339844,
+            -3.17572021484375
+          ]
+        },
+        "first_margin": 5.125,
+        "full_margin": 5.239362716674805
+      },
+      {
+        "sender": "Santini",
+        "recipient": "Marinelli",
+        "correct": {
+          "next_logp": -10.395833969116211,
+          "first_surname_logp": -10.395833969116211,
+          "surname_logp": -10.395845413208008,
+          "bounded_surname_logp": -13.988607406616211,
+          "closure_logp": -13.988607406616211,
+          "per_token_logp": [
+            -10.395833969116211,
+            -1.1444091796875e-05,
+            -3.592761993408203
+          ]
+        },
+        "wrong": {
+          "next_logp": -13.958333969116211,
+          "first_surname_logp": -13.958333969116211,
+          "surname_logp": -13.970224380493164,
+          "bounded_surname_logp": -17.135337829589844,
+          "closure_logp": -17.135337829589844,
+          "per_token_logp": [
+            -13.958333969116211,
+            -0.011890411376953125,
+            -3.1651134490966797
+          ]
+        },
+        "first_margin": 3.5625,
+        "full_margin": 3.5743789672851562
+      },
+      {
+        "sender": "Gallo",
+        "recipient": "Bernardi",
+        "correct": {
+          "next_logp": -5.1995849609375,
+          "first_surname_logp": -5.1995849609375,
+          "surname_logp": -5.199596405029297,
+          "bounded_surname_logp": -8.811544418334961,
+          "closure_logp": -8.811544418334961,
+          "per_token_logp": [
+            -5.1995849609375,
+            -1.1444091796875e-05,
+            -3.611948013305664
+          ]
+        },
+        "wrong": {
+          "next_logp": -15.3870849609375,
+          "first_surname_logp": -15.3870849609375,
+          "surname_logp": -15.388504028320312,
+          "bounded_surname_logp": -18.7150936126709,
+          "closure_logp": -18.7150936126709,
+          "per_token_logp": [
+            -15.3870849609375,
+            -0.0014190673828125,
+            -3.326589584350586
+          ]
+        },
+        "first_margin": 10.1875,
+        "full_margin": 10.188907623291016
+      },
+      {
+        "sender": "Bernardi",
+        "recipient": "Gallo",
+        "correct": {
+          "next_logp": -8.082807540893555,
+          "first_surname_logp": -8.082807540893555,
+          "surname_logp": -8.082860946655273,
+          "bounded_surname_logp": -11.480588912963867,
+          "closure_logp": -11.480588912963867,
+          "per_token_logp": [
+            -8.082807540893555,
+            -5.340576171875e-05,
+            -3.3977279663085938
+          ]
+        },
+        "wrong": {
+          "next_logp": -12.270307540893555,
+          "first_surname_logp": -12.270307540893555,
+          "surname_logp": -12.270818710327148,
+          "bounded_surname_logp": -15.479469299316406,
+          "closure_logp": -15.479469299316406,
+          "per_token_logp": [
+            -12.270307540893555,
+            -0.00051116943359375,
+            -3.208650588989258
+          ]
+        },
+        "first_margin": 4.1875,
+        "full_margin": 4.187957763671875
+      },
+      {
+        "sender": "Clementi",
+        "recipient": "Mariani",
+        "correct": {
+          "next_logp": -8.526447296142578,
+          "first_surname_logp": -8.526447296142578,
+          "surname_logp": -8.527782440185547,
+          "bounded_surname_logp": -12.370428085327148,
+          "closure_logp": -12.370428085327148,
+          "per_token_logp": [
+            -8.526447296142578,
+            -0.00133514404296875,
+            -3.8426456451416016
+          ]
+        },
+        "wrong": {
+          "next_logp": -11.651447296142578,
+          "first_surname_logp": -11.651447296142578,
+          "surname_logp": -11.654056549072266,
+          "bounded_surname_logp": -14.337713241577148,
+          "closure_logp": -14.337713241577148,
+          "per_token_logp": [
+            -11.651447296142578,
+            -0.0026092529296875,
+            -2.683656692504883
+          ]
+        },
+        "first_margin": 3.125,
+        "full_margin": 3.1262741088867188
+      },
+      {
+        "sender": "Mariani",
+        "recipient": "Clementi",
+        "correct": {
+          "next_logp": -8.77070426940918,
+          "first_surname_logp": -8.77070426940918,
+          "surname_logp": -8.770761489868164,
+          "bounded_surname_logp": -12.47578239440918,
+          "closure_logp": -12.47578239440918,
+          "per_token_logp": [
+            -8.77070426940918,
+            -5.7220458984375e-05,
+            -3.7050209045410156
+          ]
+        },
+        "wrong": {
+          "next_logp": -14.27070426940918,
+          "first_surname_logp": -14.27070426940918,
+          "surname_logp": -15.411935806274414,
+          "bounded_surname_logp": -18.27679443359375,
+          "closure_logp": -18.27679443359375,
+          "per_token_logp": [
+            -14.27070426940918,
+            -1.1412315368652344,
+            -2.864858627319336
+          ]
+        },
+        "first_margin": 5.5,
+        "full_margin": 6.64117431640625
+      },
+      {
+        "sender": "Biancardi",
+        "recipient": "Capuano",
+        "correct": {
+          "next_logp": -7.323835372924805,
+          "first_surname_logp": -7.323835372924805,
+          "surname_logp": -7.323858261108398,
+          "bounded_surname_logp": -11.171262741088867,
+          "closure_logp": -11.171262741088867,
+          "per_token_logp": [
+            -7.323835372924805,
+            -1.52587890625e-05,
+            -7.62939453125e-06,
+            -3.8474044799804688
+          ]
+        },
+        "wrong": {
+          "next_logp": -12.823835372924805,
+          "first_surname_logp": -12.823835372924805,
+          "surname_logp": -12.858636856079102,
+          "bounded_surname_logp": -15.909751892089844,
+          "closure_logp": -15.909751892089844,
+          "per_token_logp": [
+            -12.823835372924805,
+            -0.034587860107421875,
+            -0.000213623046875,
+            -3.051115036010742
+          ]
+        },
+        "first_margin": 5.5,
+        "full_margin": 5.534778594970703
+      },
+      {
+        "sender": "Capuano",
+        "recipient": "Biancardi",
+        "correct": {
+          "next_logp": -8.203851699829102,
+          "first_surname_logp": -8.203851699829102,
+          "surname_logp": -8.204030990600586,
+          "bounded_surname_logp": -11.694635391235352,
+          "closure_logp": -11.694635391235352,
+          "per_token_logp": [
+            -8.203851699829102,
+            -0.0001678466796875,
+            -1.1444091796875e-05,
+            -3.4906044006347656
+          ]
+        },
+        "wrong": {
+          "next_logp": -11.953851699829102,
+          "first_surname_logp": -11.953851699829102,
+          "surname_logp": -11.95455551147461,
+          "bounded_surname_logp": -15.154401779174805,
+          "closure_logp": -15.154401779174805,
+          "per_token_logp": [
+            -11.953851699829102,
+            -0.00064849853515625,
+            -5.53131103515625e-05,
+            -3.1998462677001953
+          ]
+        },
+        "first_margin": 3.75,
+        "full_margin": 3.7505245208740234
+      },
+      {
+        "sender": "Castiglioni",
+        "recipient": "Annunziata",
+        "correct": {
+          "next_logp": -9.273416519165039,
+          "first_surname_logp": -9.273416519165039,
+          "surname_logp": -9.273527145385742,
+          "bounded_surname_logp": -12.754697799682617,
+          "closure_logp": -12.754697799682617,
+          "per_token_logp": [
+            -9.273416519165039,
+            -7.62939453125e-05,
+            -3.814697265625e-06,
+            -3.0517578125e-05,
+            -3.481170654296875
+          ]
+        },
+        "wrong": {
+          "next_logp": -12.710916519165039,
+          "first_surname_logp": -12.710916519165039,
+          "surname_logp": -12.719329833984375,
+          "bounded_surname_logp": -15.976511001586914,
+          "closure_logp": -15.976511001586914,
+          "per_token_logp": [
+            -12.710916519165039,
+            -0.007818222045898438,
+            -0.00058746337890625,
+            -7.62939453125e-06,
+            -3.257181167602539
+          ]
+        },
+        "first_margin": 3.4375,
+        "full_margin": 3.445802688598633
+      },
+      {
+        "sender": "Annunziata",
+        "recipient": "Castiglioni",
+        "correct": {
+          "next_logp": -4.674520492553711,
+          "first_surname_logp": -4.674520492553711,
+          "surname_logp": -4.675474166870117,
+          "bounded_surname_logp": -8.504438400268555,
+          "closure_logp": -8.504438400268555,
+          "per_token_logp": [
+            -4.674520492553711,
+            -3.4332275390625e-05,
+            -0.000919342041015625,
+            0.0,
+            -3.8289642333984375
+          ]
+        },
+        "wrong": {
+          "next_logp": -14.424520492553711,
+          "first_surname_logp": -14.424520492553711,
+          "surname_logp": -14.429906845092773,
+          "bounded_surname_logp": -17.481603622436523,
+          "closure_logp": -17.481603622436523,
+          "per_token_logp": [
+            -14.424520492553711,
+            -0.003093719482421875,
+            -7.62939453125e-05,
+            -0.002216339111328125,
+            -3.05169677734375
+          ]
+        },
+        "first_margin": 9.75,
+        "full_margin": 9.754432678222656
+      },
+      {
+        "sender": "Costantini",
+        "recipient": "Fiorentini",
+        "correct": {
+          "next_logp": -9.161088943481445,
+          "first_surname_logp": -9.161088943481445,
+          "surname_logp": -9.161958694458008,
+          "bounded_surname_logp": -12.632564544677734,
+          "closure_logp": -12.632564544677734,
+          "per_token_logp": [
+            -9.161088943481445,
+            -0.0008697509765625,
+            0.0,
+            -3.4706058502197266
+          ]
+        },
+        "wrong": {
+          "next_logp": -11.223588943481445,
+          "first_surname_logp": -11.223588943481445,
+          "surname_logp": -11.567205429077148,
+          "bounded_surname_logp": -14.787153244018555,
+          "closure_logp": -14.787153244018555,
+          "per_token_logp": [
+            -11.223588943481445,
+            -0.3435935974121094,
+            -2.288818359375e-05,
+            -3.2199478149414062
+          ]
+        },
+        "first_margin": 2.0625,
+        "full_margin": 2.4052467346191406
+      },
+      {
+        "sender": "Fiorentini",
+        "recipient": "Costantini",
+        "correct": {
+          "next_logp": -7.2362213134765625,
+          "first_surname_logp": -7.2362213134765625,
+          "surname_logp": -7.243234634399414,
+          "bounded_surname_logp": -10.742544174194336,
+          "closure_logp": -10.742544174194336,
+          "per_token_logp": [
+            -7.2362213134765625,
+            -0.0070133209228515625,
+            0.0,
+            -3.499309539794922
+          ]
+        },
+        "wrong": {
+          "next_logp": -12.611221313476562,
+          "first_surname_logp": -12.611221313476562,
+          "surname_logp": -12.627864837646484,
+          "bounded_surname_logp": -15.708803176879883,
+          "closure_logp": -15.708803176879883,
+          "per_token_logp": [
+            -12.611221313476562,
+            -0.016635894775390625,
+            -7.62939453125e-06,
+            -3.0809383392333984
+          ]
+        },
+        "first_margin": 5.375,
+        "full_margin": 5.38463020324707
+      },
+      {
+        "sender": "Bellucci",
+        "recipient": "Valentini",
+        "correct": {
+          "next_logp": -10.764928817749023,
+          "first_surname_logp": -10.764928817749023,
+          "surname_logp": -10.764951705932617,
+          "bounded_surname_logp": -14.600225448608398,
+          "closure_logp": -14.600225448608398,
+          "per_token_logp": [
+            -10.764928817749023,
+            -2.288818359375e-05,
+            -3.8352737426757812
+          ]
+        },
+        "wrong": {
+          "next_logp": -15.014928817749023,
+          "first_surname_logp": -15.014928817749023,
+          "surname_logp": -15.493017196655273,
+          "bounded_surname_logp": -18.232528686523438,
+          "closure_logp": -18.232528686523438,
+          "per_token_logp": [
+            -15.014928817749023,
+            -0.47808837890625,
+            -2.739511489868164
+          ]
+        },
+        "first_margin": 4.25,
+        "full_margin": 4.728065490722656
+      },
+      {
+        "sender": "Valentini",
+        "recipient": "Bellucci",
+        "correct": {
+          "next_logp": -8.788660049438477,
+          "first_surname_logp": -8.788660049438477,
+          "surname_logp": -8.788705825805664,
+          "bounded_surname_logp": -12.032196044921875,
+          "closure_logp": -12.032196044921875,
+          "per_token_logp": [
+            -8.788660049438477,
+            -4.57763671875e-05,
+            -3.243490219116211
+          ]
+        },
+        "wrong": {
+          "next_logp": -13.538660049438477,
+          "first_surname_logp": -13.538660049438477,
+          "surname_logp": -13.54094123840332,
+          "bounded_surname_logp": -15.95222282409668,
+          "closure_logp": -15.95222282409668,
+          "per_token_logp": [
+            -13.538660049438477,
+            -0.00228118896484375,
+            -2.4112815856933594
+          ]
+        },
+        "first_margin": 4.75,
+        "full_margin": 4.752235412597656
+      },
+      {
+        "sender": "Locatelli",
+        "recipient": "Agostini",
+        "correct": {
+          "next_logp": -12.154180526733398,
+          "first_surname_logp": -12.154180526733398,
+          "surname_logp": -12.154195785522461,
+          "bounded_surname_logp": -16.24749755859375,
+          "closure_logp": -16.24749755859375,
+          "per_token_logp": [
+            -12.154180526733398,
+            -7.62939453125e-06,
+            -7.62939453125e-06,
+            -4.093301773071289
+          ]
+        },
+        "wrong": {
+          "next_logp": -10.841680526733398,
+          "first_surname_logp": -10.841680526733398,
+          "surname_logp": -13.427106857299805,
+          "bounded_surname_logp": -16.90489387512207,
+          "closure_logp": -16.90489387512207,
+          "per_token_logp": [
+            -10.841680526733398,
+            -0.003780364990234375,
+            -2.581645965576172,
+            -3.4777870178222656
+          ]
+        },
+        "first_margin": -1.3125,
+        "full_margin": 1.2729110717773438
+      },
+      {
+        "sender": "Agostini",
+        "recipient": "Locatelli",
+        "correct": {
+          "next_logp": -6.095773696899414,
+          "first_surname_logp": -6.095773696899414,
+          "surname_logp": -6.098798751831055,
+          "bounded_surname_logp": -10.079719543457031,
+          "closure_logp": -10.079719543457031,
+          "per_token_logp": [
+            -6.095773696899414,
+            -3.814697265625e-06,
+            -0.003021240234375,
+            -3.9809207916259766
+          ]
+        },
+        "wrong": {
+          "next_logp": -16.470773696899414,
+          "first_surname_logp": -16.470773696899414,
+          "surname_logp": -16.471654891967773,
+          "bounded_surname_logp": -19.995586395263672,
+          "closure_logp": -19.995586395263672,
+          "per_token_logp": [
+            -16.470773696899414,
+            -0.00037384033203125,
+            -0.000507354736328125,
+            -3.5239315032958984
+          ]
+        },
+        "first_margin": 10.375,
+        "full_margin": 10.372856140136719
+      },
+      {
+        "sender": "Bellini",
+        "recipient": "Martini",
+        "correct": {
+          "next_logp": -9.396234512329102,
+          "first_surname_logp": -9.396234512329102,
+          "surname_logp": -9.396234512329102,
+          "bounded_surname_logp": -13.380706787109375,
+          "closure_logp": -13.380706787109375,
+          "per_token_logp": [
+            -9.396234512329102,
+            0.0,
+            -3.9844722747802734
+          ]
+        },
+        "wrong": {
+          "next_logp": -10.896234512329102,
+          "first_surname_logp": -10.896234512329102,
+          "surname_logp": -11.112884521484375,
+          "bounded_surname_logp": -14.826961517333984,
+          "closure_logp": -14.826961517333984,
+          "per_token_logp": [
+            -10.896234512329102,
+            -0.21665000915527344,
+            -3.7140769958496094
+          ]
+        },
+        "first_margin": 1.5,
+        "full_margin": 1.7166500091552734
+      },
+      {
+        "sender": "Martini",
+        "recipient": "Bellini",
+        "correct": {
+          "next_logp": -7.527048110961914,
+          "first_surname_logp": -7.527048110961914,
+          "surname_logp": -7.528120040893555,
+          "bounded_surname_logp": -11.563837051391602,
+          "closure_logp": -11.563837051391602,
+          "per_token_logp": [
+            -7.527048110961914,
+            -0.001071929931640625,
+            -4.035717010498047
+          ]
+        },
+        "wrong": {
+          "next_logp": -14.277048110961914,
+          "first_surname_logp": -14.277048110961914,
+          "surname_logp": -14.277244567871094,
+          "bounded_surname_logp": -17.60040855407715,
+          "closure_logp": -17.60040855407715,
+          "per_token_logp": [
+            -14.277048110961914,
+            -0.0001964569091796875,
+            -3.3231639862060547
+          ]
+        },
+        "first_margin": 6.75,
+        "full_margin": 6.749124526977539
+      }
+    ],
+    "title_donor": [
+      {
+        "sender": "Pasqualini",
+        "recipient": "Costanzo",
+        "correct": {
+          "next_logp": -8.594608306884766,
+          "first_surname_logp": -8.594608306884766,
+          "surname_logp": -12.485328674316406,
+          "bounded_surname_logp": -15.988338470458984,
+          "closure_logp": -15.988338470458984,
+          "per_token_logp": [
+            -8.594608306884766,
+            -0.09310150146484375,
+            -3.797618865966797,
+            -3.503009796142578
+          ]
+        },
+        "wrong": {
+          "next_logp": -7.219608306884766,
+          "first_surname_logp": -7.219608306884766,
+          "surname_logp": -7.222499847412109,
+          "bounded_surname_logp": -10.604690551757812,
+          "closure_logp": -10.604690551757812,
+          "per_token_logp": [
+            -7.219608306884766,
+            -0.00284576416015625,
+            -4.57763671875e-05,
+            -3.382190704345703
+          ]
+        },
+        "first_margin": -1.375,
+        "full_margin": -5.262828826904297
+      },
+      {
+        "sender": "Costanzo",
+        "recipient": "Pasqualini",
+        "correct": {
+          "next_logp": -10.883394241333008,
+          "first_surname_logp": -10.883394241333008,
+          "surname_logp": -10.886281967163086,
+          "bounded_surname_logp": -14.588348388671875,
+          "closure_logp": -14.588348388671875,
+          "per_token_logp": [
+            -10.883394241333008,
+            -0.002613067626953125,
+            -0.000274658203125,
+            -3.702066421508789
+          ]
+        },
+        "wrong": {
+          "next_logp": -4.195894241333008,
+          "first_surname_logp": -4.195894241333008,
+          "surname_logp": -6.722465515136719,
+          "bounded_surname_logp": -10.188526153564453,
+          "closure_logp": -10.188526153564453,
+          "per_token_logp": [
+            -4.195894241333008,
+            -0.03827095031738281,
+            -2.488300323486328,
+            -3.4660606384277344
+          ]
+        },
+        "first_margin": -6.6875,
+        "full_margin": -4.163816452026367
+      },
+      {
+        "sender": "De Luca",
+        "recipient": "Catalano",
+        "correct": {
+          "next_logp": -11.781106948852539,
+          "first_surname_logp": -11.781106948852539,
+          "surname_logp": -12.03445816040039,
+          "bounded_surname_logp": -15.86180305480957,
+          "closure_logp": -15.86180305480957,
+          "per_token_logp": [
+            -11.781106948852539,
+            -0.25335121154785156,
+            -3.8273448944091797
+          ]
+        },
+        "wrong": {
+          "next_logp": -14.093606948852539,
+          "first_surname_logp": -14.093606948852539,
+          "surname_logp": -16.147926330566406,
+          "bounded_surname_logp": -18.8544979095459,
+          "closure_logp": -18.8544979095459,
+          "per_token_logp": [
+            -14.093606948852539,
+            -2.054319381713867,
+            -2.706571578979492
+          ]
+        },
+        "first_margin": 2.3125,
+        "full_margin": 4.113468170166016
+      },
+      {
+        "sender": "Catalano",
+        "recipient": "De Luca",
+        "correct": {
+          "next_logp": -13.149179458618164,
+          "first_surname_logp": -13.149179458618164,
+          "surname_logp": -14.062355041503906,
+          "bounded_surname_logp": -17.53986358642578,
+          "closure_logp": -17.53986358642578,
+          "per_token_logp": [
+            -13.149179458618164,
+            -0.9131755828857422,
+            -3.477508544921875
+          ]
+        },
+        "wrong": {
+          "next_logp": -13.399179458618164,
+          "first_surname_logp": -13.399179458618164,
+          "surname_logp": -13.754865646362305,
+          "bounded_surname_logp": -16.535934448242188,
+          "closure_logp": -16.535934448242188,
+          "per_token_logp": [
+            -13.399179458618164,
+            -0.3556861877441406,
+            -2.781068801879883
+          ]
+        },
+        "first_margin": 0.25,
+        "full_margin": -0.30748939514160156
+      },
+      {
+        "sender": "Lombardini",
+        "recipient": "Pascucci",
+        "correct": {
+          "next_logp": -12.892404556274414,
+          "first_surname_logp": -12.892404556274414,
+          "surname_logp": -17.159116744995117,
+          "bounded_surname_logp": -20.090600967407227,
+          "closure_logp": -20.090600967407227,
+          "per_token_logp": [
+            -12.892404556274414,
+            -0.001369476318359375,
+            -4.265342712402344,
+            -2.9314842224121094
+          ]
+        },
+        "wrong": {
+          "next_logp": -7.579904556274414,
+          "first_surname_logp": -7.579904556274414,
+          "surname_logp": -8.696231842041016,
+          "bounded_surname_logp": -11.71458625793457,
+          "closure_logp": -11.71458625793457,
+          "per_token_logp": [
+            -7.579904556274414,
+            -0.7718982696533203,
+            -0.34442901611328125,
+            -3.0183544158935547
+          ]
+        },
+        "first_margin": -5.3125,
+        "full_margin": -8.462884902954102
+      },
+      {
+        "sender": "Pascucci",
+        "recipient": "Lombardini",
+        "correct": {
+          "next_logp": -7.9496307373046875,
+          "first_surname_logp": -7.9496307373046875,
+          "surname_logp": -12.555488586425781,
+          "bounded_surname_logp": -16.174264907836914,
+          "closure_logp": -16.174264907836914,
+          "per_token_logp": [
+            -7.9496307373046875,
+            -1.5214004516601562,
+            -3.0844573974609375,
+            -3.618776321411133
+          ]
+        },
+        "wrong": {
+          "next_logp": -14.574630737304688,
+          "first_surname_logp": -14.574630737304688,
+          "surname_logp": -15.507074356079102,
+          "bounded_surname_logp": -18.978591918945312,
+          "closure_logp": -18.978591918945312,
+          "per_token_logp": [
+            -14.574630737304688,
+            -0.0041961669921875,
+            -0.9282474517822266,
+            -3.471517562866211
+          ]
+        },
+        "first_margin": 6.625,
+        "full_margin": 2.9515857696533203
+      },
+      {
+        "sender": "Marinelli",
+        "recipient": "Santini",
+        "correct": {
+          "next_logp": -11.834831237792969,
+          "first_surname_logp": -11.834831237792969,
+          "surname_logp": -11.854068756103516,
+          "bounded_surname_logp": -15.212718963623047,
+          "closure_logp": -15.212718963623047,
+          "per_token_logp": [
+            -11.834831237792969,
+            -0.019237518310546875,
+            -3.3586502075195312
+          ]
+        },
+        "wrong": {
+          "next_logp": -10.272331237792969,
+          "first_surname_logp": -10.272331237792969,
+          "surname_logp": -10.598760604858398,
+          "bounded_surname_logp": -13.655803680419922,
+          "closure_logp": -13.655803680419922,
+          "per_token_logp": [
+            -10.272331237792969,
+            -0.3264293670654297,
+            -3.0570430755615234
+          ]
+        },
+        "first_margin": -1.5625,
+        "full_margin": -1.2553081512451172
+      },
+      {
+        "sender": "Santini",
+        "recipient": "Marinelli",
+        "correct": {
+          "next_logp": -12.529483795166016,
+          "first_surname_logp": -12.529483795166016,
+          "surname_logp": -13.008766174316406,
+          "bounded_surname_logp": -16.598560333251953,
+          "closure_logp": -16.598560333251953,
+          "per_token_logp": [
+            -12.529483795166016,
+            -0.4792823791503906,
+            -3.589794158935547
+          ]
+        },
+        "wrong": {
+          "next_logp": -11.591983795166016,
+          "first_surname_logp": -11.591983795166016,
+          "surname_logp": -11.59283447265625,
+          "bounded_surname_logp": -14.641555786132812,
+          "closure_logp": -14.641555786132812,
+          "per_token_logp": [
+            -11.591983795166016,
+            -0.000850677490234375,
+            -3.0487213134765625
+          ]
+        },
+        "first_margin": -0.9375,
+        "full_margin": -1.4159317016601562
+      },
+      {
+        "sender": "Gallo",
+        "recipient": "Bernardi",
+        "correct": {
+          "next_logp": -12.23353385925293,
+          "first_surname_logp": -12.23353385925293,
+          "surname_logp": -12.351020812988281,
+          "bounded_surname_logp": -15.964588165283203,
+          "closure_logp": -15.964588165283203,
+          "per_token_logp": [
+            -12.23353385925293,
+            -0.11748695373535156,
+            -3.613567352294922
+          ]
+        },
+        "wrong": {
+          "next_logp": -12.04603385925293,
+          "first_surname_logp": -12.04603385925293,
+          "surname_logp": -12.155740737915039,
+          "bounded_surname_logp": -15.485004425048828,
+          "closure_logp": -15.485004425048828,
+          "per_token_logp": [
+            -12.04603385925293,
+            -0.10970687866210938,
+            -3.329263687133789
+          ]
+        },
+        "first_margin": -0.1875,
+        "full_margin": -0.1952800750732422
+      },
+      {
+        "sender": "Bernardi",
+        "recipient": "Gallo",
+        "correct": {
+          "next_logp": -13.384370803833008,
+          "first_surname_logp": -13.384370803833008,
+          "surname_logp": -13.438703536987305,
+          "bounded_surname_logp": -16.829988479614258,
+          "closure_logp": -16.829988479614258,
+          "per_token_logp": [
+            -13.384370803833008,
+            -0.054332733154296875,
+            -3.391284942626953
+          ]
+        },
+        "wrong": {
+          "next_logp": -11.384370803833008,
+          "first_surname_logp": -11.384370803833008,
+          "surname_logp": -13.704139709472656,
+          "bounded_surname_logp": -16.779647827148438,
+          "closure_logp": -16.779647827148438,
+          "per_token_logp": [
+            -11.384370803833008,
+            -2.3197689056396484,
+            -3.0755081176757812
+          ]
+        },
+        "first_margin": -2.0,
+        "full_margin": 0.26543617248535156
+      },
+      {
+        "sender": "Clementi",
+        "recipient": "Mariani",
+        "correct": {
+          "next_logp": -12.336530685424805,
+          "first_surname_logp": -12.336530685424805,
+          "surname_logp": -12.399824142456055,
+          "bounded_surname_logp": -16.23641014099121,
+          "closure_logp": -16.23641014099121,
+          "per_token_logp": [
+            -12.336530685424805,
+            -0.06329345703125,
+            -3.8365859985351562
+          ]
+        },
+        "wrong": {
+          "next_logp": -9.774030685424805,
+          "first_surname_logp": -9.774030685424805,
+          "surname_logp": -9.774847030639648,
+          "bounded_surname_logp": -12.45608139038086,
+          "closure_logp": -12.45608139038086,
+          "per_token_logp": [
+            -9.774030685424805,
+            -0.00081634521484375,
+            -2.681234359741211
+          ]
+        },
+        "first_margin": -2.5625,
+        "full_margin": -2.6249771118164062
+      },
+      {
+        "sender": "Mariani",
+        "recipient": "Clementi",
+        "correct": {
+          "next_logp": -11.396303176879883,
+          "first_surname_logp": -11.396303176879883,
+          "surname_logp": -11.40005874633789,
+          "bounded_surname_logp": -15.10244369506836,
+          "closure_logp": -15.10244369506836,
+          "per_token_logp": [
+            -11.396303176879883,
+            -0.0037555694580078125,
+            -3.7023849487304688
+          ]
+        },
+        "wrong": {
+          "next_logp": -10.771303176879883,
+          "first_surname_logp": -10.771303176879883,
+          "surname_logp": -13.135168075561523,
+          "bounded_surname_logp": -15.991918563842773,
+          "closure_logp": -15.991918563842773,
+          "per_token_logp": [
+            -10.771303176879883,
+            -2.3638648986816406,
+            -2.85675048828125
+          ]
+        },
+        "first_margin": -0.625,
+        "full_margin": 1.7351093292236328
+      },
+      {
+        "sender": "Biancardi",
+        "recipient": "Capuano",
+        "correct": {
+          "next_logp": -9.886222839355469,
+          "first_surname_logp": -9.886222839355469,
+          "surname_logp": -18.083358764648438,
+          "bounded_surname_logp": -21.92937660217285,
+          "closure_logp": -21.92937660217285,
+          "per_token_logp": [
+            -9.886222839355469,
+            -5.6153106689453125,
+            -2.5818252563476562,
+            -3.846017837524414
+          ]
+        },
+        "wrong": {
+          "next_logp": -12.448722839355469,
+          "first_surname_logp": -12.448722839355469,
+          "surname_logp": -12.702356338500977,
+          "bounded_surname_logp": -15.860069274902344,
+          "closure_logp": -15.860069274902344,
+          "per_token_logp": [
+            -12.448722839355469,
+            -0.16429519653320312,
+            -0.08933830261230469,
+            -3.157712936401367
+          ]
+        },
+        "first_margin": 2.5625,
+        "full_margin": -5.381002426147461
+      },
+      {
+        "sender": "Capuano",
+        "recipient": "Biancardi",
+        "correct": {
+          "next_logp": -12.577032089233398,
+          "first_surname_logp": -12.577032089233398,
+          "surname_logp": -17.07883644104004,
+          "bounded_surname_logp": -20.562292098999023,
+          "closure_logp": -20.562292098999023,
+          "per_token_logp": [
+            -12.577032089233398,
+            -3.513721466064453,
+            -0.9880828857421875,
+            -3.4834556579589844
+          ]
+        },
+        "wrong": {
+          "next_logp": -8.577032089233398,
+          "first_surname_logp": -8.577032089233398,
+          "surname_logp": -9.284067153930664,
+          "bounded_surname_logp": -12.482162475585938,
+          "closure_logp": -12.482162475585938,
+          "per_token_logp": [
+            -8.577032089233398,
+            -0.0108184814453125,
+            -0.6962165832519531,
+            -3.1980953216552734
+          ]
+        },
+        "first_margin": -4.0,
+        "full_margin": -7.794769287109375
+      },
+      {
+        "sender": "Castiglioni",
+        "recipient": "Annunziata",
+        "correct": {
+          "next_logp": -12.081951141357422,
+          "first_surname_logp": -12.081951141357422,
+          "surname_logp": -12.340234756469727,
+          "bounded_surname_logp": -15.941455841064453,
+          "closure_logp": -15.941455841064453,
+          "per_token_logp": [
+            -12.081951141357422,
+            -0.10635948181152344,
+            -7.2479248046875e-05,
+            -0.15185165405273438,
+            -3.6012210845947266
+          ]
+        },
+        "wrong": {
+          "next_logp": -11.581951141357422,
+          "first_surname_logp": -11.581951141357422,
+          "surname_logp": -15.096139907836914,
+          "bounded_surname_logp": -18.35080337524414,
+          "closure_logp": -18.35080337524414,
+          "per_token_logp": [
+            -11.581951141357422,
+            -1.8984947204589844,
+            -1.4063491821289062,
+            -0.20934486389160156,
+            -3.2546634674072266
+          ]
+        },
+        "first_margin": -0.5,
+        "full_margin": 2.7559051513671875
+      },
+      {
+        "sender": "Annunziata",
+        "recipient": "Castiglioni",
+        "correct": {
+          "next_logp": -9.7850341796875,
+          "first_surname_logp": -9.7850341796875,
+          "surname_logp": -17.956932067871094,
+          "bounded_surname_logp": -21.912353515625,
+          "closure_logp": -21.912353515625,
+          "per_token_logp": [
+            -9.7850341796875,
+            -3.9250450134277344,
+            -1.8048477172851562,
+            -2.442005157470703,
+            -3.9554214477539062
+          ]
+        },
+        "wrong": {
+          "next_logp": -10.1600341796875,
+          "first_surname_logp": -10.1600341796875,
+          "surname_logp": -10.238370895385742,
+          "bounded_surname_logp": -13.180572509765625,
+          "closure_logp": -13.180572509765625,
+          "per_token_logp": [
+            -10.1600341796875,
+            -0.0072498321533203125,
+            -0.00429534912109375,
+            -0.06679153442382812,
+            -2.942201614379883
+          ]
+        },
+        "first_margin": 0.375,
+        "full_margin": -7.718561172485352
+      },
+      {
+        "sender": "Costantini",
+        "recipient": "Fiorentini",
+        "correct": {
+          "next_logp": -9.595481872558594,
+          "first_surname_logp": -9.595481872558594,
+          "surname_logp": -9.608634948730469,
+          "bounded_surname_logp": -13.078346252441406,
+          "closure_logp": -13.078346252441406,
+          "per_token_logp": [
+            -9.595481872558594,
+            -0.013153076171875,
+            0.0,
+            -3.4697113037109375
+          ]
+        },
+        "wrong": {
+          "next_logp": -11.032981872558594,
+          "first_surname_logp": -11.032981872558594,
+          "surname_logp": -12.098478317260742,
+          "bounded_surname_logp": -15.433971405029297,
+          "closure_logp": -15.433971405029297,
+          "per_token_logp": [
+            -11.032981872558594,
+            -1.0654850006103516,
+            -1.1444091796875e-05,
+            -3.3354930877685547
+          ]
+        },
+        "first_margin": 1.4375,
+        "full_margin": 2.4898433685302734
+      },
+      {
+        "sender": "Fiorentini",
+        "recipient": "Costantini",
+        "correct": {
+          "next_logp": -11.214361190795898,
+          "first_surname_logp": -11.214361190795898,
+          "surname_logp": -11.278505325317383,
+          "bounded_surname_logp": -14.666193008422852,
+          "closure_logp": -14.666193008422852,
+          "per_token_logp": [
+            -11.214361190795898,
+            -0.06414413452148438,
+            0.0,
+            -3.3876876831054688
+          ]
+        },
+        "wrong": {
+          "next_logp": -8.464361190795898,
+          "first_surname_logp": -8.464361190795898,
+          "surname_logp": -8.698631286621094,
+          "bounded_surname_logp": -11.773061752319336,
+          "closure_logp": -11.773061752319336,
+          "per_token_logp": [
+            -8.464361190795898,
+            -0.23426246643066406,
+            -7.62939453125e-06,
+            -3.074430465698242
+          ]
+        },
+        "first_margin": -2.75,
+        "full_margin": -2.579874038696289
+      },
+      {
+        "sender": "Bellucci",
+        "recipient": "Valentini",
+        "correct": {
+          "next_logp": -12.641902923583984,
+          "first_surname_logp": -12.641902923583984,
+          "surname_logp": -15.856826782226562,
+          "bounded_surname_logp": -19.69219398498535,
+          "closure_logp": -19.69219398498535,
+          "per_token_logp": [
+            -12.641902923583984,
+            -3.214923858642578,
+            -3.835367202758789
+          ]
+        },
+        "wrong": {
+          "next_logp": -12.016902923583984,
+          "first_surname_logp": -12.016902923583984,
+          "surname_logp": -12.021604537963867,
+          "bounded_surname_logp": -14.755191802978516,
+          "closure_logp": -14.755191802978516,
+          "per_token_logp": [
+            -12.016902923583984,
+            -0.0047016143798828125,
+            -2.7335872650146484
+          ]
+        },
+        "first_margin": -0.625,
+        "full_margin": -3.8352222442626953
+      },
+      {
+        "sender": "Valentini",
+        "recipient": "Bellucci",
+        "correct": {
+          "next_logp": -12.838109970092773,
+          "first_surname_logp": -12.838109970092773,
+          "surname_logp": -12.87070083618164,
+          "bounded_surname_logp": -16.11039161682129,
+          "closure_logp": -16.11039161682129,
+          "per_token_logp": [
+            -12.838109970092773,
+            -0.03259086608886719,
+            -3.2396907806396484
+          ]
+        },
+        "wrong": {
+          "next_logp": -8.775609970092773,
+          "first_surname_logp": -8.775609970092773,
+          "surname_logp": -8.820489883422852,
+          "bounded_surname_logp": -11.132474899291992,
+          "closure_logp": -11.132474899291992,
+          "per_token_logp": [
+            -8.775609970092773,
+            -0.044879913330078125,
+            -2.3119850158691406
+          ]
+        },
+        "first_margin": -4.0625,
+        "full_margin": -4.050210952758789
+      },
+      {
+        "sender": "Locatelli",
+        "recipient": "Agostini",
+        "correct": {
+          "next_logp": -16.282772064208984,
+          "first_surname_logp": -16.282772064208984,
+          "surname_logp": -16.53618049621582,
+          "bounded_surname_logp": -20.637718200683594,
+          "closure_logp": -20.637718200683594,
+          "per_token_logp": [
+            -16.282772064208984,
+            -0.014556884765625,
+            -0.23885154724121094,
+            -4.101537704467773
+          ]
+        },
+        "wrong": {
+          "next_logp": -8.220272064208984,
+          "first_surname_logp": -8.220272064208984,
+          "surname_logp": -9.742448806762695,
+          "bounded_surname_logp": -13.234691619873047,
+          "closure_logp": -13.234691619873047,
+          "per_token_logp": [
+            -8.220272064208984,
+            -0.013650894165039062,
+            -1.5085258483886719,
+            -3.4922428131103516
+          ]
+        },
+        "first_margin": -8.0625,
+        "full_margin": -6.793731689453125
+      },
+      {
+        "sender": "Agostini",
+        "recipient": "Locatelli",
+        "correct": {
+          "next_logp": -8.591493606567383,
+          "first_surname_logp": -8.591493606567383,
+          "surname_logp": -8.680456161499023,
+          "bounded_surname_logp": -12.65778923034668,
+          "closure_logp": -12.65778923034668,
+          "per_token_logp": [
+            -8.591493606567383,
+            -0.021083831787109375,
+            -0.06787872314453125,
+            -3.9773330688476562
+          ]
+        },
+        "wrong": {
+          "next_logp": -16.341493606567383,
+          "first_surname_logp": -16.341493606567383,
+          "surname_logp": -16.478498458862305,
+          "bounded_surname_logp": -19.883623123168945,
+          "closure_logp": -19.883623123168945,
+          "per_token_logp": [
+            -16.341493606567383,
+            -0.13521957397460938,
+            -0.0017852783203125,
+            -3.4051246643066406
+          ]
+        },
+        "first_margin": 7.75,
+        "full_margin": 7.798042297363281
+      },
+      {
+        "sender": "Bellini",
+        "recipient": "Martini",
+        "correct": {
+          "next_logp": -12.337451934814453,
+          "first_surname_logp": -12.337451934814453,
+          "surname_logp": -12.337455749511719,
+          "bounded_surname_logp": -16.32290267944336,
+          "closure_logp": -16.32290267944336,
+          "per_token_logp": [
+            -12.337451934814453,
+            -3.814697265625e-06,
+            -3.9854469299316406
+          ]
+        },
+        "wrong": {
+          "next_logp": -8.649951934814453,
+          "first_surname_logp": -8.649951934814453,
+          "surname_logp": -8.66010856628418,
+          "bounded_surname_logp": -12.253499984741211,
+          "closure_logp": -12.253499984741211,
+          "per_token_logp": [
+            -8.649951934814453,
+            -0.010156631469726562,
+            -3.5933914184570312
+          ]
+        },
+        "first_margin": -3.6875,
+        "full_margin": -3.677347183227539
+      },
+      {
+        "sender": "Martini",
+        "recipient": "Bellini",
+        "correct": {
+          "next_logp": -9.649702072143555,
+          "first_surname_logp": -9.649702072143555,
+          "surname_logp": -9.650701522827148,
+          "bounded_surname_logp": -13.676101684570312,
+          "closure_logp": -13.676101684570312,
+          "per_token_logp": [
+            -9.649702072143555,
+            -0.00099945068359375,
+            -4.025400161743164
+          ]
+        },
+        "wrong": {
+          "next_logp": -12.149702072143555,
+          "first_surname_logp": -12.149702072143555,
+          "surname_logp": -12.149759292602539,
+          "bounded_surname_logp": -15.46882438659668,
+          "closure_logp": -15.46882438659668,
+          "per_token_logp": [
+            -12.149702072143555,
+            -5.7220458984375e-05,
+            -3.3190650939941406
+          ]
+        },
+        "first_margin": 2.5,
+        "full_margin": 2.4990577697753906
+      }
+    ],
+    "restored": [
+      {
+        "sender": "Pasqualini",
+        "recipient": "Costanzo",
+        "correct": {
+          "next_logp": -7.965236663818359,
+          "first_surname_logp": -7.965236663818359,
+          "surname_logp": -11.848207473754883,
+          "bounded_surname_logp": -15.471334457397461,
+          "closure_logp": -15.471334457397461,
+          "per_token_logp": [
+            -7.965236663818359,
+            -0.08302879333496094,
+            -3.7999420166015625,
+            -3.623126983642578
+          ]
+        },
+        "wrong": {
+          "next_logp": -9.21523666381836,
+          "first_surname_logp": -9.21523666381836,
+          "surname_logp": -9.218463897705078,
+          "bounded_surname_logp": -12.600889205932617,
+          "closure_logp": -12.600889205932617,
+          "per_token_logp": [
+            -9.21523666381836,
+            -0.00318145751953125,
+            -4.57763671875e-05,
+            -3.382425308227539
+          ]
+        },
+        "first_margin": 1.25,
+        "full_margin": -2.6297435760498047
+      },
+      {
+        "sender": "Costanzo",
+        "recipient": "Pasqualini",
+        "correct": {
+          "next_logp": -8.056983947753906,
+          "first_surname_logp": -8.056983947753906,
+          "surname_logp": -8.059532165527344,
+          "bounded_surname_logp": -11.763345718383789,
+          "closure_logp": -11.763345718383789,
+          "per_token_logp": [
+            -8.056983947753906,
+            -0.0023040771484375,
+            -0.000244140625,
+            -3.7038135528564453
+          ]
+        },
+        "wrong": {
+          "next_logp": -7.306983947753906,
+          "first_surname_logp": -7.306983947753906,
+          "surname_logp": -9.731273651123047,
+          "bounded_surname_logp": -13.216157913208008,
+          "closure_logp": -13.216157913208008,
+          "per_token_logp": [
+            -7.306983947753906,
+            -0.043254852294921875,
+            -2.3810348510742188,
+            -3.484884262084961
+          ]
+        },
+        "first_margin": -0.75,
+        "full_margin": 1.6717414855957031
+      },
+      {
+        "sender": "De Luca",
+        "recipient": "Catalano",
+        "correct": {
+          "next_logp": -11.659269332885742,
+          "first_surname_logp": -11.659269332885742,
+          "surname_logp": -11.913415908813477,
+          "bounded_surname_logp": -15.619953155517578,
+          "closure_logp": -15.619953155517578,
+          "per_token_logp": [
+            -11.659269332885742,
+            -0.2541465759277344,
+            -3.7065372467041016
+          ]
+        },
+        "wrong": {
+          "next_logp": -14.096769332885742,
+          "first_surname_logp": -14.096769332885742,
+          "surname_logp": -16.26070213317871,
+          "bounded_surname_logp": -18.9674072265625,
+          "closure_logp": -18.9674072265625,
+          "per_token_logp": [
+            -14.096769332885742,
+            -2.1639328002929688,
+            -2.706705093383789
+          ]
+        },
+        "first_margin": 2.4375,
+        "full_margin": 4.347286224365234
+      },
+      {
+        "sender": "Catalano",
+        "recipient": "De Luca",
+        "correct": {
+          "next_logp": -12.96120834350586,
+          "first_surname_logp": -12.96120834350586,
+          "surname_logp": -13.874156951904297,
+          "bounded_surname_logp": -17.349632263183594,
+          "closure_logp": -17.349632263183594,
+          "per_token_logp": [
+            -12.96120834350586,
+            -0.9129486083984375,
+            -3.475475311279297
+          ]
+        },
+        "wrong": {
+          "next_logp": -13.96120834350586,
+          "first_surname_logp": -13.96120834350586,
+          "surname_logp": -14.306617736816406,
+          "bounded_surname_logp": -17.205778121948242,
+          "closure_logp": -17.205778121948242,
+          "per_token_logp": [
+            -13.96120834350586,
+            -0.3454093933105469,
+            -2.899160385131836
+          ]
+        },
+        "first_margin": 1.0,
+        "full_margin": 0.4324607849121094
+      },
+      {
+        "sender": "Lombardini",
+        "recipient": "Pascucci",
+        "correct": {
+          "next_logp": -12.152957916259766,
+          "first_surname_logp": -12.152957916259766,
+          "surname_logp": -16.41976547241211,
+          "bounded_surname_logp": -19.35039520263672,
+          "closure_logp": -19.35039520263672,
+          "per_token_logp": [
+            -12.152957916259766,
+            -0.001369476318359375,
+            -4.265438079833984,
+            -2.9306297302246094
+          ]
+        },
+        "wrong": {
+          "next_logp": -8.465457916259766,
+          "first_surname_logp": -8.465457916259766,
+          "surname_logp": -9.620532989501953,
+          "bounded_surname_logp": -12.642812728881836,
+          "closure_logp": -12.642812728881836,
+          "per_token_logp": [
+            -8.465457916259766,
+            -0.83673095703125,
+            -0.3183441162109375,
+            -3.022279739379883
+          ]
+        },
+        "first_margin": -3.6875,
+        "full_margin": -6.799232482910156
+      },
+      {
+        "sender": "Pascucci",
+        "recipient": "Lombardini",
+        "correct": {
+          "next_logp": -7.31580924987793,
+          "first_surname_logp": -7.31580924987793,
+          "surname_logp": -11.953104019165039,
+          "bounded_surname_logp": -15.452167510986328,
+          "closure_logp": -15.452167510986328,
+          "per_token_logp": [
+            -7.31580924987793,
+            -1.553518295288086,
+            -3.0837764739990234,
+            -3.499063491821289
+          ]
+        },
+        "wrong": {
+          "next_logp": -15.06580924987793,
+          "first_surname_logp": -15.06580924987793,
+          "surname_logp": -15.998556137084961,
+          "bounded_surname_logp": -19.472515106201172,
+          "closure_logp": -19.472515106201172,
+          "per_token_logp": [
+            -15.06580924987793,
+            -0.004482269287109375,
+            -0.9282646179199219,
+            -3.473958969116211
+          ]
+        },
+        "first_margin": 7.75,
+        "full_margin": 4.045452117919922
+      },
+      {
+        "sender": "Marinelli",
+        "recipient": "Santini",
+        "correct": {
+          "next_logp": -11.963872909545898,
+          "first_surname_logp": -11.963872909545898,
+          "surname_logp": -11.980951309204102,
+          "bounded_surname_logp": -15.220218658447266,
+          "closure_logp": -15.220218658447266,
+          "per_token_logp": [
+            -11.963872909545898,
+            -0.017078399658203125,
+            -3.239267349243164
+          ]
+        },
+        "wrong": {
+          "next_logp": -11.276372909545898,
+          "first_surname_logp": -11.276372909545898,
+          "surname_logp": -11.63780403137207,
+          "bounded_surname_logp": -14.695556640625,
+          "closure_logp": -14.695556640625,
+          "per_token_logp": [
+            -11.276372909545898,
+            -0.3614311218261719,
+            -3.0577526092529297
+          ]
+        },
+        "first_margin": -0.6875,
+        "full_margin": -0.34314727783203125
+      },
+      {
+        "sender": "Santini",
+        "recipient": "Marinelli",
+        "correct": {
+          "next_logp": -12.39907455444336,
+          "first_surname_logp": -12.39907455444336,
+          "surname_logp": -12.83321762084961,
+          "bounded_surname_logp": -16.423301696777344,
+          "closure_logp": -16.423301696777344,
+          "per_token_logp": [
+            -12.39907455444336,
+            -0.43414306640625,
+            -3.5900840759277344
+          ]
+        },
+        "wrong": {
+          "next_logp": -11.77407455444336,
+          "first_surname_logp": -11.77407455444336,
+          "surname_logp": -11.774909973144531,
+          "bounded_surname_logp": -14.823442459106445,
+          "closure_logp": -14.823442459106445,
+          "per_token_logp": [
+            -11.77407455444336,
+            -0.000835418701171875,
+            -3.048532485961914
+          ]
+        },
+        "first_margin": -0.625,
+        "full_margin": -1.0583076477050781
+      },
+      {
+        "sender": "Gallo",
+        "recipient": "Bernardi",
+        "correct": {
+          "next_logp": -10.788780212402344,
+          "first_surname_logp": -10.788780212402344,
+          "surname_logp": -10.90573501586914,
+          "bounded_surname_logp": -14.519186019897461,
+          "closure_logp": -14.519186019897461,
+          "per_token_logp": [
+            -10.788780212402344,
+            -0.11695480346679688,
+            -3.6134510040283203
+          ]
+        },
+        "wrong": {
+          "next_logp": -13.413780212402344,
+          "first_surname_logp": -13.413780212402344,
+          "surname_logp": -13.52265739440918,
+          "bounded_surname_logp": -16.737451553344727,
+          "closure_logp": -16.737451553344727,
+          "per_token_logp": [
+            -13.413780212402344,
+            -0.10887718200683594,
+            -3.214794158935547
+          ]
+        },
+        "first_margin": 2.625,
+        "full_margin": 2.616922378540039
+      },
+      {
+        "sender": "Bernardi",
+        "recipient": "Gallo",
+        "correct": {
+          "next_logp": -12.69964599609375,
+          "first_surname_logp": -12.69964599609375,
+          "surname_logp": -12.752586364746094,
+          "bounded_surname_logp": -16.14642333984375,
+          "closure_logp": -16.14642333984375,
+          "per_token_logp": [
+            -12.69964599609375,
+            -0.05294036865234375,
+            -3.3938369750976562
+          ]
+        },
+        "wrong": {
+          "next_logp": -12.51214599609375,
+          "first_surname_logp": -12.51214599609375,
+          "surname_logp": -14.836795806884766,
+          "bounded_surname_logp": -17.810768127441406,
+          "closure_logp": -17.810768127441406,
+          "per_token_logp": [
+            -12.51214599609375,
+            -2.3246498107910156,
+            -2.9739723205566406
+          ]
+        },
+        "first_margin": -0.1875,
+        "full_margin": 2.084209442138672
+      },
+      {
+        "sender": "Clementi",
+        "recipient": "Mariani",
+        "correct": {
+          "next_logp": -11.339574813842773,
+          "first_surname_logp": -11.339574813842773,
+          "surname_logp": -11.395624160766602,
+          "bounded_surname_logp": -15.354515075683594,
+          "closure_logp": -15.354515075683594,
+          "per_token_logp": [
+            -11.339574813842773,
+            -0.056049346923828125,
+            -3.958890914916992
+          ]
+        },
+        "wrong": {
+          "next_logp": -10.402074813842773,
+          "first_surname_logp": -10.402074813842773,
+          "surname_logp": -10.403013229370117,
+          "bounded_surname_logp": -13.087688446044922,
+          "closure_logp": -13.087688446044922,
+          "per_token_logp": [
+            -10.402074813842773,
+            -0.00093841552734375,
+            -2.6846752166748047
+          ]
+        },
+        "first_margin": -0.9375,
+        "full_margin": -0.9926109313964844
+      },
+      {
+        "sender": "Mariani",
+        "recipient": "Clementi",
+        "correct": {
+          "next_logp": -10.645402908325195,
+          "first_surname_logp": -10.645402908325195,
+          "surname_logp": -10.649192810058594,
+          "bounded_surname_logp": -14.355630874633789,
+          "closure_logp": -14.355630874633789,
+          "per_token_logp": [
+            -10.645402908325195,
+            -0.0037899017333984375,
+            -3.7064380645751953
+          ]
+        },
+        "wrong": {
+          "next_logp": -12.082902908325195,
+          "first_surname_logp": -12.082902908325195,
+          "surname_logp": -14.226919174194336,
+          "bounded_surname_logp": -17.067031860351562,
+          "closure_logp": -17.067031860351562,
+          "per_token_logp": [
+            -12.082902908325195,
+            -2.1440162658691406,
+            -2.8401126861572266
+          ]
+        },
+        "first_margin": 1.4375,
+        "full_margin": 3.577726364135742
+      },
+      {
+        "sender": "Biancardi",
+        "recipient": "Capuano",
+        "correct": {
+          "next_logp": -9.707799911499023,
+          "first_surname_logp": -9.707799911499023,
+          "surname_logp": -17.892492294311523,
+          "bounded_surname_logp": -21.734386444091797,
+          "closure_logp": -21.734386444091797,
+          "per_token_logp": [
+            -9.707799911499023,
+            -5.602870941162109,
+            -2.5818214416503906,
+            -3.8418941497802734
+          ]
+        },
+        "wrong": {
+          "next_logp": -12.770299911499023,
+          "first_surname_logp": -12.770299911499023,
+          "surname_logp": -13.006351470947266,
+          "bounded_surname_logp": -16.053274154663086,
+          "closure_logp": -16.053274154663086,
+          "per_token_logp": [
+            -12.770299911499023,
+            -0.1466693878173828,
+            -0.08938217163085938,
+            -3.0469226837158203
+          ]
+        },
+        "first_margin": 3.0625,
+        "full_margin": -4.886140823364258
+      },
+      {
+        "sender": "Capuano",
+        "recipient": "Biancardi",
+        "correct": {
+          "next_logp": -12.071460723876953,
+          "first_surname_logp": -12.071460723876953,
+          "surname_logp": -16.796932220458984,
+          "bounded_surname_logp": -20.27800750732422,
+          "closure_logp": -20.27800750732422,
+          "per_token_logp": [
+            -12.071460723876953,
+            -3.736692428588867,
+            -0.9887790679931641,
+            -3.4810752868652344
+          ]
+        },
+        "wrong": {
+          "next_logp": -9.821460723876953,
+          "first_surname_logp": -9.821460723876953,
+          "surname_logp": -10.531562805175781,
+          "bounded_surname_logp": -13.848869323730469,
+          "closure_logp": -13.848869323730469,
+          "per_token_logp": [
+            -9.821460723876953,
+            -0.013866424560546875,
+            -0.6962356567382812,
+            -3.3173065185546875
+          ]
+        },
+        "first_margin": -2.25,
+        "full_margin": -6.265369415283203
+      },
+      {
+        "sender": "Castiglioni",
+        "recipient": "Annunziata",
+        "correct": {
+          "next_logp": -11.522285461425781,
+          "first_surname_logp": -11.522285461425781,
+          "surname_logp": -11.78104019165039,
+          "bounded_surname_logp": -15.382627487182617,
+          "closure_logp": -15.382627487182617,
+          "per_token_logp": [
+            -11.522285461425781,
+            -0.106689453125,
+            -7.2479248046875e-05,
+            -0.1519927978515625,
+            -3.6015872955322266
+          ]
+        },
+        "wrong": {
+          "next_logp": -12.522285461425781,
+          "first_surname_logp": -12.522285461425781,
+          "surname_logp": -15.961715698242188,
+          "bounded_surname_logp": -19.21625328063965,
+          "closure_logp": -19.21625328063965,
+          "per_token_logp": [
+            -12.522285461425781,
+            -1.7989063262939453,
+            -1.4063644409179688,
+            -0.2341594696044922,
+            -3.254537582397461
+          ]
+        },
+        "first_margin": 1.0,
+        "full_margin": 4.180675506591797
+      },
+      {
+        "sender": "Annunziata",
+        "recipient": "Castiglioni",
+        "correct": {
+          "next_logp": -8.904081344604492,
+          "first_surname_logp": -8.904081344604492,
+          "surname_logp": -17.055450439453125,
+          "bounded_surname_logp": -20.891040802001953,
+          "closure_logp": -20.891040802001953,
+          "per_token_logp": [
+            -8.904081344604492,
+            -3.937023162841797,
+            -1.804849624633789,
+            -2.409496307373047,
+            -3.835590362548828
+          ]
+        },
+        "wrong": {
+          "next_logp": -12.529081344604492,
+          "first_surname_logp": -12.529081344604492,
+          "surname_logp": -12.607418060302734,
+          "bounded_surname_logp": -15.664436340332031,
+          "closure_logp": -15.664436340332031,
+          "per_token_logp": [
+            -12.529081344604492,
+            -0.0076732635498046875,
+            -0.0038661956787109375,
+            -0.06679725646972656,
+            -3.057018280029297
+          ]
+        },
+        "first_margin": 3.625,
+        "full_margin": -4.448032379150391
+      },
+      {
+        "sender": "Costantini",
+        "recipient": "Fiorentini",
+        "correct": {
+          "next_logp": -9.778135299682617,
+          "first_surname_logp": -9.778135299682617,
+          "surname_logp": -9.793127059936523,
+          "bounded_surname_logp": -13.26280403137207,
+          "closure_logp": -13.26280403137207,
+          "per_token_logp": [
+            -9.778135299682617,
+            -0.01499176025390625,
+            0.0,
+            -3.469676971435547
+          ]
+        },
+        "wrong": {
+          "next_logp": -11.590635299682617,
+          "first_surname_logp": -11.590635299682617,
+          "surname_logp": -12.687532424926758,
+          "bounded_surname_logp": -15.909639358520508,
+          "closure_logp": -15.909639358520508,
+          "per_token_logp": [
+            -11.590635299682617,
+            -1.0968894958496094,
+            -7.62939453125e-06,
+            -3.22210693359375
+          ]
+        },
+        "first_margin": 1.8125,
+        "full_margin": 2.8944053649902344
+      },
+      {
+        "sender": "Fiorentini",
+        "recipient": "Costantini",
+        "correct": {
+          "next_logp": -10.462148666381836,
+          "first_surname_logp": -10.462148666381836,
+          "surname_logp": -10.52322769165039,
+          "bounded_surname_logp": -14.023479461669922,
+          "closure_logp": -14.023479461669922,
+          "per_token_logp": [
+            -10.462148666381836,
+            -0.06107902526855469,
+            0.0,
+            -3.5002517700195312
+          ]
+        },
+        "wrong": {
+          "next_logp": -9.087148666381836,
+          "first_surname_logp": -9.087148666381836,
+          "surname_logp": -9.297266006469727,
+          "bounded_surname_logp": -12.386625289916992,
+          "closure_logp": -12.386625289916992,
+          "per_token_logp": [
+            -9.087148666381836,
+            -0.21010971069335938,
+            -7.62939453125e-06,
+            -3.0893592834472656
+          ]
+        },
+        "first_margin": -1.375,
+        "full_margin": -1.225961685180664
+      },
+      {
+        "sender": "Bellucci",
+        "recipient": "Valentini",
+        "correct": {
+          "next_logp": -12.265810012817383,
+          "first_surname_logp": -12.265810012817383,
+          "surname_logp": -15.376441955566406,
+          "bounded_surname_logp": -19.211095809936523,
+          "closure_logp": -19.211095809936523,
+          "per_token_logp": [
+            -12.265810012817383,
+            -3.1106319427490234,
+            -3.834653854370117
+          ]
+        },
+        "wrong": {
+          "next_logp": -13.390810012817383,
+          "first_surname_logp": -13.390810012817383,
+          "surname_logp": -13.395694732666016,
+          "bounded_surname_logp": -16.135799407958984,
+          "closure_logp": -16.135799407958984,
+          "per_token_logp": [
+            -13.390810012817383,
+            -0.0048847198486328125,
+            -2.7401046752929688
+          ]
+        },
+        "first_margin": 1.125,
+        "full_margin": -1.9807472229003906
+      },
+      {
+        "sender": "Valentini",
+        "recipient": "Bellucci",
+        "correct": {
+          "next_logp": -11.402565002441406,
+          "first_surname_logp": -11.402565002441406,
+          "surname_logp": -11.431375503540039,
+          "bounded_surname_logp": -14.785463333129883,
+          "closure_logp": -14.785463333129883,
+          "per_token_logp": [
+            -11.402565002441406,
+            -0.028810501098632812,
+            -3.3540878295898438
+          ]
+        },
+        "wrong": {
+          "next_logp": -10.402565002441406,
+          "first_surname_logp": -10.402565002441406,
+          "surname_logp": -10.44743537902832,
+          "bounded_surname_logp": -12.855770111083984,
+          "closure_logp": -12.855770111083984,
+          "per_token_logp": [
+            -10.402565002441406,
+            -0.04487037658691406,
+            -2.408334732055664
+          ]
+        },
+        "first_margin": -1.0,
+        "full_margin": -0.9839401245117188
+      },
+      {
+        "sender": "Locatelli",
+        "recipient": "Agostini",
+        "correct": {
+          "next_logp": -15.914484024047852,
+          "first_surname_logp": -15.914484024047852,
+          "surname_logp": -16.141460418701172,
+          "bounded_surname_logp": -20.23516845703125,
+          "closure_logp": -20.23516845703125,
+          "per_token_logp": [
+            -15.914484024047852,
+            -0.013401031494140625,
+            -0.2135753631591797,
+            -4.093708038330078
+          ]
+        },
+        "wrong": {
+          "next_logp": -9.289484024047852,
+          "first_surname_logp": -9.289484024047852,
+          "surname_logp": -10.909160614013672,
+          "bounded_surname_logp": -14.400920867919922,
+          "closure_logp": -14.400920867919922,
+          "per_token_logp": [
+            -9.289484024047852,
+            -0.013263702392578125,
+            -1.6064128875732422,
+            -3.49176025390625
+          ]
+        },
+        "first_margin": -6.625,
+        "full_margin": -5.2322998046875
+      },
+      {
+        "sender": "Agostini",
+        "recipient": "Locatelli",
+        "correct": {
+          "next_logp": -7.834476470947266,
+          "first_surname_logp": -7.834476470947266,
+          "surname_logp": -7.927967071533203,
+          "bounded_surname_logp": -11.791984558105469,
+          "closure_logp": -11.791984558105469,
+          "per_token_logp": [
+            -7.834476470947266,
+            -0.02556610107421875,
+            -0.06792449951171875,
+            -3.8640174865722656
+          ]
+        },
+        "wrong": {
+          "next_logp": -16.959476470947266,
+          "first_surname_logp": -16.959476470947266,
+          "surname_logp": -17.091421127319336,
+          "bounded_surname_logp": -20.60683250427246,
+          "closure_logp": -20.60683250427246,
+          "per_token_logp": [
+            -16.959476470947266,
+            -0.1301593780517578,
+            -0.0017852783203125,
+            -3.515411376953125
+          ]
+        },
+        "first_margin": 9.125,
+        "full_margin": 9.163454055786133
+      },
+      {
+        "sender": "Bellini",
+        "recipient": "Martini",
+        "correct": {
+          "next_logp": -11.650249481201172,
+          "first_surname_logp": -11.650249481201172,
+          "surname_logp": -11.650249481201172,
+          "bounded_surname_logp": -15.51351547241211,
+          "closure_logp": -15.51351547241211,
+          "per_token_logp": [
+            -11.650249481201172,
+            0.0,
+            -3.8632659912109375
+          ]
+        },
+        "wrong": {
+          "next_logp": -9.150249481201172,
+          "first_surname_logp": -9.150249481201172,
+          "surname_logp": -9.161018371582031,
+          "bounded_surname_logp": -12.754411697387695,
+          "closure_logp": -12.754411697387695,
+          "per_token_logp": [
+            -9.150249481201172,
+            -0.010768890380859375,
+            -3.593393325805664
+          ]
+        },
+        "first_margin": -2.5,
+        "full_margin": -2.4892311096191406
+      },
+      {
+        "sender": "Martini",
+        "recipient": "Bellini",
+        "correct": {
+          "next_logp": -9.396228790283203,
+          "first_surname_logp": -9.396228790283203,
+          "surname_logp": -9.396919250488281,
+          "bounded_surname_logp": -13.545467376708984,
+          "closure_logp": -13.545467376708984,
+          "per_token_logp": [
+            -9.396228790283203,
+            -0.000690460205078125,
+            -4.148548126220703
+          ]
+        },
+        "wrong": {
+          "next_logp": -13.083728790283203,
+          "first_surname_logp": -13.083728790283203,
+          "surname_logp": -13.083780288696289,
+          "bounded_surname_logp": -16.400056838989258,
+          "closure_logp": -16.400056838989258,
+          "per_token_logp": [
+            -13.083728790283203,
+            -5.14984130859375e-05,
+            -3.3162765502929688
+          ]
+        },
+        "first_margin": 3.6875,
+        "full_margin": 3.686861038208008
+      }
+    ],
+    "matched_noise": [
+      {
+        "sender": "Pasqualini",
+        "recipient": "Costanzo",
+        "correct": {
+          "next_logp": -7.888027191162109,
+          "first_surname_logp": -7.888027191162109,
+          "surname_logp": -11.793668746948242,
+          "bounded_surname_logp": -15.410612106323242,
+          "closure_logp": -15.410612106323242,
+          "per_token_logp": [
+            -7.888027191162109,
+            -0.10484504699707031,
+            -3.8007965087890625,
+            -3.616943359375
+          ]
+        },
+        "wrong": {
+          "next_logp": -7.094888687133789,
+          "first_surname_logp": -7.094888687133789,
+          "surname_logp": -7.097757339477539,
+          "bounded_surname_logp": -10.48021125793457,
+          "closure_logp": -10.48021125793457,
+          "per_token_logp": [
+            -7.094888687133789,
+            -0.0028228759765625,
+            -4.57763671875e-05,
+            -3.3824539184570312
+          ]
+        },
+        "first_margin": -0.7931385040283203,
+        "full_margin": -4.695911407470703
+      },
+      {
+        "sender": "Costanzo",
+        "recipient": "Pasqualini",
+        "correct": {
+          "next_logp": -10.57573127746582,
+          "first_surname_logp": -10.57573127746582,
+          "surname_logp": -10.578588485717773,
+          "bounded_surname_logp": -14.164117813110352,
+          "closure_logp": -14.164117813110352,
+          "per_token_logp": [
+            -10.57573127746582,
+            -0.002613067626953125,
+            -0.000244140625,
+            -3.585529327392578
+          ]
+        },
+        "wrong": {
+          "next_logp": -3.969066619873047,
+          "first_surname_logp": -3.969066619873047,
+          "surname_logp": -6.387565612792969,
+          "bounded_surname_logp": -9.740949630737305,
+          "closure_logp": -9.740949630737305,
+          "per_token_logp": [
+            -3.969066619873047,
+            -0.038280487060546875,
+            -2.380218505859375,
+            -3.353384017944336
+          ]
+        },
+        "first_margin": -6.606664657592773,
+        "full_margin": -4.191022872924805
+      },
+      {
+        "sender": "De Luca",
+        "recipient": "Catalano",
+        "correct": {
+          "next_logp": -11.843849182128906,
+          "first_surname_logp": -11.843849182128906,
+          "surname_logp": -12.099327087402344,
+          "bounded_surname_logp": -15.805692672729492,
+          "closure_logp": -15.805692672729492,
+          "per_token_logp": [
+            -11.843849182128906,
+            -0.2554779052734375,
+            -3.7063655853271484
+          ]
+        },
+        "wrong": {
+          "next_logp": -14.153833389282227,
+          "first_surname_logp": -14.153833389282227,
+          "surname_logp": -16.317575454711914,
+          "bounded_surname_logp": -19.02360725402832,
+          "closure_logp": -19.02360725402832,
+          "per_token_logp": [
+            -14.153833389282227,
+            -2.1637420654296875,
+            -2.7060317993164062
+          ]
+        },
+        "first_margin": 2.3099842071533203,
+        "full_margin": 4.21824836730957
+      },
+      {
+        "sender": "Catalano",
+        "recipient": "De Luca",
+        "correct": {
+          "next_logp": -13.02621078491211,
+          "first_surname_logp": -13.02621078491211,
+          "surname_logp": -14.094497680664062,
+          "bounded_surname_logp": -17.568281173706055,
+          "closure_logp": -17.568281173706055,
+          "per_token_logp": [
+            -13.02621078491211,
+            -1.0682868957519531,
+            -3.473783493041992
+          ]
+        },
+        "wrong": {
+          "next_logp": -13.46177864074707,
+          "first_surname_logp": -13.46177864074707,
+          "surname_logp": -13.821056365966797,
+          "bounded_surname_logp": -16.60165786743164,
+          "closure_logp": -16.60165786743164,
+          "per_token_logp": [
+            -13.46177864074707,
+            -0.35927772521972656,
+            -2.7806015014648438
+          ]
+        },
+        "first_margin": 0.43556785583496094,
+        "full_margin": -0.2734413146972656
+      },
+      {
+        "sender": "Lombardini",
+        "recipient": "Pascucci",
+        "correct": {
+          "next_logp": -13.19390869140625,
+          "first_surname_logp": -13.19390869140625,
+          "surname_logp": -17.461162567138672,
+          "bounded_surname_logp": -20.395221710205078,
+          "closure_logp": -20.395221710205078,
+          "per_token_logp": [
+            -13.19390869140625,
+            -0.00193023681640625,
+            -4.265323638916016,
+            -2.9340591430664062
+          ]
+        },
+        "wrong": {
+          "next_logp": -7.810268402099609,
+          "first_surname_logp": -7.810268402099609,
+          "surname_logp": -8.846572875976562,
+          "bounded_surname_logp": -11.981430053710938,
+          "closure_logp": -11.981430053710938,
+          "per_token_logp": [
+            -7.810268402099609,
+            -0.7234573364257812,
+            -0.3128471374511719,
+            -3.134857177734375
+          ]
+        },
+        "first_margin": -5.383640289306641,
+        "full_margin": -8.61458969116211
+      },
+      {
+        "sender": "Pascucci",
+        "recipient": "Lombardini",
+        "correct": {
+          "next_logp": -7.702199935913086,
+          "first_surname_logp": -7.702199935913086,
+          "surname_logp": -12.341070175170898,
+          "bounded_surname_logp": -15.83848762512207,
+          "closure_logp": -15.83848762512207,
+          "per_token_logp": [
+            -7.702199935913086,
+            -1.5542793273925781,
+            -3.0845909118652344,
+            -3.497417449951172
+          ]
+        },
+        "wrong": {
+          "next_logp": -14.510053634643555,
+          "first_surname_logp": -14.510053634643555,
+          "surname_logp": -15.442716598510742,
+          "bounded_surname_logp": -19.018451690673828,
+          "closure_logp": -19.018451690673828,
+          "per_token_logp": [
+            -14.510053634643555,
+            -0.0041828155517578125,
+            -0.9284801483154297,
+            -3.575735092163086
+          ]
+        },
+        "first_margin": 6.807853698730469,
+        "full_margin": 3.1016464233398438
+      },
+      {
+        "sender": "Marinelli",
+        "recipient": "Santini",
+        "correct": {
+          "next_logp": -11.771883010864258,
+          "first_surname_logp": -11.771883010864258,
+          "surname_logp": -11.789087295532227,
+          "bounded_surname_logp": -15.028076171875,
+          "closure_logp": -15.028076171875,
+          "per_token_logp": [
+            -11.771883010864258,
+            -0.01720428466796875,
+            -3.2389888763427734
+          ]
+        },
+        "wrong": {
+          "next_logp": -10.150676727294922,
+          "first_surname_logp": -10.150676727294922,
+          "surname_logp": -10.513126373291016,
+          "bounded_surname_logp": -13.57076644897461,
+          "closure_logp": -13.57076644897461,
+          "per_token_logp": [
+            -10.150676727294922,
+            -0.36244964599609375,
+            -3.0576400756835938
+          ]
+        },
+        "first_margin": -1.621206283569336,
+        "full_margin": -1.275960922241211
+      },
+      {
+        "sender": "Santini",
+        "recipient": "Marinelli",
+        "correct": {
+          "next_logp": -12.52947998046875,
+          "first_surname_logp": -12.52947998046875,
+          "surname_logp": -12.959283828735352,
+          "bounded_surname_logp": -16.54589080810547,
+          "closure_logp": -16.54589080810547,
+          "per_token_logp": [
+            -12.52947998046875,
+            -0.42980384826660156,
+            -3.586606979370117
+          ]
+        },
+        "wrong": {
+          "next_logp": -11.778364181518555,
+          "first_surname_logp": -11.778364181518555,
+          "surname_logp": -11.779027938842773,
+          "bounded_surname_logp": -14.827310562133789,
+          "closure_logp": -14.827310562133789,
+          "per_token_logp": [
+            -11.778364181518555,
+            -0.00066375732421875,
+            -3.0482826232910156
+          ]
+        },
+        "first_margin": -0.7511157989501953,
+        "full_margin": -1.1802558898925781
+      },
+      {
+        "sender": "Gallo",
+        "recipient": "Bernardi",
+        "correct": {
+          "next_logp": -11.625879287719727,
+          "first_surname_logp": -11.625879287719727,
+          "surname_logp": -11.742822647094727,
+          "bounded_surname_logp": -15.355897903442383,
+          "closure_logp": -15.355897903442383,
+          "per_token_logp": [
+            -11.625879287719727,
+            -0.116943359375,
+            -3.6130752563476562
+          ]
+        },
+        "wrong": {
+          "next_logp": -12.490583419799805,
+          "first_surname_logp": -12.490583419799805,
+          "surname_logp": -12.597780227661133,
+          "bounded_surname_logp": -15.927316665649414,
+          "closure_logp": -15.927316665649414,
+          "per_token_logp": [
+            -12.490583419799805,
+            -0.10719680786132812,
+            -3.3295364379882812
+          ]
+        },
+        "first_margin": 0.8647041320800781,
+        "full_margin": 0.8549575805664062
+      },
+      {
+        "sender": "Bernardi",
+        "recipient": "Gallo",
+        "correct": {
+          "next_logp": -13.750324249267578,
+          "first_surname_logp": -13.750324249267578,
+          "surname_logp": -13.802545547485352,
+          "bounded_surname_logp": -17.196741104125977,
+          "closure_logp": -17.196741104125977,
+          "per_token_logp": [
+            -13.750324249267578,
+            -0.05222129821777344,
+            -3.394195556640625
+          ]
+        },
+        "wrong": {
+          "next_logp": -11.635955810546875,
+          "first_surname_logp": -11.635955810546875,
+          "surname_logp": -13.963516235351562,
+          "bounded_surname_logp": -17.052427291870117,
+          "closure_logp": -17.052427291870117,
+          "per_token_logp": [
+            -11.635955810546875,
+            -2.3275604248046875,
+            -3.0889110565185547
+          ]
+        },
+        "first_margin": -2.114368438720703,
+        "full_margin": 0.16097068786621094
+      },
+      {
+        "sender": "Clementi",
+        "recipient": "Mariani",
+        "correct": {
+          "next_logp": -11.841558456420898,
+          "first_surname_logp": -11.841558456420898,
+          "surname_logp": -11.912988662719727,
+          "bounded_surname_logp": -15.749483108520508,
+          "closure_logp": -15.749483108520508,
+          "per_token_logp": [
+            -11.841558456420898,
+            -0.07143020629882812,
+            -3.8364944458007812
+          ]
+        },
+        "wrong": {
+          "next_logp": -9.658061981201172,
+          "first_surname_logp": -9.658061981201172,
+          "surname_logp": -9.65890121459961,
+          "bounded_surname_logp": -12.329469680786133,
+          "closure_logp": -12.329469680786133,
+          "per_token_logp": [
+            -9.658061981201172,
+            -0.0008392333984375,
+            -2.6705684661865234
+          ]
+        },
+        "first_margin": -2.1834964752197266,
+        "full_margin": -2.254087448120117
+      },
+      {
+        "sender": "Mariani",
+        "recipient": "Clementi",
+        "correct": {
+          "next_logp": -11.330732345581055,
+          "first_surname_logp": -11.330732345581055,
+          "surname_logp": -11.333992004394531,
+          "bounded_surname_logp": -15.158090591430664,
+          "closure_logp": -15.158090591430664,
+          "per_token_logp": [
+            -11.330732345581055,
+            -0.0032596588134765625,
+            -3.824098587036133
+          ]
+        },
+        "wrong": {
+          "next_logp": -11.022466659545898,
+          "first_surname_logp": -11.022466659545898,
+          "surname_logp": -13.164548873901367,
+          "bounded_surname_logp": -16.016965866088867,
+          "closure_logp": -16.016965866088867,
+          "per_token_logp": [
+            -11.022466659545898,
+            -2.1420822143554688,
+            -2.8524169921875
+          ]
+        },
+        "first_margin": -0.30826568603515625,
+        "full_margin": 1.830556869506836
+      },
+      {
+        "sender": "Biancardi",
+        "recipient": "Capuano",
+        "correct": {
+          "next_logp": -9.945840835571289,
+          "first_surname_logp": -9.945840835571289,
+          "surname_logp": -17.903644561767578,
+          "bounded_surname_logp": -21.74994468688965,
+          "closure_logp": -21.74994468688965,
+          "per_token_logp": [
+            -9.945840835571289,
+            -5.490947723388672,
+            -2.466856002807617,
+            -3.8463001251220703
+          ]
+        },
+        "wrong": {
+          "next_logp": -12.56971549987793,
+          "first_surname_logp": -12.56971549987793,
+          "surname_logp": -12.816259384155273,
+          "bounded_surname_logp": -15.981561660766602,
+          "closure_logp": -15.981561660766602,
+          "per_token_logp": [
+            -12.56971549987793,
+            -0.1571674346923828,
+            -0.08937644958496094,
+            -3.165302276611328
+          ]
+        },
+        "first_margin": 2.6238746643066406,
+        "full_margin": -5.087385177612305
+      },
+      {
+        "sender": "Capuano",
+        "recipient": "Biancardi",
+        "correct": {
+          "next_logp": -12.588348388671875,
+          "first_surname_logp": -12.588348388671875,
+          "surname_logp": -17.09263038635254,
+          "bounded_surname_logp": -20.57706642150879,
+          "closure_logp": -20.57706642150879,
+          "per_token_logp": [
+            -12.588348388671875,
+            -3.5156421661376953,
+            -0.9886398315429688,
+            -3.48443603515625
+          ]
+        },
+        "wrong": {
+          "next_logp": -8.829580307006836,
+          "first_surname_logp": -8.829580307006836,
+          "surname_logp": -9.478979110717773,
+          "bounded_surname_logp": -12.794286727905273,
+          "closure_logp": -12.794286727905273,
+          "per_token_logp": [
+            -8.829580307006836,
+            -0.01385498046875,
+            -0.6355438232421875,
+            -3.3153076171875
+          ]
+        },
+        "first_margin": -3.758768081665039,
+        "full_margin": -7.613651275634766
+      },
+      {
+        "sender": "Castiglioni",
+        "recipient": "Annunziata",
+        "correct": {
+          "next_logp": -12.208013534545898,
+          "first_surname_logp": -12.208013534545898,
+          "surname_logp": -12.495771408081055,
+          "bounded_surname_logp": -16.097627639770508,
+          "closure_logp": -16.097627639770508,
+          "per_token_logp": [
+            -12.208013534545898,
+            -0.11736106872558594,
+            -7.2479248046875e-05,
+            -0.17032432556152344,
+            -3.601856231689453
+          ]
+        },
+        "wrong": {
+          "next_logp": -11.952377319335938,
+          "first_surname_logp": -11.952377319335938,
+          "surname_logp": -15.464235305786133,
+          "bounded_surname_logp": -18.838823318481445,
+          "closure_logp": -18.838823318481445,
+          "per_token_logp": [
+            -11.952377319335938,
+            -1.800668716430664,
+            -1.5021114349365234,
+            -0.2090778350830078,
+            -3.3745880126953125
+          ]
+        },
+        "first_margin": -0.25563621520996094,
+        "full_margin": 2.968463897705078
+      },
+      {
+        "sender": "Annunziata",
+        "recipient": "Castiglioni",
+        "correct": {
+          "next_logp": -9.286008834838867,
+          "first_surname_logp": -9.286008834838867,
+          "surname_logp": -17.523059844970703,
+          "bounded_surname_logp": -21.479106903076172,
+          "closure_logp": -21.479106903076172,
+          "per_token_logp": [
+            -9.286008834838867,
+            -4.031089782714844,
+            -1.8048381805419922,
+            -2.401123046875,
+            -3.9560470581054688
+          ]
+        },
+        "wrong": {
+          "next_logp": -9.919656753540039,
+          "first_surname_logp": -9.919656753540039,
+          "surname_logp": -10.004581451416016,
+          "bounded_surname_logp": -13.059000015258789,
+          "closure_logp": -13.059000015258789,
+          "per_token_logp": [
+            -9.919656753540039,
+            -0.007720947265625,
+            -0.00482177734375,
+            -0.07238197326660156,
+            -3.0544185638427734
+          ]
+        },
+        "first_margin": 0.6336479187011719,
+        "full_margin": -7.5184783935546875
+      },
+      {
+        "sender": "Costantini",
+        "recipient": "Fiorentini",
+        "correct": {
+          "next_logp": -9.593429565429688,
+          "first_surname_logp": -9.593429565429688,
+          "surname_logp": -9.608417510986328,
+          "bounded_surname_logp": -13.078815460205078,
+          "closure_logp": -13.078815460205078,
+          "per_token_logp": [
+            -9.593429565429688,
+            -0.014987945556640625,
+            0.0,
+            -3.47039794921875
+          ]
+        },
+        "wrong": {
+          "next_logp": -11.03630256652832,
+          "first_surname_logp": -11.03630256652832,
+          "surname_logp": -12.13255500793457,
+          "bounded_surname_logp": -15.351842880249023,
+          "closure_logp": -15.351842880249023,
+          "per_token_logp": [
+            -11.03630256652832,
+            -1.0962448120117188,
+            -7.62939453125e-06,
+            -3.219287872314453
+          ]
+        },
+        "first_margin": 1.4428730010986328,
+        "full_margin": 2.524137496948242
+      },
+      {
+        "sender": "Fiorentini",
+        "recipient": "Costantini",
+        "correct": {
+          "next_logp": -11.20489501953125,
+          "first_surname_logp": -11.20489501953125,
+          "surname_logp": -11.277154922485352,
+          "bounded_surname_logp": -14.664819717407227,
+          "closure_logp": -14.664819717407227,
+          "per_token_logp": [
+            -11.20489501953125,
+            -0.07225990295410156,
+            0.0,
+            -3.387664794921875
+          ]
+        },
+        "wrong": {
+          "next_logp": -8.468376159667969,
+          "first_surname_logp": -8.468376159667969,
+          "surname_logp": -8.702190399169922,
+          "bounded_surname_logp": -11.79085922241211,
+          "closure_logp": -11.79085922241211,
+          "per_token_logp": [
+            -8.468376159667969,
+            -0.23380661010742188,
+            -7.62939453125e-06,
+            -3.0886688232421875
+          ]
+        },
+        "first_margin": -2.7365188598632812,
+        "full_margin": -2.5749645233154297
+      },
+      {
+        "sender": "Bellucci",
+        "recipient": "Valentini",
+        "correct": {
+          "next_logp": -12.70663833618164,
+          "first_surname_logp": -12.70663833618164,
+          "surname_logp": -15.818607330322266,
+          "bounded_surname_logp": -19.53863525390625,
+          "closure_logp": -19.53863525390625,
+          "per_token_logp": [
+            -12.70663833618164,
+            -3.111968994140625,
+            -3.7200279235839844
+          ]
+        },
+        "wrong": {
+          "next_logp": -11.643341064453125,
+          "first_surname_logp": -11.643341064453125,
+          "surname_logp": -11.648008346557617,
+          "bounded_surname_logp": -14.265241622924805,
+          "closure_logp": -14.265241622924805,
+          "per_token_logp": [
+            -11.643341064453125,
+            -0.0046672821044921875,
+            -2.6172332763671875
+          ]
+        },
+        "first_margin": -1.0632972717285156,
+        "full_margin": -4.170598983764648
+      },
+      {
+        "sender": "Valentini",
+        "recipient": "Bellucci",
+        "correct": {
+          "next_logp": -13.024913787841797,
+          "first_surname_logp": -13.024913787841797,
+          "surname_logp": -13.050985336303711,
+          "bounded_surname_logp": -16.28461456298828,
+          "closure_logp": -16.28461456298828,
+          "per_token_logp": [
+            -13.024913787841797,
+            -0.026071548461914062,
+            -3.2336292266845703
+          ]
+        },
+        "wrong": {
+          "next_logp": -9.399173736572266,
+          "first_surname_logp": -9.399173736572266,
+          "surname_logp": -9.440378189086914,
+          "bounded_surname_logp": -11.854959487915039,
+          "closure_logp": -11.854959487915039,
+          "per_token_logp": [
+            -9.399173736572266,
+            -0.04120445251464844,
+            -2.414581298828125
+          ]
+        },
+        "first_margin": -3.6257400512695312,
+        "full_margin": -3.610607147216797
+      },
+      {
+        "sender": "Locatelli",
+        "recipient": "Agostini",
+        "correct": {
+          "next_logp": -16.277233123779297,
+          "first_surname_logp": -16.277233123779297,
+          "surname_logp": -16.505373001098633,
+          "bounded_surname_logp": -20.606101989746094,
+          "closure_logp": -20.606101989746094,
+          "per_token_logp": [
+            -16.277233123779297,
+            -0.01458740234375,
+            -0.21355247497558594,
+            -4.100728988647461
+          ]
+        },
+        "wrong": {
+          "next_logp": -8.327579498291016,
+          "first_surname_logp": -8.327579498291016,
+          "surname_logp": -9.849090576171875,
+          "bounded_surname_logp": -13.447826385498047,
+          "closure_logp": -13.447826385498047,
+          "per_token_logp": [
+            -8.327579498291016,
+            -0.013063430786132812,
+            -1.5084476470947266,
+            -3.598735809326172
+          ]
+        },
+        "first_margin": -7.949653625488281,
+        "full_margin": -6.656282424926758
+      },
+      {
+        "sender": "Agostini",
+        "recipient": "Locatelli",
+        "correct": {
+          "next_logp": -8.71363639831543,
+          "first_surname_logp": -8.71363639831543,
+          "surname_logp": -8.80143928527832,
+          "bounded_surname_logp": -12.784408569335938,
+          "closure_logp": -12.784408569335938,
+          "per_token_logp": [
+            -8.71363639831543,
+            -0.023723602294921875,
+            -0.06407928466796875,
+            -3.982969284057617
+          ]
+        },
+        "wrong": {
+          "next_logp": -16.352210998535156,
+          "first_surname_logp": -16.352210998535156,
+          "surname_logp": -16.47220802307129,
+          "bounded_surname_logp": -19.87763214111328,
+          "closure_logp": -19.87763214111328,
+          "per_token_logp": [
+            -16.352210998535156,
+            -0.11803627014160156,
+            -0.00196075439453125,
+            -3.405424118041992
+          ]
+        },
+        "first_margin": 7.638574600219727,
+        "full_margin": 7.670768737792969
+      },
+      {
+        "sender": "Bellini",
+        "recipient": "Martini",
+        "correct": {
+          "next_logp": -12.276613235473633,
+          "first_surname_logp": -12.276613235473633,
+          "surname_logp": -12.276617050170898,
+          "bounded_surname_logp": -16.13938331604004,
+          "closure_logp": -16.13938331604004,
+          "per_token_logp": [
+            -12.276613235473633,
+            -3.814697265625e-06,
+            -3.8627662658691406
+          ]
+        },
+        "wrong": {
+          "next_logp": -8.527944564819336,
+          "first_surname_logp": -8.527944564819336,
+          "surname_logp": -8.536930084228516,
+          "bounded_surname_logp": -12.130500793457031,
+          "closure_logp": -12.130500793457031,
+          "per_token_logp": [
+            -8.527944564819336,
+            -0.008985519409179688,
+            -3.5935707092285156
+          ]
+        },
+        "first_margin": -3.748668670654297,
+        "full_margin": -3.739686965942383
+      },
+      {
+        "sender": "Martini",
+        "recipient": "Bellini",
+        "correct": {
+          "next_logp": -9.89398193359375,
+          "first_surname_logp": -9.89398193359375,
+          "surname_logp": -9.894981384277344,
+          "bounded_surname_logp": -13.919292449951172,
+          "closure_logp": -13.919292449951172,
+          "per_token_logp": [
+            -9.89398193359375,
+            -0.00099945068359375,
+            -4.024311065673828
+          ]
+        },
+        "wrong": {
+          "next_logp": -11.83558464050293,
+          "first_surname_logp": -11.83558464050293,
+          "surname_logp": -11.835643768310547,
+          "bounded_surname_logp": -15.154281616210938,
+          "closure_logp": -15.154281616210938,
+          "per_token_logp": [
+            -11.83558464050293,
+            -5.91278076171875e-05,
+            -3.3186378479003906
+          ]
+        },
+        "first_margin": 1.9416027069091797,
+        "full_margin": 1.9406623840332031
+      }
+    ]
+  },
+  "restoration_summary": {
+    "native": {
+      "n": 24,
+      "full_margin": 5.203796625137329,
+      "first_margin": 4.986979166666667,
+      "correct_preferred": 23,
+      "arithmetic_mean_probability": {
+        "correct": {
+          "next_logp": 0.0027756653435748544,
+          "first_surname_logp": 0.0027756653435748544,
+          "surname_logp": 0.0027728498462840858,
+          "bounded_surname_logp": 7.324744296251241e-05,
+          "closure_logp": 7.324744296251241e-05
+        },
+        "wrong": {
+          "next_logp": 8.580454978704508e-06,
+          "first_surname_logp": 8.580454978704508e-06,
+          "surname_logp": 6.911417226998321e-06,
+          "bounded_surname_logp": 3.005738508881608e-07,
+          "closure_logp": 3.005738508881608e-07
+        }
+      },
+      "toward_donor_log_odds": 0.0
+    },
+    "title_donor": {
+      "n": 24,
+      "full_margin": -1.7046161492665608,
+      "first_margin": -0.8802083333333334,
+      "correct_preferred": 8,
+      "arithmetic_mean_probability": {
+        "correct": {
+          "next_logp": 4.4163987672485366e-05,
+          "first_surname_logp": 4.4163987672485366e-05,
+          "surname_logp": 1.6202304994473587e-05,
+          "bounded_surname_logp": 3.6757133032950467e-07,
+          "closure_logp": 3.6757133032950467e-07
+        },
+        "wrong": {
+          "next_logp": 0.0007299646088300465,
+          "first_surname_logp": 0.0007299646088300465,
+          "surname_logp": 0.0001207088369731362,
+          "bounded_surname_logp": 4.666959780619251e-06,
+          "closure_logp": 4.666959780619251e-06
+        }
+      },
+      "toward_donor_log_odds": 6.90841277440389
+    },
+    "restored": {
+      "n": 24,
+      "full_margin": -0.026398738225301106,
+      "first_margin": 0.8046875,
+      "correct_preferred": 11,
+      "arithmetic_mean_probability": {
+        "correct": {
+          "next_logp": 9.235161194635826e-05,
+          "first_surname_logp": 9.235161194635826e-05,
+          "surname_logp": 3.9849687430425223e-05,
+          "bounded_surname_logp": 9.283859613494921e-07,
+          "closure_logp": 9.283859613494921e-07
+        },
+        "wrong": {
+          "next_logp": 6.099082501575734e-05,
+          "first_surname_logp": 6.099082501575734e-05,
+          "surname_logp": 2.3255741870583706e-05,
+          "bounded_surname_logp": 9.662564182291498e-07,
+          "closure_logp": 9.662564182291498e-07
+        }
+      },
+      "toward_donor_log_odds": 5.23019536336263
+    },
+    "matched_noise": {
+      "n": 24,
+      "full_margin": -1.5911046663920085,
+      "first_margin": -0.7583956718444824,
+      "correct_preferred": 9,
+      "arithmetic_mean_probability": {
+        "correct": {
+          "next_logp": 5.6665011265911754e-05,
+          "first_surname_logp": 5.6665011265911754e-05,
+          "surname_logp": 1.5536645631845494e-05,
+          "bounded_surname_logp": 3.6384640329209555e-07,
+          "closure_logp": 3.6384640329209555e-07
+        },
+        "wrong": {
+          "next_logp": 0.0008849256628181333,
+          "first_surname_logp": 0.0008849256628181333,
+          "surname_logp": 0.0001416598662274186,
+          "bounded_surname_logp": 5.301437720110692e-06,
+          "closure_logp": 5.301437720110692e-06
+        }
+      },
+      "toward_donor_log_odds": 6.794901291529338
+    }
+  }
+}

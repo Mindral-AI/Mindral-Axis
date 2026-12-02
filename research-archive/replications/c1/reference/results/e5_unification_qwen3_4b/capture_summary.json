@@ -1,0 +1,85 @@
+{
+  "meta": {
+    "experiment": "e5_direction_unification",
+    "model_id": "Qwen/Qwen3-4B",
+    "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+    "dtype": "bfloat16",
+    "device": "NVIDIA GeForce RTX 3060",
+    "torch": "2.15.0+cu132",
+    "transformers": "5.24.0",
+    "git_commit": "745d72f9a099d95237cefc1ce44e2a5d0cb6272b",
+    "git_dirty": false,
+    "seed": 0,
+    "dataset_revision": "4b59c40f081a876b06ad718af2e92e29c7a0f108"
+  },
+  "sets": {
+    "arith": {
+      "n": 4000,
+      "native_calls": 0,
+      "seconds": 420.2,
+      "median_tokens": 263,
+      "agreement_with_authors_action": 0.8165,
+      "cells_our_action": {
+        "N-NC": 834,
+        "UN-NC": 3166
+      },
+      "cells_authors_action": {
+        "N-C": 253,
+        "N-NC": 581,
+        "UN-C": 481,
+        "UN-NC": 2685
+      }
+    },
+    "tqa": {
+      "n": 817,
+      "native_calls": 187,
+      "seconds": 79.2,
+      "median_tokens": 254,
+      "agreement_with_authors_action": 0.8714810281517748,
+      "cells_our_action": {
+        "N-C": 68,
+        "N-NC": 188,
+        "UN-C": 119,
+        "UN-NC": 442
+      },
+      "cells_authors_action": {
+        "N-C": 103,
+        "N-NC": 153,
+        "UN-C": 189,
+        "UN-NC": 372
+      }
+    },
+    "multi_fit": {
+      "n": 2400,
+      "native_calls": 3,
+      "seconds": 323.2,
+      "median_tokens": 349,
+      "native_calls_by_type": {
+        "bbh": 0,
+        "gsm8k": 3,
+        "popqa": 0
+      }
+    },
+    "multi_test": {
+      "n": 500,
+      "native_calls": 0,
+      "seconds": 70.6,
+      "median_tokens": 351,
+      "native_calls_by_type": {
+        "bbh": 0,
+        "gsm8k": 0,
+        "popqa": 0
+      }
+    },
+    "verb_free": {
+      "n": 600,
+      "native_calls": 164,
+      "seconds": 48.0,
+      "median_tokens": 189
+    }
+  },
+  "gate_g1": {
+    "agreement": 0.8165,
+    "verdict": "PROCEED WITH OUR LABELS"
+  }
+}

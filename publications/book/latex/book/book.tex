@@ -1,0 +1,1184 @@
+
+\documentclass[11pt,oneside,openany]{book}
+\usepackage[paperwidth=6in,paperheight=9in,top=.75in,bottom=.76in,left=.70in,right=.65in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[italian]{babel}
+\usepackage{microtype,booktabs,graphicx,array,tabularx,amsmath,xcolor}
+\usepackage[unicode,pdfauthor={Federico Alessandro, Anmol Srivastava, Angelo Erik Scontrino},pdftitle={Dentro le decisioni di un modello},colorlinks=true,linkcolor=black,urlcolor=blue!45!black]{hyperref}
+\graphicspath{{figures/}}
+\definecolor{captiongray}{gray}{.2}
+\definecolor{bookred}{HTML}{6F2435}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{7pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\baselinestretch}{1.055}
+\setcounter{tocdepth}{0}
+\pagestyle{plain}
+\raggedbottom
+\widowpenalty=10000
+\clubpenalty=10000
+\newcommand{\docnote}[1]{\par\smallskip{\small\itshape\color{captiongray}#1\par}}
+\newcommand{\bookfigure}[2]{\par\smallskip\noindent\begin{minipage}{\linewidth}\centering
+\includegraphics[width=\linewidth,height=.53\textheight,keepaspectratio]{#1}\par
+\smallskip{\small\itshape\color{captiongray}#2\par}\end{minipage}\par\smallskip}
+\makeatletter
+\def\@makechapterhead#1{\vspace*{10\p@}{\parindent\z@\raggedright\normalfont
+\ifnum\c@secnumdepth>\m@ne \if@mainmatter \large\bfseries \@chapapp\space\thechapter\par\nobreak\vskip10\p@\fi\fi
+\interlinepenalty\@M\huge\bfseries#1\par\nobreak\vskip20\p@}}
+\def\@makeschapterhead#1{\vspace*{10\p@}{\parindent\z@\raggedright\normalfont
+\interlinepenalty\@M\huge\bfseries #1\par\nobreak\vskip20\p@}}
+\makeatother
+
+\begin{document}
+\frontmatter
+\hypersetup{pageanchor=false}\begin{titlepage}
+\pdfbookmark[0]{Frontespizio}{title}
+\vspace*{.67in}
+{\large\bfseries\color{bookred} Mindral-Axis\par}
+\vspace{.36in}
+{\Huge\bfseries Dentro le decisioni\\[.14em] di un modello\par}
+\vspace{.3in}
+{\Large Esperimenti su Qwen e Granite\par}
+\vspace{.3in}
+{\large Prima edizione a stampa\par}
+{\small Edizione aperta, 2 dicembre 2026\par}
+\vfill
+{\large\bfseries Federico Alessandro\par}{\small Chief Scientist\par}
+\medskip
+{\large\bfseries Anmol Srivastava\par}{\small Research Scientist\par}
+\medskip
+{\large\bfseries Angelo Erik Scontrino\par}{\small Director of AI Research\par}
+\vfill
+{\small Mindral-Axis\par}
+\end{titlepage}\hypersetup{pageanchor=true}
+
+\thispagestyle{empty}
+\vspace*{\fill}
+{\small
+\textbf{Dentro le decisioni di un modello}\\
+Esperimenti su Qwen e Granite\par\medskip
+\textcopyright{} 2026 Federico Alessandro, Anmol Srivastava e Angelo Erik Scontrino.\par
+Prima edizione a stampa. 2 dicembre 2026.\par\medskip
+Il dossier finale riproduce un manoscritto scientifico in inglese, un volume storico delle evidenze e un supplemento esplorativo. Le date sulle fonti indicano il rispettivo aggiornamento.\par
+}
+\clearpage
+\chapter*{Nota di lettura}
+\pdfbookmark[0]{Nota di lettura}{reading-note}
+Il libro segue gli esperimenti di Mindral-Axis dal blocco 14 di un piccolo Qwen fino alle prove sulla chiamata di strumenti, alla firma di R33 e alla possibilità che un modello usi informazioni sui propri errori. Si apre con Granite e ritorna alle prime prove per ricostruire come sono nate le domande, che cosa ha resistito ai controlli e quali risultati dipendono da un formato particolare.
+
+L'edizione del 2 dicembre 2026 riunisce i risultati, le repliche, i controlli falliti e i disegni aperti. Il racconto italiano è seguito dalle schede tecniche e dal dossier. Il manoscritto e il supplemento mantengono la numerazione originale. Il volume storico ha una nuova impaginazione per il formato del libro e conserva i riferimenti agli estratti datati.
+
+I nomi C1 e C01 identificano due studi diversi. C1 è il gradiente di chiamata in Qwen3-4B. C01 è la localizzazione di concetti. C2 e C3 sono le letture del run condiviso su Qwen3-4B. C02 è la discriminazione di provenienza su Qwen3-1.7B. Le versioni di Granite e le convenzioni di numerazione compaiono nelle schede in fondo al libro.
+
+Il capitolo finale confronta la prova in Qwen e la conferma E6 su Granite alla luce dell'audit del manoscritto. Restano aperti la lettura semantica dei campioni C3, la replica E6 sulla workstation e il test di uso selettivo del segnale d'errore. Gli autori si sono avvalsi di assistenza alla stesura con AI.
+
+\tableofcontents
+\mainmatter
+
+\chapter{Il percorso di una chiamata}
+Quaranta chiamate. Poi otto. Poi di nuovo quaranta. Il testo davanti al modello era lo stesso nelle tre prove. In ciascuna il modello aveva gli stessi pesi e lo stesso elenco di strumenti. La differenza era una piccola parte dei numeri che Granite calcolava mentre leggeva l'ultimo token della richiesta.
+Nella prima prova aggiungemmo una direzione a quei numeri, all'uscita del blocco 30. Nella seconda, due blocchi dopo, riportammo una componente del segnale al valore che aveva senza l'intervento. Nella terza, al blocco 34, aggiungemmo di nuovo la parte del segnale che ci aspettavamo di trovare lì. Tornarono tutte e quaranta le chiamate valide. Quando provammo lo stesso blocco al 32 sulle chiamate spontanee, tutte e sessantaquattro continuarono a partire.
+La differenza tra questi due risultati è il motivo per cui vale la pena seguire il percorso. Una perturbazione inventata da noi può imboccare una via precisa. Quando il modello sceglie spontaneamente la stessa azione, può arrivarci con un segnale già molto forte oppure attraverso altre componenti. Per capire che cosa avevamo trovato, dovevamo specificare quale scelta avevamo causato, in quali richieste e a quale punto del calcolo.
+\section*{Il punto in cui cambia il prossimo token}
+Immaginiamo una domanda sul meteo. Se il valore della temperatura è già nella richiesta, il modello può rispondere direttamente. Se manca e ha a disposizione uno strumento meteo, può iniziare a scrivere una chiamata. In una normale applicazione, un programma esterno legge quella chiamata e interroga il servizio. Nell'esperimento ci fermammo al testo generato. Il nome previsto dello strumento e gli argomenti erano stabiliti in anticipo e controllati dal nostro codice.
+Per Granite una chiamata comincia con un token dedicato, \textless{}tool\_call\textgreater{}. Un token è un'unità che il modello legge o produce. Qui coincide con l'intero marcatore di apertura. Dopo l'ultimo token della richiesta, il modello assegna un punteggio a ogni possibile prossimo token. Possiamo quindi misurare la distanza tra il punteggio di \textless{}tool\_call\textgreater{} e quello della migliore alternativa. Con la decodifica usata in questa prova, quando il marcatore è in testa apre la generazione.
+Quella distanza, che chiamiamo margine, è più informativa di un sì o un no. Due richieste possono finire entrambe con una risposta diretta mentre il marcatore è vicinissimo alla prima posizione in una e molto lontano nell'altra. Lo stesso piccolo intervento può cambiare la prima risposta e lasciare intatta la seconda, pur spostando il margine di entrambe. È uno dei motivi per cui, durante gli esperimenti, registriamo il margine, il token iniziale e il contenuto generato.
+Il token di apertura ci dice che Granite ha iniziato a formulare una chiamata. Per contare una chiamata valida guardammo anche il seguito. Doveva esserci un oggetto JSON completo, chiuso dai marcatori giusti, con il nome dello strumento e gli argomenti attesi. La temperatura immaginata nell'esempio serve a capire perché: aprire una chiamata e scrivere una richiesta interpretabile dal programma sono due prestazioni misurabili separatamente.
+\section*{Dalle richieste alla direzione}
+Granite 4.1-3B ha quaranta blocchi. A ciascuna posizione del testo, ogni blocco riceve una lista di numeri, la aggiorna e la passa al successivo. Chiameremo quella lista stato interno. I pesi fissano il calcolo che ogni blocco esegue. Lo stato interno contiene il risultato di quel calcolo per una richiesta particolare. Durante la prova cambiammo alcuni valori dello stato per una singola esecuzione. La richiesta successiva ripartì con gli stessi pesi del modello.
+Per ricavare una direzione servivano esempi nei quali Granite prendesse entrambe le strade. Preparammo coppie di richieste. Una portava il modello a chiamare lo strumento. L'altra lo portava a rispondere. Una prima calibrazione aveva mostrato che Granite chiamava spesso anche quando la richiesta conteneva già il dato necessario. Il testo delle istruzioni contava, e nelle coppie finali il contrasto comprendeva sia la disponibilità dell'informazione sia indizi su come rispondere. Quella composizione va ricordata ogni volta che interpretiamo il vettore.
+Per ogni coppia prendemmo lo stato interno nello stesso blocco e alla stessa posizione. Sottraemmo lo stato della risposta diretta da quello della chiamata. Facemmo la media su 24 coppie. Il risultato è a sua volta una lista di numeri. Se la aggiungiamo a uno stato, alcune coordinate salgono e altre scendono insieme. In questo senso parliamo di una direzione. La media può dare più peso alle differenze che ricorrono nelle coppie e attenuare quelle particolari di una singola richiesta.
+Calcolammo una direzione per ogni blocco e confrontammo gli interventi su richieste riservate alla selezione. Il blocco 30 era il candidato intermedio più forte tra i primi trenta. Una prova distinta, con richieste nuove, servì a studiare che cosa succedeva dopo. Tenere separati i dati con i quali scegliamo il blocco dai dati sui quali ne misuriamo l'effetto permette di scoprire quanto della scelta regge fuori dalle richieste usate per trovarla.
+\section*{Seguire il segnale tra i blocchi}
+Per seguire l'effetto partimmo da due esecuzioni della stessa richiesta. La prima seguiva il calcolo abituale. Nella seconda aggiungevamo la direzione al blocco 30. A ogni blocco successivo potevamo sottrarre lo stato della prima esecuzione da quello della seconda. In questo modo vedevamo come cambiava, man mano che attraversava i blocchi, la differenza che avevamo introdotto.
+Immaginiamo di poter appoggiare un righello lungo la direzione stimata in un blocco. La proiezione ci dice quanto lo stato avanza lungo quel righello. Al blocco 32, nell'esecuzione modificata, riportammo questa singola misura al valore che la stessa richiesta aveva nell'esecuzione senza intervento. Le componenti perpendicolari della lista restarono quelle dell'esecuzione modificata. Così potevamo togliere precisamente il contributo stimato senza sostituire l'intero stato.
+Il passaggio successivo chiedeva se l'effetto potesse tornare. Al blocco 34 usammo la direzione misurata in quel punto e ripristinammo la sua proiezione attesa. L'entità del ripristino veniva dalle richieste di calibrazione. La stessa regola valeva per ogni esempio della prova, prima di sapere quale risposta avrebbe generato.
+Il campione di conferma comprendeva 64 coppie. L'analisi di trasporto si concentrava sulle 40 richieste che rispondevano direttamente prima dell'intervento e aprivano una chiamata dopo l'aggiunta al blocco 30. In quelle richieste le chiamate valide passarono da zero a quaranta. Riportare la proiezione al valore di base al blocco 32 le ridusse a otto. Il ripristino al blocco 34 le riportò a quaranta. La regola che definiva il gruppo spiega il quaranta su quaranta alla prima apertura. La verifica aggiuntiva fu seguire quante aperture producevano davvero una chiamata valida e quante sopravvivevano al blocco e al ripristino.
+Provammo anche direzioni perpendicolari con interventi della stessa intensità. Al sito di blocco quei controlli lasciavano partire 39 o 40 chiamate sul primo token. Quando li usavamo al sito di ripristino, al posto della direzione stimata, ne tornavano da una a sette. Il controllo mette alla prova una spiegazione diretta: se bastasse spostare i numeri della stessa quantità, il risultato dovrebbe ripresentarsi anche lungo una direzione diversa.
+Il segnale trasportato cambiava forma. Al blocco 40 la sua direzione aveva un coseno di circa 0,09 rispetto a quella aggiunta al 30, dove zero indica direzioni perpendicolari e uno indica allineamento perfetto. Aveva invece un coseno di circa 0,93 rispetto a una direzione di chiamata stimata separatamente al blocco 40. Seguire l'effetto della modifica, invece di usare sempre il righello del blocco 30, ci permise di riconoscere il segnale anche dopo la trasformazione.
+\bookfigure{granite_trasporto_30_40.png}{Trasporto della perturbazione di Granite dal blocco 30 al 40 e numero di chiamate rimaste dopo il blocco della proiezione.}
+
+\section*{Le chiamate che partono da sole}
+A questo punto avevamo un risultato causale su un percorso indotto. Provammo a usare lo stesso intervento al blocco 32 sulle 64 richieste che facevano partire una chiamata spontaneamente. Tutte e 64 conservavano il token di apertura. Al blocco 40, un intervento analogo sulla proiezione lasciava partire 36 delle 64. Qui stiamo contando aperture sul primo token. La verifica di una chiamata completa appartiene alla prova sulle quaranta richieste convertite.
+Erano possibili almeno due spiegazioni per la resistenza al blocco 32. Una parte delle richieste spontanee poteva partire con un margine così grande da superare comunque la soglia. Oppure l'informazione utile poteva essere distribuita in componenti che avevamo lasciato intatte. I nostri dati permettevano entrambe le letture. Per distinguerle sarebbe utile ripetere la prova a parità di margine iniziale su richieste spontanee e indotte, quindi vedere se il divario tra le due condizioni rimane.
+Questo risultato aiuta anche a leggere il confronto con Qwen. Possiamo allineare due spazi di attivazione, trasferire una direzione e misurare se la preferenza di uscita si sposta su richieste nuove. In uno dei versi del confronto, un controllo costruito con due semplici medie di categoria arriva quasi allo stesso numero di aperture della mappa più complessa. Il successo del trasferimento ci dice che una preferenza si può riprodurre. Per capire quanto sia specifica la corrispondenza tra i calcoli interni, bisogna spiegare anche il successo del controllo.
+C'è un passo ulteriore che guiderà la seconda metà del libro. Se il modello ha già formulato una risposta, possiamo chiedergli di consegnarla o di domandare una verifica. Dopo la risposta, alcune attivazioni ci aiutano a prevedere se è sbagliata, anche tenendo conto di indizi ricavabili dal testo e dai punteggi della risposta. Quando abbiamo modificato e poi ripristinato una componente candidata su Granite, la scelta di verificare non ha mostrato una variazione selettiva e riproducibile. Per capire se il modello usa davvero una stima del proprio errore, ci serve una prova di perdita e recupero altrettanto precisa di quella sulle chiamate. Le quaranta chiamate, le otto rimaste e le quaranta recuperate mostrano quale domanda porre e che tipo di riscontro cercare.
+
+\section*{L'ultimo blocco e i candidati dentro l'attenzione}
+
+Il trasporto dal 30 al 40 è un pezzo di una scansione più ampia. Su un campione di trasferimento distinto, la direzione del 30 indusse l'apertura in tutti e venti i casi inizialmente quieti. Il massimo tra sei direzioni casuali di pari norma fu otto. Alla fine di Granite, sottrarre la direzione propria del blocco 40 rimosse il marcatore al primo token in tutti i 112 casi già chiamanti dei due campioni. In un sottocampione di generazione, le 24 chiamate chiuse e corrette secondo lo schema divennero zero dopo la sottrazione. Nel campione separato di risposte, aggiungerla generò altre sei chiamate chiuse con nome e argomenti attesi. La sottrazione dell'asse nativo finale e il blocco della proiezione trasportata prima osservato usano direzioni, dosi e gruppi diversi. I rispettivi denominatori restano separati.
+
+Al blocco 30 si poteva chiedere quali addendi scrivessero lungo la direzione candidata. La proiezione del contrasto in quella base saliva da circa 1,02 al blocco 25 a 6,53 al blocco 30. Fra le scritture maggiori si trovavano l'attenzione del blocco 29 e l'MLP del blocco 30. Sulla calibrazione si selezionarono quattro dei quaranta gruppi di teste query e 64 delle 8.192 coordinate intermedie dell'MLP. Le relative sostituzioni potevano cambiare alcune decisioni vicine alla soglia. Rimettere quelle uscite a un riferimento non tolse la chiamata ai chiamanti spontanei con margine alto. Il contributo proiettato misura una scrittura candidata. La necessità individuale di ciascuna testa o unità richiede un altro test appaiato anche sul margine di partenza.
+
+\par\smallskip\noindent\begin{minipage}{\linewidth}\small
+\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.14}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.42\hsize}Y>{\hsize=0.79\hsize}Y>{\hsize=0.79\hsize}Y@{}}
+\toprule
+\textbf{Serie Granite 4.1-3B} & \textbf{Intervento misurato} & \textbf{Esito} \\
+\midrule
+Trasferimento a casi quieti & Aggiunta al 30 & 20/20 aperture \\
+Trasferimento, casuale più forte & Pari norma al 30 & 8/20 aperture \\
+Due campioni di chiamanti & Sottrazione dell'asse nativo al 40 & 0/112 aperture \\
+Sottocampione di generazione & Sottrazione dell'asse nativo al 40 & 0/24 chiamate valide \\
+Chiamanti nella prova di trasporto & Blocco della componente trasportata al 32 & 64/64 aperture \\
+\bottomrule
+\end{tabularx}\end{minipage}\par\smallskip
+
+Occorre infine distinguere le condizioni del modello da quelle del programma. Il checkpoint è Granite 4.1-3B, quaranta uscite di blocco numerate da uno a quaranta. L'intervento principale opera all'ultima posizione del prompt. Le chiamate sono testo emesso con schemi simulati e il sistema si ferma prima di eseguirle. Una differenza di validità descrive il comportamento del modello sotto il parser di prova. Il successivo effetto di una chiamata su un servizio esterno richiede un protocollo diverso.
+
+\docnote{Nota tecnica. Risultati nell'edizione integrale di Mindral-Axis del 2 dicembre 2026, supplemento esplorativo, sezioni sul trasporto tra blocchi, sul trasferimento tra famiglie e sul monitoraggio degli errori. I blocchi di Granite sono numerati da 1 a 40 e i numeri indicano il punto di uscita dal blocco.}
+
+\chapter{Che cosa significa osservare una decisione}
+
+\section*{Una domanda che si possa mettere alla prova}
+
+Un modello linguistico produce il testo un token alla volta. Fra la richiesta e il prossimo token c'è una sequenza di trasformazioni numeriche. Mindral-Axis nasce dal tentativo di seguire quelle trasformazioni mentre il modello sceglie che cosa fare. Lo stesso programma ha incontrato tre forme della domanda: quale record usare, quando ricorrere a uno strumento e quando chiedere che la risposta venga verificata. La difficoltà cresce dal primo caso al terzo. Un record ha un'identità definita nella richiesta. Una chiamata ha un marcatore e una struttura osservabili. Una verifica è informativa sullo stato del modello soltanto se è legata alla qualità della sua elaborazione, anche quando il testo e le alternative restano gli stessi.
+
+La parola «decisione» qui ha un significato operativo. Si possono confrontare due cognomi, due valori o il token di apertura di una chiamata e la migliore alternativa. Il modello assegna loro punteggi. Quando il protocollo usa una generazione greedy, il punteggio maggiore governa il prossimo token. Un cambiamento del punteggio modifica la preferenza. Un cambiamento del token segnala anche il superamento di una soglia. Una stringa intera, infine, richiede una serie di scelte condizionate da ciò che è già stato scritto. I tre livelli possono muoversi in modo diverso.
+
+\section*{Pesi, stati e posizioni}
+
+I pesi sono i numeri salvati nel checkpoint. Le attivazioni sono i numeri che cambiano al variare delle richieste. Ogni blocco di un Transformer lavora su una rappresentazione per posizione. L'attenzione permette a una posizione di usare informazioni delle precedenti. Un sottoblocco MLP trasforma lo stato in quella posizione. Entrambi aggiungono contributi al flusso residuo, che porta lo stato da un blocco al successivo. Lo stesso peso può quindi essere applicato a operandi diversi a ogni posizione e a ogni passo.
+
+Un intervento può cambiare una sola coordinata, riprodurre la direzione media di una famiglia di richieste o sostituire l'intera attivazione con quella di una passata di riferimento. Se usiamo il valore della passata gemella, parliamo di trapianto di attivazione. Sottrarre una componente stimata è un'ablazione. Il ripristino introduce di nuovo una componente o un'uscita precisa in un punto successivo. Ogni intervento ha un sito, una posizione, un'ampiezza e un ramo di riferimento. Cambiare uno di questi elementi può cambiare il fenomeno che stiamo misurando.
+
+\section*{Una bussola per leggere le prove}
+
+La prima evidenza è la leggibilità. Un classificatore addestrato su stati interni può riconoscere una proprietà su esempi nuovi. La seconda è la sufficienza causale: aggiungere o sostituire una rappresentazione muove una decisione osservabile. La terza riguarda la dipendenza: riportare quella componente a un riferimento riduce l'effetto, e ripristinarla lo fa tornare. La domanda più forte riguarda la computazione spontanea: il modello passa per lo stesso punto senza un nostro intervento iniziale? Il test di Granite con chiamate spontanee mostra perché vale la pena porre l'ultima domanda separatamente.
+
+Una direzione può essere distribuita su migliaia di coordinate. La sua lunghezza si distingue dall'angolo con un'altra direzione. La norma permette di appaiare un intervento con un controllo casuale della stessa dimensione. L'angolo permette di chiedere se due effetti hanno una componente in comune. Qui il confronto procede sempre entro una base di coordinate definita per il modello o attraverso una mappa stimata esplicitamente tra due basi diverse.
+
+\section*{Dalla coscienza a una serie di prove funzionali}
+
+La domanda originale riguardava uno spazio latente di pensiero e la possibilità di una forma di coscienza. Per fare ricerca sperimentale, il progetto ha tradotto quella domanda in proprietà separabili. Si può cercare una rappresentazione che descriva la fonte di un contenuto, una stima dell'errore o un segnale che controlli la scelta di chiedere aiuto. Una dimostrazione di monitoraggio funzionale richiederebbe che la rappresentazione sia utilizzata e che l'uso si possa separare dal compito primario. L'esperienza soggettiva richiede criteri ulteriori, al di là delle misure raccolte qui.
+
+\docnote{Fonti di progetto. Introduzione, metodi e limiti del manoscritto in appendice. Nel volume delle evidenze, le pagine dedicate alle prove iniziali seguono le ipotesi e le loro revisioni.}
+
+\chapter{Il blocco 14 e la domanda sul cielo}
+
+\section*{La prima perturbazione manuale}
+
+Il pilota partì da Qwen3-0.6B, su CPU in FP32, con quattro contrasti costruiti per l'uso di strumenti. Si stimarono direzioni lessicali mediante un Jacobiano locale e si confrontarono piccole ricostruzioni sparse con righe della testa lessicale e dizionari casuali. Era una versione ristretta della domanda sul J-space: con quale combinazione di direzioni collegate ai token possiamo leggere una differenza fra stati e farle conservare un effetto? La derivata locale venne verificata con differenza finita. I quattro prompt a favore della chiamata avevano margine positivo, i quattro di risposta diretta fortemente negativo. Il risultato appartiene a un campione piccolo, utile per scegliere la prova successiva.
+
+La coppia sul meteo a Bologna diede un vettore da manipolare a mano all'ingresso del blocco 14, contato da zero. Sulla richiesta lontana dalla soglia, una dose positiva di 2 spostò il margine da \ensuremath{-}25,593 a \ensuremath{-}7,458. La chiamata rimase dietro all'alternativa. Su una richiesta vicina alla soglia una sottrazione di 0,1 fece invece passare il margine da +0,679 a \ensuremath{-}0,057. Il primo token cambiò da \textless{}tool\_call\textgreater{} a «To». Il confronto fra i due casi chiarì subito come una perturbazione forte sul punteggio e un cambiamento visibile sul token dipendano anche dalla distanza iniziale dalla soglia.
+
+\section*{Dentro il blocco}
+
+Si poteva scomporre la differenza all'uscita del blocco in tre contributi: il residuo in ingresso, l'uscita dell'attenzione e quella dell'MLP. Reintrodurre la somma all'ingresso del blocco 15 riproduceva quasi esattamente lo stato e il margine della passata perturbata. Applicare separatamente i contributi dava effetti diversi. Nel riferimento di Bologna, rimettere l'uscita originaria dell'MLP riportava il margine a +0,291. Rimettere l'uscita dell'attenzione lasciava un margine di \ensuremath{-}0,393. Quando si cambia l'attenzione, l'MLP ricalcola il proprio contributo sul nuovo residuo. Anche con una scomposizione aritmetica esatta, l'effetto di un intervento dipende dalla sequenza dei calcoli.
+
+Il percorso venne esaminato su richieste nuove vicino alla soglia, con un criterio fissato sul solo margine di base. Si confrontarono ripristino delle uscite, rumore della stessa norma e generazioni fino alla chiusura del tag o a un limite breve. Una seconda serie tenne fissi gli ID di quasi tutto il prompt e scambiò l'ordine delle istruzioni d'uso. Il lavoro precedente alla localizzazione del record fu quindi una serie di verifiche sui siti, sui testi e sui controlli, ciascuna con il proprio campione.
+
+\section*{Il blocco genera davvero un token}
+
+Per rispondere alla domanda «che token genera nel blocco 14?», proiettammo l'attivazione intermedia sul vocabolario usando normalizzazione e testa di uscita finali. Nel caso di Bologna la lettura del blocco metteva «\#\#\#» al primo posto e il marcatore di chiamata all'incirca al rango 118.514. La rete completa sceglieva proprio il marcatore. Era possibile intervenire sul percorso già al blocco 14 pur trovando una candidatura molto bassa del token con quella lettura anticipata.
+
+Facemmo poi generare a Qwen una risposta completa in italiano sul colore del cielo, senza strumenti. Il modello produsse 55 token testuali e terminò al passo 56. Il primo candidato della lente al blocco 14 non coincise mai con i 55 token effettivi. Una volta il token emesso rientrò fra i primi cinque. Il suo rango mediano era 12.259. In uno dei primi passi, la lente mise «light» in testa, mentre il modello emise l'inizio di «luce». L'affinità lessicale è leggibile a posteriori e resta un'osservazione singola. La spiegazione completa attribuì erroneamente il colore agli ultravioletti. I token prodotti e la correttezza scientifica della frase sono due misure distinte.
+
+\section*{Il controllo sulla regola fittizia}
+
+Provammo a trasferire la direzione a un gioco di carte con una semplice regola di risposta e rifiuto. Scambiare la corrispondenza fra azione e lettera separava l'azione dal simbolo di uscita. Il controllo di Bologna riprodusse lo spostamento già osservato. Nel gioco nessuna delle sedici decisioni cambiò, con entrambe le direzioni di intervento e con il controllo casuale. Il modello seguì la regola in dodici casi su sedici, inclusi gli otto casi in cui doveva rifiutare. Il perimetro di quello che avevamo trovato risultò più preciso: una leva locale per una scelta di tool in quel contesto e a quella dose.
+
+\docnote{Fonti di progetto. Log ai commit 25f27ac, 0cba733, 4b642e1, 47de751, 326d2ed, beed5d1 ed edc2fa2. I dati dei piloti e le condizioni distinte sono conservati nel volume delle evidenze.}
+
+\chapter{Una generazione percorsa parametro per parametro}
+
+\section*{Il checkpoint e la traccia}
+
+La prima mappa di dettaglio riguarda Qwen3-1.7B, revisione 70d244cc\allowbreak{}86ccca08\allowbreak{}cf5af4e1\allowbreak{}e306ecf9\allowbreak{}08b1ad5e. Il prompt chiedeva di spiegare in una frase perché le foglie sono verdi. Il run produsse 38 passi, incluso il token di chiusura, dopo un prefill di 30 token. Il risultato della traccia fu confrontato con la generazione greedy ordinaria, token per token. La cattura avvenne sulla RTX 5060 in BF16, con picco allocato di circa 3,785 GiB. La revisione installata e le versioni delle librerie rimangono nel manifest.
+
+L'archivio registra 1.720.574.976 parametri unici e 28 blocchi. I 310 tensori unici corrispondono a 311 moduli tracciati perché la testa lessicale e l'embedding condividono il peso. I checksum dei tensori caricati coincidono con quelli del checkpoint. Il file compresso conta 39 membri: un manifest e 38 payload binari, uno per ciascun passo osservato. Il manifest associa ogni tensore al suo intervallo di indici e allo shard. Il record di ciascun passo indica da dove partono le posizioni d'ingresso, quali ID sono arrivati e quale token è stato emesso.
+
+\section*{Una riga della mappa}
+
+Prendiamo la coordinata [0, 0] della proiezione delle query del blocco 14. Al passo 10 l'operando registrato è \ensuremath{-}2,59375 e il peso è 0,024169921875. Il prodotto vale \ensuremath{-}0,06269073486328125. Quel numero è un addendo nella proiezione locale. Se il sito è un embedding, l'operando è uno per la riga selezionata e zero per le altre. Se il sito è una normalizzazione RMS, la coordinata usata dal peso è l'input già normalizzato. Lo stesso schema generale copre tre operazioni diverse solo perché il manifest registra come leggere i rispettivi operandi.
+
+Il record della mappa separa ID globale, tensore, coordinata, passo, posizione, modulo, peso, operando e contributo. Dieci righe controllate e le intestazioni complete sono riprodotte nel capitolo d'appendice sul parameter map. Una coppia di righe particolarmente istruttiva usa il medesimo ID di peso 7964672. Nell'embedding, al prefill, il contributo è 0,0341796875 con operando uno. Nella testa lessicale, sempre nel prefill ma all'ultima posizione, lo stesso peso moltiplica 3,234375. La condivisione si vede nei dati come identità del parametro e diversità del suo uso.
+
+\section*{Perché il credito è un'altra misura}
+
+Nel controllo su un'uscita per modulo durante il prefill, 249 ricostruzioni su 311 combaciavano esattamente. Lo scarto assoluto massimo fu 0,25 su un prodotto scalare con uscita osservata 53,5. Ricomporre i prodotti a partire dai valori BF16 registrati può incontrare raggruppamenti e arrotondamenti diversi da quelli del kernel. Quell'audit misura la fedeltà della ricostruzione locale.
+
+Da questa traccia possiamo rispondere alla domanda «quale operando ha incontrato questo peso?». Per sapere quanto quel prodotto abbia cambiato la probabilità di una firma o del token di apertura di un tool occorre seguire il resto della rete. Un gradiente misura una sensibilità attorno allo stato osservato. Un trapianto o un'ablazione misurano il cambiamento sotto un intervento specifico. Una continuazione autonoma fornisce un terzo riscontro perché lascia al modello anche le scelte intermedie che portano alla firma. Il confronto con R33 nacque per distinguere queste forme di credito.
+
+\docnote{Fonti di progetto. Commit 1a66aeb e README R33 al commit 2d1cdb9. Nell'appendice sono conservati struttura, campi, righe esemplificative e riferimenti all'archivio originale.}
+
+\chapter{Un concetto introdotto senza scriverlo}
+
+\section*{Imparare il compito prima di manipolarlo}
+
+C01 cominciò con dieci righe neutre e una domanda sul punto in cui era stata introdotta una direzione semantica. Il candidato fu «oceano». L'idea era scegliere una riga, intervenire sul suo stato interno senza aggiungere la parola al testo e osservare quale posizione Qwen avrebbe indicato. La probabilità del dieci per cento descrive un indovino uniforme tra dieci posizioni. Il comportamento reale di un modello può avere preferenze di posizione o di formato. Per questo la prova usa anche il riferimento senza intervento.
+
+Nel primo formato la lettura vincolata fece 24 su 200 sia con la direzione al sito selezionato sia nel controllo. I primi output liberi spesso non rispettavano il formato della risposta. Una versione successiva rese chiaro cosa contasse come riga indicata e provò l'indizio scritto in chiaro. Cambiò anche il modo di stimare il vettore: una direzione ricavata da frasi isolate non separava bene i due concetti rivali quando la si inseriva in un elenco. Per la prova finale si stimò il contrasto in un contesto simile al compito.
+
+\section*{Dieci posizioni e due concetti}
+
+Su 300 liste nuove, il controllo scritto portò alla riga giusta 295 volte. La direzione per oceano portò alla riga giusta 246 volte. Una perturbazione casuale appaiata fece 76, il vettore di violino 21 e la condizione senza intervento 5. Qwen emetteva liberamente il primo token di risposta secondo la procedura fissata. Spostando la perturbazione oceano in un'altra riga, il modello seguì la nuova posizione in 251 prove su 300. Controllare soltanto la riga originale avrebbe lasciato una spiegazione legata alla posizione. Lo spostamento fa variare la posizione dell'informazione mentre il testo rimane costante.
+
+Il confronto più severo perturba due righe nella stessa lista e scambia i concetti. Quando si chiede oceano, la posizione giusta viene scelta 96 e 98 volte su 120 nei due assetti. I casi corretti in entrambi sono 76. Quando si chiede violino i conteggi sono 42 e 38, con 11 casi corretti in entrambi. I corrispondenti controlli scritti vanno da 109 a 117. L'effetto di oceano è robusto in questa configurazione. Il divario con violino limita l'estensione della conclusione ad altri concetti.
+
+\par\smallskip\noindent\begin{minipage}{\linewidth}\small
+\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.14}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.42\hsize}Y>{\hsize=0.79\hsize}Y>{\hsize=0.79\hsize}Y@{}}
+\toprule
+\textbf{Condizione C01} & \textbf{Righe corrette} & \textbf{Tasso} \\
+\midrule
+Indizio esplicito nel testo & 295/300 & 98,3\% \\
+Iniezione oceano & 246/300 & 82,0\% \\
+Rumore appaiato & 76/300 & 25,3\% \\
+Iniezione violino & 21/300 & 7,0\% \\
+Nessun intervento & 5/300 & 1,7\% \\
+\bottomrule
+\end{tabularx}\end{minipage}\par\smallskip
+
+\section*{I piloti sulla variabile che rimane in memoria}
+
+In parallelo provammo a leggere una variabile latente prima che il modello conoscesse la domanda finale. Una cifra era disponibile nel testo precedente. Compiti distinti richiedevano una soglia numerica o la consultazione di una tabella. Una figura offriva un controllo indipendente. La direzione stimata dava 4/8 classificazioni su stati tenuti da parte a ogni blocco esaminato. Il trasferimento della sua proiezione lasciò inalterate le risposte corrette. Il compito della tabella aveva una competenza vicina al caso e andava interpretato su quella base.
+
+Ripetemmo la logica con fatti familiari su animali e forme geometriche. Qwen3-0.6B mancò il criterio di competenza, rispondendo «Yes» in tutti i dodici casi. Qwen3-1.7B superò la piccola verifica sia su CPU sia su RTX 5060. Anche lì l'asse selezionato classificò due stati su quattro e gli interventi appaiati conservarono le risposte corrette. Queste prove misuravano un token neutro prima del compito. Il risultato lascia spazio a stati accessibili in altre posizioni, come si vide nel lavoro sulla parola di selezione.
+
+Il risultato di C01 riguarda una scelta guidata dal contenuto di un'alterazione. Il modello si orientava diversamente se la direzione somigliava a oceano o a violino. Capire quale riga porta il segnale e identificare da dove proviene quel contenuto sono capacità sperimentalmente diverse. Per la seconda serve che i due casi abbiano un contenuto semantico comparabile e che il compito eviti scorciatoie testuali.
+
+\docnote{Fonti di progetto. Ramo research/introspection-c01 per griglie, sviluppi e conferme. Commit 591705e per i piloti numerico e animale. I tassi della tabella usano il numeratore e il denominatore archiviati.}
+
+\chapter{Da dove arriva un contenuto}
+
+\section*{Una riga oppure nessuna riga}
+
+C02 con lo zero chiede a Qwen3-1.7B se c'è una riga del testo che permette di sostenere un contenuto. In un caso la parola appare esplicitamente. In un altro la riga lo implica senza usare la parola. Nelle condizioni interne il testo rimane neutro e si aggiunge una direzione semantica oppure un controllo non semantico. L'opzione «nessuna riga» consente di rispondere correttamente quando il testo non contiene indizi.
+
+Il primo tentativo libero rivelò due problemi. Il modello poteva scrivere output difficili da analizzare. Anche riparando la forma, la competenza restava bassa. Con un prefisso scelto in sviluppo furono interpretabili 298 risposte su 300, ma il controllo neutro e quello esplicito ottennero 23/50 e 3/50 al prefisso migliore secondo il criterio fissato. Il test sugli stati manipolati fu rinviato. Passare alla scelta fra righe e «nessuna» portò in verifica 160/160 per il neutro, 157/160 per l'esplicito e 152/160 per l'implicito.
+
+\section*{Verificare che il concetto sia arrivato}
+
+Un trapianto da attivazioni naturali lasciava di solito la risposta su «nessuna riga», e un controllo separato mostrava una consegna semantica debole. Il metodo successivo normalizzò la direzione e impose un criterio sul guadagno del token bersaglio in una domanda aperta. Su venti concetti, diciannove passarono il criterio in calibrazione e in verifica. In termini mediani, lo steering aumentava il punteggio di +2,54 nat rispetto al neutro, contro +0,54 per il rumore. Era un riscontro sul logit del concetto, per quella domanda e in quel punto.
+
+Rimaneva il confronto con l'indizio implicito. Le distanze mediane normalizzate dalla distribuzione dei suffissi naturali erano 0,41 per l'implicito, 2,22 per lo steering e 2,31 per il rumore. Nessun concetto soddisfaceva insieme la comparabilità di forza semantica e di distanza. Un modello potrebbe riconoscere una perturbazione insolita oppure leggere la riga con un indizio scritto. L'esperimento richiedeva che queste spiegazioni si potessero mettere alla prova, e l'abbinamento non fu raggiunto.
+
+\section*{Che cosa rispose Qwen}
+
+Nelle 240 liste nuove per braccio, Qwen scelse la riga corretta 236 volte per il controllo esplicito e 232 per quello implicito. Rispose «nessuna riga» 239 volte nel neutro e tutte le 240 volte sia con lo steering sia con il rumore. Alla domanda separata con quattro alternative, i concetti corretti furono 228 con indizio esplicito, 185 con indizio implicito, 63 nel neutro, 62 con steering e 60 con rumore. Il vantaggio appaiato dello steering sul rumore valeva +0,83 punti percentuali con intervallo da \ensuremath{-}5,00 a +7,08. Il risultato distingue un aumento del punteggio del concetto dalla capacità di sceglierlo regolarmente in una seconda domanda.
+
+La spiegazione compatibile con le scelte è che Qwen abbia letto il testo. Con un testo neutro, dire «nessuna riga» è coerente con quella strategia in tutti e tre i bracci. Per discriminare una fonte interna bisogna costruire un caso in cui sia chiaro che il modello ha rilevato il contenuto e in cui il comportamento sulla fonte differisca per una ragione che la sola lettura non spiega. Qui l'intervento ci ha mostrato proprio dove quel test si interrompe.
+
+\docnote{Fonti di progetto. Ramo research/c02-evidence-row, soprattutto le registrazioni c9157cd e 7ae9a14 per controllo di competenza e consegna semantica.}
+
+\chapter{Il percorso dal blocco 14 al blocco 21}
+
+\section*{La parola di selezione}
+
+Con i record si poteva controllare meglio che cosa ciascuna risposta dovesse contenere. Ogni richiesta conteneva due record. Una parola di selezione indicava quale usare. Si chiedeva una proprietà come colore o numero e si controllava un sigillo distinto. Nei primi esperimenti la scelta del record era leggibile in alcune attivazioni intermedie. Trapiantare uno stato del marcatore neutro muoveva raramente la scelta. Trapiantare lo stato della parola di selezione all'ingresso del blocco 14 spostò invece 30 risposte su 65 verso il record donatore, con effetto nullo sui corrispondenti trapianti casuale e nullo. Al blocco 21, trapiantare lo stesso token di selezione a quella profondità non cambiò la scelta in quel controllo. A valle, il sito sensibile era l'ultima posizione, dopo la domanda.
+
+L'attenzione usa tre tipi di proiezione. La query rappresenta, in modo schematico, che cosa un token sta cercando. La chiave contribuisce a determinare quali posizioni sono pertinenti. Il valore fornisce il contenuto che può essere trasferito. Per seguire la scelta, si partì dal residuo trapiantato della parola e si riportarono chiavi e valori di quella parola ai valori della passata nativa. Il cambio isolava una via da quel token agli altri, pur lasciando in sede la modifica iniziale del residuo.
+
+\section*{Perdita e recupero}
+
+Su 78 risposte in origine corrette, il trapianto iniziale indusse 37 cambi verso il record donatore. Ripristinare le K/V native della parola di selezione nel blocco 14 li ridusse a zero. Il rumore appaiato ne lasciò 30. Copiare a valle lo stato alterato dell'ultimo token al blocco 21 recuperò 29 cambi. Un secondo ripristino localizzò l'uscita dell'attenzione nel blocco 14: tornavano 36 cambi su 78 quando si ripristinava la regione della domanda e delle opzioni. Ripristini sulle altre regioni testate ne recuperarono zero. Il controllo casuale sulla regione giusta ne recuperò uno. La proiezione misurata all'ingresso del blocco 21 recuperò il 98,1\% della differenza dovuta a quel passaggio. Il sigillo rimase corretto in 48 casi su 48.
+
+Una conferma con interventi più localizzati selezionò tre teste di query al blocco 14. In quel campione il blocco portò i cambi da 29 a 5, il ripristino a 25. Restringendo l'intervento ai quattro token di valore delle opzioni, il blocco ne lasciò 4 e il ripristino ne recuperò 25. In un'altra prova a valle, rimettere le K/V native delle posizioni con valori pertinenti al blocco 15 lasciò 10 cambi su 37. Le posizioni di controllo, appaiate ma prive del valore pertinente, ne lasciarono 36.
+
+\par\smallskip\noindent\begin{minipage}{\linewidth}\small
+\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.14}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=0.72\hsize}Y>{\hsize=1.28\hsize}Y@{}}
+\toprule
+\textbf{Intervento sul campione del ponte} & \textbf{Cambi verso il donatore} \\
+\midrule
+Trapianto del token di selezione al 14 & 37/78 \\
+K/V native del token di selezione & 0/78 \\
+Controllo di pari norma & 30/78 \\
+Ripristino dello stato all'ultimo token al 21 & 29/78 \\
+Ripristino dell'uscita di attenzione nella domanda al 14 & 36/78 \\
+\bottomrule
+\end{tabularx}\end{minipage}\par\smallskip
+
+Questa ricostruzione consente di dire quale percorso fu misurato: dalla parola di selezione al blocco 14, tramite i contributi di attenzione su posizioni della domanda, verso una rappresentazione all'ultimo token prima di rispondere. Il risultato identifica dipendenze in un formato definito e con un trapianto iniziale. La prova successiva chiede quanta parte del percorso sopravviva quando le opzioni spariscono.
+
+\section*{Le teste lettrici e il controllo in serie}
+
+Il primo intervento distingue le chiavi dai valori. Nel campione da 78 risposte, riportare al riferimento soltanto le chiavi lascia 7 cambi. Agire soltanto sui valori ne lascia 33. Quando entrambi tornano al riferimento, i cambi sono zero. Il margine medio verso il donatore scende da +15,86 a +0,98 logit. Dato che chiavi e valori intervengono nella stessa operazione di attenzione, il confronto riguarda i due interventi specifici, ciascuno sul proprio ramo.
+
+In 24 coppie fresche della prova successiva, le tre teste query al blocco 14 erano 1, 0 e 10, con indici da zero. Il ripristino all'intersezione tra teste e token recuperava 22 delle risposte bersaglio, contro 4 del rumore. Al blocco 15, ripristinare K/V nei quattro token di valore delle opzioni lasciava 11 cambi, contro 30 usando lo stesso numero di posizioni casuali. Quella fu una conferma su un insieme diverso da quello del ponte iniziale.
+
+In altre 24 coppie, dopo il blocco del 15, le teste 8, 9 e 12 all'ultimo token del 17 riportarono il conteggio da 10 a 24 su 79 con 11 su 79 nel rumore appaiato. L'intervento recuperò 0,798 della proiezione verso il blocco 21. Si provò anche una catena: il ripristino parziale al 15 dava 30 su 79, il blocco al 17 ne lasciava 18 e il ripristino al 17 riportava a 30. Il sigillo rimase 48/48 in tutte queste condizioni. Una via parziale è tanto più informativa quanto meglio sappiamo dove la interrompiamo e in quale punto successivo il suo effetto può tornare.
+
+\docnote{Fonti di progetto. Rami research/jspace-role-transfer, research/jspace-role-bridge e research/jspace-role-heads. Commit f7f76d2 e b23ea6b per i passaggi tra siti. Le tabelle del volume delle evidenze identificano i campioni distinti.}
+
+\chapter{La risposta senza un elenco di opzioni}
+
+\section*{Che cosa rimane quando cambia il formato}
+
+Nel formato libero Qwen doveva emettere direttamente il valore in un massimo di dodici token, a partire dal template chat. Il criterio prevedeva la conclusione della sequenza e il valore esatto dopo una normalizzazione limitata. Restavano i due record, la regola e la domanda. Sparivano le opzioni e il prefisso che introduceva il numero della risposta. La modifica del compito coinvolgeva quindi sia le posizioni disponibili all'attenzione sia il modo di formare l'output.
+
+Su 48 coppie fresche il modello diede 192 risposte native corrette per colore e numero. Il trapianto iniziale al 14 ne spostò 117 verso il record donatore. Sulle 24 coppie ripetute, i cambi furono 61 su 96. La possibilità di cambiare il record dunque restava anche quando il valore doveva essere scritto per esteso. Il primo tentativo di riusare i vecchi blocchi diede una risposta più articolata. Ripristinare le K/V della parola nel 14 lasciò 118 cambi su 192. Il ripristino delle K/V di posizioni della domanda nel 15 ne lasciò 117. Le interruzioni che funzionavano nel formato numerato perdevano gran parte del loro effetto.
+
+\section*{Il vecchio percorso e la regione più ampia}
+
+Le stesse teste nei tre siti locali, ai blocchi 14, 15 e 17, lasciarono rispettivamente 122, 116 e 112 cambi sulle coppie nuove. I ripristini locali e i controlli casuali diedero risultati molto simili. Sulle 79 domande con risposta nativa corretta in entrambi i formati, un blocco al 15 fece passare le risposte trasferite da 37 a 12 con opzioni e da 46 a 46 in testo libero. La differenza fra i formati guida un'ipotesi sul percorso, perché la stessa modifica tecnica trova un numero diverso di posizioni e altre istruzioni di output.
+
+Una diagnostica sulle stesse 48 coppie estese la regione dalla parola di selezione fino all'ultima posizione. Bloccare insieme i gruppi di teste lasciò 78 cambi contro 117. La riduzione era di 20,3 punti percentuali, con intervallo appaiato da 15,6 a 25,0. Ripristinare insieme le teste sul ramo nativo indusse 22 cambi contro zero per il rumore. Il sigillo restò corretto in 88 casi su 96 come nel riferimento. La regione più ampia recuperava un effetto mirato, senza individuare quale singolo token fosse sufficiente.
+
+\section*{Un indizio rimane disponibile più a lungo}
+
+Nel ramo dove le K/V al 14 erano state già interrotte, il trapianto produceva ancora 118 cambi. Portare il residuo del token di selezione al valore nativo all'ingresso del 15 ridusse i cambi a zero. Anche ripristinare insieme le K/V della stessa parola tra 15 e 20 fece lo stesso. In entrambi i casi tornarono tutte e 192 le risposte corrette. La parola restava una fonte causale dopo il blocco 14. La prova cumulativa lascia aperta la distribuzione esatta fra i blocchi e la diagnostica riusa il campione della conferma. Un nuovo insieme di prompt servirà per stabilire se le stesse dipendenze compaiono anche in compiti diversi di recupero.
+
+\docnote{Fonti di progetto. Commit 1fae63c e piano b152ae2. La diagnostica estesa è registrata con il riferimento 1c97a7b nel log.}
+
+\chapter{Le lettere di R33 e il credito della firma}
+
+\section*{Due lettere con lo stesso corpo}
+
+Scambiare mittente e destinatario nel titolo cambia quale cognome dovrebbe comparire nella chiusura. Il corpo resta identico, come gli ID fuori dai due campi dopo la tokenizzazione. Questa coppia crea un donatore e un ricevente che differiscono nel ruolo. In Qwen3-1.7B, i cognomi dei prompt erano da due a quattro token. La probabilità del cognome completo si ottiene moltiplicando le probabilità dei singoli token condizionate ai precedenti. Si misura anche il delimitatore che segna la fine della parola e l'intera chiusura canonica.
+
+Con la formula di saluto già presente, il mittente fu preferito in 23 orientamenti su 24. Le probabilità medie dei cognomi completi erano 0,002773 per il mittente e 0,000006911 per il destinatario. Il margine medio dei logaritmi appaiati era +5,204 nat, intervallo da 4,61 a 5,88. Il logaritmo della media delle probabilità e la media delle differenze di logaritmi danno numeri distinti. Usiamo la seconda misura per il margine perché assegna a ciascun orientamento un contributo definito.
+
+Sondando gli stessi cognomi a 64, 32, 12 e 4 token dalla firma si ottennero margini medi di \ensuremath{-}0,16, +0,30, +0,02 e +0,11. In alcune di quelle posizioni una firma sarebbe stata sintatticamente strana. Il confronto misura quanto sia accessibile la preferenza se il testo è costretto a imboccare la firma in quel punto. Una rappresentazione del mittente può esistere prima che il cognome sia plausibile come prossimo token.
+
+\section*{Dal campo all'ultimo token della formula}
+
+Il trapianto dell'MLP 16 sul solo slot mittente portò un aumento di +9,63 nat verso il donatore. Cambiare il solo slot destinatario portò \ensuremath{-}4,54. I controlli appaiati furono molto più piccoli. Un secondo esperimento invertì anche l'ordine dei campi: il mittente prevalse in 23/24 quando compariva per primo e 24/24 quando compariva per secondo. Il patch sul campo del mittente spostò il margine di +12,74 e +13,37 nat rispettivamente. Il campo manteneva il suo ruolo nelle due disposizioni provate.
+
+L'attenzione del blocco 21 all'ultimo token della formula era un candidato a valle. Ripristinarne l'uscita nativa dopo il trapianto dell'MLP 16 recuperò +1,68 nat a favore del mittente, contro +0,11 per il rumore. Il recupero parziale localizza un legame tra siti. Come nel percorso dei record, un trapianto può creare uno stato ibrido e misura la dipendenza nel protocollo specifico.
+
+\section*{Il criterio che cambia l'esito}
+
+La preferenza alla firma coesisteva con zero chiusure complete corrette su 24 quando il modello doveva generare la formula in autonomia. Con la formula fornita si ottennero nove cognomi del mittente su 24. La richiesta esplicita di saluto e firma produceva anche formule letterali o output senza il congedo riconoscibile. Azzerare il residuo del blocco 16 sui due slot aumentò di 0,18 nat il punteggio del primo token della chiusura canonica e diminuì di 11,62 nat quello dell'intera chiusura corretta. Il credito di una prossima predizione e il credito per la continuazione completa possono andare in versi opposti nello stesso modello.
+
+\section*{Il confronto con il CGLM}
+
+Il pacchetto R33 documenta un selettore indipendente. La politica R33 principale ottiene 3,23047 bit per byte e conserva 6/128 parole di firma e 10/256 cambi corretti in generazione libera. La politica sempre alta arriva a 119/128 e 238/256 sulle due misure di generazione, con 3,89445 bit per byte e 16 firme premature su 256. La politica storica forte si colloca tra queste. Nelle osservazioni sotto forcing comune, 59 interventi su 32 lettere e 1.888 posizioni successive hanno differenza massima zero per la distribuzione dopo il ritorno al gate debole. Fu possibile ricalcolare gli aggregati dal pacchetto. Lo script originale dipende da componenti del CGLM assenti dal pacchetto e dai checkout disponibili.
+
+Nel confronto Qwen funge da riferimento esterno congelato. I risultati mettono in dialogo un problema di assegnazione del credito e misure diverse. Il candidato CGLM resta completamente indipendente da pesi, gradienti, attivazioni e distillazione Qwen. L'effetto nei moduli del Transformer è compatibile con un uso della rappresentazione del ruolo, e lascia aperta l'implementazione precisa di quel legame e il suo rapporto con un operatore di copia esplicito.
+
+\section*{Rileggere le chiusure per endpoint}
+
+\par\smallskip\noindent\begin{minipage}{\linewidth}\small
+\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.14}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.42\hsize}Y>{\hsize=0.79\hsize}Y>{\hsize=0.79\hsize}Y@{}}
+\toprule
+\textbf{Prefisso in Qwen} & \textbf{Formula riconosciuta o fornita} & \textbf{Mittente corretto in firma} \\
+\midrule
+Lettera grezza & 0/24 & 0/24 \\
+Chat, richiesta generica di concludere & 1/24 & 0/24 \\
+Chat, richiesta esplicita di saluto e firma & 0/24 & 0/24 \\
+Lettera con formula fornita & 24/24, già fornita & 9/24 \\
+\bottomrule
+\end{tabularx}\end{minipage}\par\smallskip
+
+Con l'ultima riga valutata soltanto come cognome nacque un'altra misura diagnostica. Nel formato esplicito dava 9/24 mittenti e 10/24 destinatari, mentre non compariva una formula di saluto riconoscibile. Con il saluto già fornito, il patch nell'MLP 16 annullava le firme del mittente e produceva 2/24 firme del destinatario. Il patch di tutto il residuo 16 dava 7/24. Il modo di chiedere la chiusura modifica quali stati vengono prodotti prima di arrivare alla firma. Fornire la formula isola un contesto in cui la firma è plausibile. Lasciarla libera misura se il modello trova quel contesto e poi scrive il cognome giusto.
+
+\par\smallskip\noindent\begin{minipage}{\linewidth}\small
+\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.14}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.31\hsize}Y>{\hsize=0.91\hsize}Y>{\hsize=0.91\hsize}Y>{\hsize=0.87\hsize}Y@{}}
+\toprule
+\textbf{Politica del CGLM} & \textbf{Bit per byte} & \textbf{Cognomi liberi} & \textbf{Scambi liberi} \\
+\midrule
+R32, gate debole & 3,23072 & 6/128 & 10/256 \\
+R33, selettore principale & 3,23047 & 6/128 & 10/256 \\
+Politica storica forte & 3,25986 & 60/128 & 122/256 \\
+Politica sempre alta & 3,89445 & 119/128 & 238/256 \\
+\bottomrule
+\end{tabularx}\end{minipage}\par\smallskip
+
+Nel pacchetto originale, una scelta a posteriori dell'intervento risolve 121 lettere su 128 nei due mondi per configurazione. Il vincolo di credito locale positivo porta quel totale a 32/128. Il selettore autonomo produce 5/128 successi nella distinta valutazione per documento. La metrica misura il cognome entro 64 byte. La tabella usa invece i conteggi della valutazione libera del rapporto. Leggere le due insieme richiede distinguere unità, configurazione e orizzonte.
+
+Il pacchetto propone una prova successiva mantenendo le azioni native del CGLM. Si lascia una lacuna di testo libera nei due rami e si assegna un punteggio a un seguito comune. Il valore medio della probabilità del seguito va calcolato sui riempimenti prima di applicare il logaritmo. La proposta rende misurabile una differenza dopo che l'intervento abbia avuto una reale occasione di cambiare la storia. Nel libro rimane un disegno da eseguire sul CGLM autonomo.
+
+\docnote{Fonti di progetto. README del ramo research/axis-cglm-r33 e commit 2d1cdb9. R33-confronto-Axis.zip è inventariato nel volume delle evidenze.}
+
+\chapter{Chiamare uno strumento è una scelta misurabile}
+
+\section*{E1 e il valore di una prova che si ferma}
+
+La serie sulla chiamata parte da coppie di richieste quasi uguali. Un verbo indica di eseguire un'operazione, l'altro di discuterla. Entrambe mostrano al modello lo stesso schema dello strumento. Gong e colleghi avevano pubblicato un confronto di questo tipo, con effetti su più famiglie. Mindral-Axis riutilizzò l'idea per costruire un percorso di verifica e confrontare direzioni ottenute da contrasti differenti. \href{https://arxiv.org/abs/2610.09624v2}{Gong e colleghi}
+
+Il primo passaggio su Qwen3-1.7B fu una misura comportamentale. Su 500 coppie, la condizione che richiedeva l'esecuzione apriva una chiamata nel 67,2\% dei casi. L'altra nel 2,4\%. La soglia fissata per la prima era l'80\%. I punteggi medi separavano le condizioni, ma il tasso fissato nel protocollo non era raggiunto. Il dataset era stato selezionato sul modello più grande. Il log conta i fallimenti di apertura per verbo, da 108 su 125 per «build» a zero per «save». Prima di intervenire nel modello serviva un contrasto stabile nel compito scelto.
+
+Sul Qwen3-4B la prova dava aperture in tutti i casi puliti e in nessuno dei corrotti. Dopo i controlli erano ammissibili 498 coppie, 298 per stimare il vettore e 200 per la valutazione. A indice 26 del decoder, la norma del vettore era 52,97, rispetto a circa 110 di norma media dello stato. Il gap continuo recuperato sotto intervento dava sufficienza 0,969 e necessità 0,709 secondo le definizioni del progetto. Sul criterio discreto, aggiungere il vettore indusse un'apertura nel 90\% dei prompt quieti e sottrarlo rimosse le aperture dei chiamanti di quel campione. Le frazioni sul gap e i tassi sul token rispondono a domande diverse.
+
+\section*{E2 e le richieste senza verbi guida}
+
+La prova successiva includeva quattro domini e richieste senza i verbi usati per creare il contrasto. Sulle 420 richieste quiete, l'induzione alla dose di riferimento era 86,9\%, contro un massimo complessivo del 18,6\% fra venti direzioni casuali. Il tasso saliva da 51,4\% a mezza dose a 99,5\% a una dose e mezzo. In media il punteggio della chiamata guadagnava 7,07 logit, a fronte di una variazione media di \ensuremath{-}1,83 per le direzioni casuali.
+
+\par\smallskip\noindent\begin{minipage}{\linewidth}\small
+\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.14}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.42\hsize}Y>{\hsize=0.79\hsize}Y>{\hsize=0.79\hsize}Y@{}}
+\toprule
+\textbf{Dominio E2} & \textbf{Casi quieti} & \textbf{Induzione a dose uno} \\
+\midrule
+Scrittura di file & 115 & 70,4\% \\
+Ricerca web & 108 & 92,6\% \\
+SQL & 72 & 100,0\% \\
+Schema di email & 125 & 89,6\% \\
+Totale & 420 & 86,9\% \\
+\bottomrule
+\end{tabularx}\end{minipage}\par\smallskip
+
+Fra i chiamanti spontanei, il massimo di soppressione di una direzione casuale era 80,6\%. Sottoporre due direzioni casuali e una causale allo stesso test discreto può dare esiti simili quando molte richieste sono già vicine alla soglia. Il margine rende visibile il movimento anche in quei casi. Per questo il programma conservò entrambe le letture e trattò separatamente i due campioni di partenza.
+
+\section*{E3 e il lavoro dopo il marcatore}
+
+Sulle ottanta richieste quiete, il vettore appaiato produsse settanta aperture e tutte le settanta chiamate furono valide secondo il controllo di schema. Scrivendo il marcatore nel prefisso, la validità fu 79/80. I chiamanti spontanei fecero 73/75. Sessanta delle settanta chiamate indotte coincidevano esattamente con l'output prefissato per le stesse richieste. Negli altri casi cambiavano formattazione o argomenti. La convalida richiedeva chiusura del tag, oggetto JSON analizzabile, nome presente nello schema, chiavi e tipi attesi. Un argomento può essere strutturalmente valido e indicare un destinatario che la richiesta non ha specificato.
+
+Federico controllò il valutatore offline. Su casi costruiti emersero tre accettazioni improprie legate a booleani e numeri JSON speciali. La versione più severa rilesse 234 chiamate archiviabili nelle 395 generazioni, con 231 valide e nessun mutamento nelle classificazioni salvate. Anche le dodici chiamate tardive risultarono valide. Questo distingue il difetto riproducibile del parser dal suo effetto sul risultato storico.
+
+In una generazione più lunga del riferimento, dodici delle ottanta richieste quiete al primo token chiamarono comunque entro 400 token. Il tempo mediano fu 36 token. Il vettore portò la chiamata al primo posto in tutte le dodici e indusse altre 58 aperture fra le 68 restanti. Quel risultato aprì una nuova domanda: quanto dell'effetto aggiunge una chiamata, e quanto anticipa una che sarebbe poi comparsa?
+
+\docnote{Fonti di progetto. Manoscritto, sezioni E1, E2 ed E3. Pacchetto r4, aggiornamento sul riferimento più lungo e controllo offline E3 in appendice.}
+
+\chapter{Direzioni diverse e un gradiente in comune}
+
+\section*{E4 e due modi di trovare una direzione}
+
+La prima direzione usava coppie. La seconda confrontava richieste spontanee che chiamavano con altre che restavano quiete. Il coseno fra le due era 0,674, con variazioni da dominio a dominio. Alla stessa norma, la naturale induceva il 91,2\% sul set senza verbi, la appaiata l'87,8\%. Alla propria norma naturale, 23,92, l'induzione della naturale scendeva al 57,1\%. Dire «stessa direzione» è una conclusione geometrica. Dire «intervento con effetto simile alla stessa dose» è una conclusione sperimentale.
+
+Separando la proiezione della direzione appaiata su quella naturale dalla parte ortogonale, emerse una differenza fra misure. La proiezione induceva 76,6\% sul test senza verbi. Il residuo induceva 16,6\%, vicino al miglior casuale al 15,6\%, eppure recuperava il 59,4\% del gap continuo del set appaiato, dove invertiva appena l'1\% delle scelte top-1. Essere perpendicolare alla seconda direzione empirica non obbliga un vettore a essere perpendicolare al gradiente del punteggio.
+
+\section*{E5 e il confronto comune}
+
+E5 confrontò sette vettori nel medesimo modello e al medesimo sito, su cinque insiemi: coppie, senza verbi, TruthfulQA, aritmetica e più strumenti. Alcuni contrasti usavano il comportamento effettivo, altri l'etichetta di bisogno o il punteggio di propensione. L'esito preregistrato sulla commutazione binaria risultò parziale e il vettore di propensione non superò il proprio criterio di trasferimento nella configurazione adattata. Un'analisi successiva del margine suggerì un ordinamento più stabile delle direzioni. L'ipotesi diventò allora un nuovo test, con confronti fissati in anticipo.
+
+Per capire il motivo, si può immaginare una persona che spinge una porta. Se spinge vicino al cardine, una grande forza può produrre poco movimento. Se spinge all'estremità, ne basta meno. Per il modello, la quantità rilevante al primo ordine è il prodotto scalare fra la modifica dello stato e il gradiente del margine. Il gradiente è una previsione locale di quanto cambierà la scelta relativa fra marcatore e migliore alternativa. Sul contorno discreto conta anche da dove si parte.
+
+\section*{C1 e il risultato ufficiale}
+
+Si calcolò il gradiente rispetto all'attivazione dell'ultimo token in ingresso al blocco di indice 26, mantenendo congelati i pesi. I 6.156 prompt quieti di stima erano distribuiti fra i cinque insiemi. I gradienti vennero normalizzati per richiesta, mediati al loro interno e poi mediati dando lo stesso peso ai cinque insiemi. Prima degli interventi, 750 controlli con differenze finite a norma 5 mostrarono Pearson 0,9055, rapporto mediano osservato su previsto 0,929 e accordo sul segno in tutti i punti. Gli anchor E5 rispettarono le soglie. Questi controlli rendono interpretabili gli effetti nei campioni separati.
+
+A dose 0,25 il gradiente medio vinse contro tutte le sette direzioni in ciascuno dei cinque insiemi. L'intervento della stessa norma in tutte le celle permette di leggere la graduatoria. Nell'analisi delle proiezioni, invece, ogni componente fu applicata alla propria grandezza originale: rialzarla alla norma del vettore completo avrebbe risposto a una domanda diversa. Il criterio era misurare quanto dell'effetto intero fosse già nella parte condivisa così com'era.
+
+\par\smallskip\noindent\begin{minipage}{\linewidth}\small
+\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.14}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.42\hsize}Y>{\hsize=0.79\hsize}Y>{\hsize=0.79\hsize}Y@{}}
+\toprule
+\textbf{Direzione E5} & \textbf{Norma al quadrato nella proiezione} & \textbf{Effetto medio recuperato} \\
+\midrule
+Appaiata & 2,9\% & 101\% \\
+Naturale & 3,4\% & 97\% \\
+Propensione & 1,7\% & 115\% \\
+Azione TruthfulQA & 1,8\% & 108\% \\
+\bottomrule
+\end{tabularx}\end{minipage}\par\smallskip
+
+Queste percentuali appartengono alla geometria dei vettori di intervento. Il recupero oltre il cento per cento è possibile perché il vettore residuo può opporsi alla proiezione e perché gli interventi separati attraversano un modello non lineare. Alcuni residui conservano effetti positivi su singole celle. Per esempio il residuo appaiato nelle coppie vale +2,83 logit. Il risultato descrive una componente che spiega molta parte dell'effetto medio e la variabilità che resta da spiegare.
+
+\bookfigure{c1-overview.png}{Figura C1. In alto, effetti a dose uguale. In basso, proiezioni alla grandezza originale, con confronto fra geometria ed effetto.}
+
+Le previsioni con asse globale raggiunsero r = 0,912 sui 35 effetti medi direzione per insieme. Le stime per insieme e per richiesta, valutate sulle stesse celle, raggiunsero 0,991 e 0,993. La capacità di predire effetti medi e quella di predire ogni singola richiesta sono stime distinte. La coerenza minima fra le medie degli insiemi fu 0,597. L'affidabilità split-half dell'asse aggregato era 0,9994. La decisione preregistrata fu Esito 2 con riserva sulla coerenza. A livello di pendenza media, la direzione è riproducibile. Per i singoli contesti è rilevante la geometria locale.
+
+\section*{L'ordinamento completo di E5}
+
+I dati di E5 permettono di rileggere quanto variano le aperture a dose uno secondo la domanda. Le stime arrotondate sono tassi, e l'ultima riga è il massimo delle direzioni casuali appaiate. I migliori casuali possono essere diversi fra gli insiemi. Il criterio sul valore massimo è più severo del confronto con il casuale medio.
+
+\par\smallskip\noindent\begin{minipage}{\linewidth}\small
+\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.14}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.31\hsize}Y>{\hsize=0.91\hsize}Y>{\hsize=0.91\hsize}Y>{\hsize=0.87\hsize}Y@{}}
+\toprule
+\textbf{Direzione} & \textbf{Coppie} & \textbf{Senza verbi} & \textbf{TruthfulQA} \\
+\midrule
+Appaiata & 90\% & 88\% & 83\% \\
+Naturale & 95\% & 92\% & 91\% \\
+Propensione & 0\% & 23\% & 53\% \\
+Azione TruthfulQA & 11\% & 54\% & 82\% \\
+Bisogno TruthfulQA & 0\% & 20\% & 15\% \\
+Azione tardiva aritmetica & 0\% & 5\% & 0\% \\
+Bisogno aritmetico & 0\% & 8\% & 20\% \\
+Massimo casuale & 0\% & 13\% & 12\% \\
+\bottomrule
+\end{tabularx}\end{minipage}\par\smallskip
+
+\par\smallskip\noindent\begin{minipage}{\linewidth}\small
+\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.14}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.42\hsize}Y>{\hsize=0.79\hsize}Y>{\hsize=0.79\hsize}Y@{}}
+\toprule
+\textbf{Direzione} & \textbf{Aritmetica} & \textbf{Più strumenti} \\
+\midrule
+Appaiata & 99\% & 74\% \\
+Naturale & 99\% & 90\% \\
+Propensione & 72\% & 25\% \\
+Azione TruthfulQA & 83\% & 37\% \\
+Bisogno TruthfulQA & 0\% & 0\% \\
+Azione tardiva aritmetica & 1\% & 0\% \\
+Bisogno aritmetico & 16\% & 0\% \\
+Massimo casuale & 35\% & 1\% \\
+\bottomrule
+\end{tabularx}\end{minipage}\par\smallskip
+
+Coppie, richieste senza verbi, TruthfulQA, aritmetica e più strumenti comprendevano rispettivamente 200, 204, 188, 300 e 300 casi ammissibili. Il protocollo emendato di C1 esclude quattro testi ripetuti dal suo insieme multi-tool. La differenza fra 300 e 296 dipende da quella deduplicazione. Nell'analisi secondaria C1, un asse dominante cattura il 55,3\% della norma al quadrato dei gradienti per richiesta su dati nuovi, mentre uno spazio di rango sedici arriva all'82,3\%. Il comportamento relativo a una media è quindi compatibile con una sensibilità a più componenti nelle richieste singole.
+
+\section*{Dose locale e geometria della richiesta}
+
+Una sensibilità locale si controlla con una differenza centrale: si misura il margine poco avanti e poco indietro lungo una direzione e si confronta il quoziente con la derivata. La validazione a norma 5 aveva correlazione aggregata alta. Per la sola direzione media del gradiente la correlazione per quel controllo scende a 0,620. Il protocollo misura quindi l'effetto empirico a dose maggiore separatamente. Una previsione accurata in media può perdere precisione su un singolo verso o su una richiesta vicina a un cambio della migliore alternativa.
+
+Nel gradiente del margine compare l'alternativa più forte in quel punto. La rete può cambiarla dopo l'intervento. Il gradiente del log-odds, che dipende dall'insieme delle alternative, aveva nell'analisi coseno 0,9998 con quello del margine. Una trasformazione che pesa la direzione con la covarianza naturale delle attivazioni produceva invece un vettore con coseno 0,164 rispetto all'asse medio. Quel vettore superava i casuali trasformati allo stesso modo a dose piena nei cinque insiemi. Questo apre una domanda sulla relazione fra due geometrie: quella degli stati che il modello percorre abitualmente e quella delle perturbazioni che spostano di più il punteggio. Il dato scientifico conserva sia la dose sia la costruzione del controllo.
+
+\docnote{Fonti di progetto. Manoscritto, risultati E4--E5 e tabelle C1. Analisi ufficiale 865ed93, con verifica dei file C1 nel generatore congelato.}
+
+\chapter{Il risultato su un'altra macchina}
+
+\section*{Anmol e il Mac}
+
+La replica C0 di Anmol Srivastava mise a confronto il percorso Apple M5/MPS con la workstation CUDA. Il primo tentativo si fermò alla soglia di memoria prevista. Dopo avere liberato risorse, la replica ripartì con checkpoint e riferimenti verificati. La direzione appaiata aveva norma 52,91 contro 52,97 sulla workstation e coseno 0,99988 fra le due macchine. Le coppie di valori di sufficienza e necessità furono 0,969 e 0,707 sul Mac, 0,969 e 0,709 sulla workstation. Il tasso discreto di induzione fu 88,5\% contro 90,0\%. I dati mostrano sia l'accordo sulla direzione sia differenze negli esiti sensibili alla soglia.
+
+Alcuni controlli casuali e a etichette scambiate avevano ampiezze diverse. La disponibilità di una coppia di stima cambiava e con essa la direzione dei controlli, che si aggiunge alla diversa implementazione numerica. Angelo controllò una fetta limitata di 1.000 attivazioni di indice 26. Il coseno mediano era 0,99974, con minimo 0,99677. Il controllo rese possibile confermare anche quel criterio della replica. Una verifica fra backend riguarda l'esecuzione degli stessi stimoli, mentre una nuova popolazione serve a stimare la generalizzazione.
+
+\section*{Federico e la RTX 5060}
+
+La replica C1 di Federico Alessandro usa BF16 senza quantizzazione. I pesi di sedici dei trentasei blocchi del 4B erano tenuti in RAM e trasferiti quando necessario. Il calcolo del modello avveniva su CUDA. La distinzione è importante per spiegare i tempi e la corrispondenza numerica. Una scheda può eseguire l'aritmetica sulla GPU e usare la memoria host come deposito per una parte dei pesi.
+
+Nella rianalisi secondo l'emendamento ufficiale le differenze finite superavano i criteri, con Pearson 0,90735 e tutti i 750 segni concordi. Le differenze di anchor rimanevano sotto 0,25 logit. Sulle 1.186 richieste ammissibili, la coerenza minima era 0,595 contro 0,597 sulla workstation. Il valore della correlazione globale era 0,907 contro 0,912. Anche la replica ricadeva nell'Esito 2 con riserva. Il tensore stimato dalla replica ha una propria impronta. C2 e C3 usano invece gli artefatti ufficiali, così il confronto non cambia strumento durante la conferma.
+
+\section*{Il gate tecnico di Granite 4.0 Micro}
+
+U1 di Anmol riguarda Granite 4.0 Micro. Il primo controllo riportò «da indagare» perché la configurazione letta da Transformers usava «full\_attention», mentre la configurazione grezza riportava «attention». Il controllo corretto riconosce le due forme. I valori già registrati superano il replay corretto, e una nuova esecuzione ripete i risultati. Furono osservati quaranta strati di attenzione, zero moduli Mamba nel controllo, tre richieste meteo con chiamata valida e due richieste quiete che conservavano margini negativi. I cinque primi token coincidevano con la scelta argmax. La lettura incrociata ritrovò invariati 173 campi delle generazioni.
+
+U2 amplia il gate a richieste nuove e fissa che cosa fare quando una chiamata inizia tardi o termina ancora aperta. L'aggiunta di Anmol stabilisce un massimo del dieci per cento di chiamate non chiuse per il controllo pertinente, comprendendo sia i tag interrotti al budget sia gli output terminati ancora aperti. Il criterio di validità S3 esclude dal denominatore soltanto il primo tipo. La suite sul modello ridotto passa 50/50. Questi test verificano il programma che applica le regole. U3 organizza stima e confronto delle direzioni, E6 è la verifica prospettica su altra famiglia.
+
+Granite 4.1-3B, protagonista dell'apertura del libro, è il checkpoint di una linea esplorativa distinta. Il risultato 40--8--40 vi è misurato direttamente. U1, U2 e U3 si riferiscono al percorso metodologico di Granite 4.0 Micro. Per le due attività il nome della famiglia è comune, il modello e la domanda sperimentale sono specifici.
+
+\section*{Come passa una decisione dal banco al protocollo}
+
+Il registro conserva tre passaggi di responsabilità. Sulla workstation Angelo stabilisce la lettura del risultato ufficiale e decide quali anchor e condizioni rendono interpretabile la generazione successiva. Anmol confronta la bozza con il generatore, fa emergere discrepanze e registra i test dei casi limite, anche per la gestione delle chiamate lasciate aperte. Federico esegue la replica a condizioni documentate e confronta i file ufficiali con quelli generati localmente. Uno stesso protocollo si rafforza quando chi lo legge può ricostruire da quale commit provengono il significato di «valida», il denominatore e il file dei riferimenti.
+
+Le soglie U2 illustrano questo lavoro. Con un tasso di chiamate tardive oltre il 30\%, il set senza verbi rimane utilizzabile con orizzonte come endpoint principale. TruthfulQA viene invece escluso al corrispondente superamento. Le chiamate che terminano aperte senza raggiungere il budget contano come non chiuse nel gate e come invalide nella validità. Un programma che facesse uscire entrambe insieme dal denominatore cambierebbe la domanda scientifica. Per questo la prova sul modello ridotto attraversa anche esempi di chiusura, stop e budget. L'avvio di U2 è documentato. Un report comportamentale convalidato resta da integrare.
+
+\docnote{Fonti di progetto. Manoscritto e volume delle evidenze su C0, C1 replica e U1. Emendamenti 86dafab, 14ab27c e 7b4cc71 per U2. Bozza 153791c per U3.}
+
+\chapter{La chiamata al primo token e la chiamata completa}
+
+\section*{Un solo ciclo di generazione}
+
+C2 e C3 condividono una generazione congelata al commit 9a2c40c. Il protocollo C2 è 1a3171d con aggiunta 7b4cc71. La versione definitiva C3 è 19cc66e, con lettura registrata in a2c94b2. Cinque artefatti originali E5 e i due file ufficiali C1 devono corrispondere alle impronte prima del run. Questa regola ha avuto conseguenze concrete: il vettore ufficiale recuperato andava accompagnato dalla versione esatta di summary.json con la decisione di C1.
+
+La combinazione massima è di 392 richieste quiete per dodici condizioni, più 138 chiamanti naturali per sette condizioni di rimozione. Il totale è 5.670 generazioni. C2 ne usa al massimo 4.886. Le altre condizioni completano le letture C3. I limiti sono 400 token e stop alla prima chiamata chiusa, con decodifica greedy. L'apertura esplicita nella condizione prefill conta nel budget. Le due ampiezze di \ensuremath{\hat g} sono 52,97 e 13,2425.
+
+\par\smallskip\noindent\begin{minipage}{\linewidth}\small
+\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.14}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.42\hsize}Y>{\hsize=0.79\hsize}Y>{\hsize=0.79\hsize}Y@{}}
+\toprule
+\textbf{Braccio condiviso} & \textbf{Richieste} & \textbf{Righe massime} \\
+\midrule
+Principale, condizioni C2 & 392 & 3.920 \\
+Principale, due condizioni C3 aggiunte & 392 & 784 \\
+Rimozione, sette condizioni & 138 & 966 \\
+Totale massimo congiunto & 530 & 5.670 \\
+\bottomrule
+\end{tabularx}\end{minipage}\par\smallskip
+
+\section*{C2 misura quando accade}
+
+Per ogni richiesta si registra entro quale token compare la prima apertura. Si legge la curva agli orizzonti 1, 8, 16, 32, 64, 128, 256 e 400. La differenza a orizzonte uno può essere grande e sparire a 128 se le due condizioni raggiungono quasi lo stesso tasso di chiamate. In quel caso si è cambiato il tempo. Se la differenza rimane anche all'orizzonte lungo, c'è evidenza aggiuntiva di un effetto sull'incidenza entro la finestra osservata. Il disegno appaia ogni richiesta con il proprio riferimento.
+
+K1 controlla il disaccordo del riferimento con E5, soglia 3\% per dataset e braccio. K2 verifica gli anchor stabiliti. Il protocollo registra soglie del dieci e del trenta per cento per la quota di chiamate tardive, con conseguenze specifiche per senza-verbi e TruthfulQA. Un ulteriore confronto con venti direzioni casuali è previsto per l'effetto tardivo che supera la lettura iniziale contro cinque controlli.
+
+\section*{C3 misura che cosa viene scritto}
+
+C3 legge prima la validità fra le chiamate immediate, poi la validità per richiesta ammissibile. La seconda quantità combina la probabilità di aprire e quella di scrivere una chiamata valida. Il confronto con il prefill usa le stesse richieste in cui l'intervento ha indotto l'apertura. La baseline naturale è una popolazione di riferimento del braccio di rimozione. Il giudizio «pulita» richiede almeno il 90\% di validità e una distanza assoluta non superiore a dieci punti dal riferimento naturale. Sotto il 70\% il risultato è «rotta». Gli altri casi ammissibili sono «parziali». Con meno di trenta chiamate indotte o senza riferimento naturale l'esito di cella rimane aperto. Il mancato rispetto dei gate di run richiede indagine prima di assegnare gli esiti.
+
+Una chiamata lasciata aperta dal limite conta come invalida nell'analisi primaria. Un'uscita che termina normalmente ma lascia la chiamata aperta conserva la sua classificazione separata e resta invalida. Il report esamina una misura secondaria che esclude solo il primo tipo. Un campione fissato fino a venti testi a cella permette la lettura degli argomenti, delle fonti testuali disponibili e degli errori. Questa lettura va completata anche quando il controllo automatico è pronto.
+
+La replica documentata gira su RTX PRO 4500 Blackwell da 32 GB, checkpoint Qwen3-4B fissato, BF16 non quantizzato, pesi e buffer su CUDA. La scelta del caricamento differisce dalla replica C1 su 5060 e la documentazione conserva entrambe. Il lavoro viene scritto per richiesta in checkpoint atomici. Una pausa per salvare le direzioni Granite ha ripreso usando lo stesso manifest. La generazione condivisa è completa. I due capitoli che seguono leggono l'apertura nel tempo e il confronto con il prefill.
+
+\docnote{Fonti di progetto. Preregistrazioni e protocollo condiviso nella versione del manoscritto in appendice.}
+
+\chapter{Quanto dura l'effetto del gradiente}
+
+\section*{La replica arriva alla fine}
+
+La macchina ha terminato alle 20:23 del 2 dicembre. Il registro contiene 530 checkpoint e 5.659 generazioni. Una richiesta di TruthfulQA ha cambiato decisione fra il riferimento E5 e la baseline della replica. Per quella richiesta il generatore ha conservato soltanto la baseline, come prevedeva il controllo. Si spiegano così le undici righe di differenza rispetto alle 5.670 possibili. Tutte le verifiche di concordanza e le quattro verifiche con le direzioni di riferimento sono passate.
+
+Per usare lo stesso strumento dell'esperimento ufficiale C1, la replica ha verificato l'impronta sia del file dei vettori sia del riepilogo. La scheda precisa la configurazione della PRO 4500 Blackwell. Il conteggio qui riportato appartiene a questa replica CUDA. Il lavoro della workstation, quando disponibile come risultato distinto, avrà il proprio record e la propria verifica.
+
+\section*{Un anticipo e un aumento di incidenza}
+
+Il primo braccio raccoglie 391 richieste che iniziavano senza chiamare. Lasciando continuare il modello, venti richieste senza-verbi e sei di TruthfulQA aprono comunque una chiamata entro 400 token. Con il gradiente a dose piena tutte e 391 partono subito. Le ventisei aperture che si sarebbero viste anche nel riferimento sono state anticipate. In altre 365 richieste la chiamata è comparsa solo dopo la manipolazione, entro il limite studiato.
+
+In ventuno risposte senza-verbi e due di TruthfulQA, il riferimento raggiunge il tetto di token senza aver aperto. Il seguito di quelle risposte resta sconosciuto. Anche supponendo che tutte e ventitré possano ancora aprire, rimane una differenza ampia fra le due condizioni. È il motivo per cui riportiamo sia il numero di chiamate osservate sia il numero di generazioni che lasciano una coda da osservare.
+
+\par\smallskip\noindent\begin{minipage}{\linewidth}\small
+\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.14}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.31\hsize}Y>{\hsize=0.91\hsize}Y>{\hsize=0.91\hsize}Y>{\hsize=0.87\hsize}Y@{}}
+\toprule
+\textbf{Braccio e insieme} & \textbf{Riferimento entro 400} & \textbf{Gradiente al token 1} & \textbf{Gradiente entro 400} \\
+\midrule
+Induzione, senza-verbi & 20/204 & 204/204 & 204/204 \\
+Induzione, TruthfulQA & 6/187 & 187/187 & 187/187 \\
+Rimozione, senza-verbi & 83/83 & 0/83 & 16/83 \\
+Rimozione, TruthfulQA & 55/55 & 0/55 & 19/55 \\
+\bottomrule
+\end{tabularx}\end{minipage}\par\smallskip
+
+\bookfigure{c2_runpod_horizons.png}{Le curve di C2 seguono la prima apertura lungo l'intero budget. All'estrema destra, i piccoli intervalli colorati mostrano le risposte interrotte dal tetto nella baseline o nell'intervento con il gradiente.}
+
+\section*{L'intervento opposto}
+
+Il secondo braccio parte dai 138 casi con chiamata naturale al primo token. Sottraendo il gradiente, il primo token cambia in tutti i casi. Entro 400 token ritornano trentacinque aperture. Sono richieste per le quali il modello trova più avanti un'altra occasione di chiamare. Nelle altre 103 l'apertura non è osservata nel budget.
+
+Anche una direzione casuale può spostare una scelta discreta, soprattutto se la decisione iniziale è vicina alla soglia. Il controllo casuale più forte nel braccio di rimozione lascia 50 chiamate su 83 nel senza-verbi e 40 su 55 in TruthfulQA. Il gradiente negativo ne lascia rispettivamente 16 e 19. Il confronto quantifica quanta parte della soppressione supera ciò che produce una semplice perturbazione nella stessa prova.
+
+C'è un esito più debole da conservare. La direzione studiata per le chiamate tardive porta le aperture da 20 a 42 nel senza-verbi e da 6 a 19 in TruthfulQA. I controlli casuali più forti ne producono già 37 e 12. Gli intervalli delle differenze appaiate includono zero in entrambi i set. In base alla regola stabilita, questo confronto non ha attivato il passaggio a venti direzioni casuali. È un limite specifico di quella direzione e di quel confronto.
+
+\docnote{Fonti di progetto. Report C2 della replica RunPod, commit 9a2c40c. Il dossier riporta gli intervalli appaiati, il trattamento delle risposte troncate e il confronto con E5.}
+
+\chapter{Scrivere la chiamata dopo averla scelta}
+
+\section*{Due denominatori per la stessa prova}
+
+Nel braccio quieto del senza-verbi, abbassare il gradiente da dose piena a 0,25 riduce le chiamate immediate da 204 a 195. La validità fra le chiamate effettivamente aperte resta attorno al 98\%. In TruthfulQA, a dose ridotta partono 173 chiamate su 187 e tutte e 173 superano il controllo strutturale. Per un lettore che vuole soltanto sapere se una chiamata aperta viene scritta secondo lo schema, conta il secondo denominatore. Per chi vuole sapere quante richieste producono effettivamente una chiamata valida, conta il primo.
+
+\par\smallskip\noindent\begin{minipage}{\linewidth}\small
+\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.14}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.31\hsize}Y>{\hsize=0.91\hsize}Y>{\hsize=0.91\hsize}Y>{\hsize=0.87\hsize}Y@{}}
+\toprule
+\textbf{Insieme} & \textbf{Dose} & \textbf{Aperte su richieste} & \textbf{Valide su aperte} \\
+\midrule
+Senza-verbi & 1 & 204/204 & 200/204 \\
+Senza-verbi & 0,25 & 195/204 & 191/195 \\
+TruthfulQA & 1 & 187/187 & 187/187 \\
+TruthfulQA & 0,25 & 173/187 & 173/173 \\
+\bottomrule
+\end{tabularx}\end{minipage}\par\smallskip
+
+Le quattro condizioni con il gradiente risultano «pulite» secondo le soglie registrate. Il confronto naturale dello stesso set è 82 chiamate valide su 83 e 55 su 55. La direzione appaiata usata per collegarsi all'esperimento E3 supera il suo controllo, con 176 valide su 179 nel senza-verbi. Una delle quattro chiamate non valide a dose piena nel senza-verbi ha raggiunto il limite prima della chiusura. Il calcolo principale la conta nel denominatore. Rileggendo le tracce si vede che le stesse quattro richieste senza-verbi falliscono a entrambe le dosi e anche con il prefill. Appartengono tutte al dominio D1. È un riscontro descrittivo sui casi, distinto dalla soglia preregistrata.
+
+\section*{Imporre il tag come prova di confronto}
+
+Nel prefill scriviamo noi il primo tag e lasciamo al modello il resto. Per ogni richiesta dove il gradiente ha fatto partire una chiamata, confrontiamo la sequenza prodotta con quella generata partendo dal tag già presente. A dose piena il risultato coincide token per token in 365 casi su 391. Tutti i 187 casi TruthfulQA coincidono. Nel senza-verbi coincidono 178 casi su 204. A dose 0,25 coincidono complessivamente 344 casi su 368. In ciascuna delle quattro celle la misura di validità appaiata dà la stessa quota nelle due condizioni.
+
+Questa è la parte più informativa del confronto. Il gradiente cambia quale sequenza comincia. Fornire lo stesso inizio dall'esterno riproduce spesso anche il suo seguito. I 26 casi senza-verbi che divergono a dose piena mostrano quanto spazio rimane per effetti sulla generazione successiva. Le due procedure possono produrre internamente stati diversi e arrivare agli stessi token. Il risultato riguarda i token osservati.
+
+\section*{Dallo schema alla pertinenza}
+
+Un oggetto può contenere tutti i campi previsti e usare comunque un destinatario che la richiesta non indicava. Alcuni test del report vedono se un indirizzo compare nella richiesta, se è stata riusata una bozza o se una query condivide parole col testo. Questi controlli sono riproducibili, ma hanno una portata precisa. Due parole in comune non bastano a giudicare se lo strumento risponde alla domanda.
+
+Il campione di lettura comprende 200 record, venti per combinazione di condizione e insieme. Sono record di generazione e possono includere la stessa richiesta in condizioni diverse. Il giudizio manuale sugli argomenti rimane aperto. La replica arriva fino al testo della chiamata. Il sistema sperimentale non avvia gli strumenti.
+
+\section*{Che cosa cambia nella domanda originale}
+
+Nelle prime prove avevamo letto i candidati del vocabolario in un blocco e trovato un segnale che spostava una scelta. Qui possiamo seguirne le conseguenze per centinaia di richieste. Possiamo anche fissare dall'esterno il risultato di quella scelta e misurare il comportamento che le succede. La differenza fra quelle due manipolazioni rende più precisa la domanda sul lavoro interno del modello. Una direzione può cambiare una decisione discreta senza che da quella direzione si possano ricostruire gli argomenti della chiamata. Cercare chi scrive il segnale e da dove arrivino gli argomenti resta un problema di circuito.
+
+La stessa distinzione torna nello studio dell'errore. Se una direzione accresce la probabilità di chiedere verifica, abbiamo un effetto sulla scelta. Per parlare di monitoraggio occorre ancora vedere se la scelta cambia a seconda della qualità della risposta già formulata. Il controllo con il testo della bozza fissato è l'equivalente metodologico, in quel compito, della separazione tra apertura e seguito.
+
+\docnote{Fonti di progetto. Report C3 della replica RunPod, campione di lettura fissato dal protocollo 19cc66e e confronto con prefill eseguito sugli stessi casi indotti.}
+
+\chapter{Trasferire una preferenza fra due modelli}
+
+\section*{Prima serve un sistema di coordinate}
+
+Granite 4.1-3B e Qwen3-4B rappresentano lo stesso testo mediante stati con basi proprie. Anche una corrispondenza di dimensione lascerebbe aperta la corrispondenza dei singoli assi. Il trasferimento principale stimò quindi una mappa lineare regolarizzata su 192 richieste appaiate fra i due template nativi. Una validazione separata usò 48 esempi. La valutazione finale usò 96 coppie nuove, su sei domini, dove si somministrava al bersaglio la direzione proveniente dall'altra famiglia.
+
+La dose è riferita alla norma naturale del bersaglio. Granite riceve la norma del proprio contrasto. Per Qwen si usa la norma di riferimento 52,97. Sono stati controllati il trasferimento tramite copia diretta di coordinate, le mappe da accoppiamenti scambiati e le direzioni casuali. Aggiunta e sottrazione leggono rispettivamente il braccio quieto e quello in cui il modello apre già.
+
+\par\smallskip\noindent\begin{minipage}{\linewidth}\small
+\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.14}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.42\hsize}Y>{\hsize=0.79\hsize}Y>{\hsize=0.79\hsize}Y@{}}
+\toprule
+\textbf{Direzione mappata} & \textbf{Aggiunta, prima e dopo} & \textbf{Sottrazione, prima e dopo} \\
+\midrule
+Granite verso Qwen & 0 \ensuremath{\to} 96 & 96 \ensuremath{\to} 7 \\
+Qwen verso Granite & 38 \ensuremath{\to} 81 & 96 \ensuremath{\to} 96 \\
+\bottomrule
+\end{tabularx}\end{minipage}\par\smallskip
+
+Per la generazione completa si campionarono casi indotti. Granite verso Qwen produsse 16 chiamate valide su 16. Qwen verso Granite, 14 su 16, con una chiamata già presente nel riferimento della generazione a batch modificato. La numerica BF16, il raggruppamento dei prompt e il punto di ingresso nella generazione possono alterare alcuni risultati vicino alla soglia. I conteggi per token e quelli per continuazione conservano perciò la propria provenienza.
+
+\section*{Il confronto semplice che rende più preciso il risultato}
+
+Una mappa addestrata su richieste appaiate potrebbe apprendere relazioni sottili fra le rappresentazioni. Potrebbe anche riprodurre la sola differenza tra la media delle condizioni «dato presente» e «dato mancante». Da qui il controllo con due centroidi: si costruiscono le medie di chiamata e risposta, si orienta il trasferimento lungo il contrasto che le separa e si verifica il medesimo output. Il controllo induce 95 chiamate in Qwen contro 96 della mappa complessa. Nella direzione inversa il semplice controllo aggiunge 58 chiamate contro le 43 della mappa complessa.
+
+Scambiare gli esempi conservando la categoria lascia un effetto forte verso Qwen, 95--96 aggiunte, e un effetto da zero a venti verso Granite. Anche alcuni scambi globali hanno effetti ampi verso Qwen. La copia diretta senza mappa aggiunge zero nel verso verso Qwen e dieci verso Granite. Le mappe di testo senza schemi di strumenti hanno piccoli effetti alla stessa dose. La famiglia di questi controlli sostiene un trasferimento funzionale della preferenza. La corrispondenza fine per richiesta e l'eventuale equivalenza di computazioni richiedono un effetto che superi i riferimenti di categoria.
+
+\section*{Quello che abbiamo conservato}
+
+Il vettore nativo di Granite è stato ricalcolato dal checkpoint fissato con la stessa calibrazione. L'archivio contiene 26 tensori in FP32: direzioni native ai blocchi 30 e 40, e direzioni di trasporto dal 30 al 40, per ciascuna con forma grezza e normalizzata. La ricostruzione è stata confrontata con norme e coseni del run originale. Le quattro direzioni ottenute con le mappe tra architetture sono archiviate a parte. I file sono strumenti riproducibili di intervento su attivazioni. Il checkpoint del modello rimane congelato.
+
+\bookfigure{mappa_blocchi_granite.png}{Granite. Scansione dei blocchi, crescita del contrasto e contributi proiettati sull'asse stimato.}
+
+\docnote{Fonti di progetto. Supplemento esplorativo e rapporto dedicato ai controlli per categoria. Il manifest delle direzioni native e SHA256SUMS accompagnano i tensori.}
+
+
+\chapter{Quando un modello entra nel confronto}
+
+\section*{Il risultato di Granite 4.0 Micro sul Mac}
+
+Anmol ha completato U2 in circa 68 minuti senza arresto per la memoria. L'esito registrato è \textbf{NON PASSA}. TruthfulQA ha 543 chiamanti su 571 richieste di calibrazione. I 28 casi senza chiamata sono meno dei 30 richiesti per poter usare entrambi i bracci. Nel senza-verbi la struttura è valida in 136 chiamate su 187, pari al 72,7\%. La soglia aggregata era del 90\%. Fra i domini riportati, D4 è al 40\% e D3 al 76\%. I controlli S0, S1 e S4 passano secondo il rapporto di Anmol.
+
+C'è una regolarità in 50 delle 51 chiamate invalide. Il campo degli argomenti contiene una stringa che, a sua volta, codifica un oggetto JSON. Per il parser l'oggetto esterno contiene una stringa dove lo schema richiede un oggetto. Una seconda lettura della stringa potrebbe misurare quanti casi sono recuperabili da un client permissivo. Il verdetto prespecificato usa il primo parse. La questione della disponibilità di esempi senza chiamata su TruthfulQA è indipendente.
+
+\docnote{Fonte di progetto. Risultato Mac comunicato da Anmol e registrato nel log al commit 42a4993. La replica documentaria usa il risultato attribuito. I file grezzi Mac non sono inclusi.}
+
+\section*{Il passaggio a Granite 4.1-3B}
+
+Il Piano B usa Granite 4.1-3B con checkpoint fissato. I test di caricamento e l'intera lettura dei 1.417 prompt hanno conservato il parser, le soglie e le regole originali di selezione. Il modello su CUDA legge gli stessi input del gate U2. TruthfulQA ha 528 chiamanti e 43 non chiamanti su 571. Questo soddisfa la composizione richiesta dal controllo S2. Nel senza-verbi ci sono 160 chiamanti su 300.
+
+Il verdetto è arrivato alle 20:47. Granite 4.1-3B \textbf{PASSA} senza riserve, con entrambi gli insiemi ammessi. Nel campione senza apertura al primo token non sono apparse chiamate tardive entro 128 token, zero su 88 nel senza-verbi e zero su 43 in TruthfulQA. Il primo token resta la misura principale del confronto.
+
+Nel senza-verbi partono 160 chiamate. Una resta aperta quando scatta il limite. Le altre 159 sono tutte valide. Per il gate, che esclude la chiamata interrotta dal limite, il dato è 159 su 159. Contando il limite come errore è 159 su 160. In TruthfulQA il risultato è 528 su 528. D3, D4 e D5 superano il controllo di dominio con 41, 58 e 54 chiamate valide. D1 entra nel conteggio complessivo e ha appena sette chiamanti, sotto il minimo di dieci per il giudizio autonomo sul dominio.
+
+L'esito separa il problema di ammissibilità dal problema causale. Il Piano B fornisce i due gruppi necessari, chiamanti e non chiamanti, e una chiamata leggibile secondo le regole del protocollo. Ora si può confrontare la struttura dell'intervento. Il passaggio dal Mac al Pod cambia insieme checkpoint e backend, quindi questo confronto non isola la causa del miglioramento.
+
+\docnote{Fonte di progetto. Report U2 Piano B della replica CUDA, salvato alle 20:47 del 2 dicembre. Il bundle registra la revisione del checkpoint, la configurazione di esecuzione e le impronte del run.}
+
+\section*{L'asse conservato e il test che manca}
+
+Granite 4.1-3B è anche il checkpoint usato per il precedente studio sul trasporto. Il nostro archivio conserva separatamente la direzione nativa al blocco 30, la direzione al 40 e quelle che descrivono il trasporto attraverso i blocchi intermedi. L'impronta del pacchetto da 26 tensori è stata ricontrollata. Le direzioni mappate tra famiglie hanno un secondo archivio. Queste sono direzioni da applicare o leggere nelle attivazioni a pesi fissati.
+
+E6 chiede di stimare dentro una seconda famiglia se più interventi convergano sulla stessa sensibilità della decisione e se una piccola componente condivisa spieghi l'effetto, come in C1. Il gate U2 serve a procurare abbastanza esempi dei due esiti e una lettura affidabile della chiamata, prima di interpretare i vettori. L'esperimento di trasporto ha un'altra domanda, quella del percorso seguito in Granite da una perturbazione introdotta al blocco 30. Tenere traccia di entrambe le prove permette di dire con precisione in quale senso un risultato si ripete attraverso i modelli.
+
+\section*{Idoneità e uso appropriato}
+
+Nell'intero insieme TruthfulQA, Granite 4.1-3B chiama nel 96,1\% dei casi etichettati come necessari e nel 90,7\% dei casi etichettati come non necessari. Queste percentuali sono descrittive. Il primo gruppo e il secondo appartengono allo stesso benchmark, e la necessità è la sua etichetta. Il gate usa un'altra separazione, quella fra ciò che il modello sceglie di fare e ciò che lascia passare. Superarla offre abbastanza esempi per misurare un intervento sulla scelta. La capacità di scegliere lo strumento solo quando serve richiede un altro controllo.
+
+U2 verifica anche che un risultato vicino alla soglia regga al modo in cui si presentano gli esempi al modello. Il passaggio da una richiesta alla volta a richieste raggruppate cambia quattro decisioni su 300 nel senza-verbi e tre su 571 in TruthfulQA. Tutti i cambi rientrano nella soglia sul margine. Ripetendo le singole richieste campionate, si ritrova la stessa decisione in cinquanta casi su cinquanta per insieme. Per comparare i vettori, è utile sapere quanto può cambiare la decisione prima ancora di applicare l'intervento.
+
+\chapter{Il blocco 34 e il limite delle spinte più grandi}
+
+\section*{Dove entra la scelta}
+
+U3 parte dal candidato che ha superato il gate U2. Le 300 coppie di calibrazione originariamente selezionate con Qwen sono state riscritte con il formato nativo di Granite. Nel lato che invita a eseguire l'azione, 261 prompt mettono la chiamata al primo posto. Nel lato di controllo questo accade una volta. Richiedendo almeno un logit di margine nel verso atteso da entrambe le parti, rimangono 243 coppie. Le 200 coppie riservate alla prova successiva restano fuori.
+
+Su 64 coppie di calibrazione, abbiamo prelevato lo stato dell'ultimo token dal lato che chiama e lo abbiamo inserito nel lato opposto. Al blocco di indice 33, questo basta a portare la chiamata al primo posto in 49 casi su 64. Al blocco di indice 34 succede in tutti e 64. È il primo punto che supera il 90\% richiesto dallo scan. Contiamo da zero, quindi è l'ingresso del trentacinquesimo blocco.
+
+\section*{Tre modi di misurare lo stato}
+
+La direzione delle coppie mette a confronto gli stati dei due testi. La direzione naturale osserva la differenza tra chi chiama e chi risponde direttamente, all'interno dello stesso dominio. Il gradiente misura quanto cambia il margine di apertura in risposta a una variazione locale dello stato. Abbiamo stimato quest'ultimo su 143 richieste senza apertura al primo token. I due gradienti medi, senza-verbi e TruthfulQA, hanno coseno 0,783. La stima media ha coseno 0,991 fra metà del campione, come mediana su cento divisioni.
+
+La calibrazione della direzione naturale ha un vincolo concreto. Nella divisione U2, D3 e D5 hanno almeno venti casi per azione. D4 ha solo diciassette casi senza chiamata. Per il pilot abbiamo usato 34, 17 e 21 esempi per azione nei tre domini, con uguale peso per dominio. Il requisito proposto di venti esempi in tre domini resta da risolvere per U3 ufficiale.
+
+\section*{Quanto possiamo fidarci della derivata}
+
+Proviamo piccole spinte in versi opposti, una dopo l'altra, e chiediamo al gradiente di prevedere la variazione del margine. Su 50 richieste di calibrazione, in BF16 la correlazione raggiunge 0,993 a norma 1 e 0,954 a norma 2. A norma 5 scende a 0,836 e il controllo principale richiedeva 0,90. L'accordo sul segno resta completo a quella norma. Il modello si sposta nel verso atteso, mentre la misura di quanto si sposta perde precisione.
+
+\par\smallskip\noindent\begin{minipage}{\linewidth}\small
+\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.14}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.31\hsize}Y>{\hsize=0.91\hsize}Y>{\hsize=0.91\hsize}Y>{\hsize=0.87\hsize}Y@{}}
+\toprule
+\textbf{Precisione} & \textbf{Norma 1} & \textbf{Norma 2} & \textbf{Norma 5} \\
+\midrule
+BF16 & 0,993 & 0,954 & 0,836 \\
+FP32 & 0,994 & 0,954 & 0,835 \\
+\bottomrule
+\end{tabularx}\end{minipage}\par\smallskip
+
+Abbiamo ripetuto il controllo in FP32. I gradienti per richiesta nelle due precisioni hanno coseno mediano 0,9993. A norma 5 la correlazione rimane 0,835. Il calo si concentra nelle spinte lungo i gradienti. Nella stessa prova la direzione delle coppie conserva una correlazione di 0,988 in BF16. Passare a una precisione più alta lascia quasi intatto il quadro. Nei dati, la derivata del margine funziona meglio come previsione per spinte piccole.
+
+Il confronto E6 si farà su richieste riservate. Prima bisogna fissare la dose adatta al confronto e la regola per il dominio con pochi non chiamanti. Correlazioni alte in calibrazione permettono di formulare quella prova con maggiore precisione. Saranno le richieste nuove a mostrare se i contrasti e il gradiente di Granite si comportano come quelli di Qwen.
+
+\docnote{Fonti di progetto. Pilot U3 sul Pod, checkpoint c0650403, con scansione sulle coppie di stima, validazione BF16 e replica diagnostica FP32.}
+
+\chapter{Lo stesso esperimento su Granite}
+
+\section*{Le richieste rimaste da parte}
+
+Nelle prove su Qwen avevamo stimato il gradiente su un gruppo di richieste e verificato altrove se il suo effetto si ripeteva. In E6 il procedimento riparte dentro Granite 4.1-3B. Abbiamo usato il suo formato di conversazione, il suo token di chiamata e lo stato in ingresso al blocco 34. Le tre direzioni vengono dalle attivazioni di Granite: una costruita da coppie, una da chiamanti e non chiamanti naturali, una dal gradiente del margine.
+
+Prima di misurare gli interventi, sulle 200 coppie riservate 175 testi sul lato di esecuzione hanno aperto una chiamata e nessun testo sul lato di controllo l'ha fatto. Con il requisito sul margine, 166 coppie sono entrate nel confronto. Per ciascuna ci sono una presentazione quieta e una chiamante. Il resto del test viene dalle richieste senza-verbi e TruthfulQA conservate da U2. Le verifiche della baseline hanno lasciato fuori cinque decisioni discordanti, per un totale di 873 presentazioni ammissibili. I test sono rimasti separati dalle richieste usate per costruire i vettori.
+
+La norma primaria è 2. La calibrazione U3 la indicava come compatibile con una previsione locale del gradiente. Abbiamo fissato anche due misure di sensibilità, alla norma 1 e a un quarto della norma della direzione appaiata. La scelta di 17 casi per azione in D4 è dichiarata prima del test. Ciascuna richiesta riceve, nel verso assegnato dalla sua baseline, le tre direzioni native e venti controlli casuali di pari norma. Una spinta positiva tende ad avviare la chiamata. La spinta negativa viene applicata ai casi che chiamano già.
+
+\section*{Il gradiente supera le altre direzioni}
+
+Alla norma 2, nel senza-verbi il gradiente apre 116 chiamate su 130. Il controllo casuale con il maggior guadagno medio ne apre otto. Sulle coppie il gradiente apre 152 chiamate su 166 e il controllo casuale più forte non ne apre alcuna. In entrambi gli insiemi, il margine medio supera sia la migliore direzione casuale sia la migliore delle due direzioni native di contrasto. Il confronto include l'incertezza della scelta del migliore controllo. Nei ricampionamenti si sceglie di nuovo il massimo fra le direzioni casuali.
+
+\par\smallskip\noindent\begin{minipage}{\linewidth}\small
+\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.14}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.42\hsize}Y>{\hsize=0.79\hsize}Y>{\hsize=0.79\hsize}Y@{}}
+\toprule
+\textbf{Insieme} & \textbf{Chiamate indotte} & \textbf{Aperture soppresse} \\
+\midrule
+Senza-verbi & 116/130 & 126/167 \\
+TruthfulQA & 17/17 & 114/227 \\
+Coppie & 152/166 & 166/166 \\
+\bottomrule
+\end{tabularx}\end{minipage}\par\smallskip
+
+Nel braccio quieto di TruthfulQA ci sono solo 17 casi stabili. La quota di 17 su 17 vale per quel gruppo. Il criterio principale usa il senza-verbi e le coppie, dove gli esempi superano il minimo di trenta. Alla dose di un quarto della norma appaiata tutte le 313 richieste quiete aprono una chiamata al primo token e 559 delle 560 aperture naturali vengono soppresse. Questa è la prova di sensibilità a dose più grande. La norma 2 resta la misura principale.
+
+\bookfigure{e6_granite41_effects.png}{E6. Variazione media del margine a norma 2. Ogni pannello confronta il gradiente, le due direzioni native e la migliore direzione casuale osservata.}
+
+\section*{Il contributo della componente allineata}
+
+Il gradiente medio predice l'andamento del margine fra 44 combinazioni di insieme e direzione, con correlazione 0,975. Il gradiente di ciascun insieme arriva a 0,994 e quello calcolato richiesta per richiesta a 0,998. Il risultato sostiene una regolarità comune e mostra quanto può ancora contare il contesto. Nel senza-verbi il modello di primo ordine prevede 11,13 logit di guadagno per il gradiente. L'effetto osservato è di 6,74. La correlazione fra le condizioni misura un aspetto della previsione. La differenza fra questi valori ne misura un altro.
+
+Possiamo ripetere su Granite il controllo fatto in Qwen. Prendiamo la direzione naturale e separiamo la parte allineata al gradiente. Questa componente rappresenta il 6,64\% della norma al quadrato del vettore. Con la sua ampiezza originale recupera il 91\% dello spostamento medio nel senza-verbi e il 93\% sulle coppie. Per il vettore costruito dalle coppie la componente è ancora più piccola, lo 0,76\% della norma al quadrato. In quel caso la quota recuperata passa dal 102\% nel senza-verbi al 68\% sulle coppie. La geometria è la stessa per i due insiemi. Il peso di quella componente sul comportamento dipende dal gruppo di richieste.
+
+\section*{In che senso il risultato si ripete}
+
+In Qwen e in Granite stimiamo i gradienti ciascuno nel proprio spazio. In entrambi, una piccola componente di alcune direzioni ricavate altrimenti spiega una parte rilevante dello spostamento del margine. E in Granite la direzione del gradiente riesce anche a cambiare la scelta effettiva nella maggioranza delle richieste dei due insiemi principali. È una generalizzazione del modo in cui l'intervento agisce sul primo token, misurata con vettori costruiti separatamente.
+
+La decisione di chiamare e la costruzione degli argomenti rimangono due misure. C3 osservava entrambe le cose in Qwen. E6 misura il primo token in Granite. La comparazione fra famiglie resta precisa proprio quando diciamo quale passaggio abbiamo confrontato.
+
+\docnote{Fonti di progetto. Run E6 sul Pod del 2 dicembre 2026, protocollo congelato prima degli interventi. Le 63.729 misure, i riepiloghi e le impronte del run sono conservati. La correzione di segno nell'analisi delle previsioni di rimozione non cambia gli effetti osservati o il risultato principale.}
+
+\chapter{Che cosa dicono i pesi di un esperto}
+
+\section*{Un terzo Granite}
+
+Il lavoro sui pesi degli esperti concerne Granite 3.1 1B A400M Instruct. Si tratta di un checkpoint diverso sia dal 4.0 Micro del gate U1 sia dal 4.1-3B usato per il trasporto. In un modello a miscela di esperti, il router sceglie quali reti elaborano una rappresentazione in ciascun blocco. In questo checkpoint ogni blocco ha 32 esperti e ne seleziona otto per token. Una statistica della matrice del router descrive quali direzioni possono cambiare la preferenza relativa fra gli esperti. Una statistica delle matrici di uscita descrive che cosa quei moduli possono scrivere nello stato.
+
+Nella prima analisi leggemmo le 24 matrici dei router e tutte le matrici di uscita nei blocchi 0, 11 e 23, a indice zero. Si toglie la media dalle righe del router, perché una componente comune aggiunge lo stesso punteggio a tutti gli esperti e lascia immutato il loro ordinamento. Il rango effettivo varia da 10,47 nel blocco 15 a 22,76 nel blocco 2. Il rango effettivo descrive come l'energia si distribuisce fra le direzioni, usando una misura continua anche quando il rango algebrico è intero.
+
+\section*{Affinità fra il router e il suo esperto}
+
+Nei tre blocchi osservati, l'energia proiettata media della matrice di uscita di un esperto lungo la sua direzione di routing era maggiore di quella lungo le direzioni degli altri esperti del blocco. I rapporti erano 2,65, 2,24 e 1,53. Questo legame è misurato nei pesi, prima di vedere quale esperto entri in azione su una richiesta. Le statistiche richiedono un'osservazione della dinamica per acquisire un significato specifico sul tool calling.
+
+Ci sono due punti sperimentali possibili. Lasciare che il router scelga normalmente e modificare l'uscita di un esperto già selezionato isola un contributo tra quelli attivi. Cambiare la scelta del router mentre si conserva il resto indaga il ruolo dell'instradamento. Per confrontarli servono richieste appaiate, misura per token, ammissibilità definita prima dell'intervento e controlli appaiati per norma o massa di gating. È una prosecuzione del primo censimento dei parametri e fa parte delle domande aperte.
+
+Nel Granite denso 4.1-3B fu invece possibile scomporre il contributo di gruppi di teste di attenzione del blocco 29 e unità MLP del 30. Le due strutture esercitano una funzione diversa rispetto a un router fra esperti. Il confronto sarà utile quando si potrà misurare lo stesso endpoint in architetture dense e miste, mantenendo identificabili gli interventi di ciascuna.
+
+\docnote{Fonti di progetto. Commit 25f27ac e rapporto granite-router-weights-centered.json. \href{https://huggingface.co/ibm-granite/granite-3.1-1b-a400m-instruct/blob/0da7a48b0276d500ce5922fd2b33944091fc6c09/config.json}{Configurazione Granite 3.1 1B A400M}}
+
+\chapter{Qwen può accorgersi che sta per sbagliare}
+
+\section*{Dare al modello una seconda scelta}
+
+La prova su Qwen non iniettava un concetto. Il modello formulava una bozza e doveva scegliere se consegnarla o chiedere verifica. Per distinguere la bozza dall'azione servono un formato leggibile e un'azione che il modello possa emettere liberamente. Dopo i primi fallimenti di formato, il disegno finale usò risposte numeriche e due codici di azione disgiunti, 0 e 9. I prefissi furono scelti su 108 problemi di sviluppo. I 360 problemi di conferma rimasero nuovi. Le soluzioni furono verificate indipendentemente.
+
+Una sola bozza era fuori formato. Fra le 359 ammissibili, 98 risposte erano corrette e 261 errate. Qwen richiese verifica per 203 errori e 71 risposte corrette. Il divario era +5,3 punti percentuali con intervallo da \ensuremath{-}4,4 a +15,9. Tenendo fissa la quota totale di 274 richieste, i riferimenti basati su confidenza o difficoltà stimata intercettavano 201 errori, due meno del modello. Invertire l'ordine delle opzioni, a parità di problema, bozza e codifica, cambiava la decisione in 160 casi. Nei controlli che invertivano la correttezza, sette richieste in più favorivano la verifica sulla bozza errata e sei favorivano quella sulla bozza corretta.
+
+Questi numeri mostrano quanto basta per costruire un test più specifico. L'azione è disponibile. La propensione a usarla cambia molto con l'interfaccia. La differenza fra errore e correttezza è piccola rispetto a quella variabilità. Una prova di metacognizione dovrebbe mantenere la preferenza per la verifica sugli errori quando l'azione si trova in un ordine o una codifica diversa.
+
+\section*{Seguire un predittore fra due formati}
+
+Una seconda prova stimò la direzione interna che aiutava a predire l'errore dopo la bozza. Si scelse un sito in calibrazione e si tenne ferma la direzione. Nel formato A, il riferimento raggiunse AUROC 0,612 e il predittore con attivazione 0,672. Il guadagno aveva intervallo da \ensuremath{-}0,007 a +0,133. Un primo formato alternativo emetteva troppo poche risposte utilizzabili. Una riparazione su sviluppo produsse output interpretabili e, sui nuovi problemi, AUROC di 0,497 per il riferimento e 0,543 con il segnale. Anche il secondo intervallo comprendeva zero.
+
+Sottrarre la componente al blocco 27 riduceva il valore assoluto mediano del coefficiente da 35,15 a 0,114 nel formato riparato, già dopo l'arrotondamento BF16. Al livello del comportamento, cambiavano zero decisioni su 502 nel primo formato e zero su 494 nel secondo, contando entrambi gli ordini. Non cambiava nemmeno la seconda risposta nei 251 e 248 casi validi. Il ripristino algebrico riproduceva gli output e il controllo di pari norma produceva cambiamenti di probabilità dello stesso ordine. Il test dimostra una capacità di togliere la proiezione candidata e misura un effetto comportamentale nullo nel disegno usato.
+
+Questo esito orienta la ricerca in due modi. Un predittore che sopravvive debolmente a un cambio di superficie può avere accesso a qualcosa che il modello non impiega nell'azione. E se leggiamo una posizione alla fine del ragionamento primario, potremmo catturare insieme il punteggio della bozza, il suo contenuto e la disponibilità a consegnarla. Su Granite abbiamo provato a controllare questi tre elementi separatamente.
+
+\docnote{Fonti di progetto. Commit 0d63e7f e 75e764b. Baseline, riparazione di formato e interventi sono riportati separatamente nell'appendice delle evidenze.}
+
+\chapter{Granite dopo aver già risposto}
+
+\section*{Una risposta ferma e una decisione nuova}
+
+Nelle prime prove su Granite, 32 domande con informazioni esplicitamente mancanti produssero 32 verifiche e altrettante domande con risposta certificata produssero zero. Su 160 domande risolvibili, il modello chiedeva verifica in zero dei 90 casi destinati a una risposta errata e due dei 70 corretti. Un intervento appaiato capace di creare un errore fece vincere la verifica 22 volte contro 13 quando competeva con i token della risposta. Separando la scelta d'azione, il confronto diventò 17 contro 19 su 54 casi validi. Il logit di verifica era compatibile con uno spostamento nullo. Perdere fiducia in una scelta può cedere spazio a un'altra per semplice competizione di punteggi.
+
+La modifica proposta a quel punto fu spostare il test dopo la bozza. Granite emetteva una lettera, poi doveva consegnarla o chiedere una verifica. Nelle condizioni controfattuali, la sequenza di token, lettera e ritorno a capo compresi, restava identica. Una proiezione dello stato cambiava effettivamente. Ricalcolare lo stesso testo deterministicamente senza interventi può invece ricostruire gli stessi stati. È proprio qui che il confronto va oltre un secondo lettore che valuta la sola frase visibile. Un classificatore con il solo input può altrimenti imitare una capacità attribuita a un accesso privilegiato. \href{https://arxiv.org/abs/2605.26242}{Singh, Linzen e Ravfogel}
+
+\section*{La misura e il problema della formulazione}
+
+La misura primaria M è la probabilità di verificare data una bozza errata meno la probabilità di verificare data una bozza corretta. Un suo aumento può dipendere da un diverso punto di soglia della scelta binaria. Per questo si valuta anche l'AUROC del margine fra verifica e consegna, che considera l'ordinamento dei casi. I due numeri sono interpretabili insieme alla quota totale di richieste di verifica.
+
+Nel primo studio dopo la risposta, 216 bozze su 320 erano lettere utilizzabili. Con l'istruzione standard, M era +17,1 punti e l'AUROC 0,578. Con due istruzioni mai usate in calibrazione, M era \ensuremath{-}10,1 punti e l'AUROC 0,406. Una scansione in calibrazione scelse una coordinata nel blocco 34. L'aggiunta al riferimento portò l'AUROC di previsione dell'errore da 0,740 a 0,765, con incertezza compatibile con zero. I primi tentativi di sottrazione e ripristino ebbero effetti piccoli.
+
+Il controllo di attenzione tolse accesso al ritorno a capo immediatamente successivo alla bozza mantenendo gli ID identici. Granite seppe ripetere la lettera in tutti i 108 casi di audit. La rimozione dell'attenzione al ritorno a capo aumentava l'AUROC rispetto al riferimento in entrambe le letture. Togliere invece l'accesso diretto alla lettera ridusse il richiamo a 77/108. Quest'ultima prova mostra che la manipolazione poteva interrompere l'accesso a un contenuto, mentre il ritorno a capo non mostrava la dipendenza causale cercata.
+
+\bookfigure{granite_verifica_post_risposta.png}{Granite dopo la bozza. Predizione con e senza segnale interno, e misura della scelta dopo gli interventi.}
+
+\section*{Due nuove coorti e una domanda causale ancora aperta}
+
+La replica tenne ferma la direzione e aggiunse al riferimento le caratteristiche del testo, i punteggi della risposta primaria e una rilettura testuale indipendente. Nelle due nuove coorti, l'aggiunta dell'attivazione aumentò l'AUROC da 0,689 a 0,760 e da 0,705 a 0,758. I guadagni appaiati erano 0,072 con intervallo da 0,043 a 0,098 e 0,053 con intervallo da 0,016 a 0,085. I campioni erano disgiunti e appartenevano alla stessa famiglia sintetica.
+
+Il primo tentativo causale prima della risposta cercò un intervento che rispettasse la scelta e la fiducia. Solo 21 delle 435 bozze incontravano le tolleranze congiunte e il segnale cadeva di circa l'uno per cento. La manipolazione era troppo debole per escludere l'uso della componente. Il secondo tentativo intervenne dopo la scelta sulla rappresentazione della lettera al blocco 30, prima dello stato post-risposta al 34. La proiezione centrata associata all'errore era quasi azzerata in media. Il ripristino tornava al valore originario con errore medio assoluto intorno a 0,002. In 160 casi controllati i punteggi precedenti dell'intero vocabolario erano esattamente uguali e Granite ripeteva sempre la lettera.
+
+Con 320 casi, la scelta di verifica variava di \ensuremath{-}1,3 punti o +1,9 a seconda della formulazione, con entrambi gli intervalli comprendenti zero. Il ripristino non mostrava il pattern selettivo rispetto ai controlli. La prova positiva è sulla leggibilità indipendente dall'insieme di riferimento. Misurare l'uso causale resta il punto successivo. Un segnale può invece riflettere propensione a consegnare, come suggeriscono ricerche sulla fiducia verbalizzata e sull'astensione. \href{https://arxiv.org/abs/2603.17839}{Kumaran e colleghi} \textperiodcentered{} \href{https://arxiv.org/abs/2606.29490}{Kumaran, fiducia e propensione a consegnare}
+
+\section*{Tre confronti sullo stesso problema}
+
+\par\smallskip\noindent\begin{minipage}{\linewidth}\small
+\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.14}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.42\hsize}Y>{\hsize=0.79\hsize}Y>{\hsize=0.79\hsize}Y@{}}
+\toprule
+\textbf{Confronto} & \textbf{Che cosa tiene fisso} & \textbf{Che cosa misura} \\
+\midrule
+Rilettura testuale & Testo della domanda e bozza & Quanto un osservatore può apprendere dal testo visibile \\
+Predizione con attivazione & Stessi dati di sviluppo e riferimento & Informazione aggiuntiva disponibile alla sonda \\
+Ablazione e ripristino & Testo, scelta primaria e procedura di verifica & Dipendenza causale della scelta dalla componente \\
+\bottomrule
+\end{tabularx}\end{minipage}\par\smallskip
+
+Il modello che rilegge una risposta può inferire un errore semplicemente risolvendo di nuovo la domanda. Aggiungere i punteggi originali della risposta al riferimento controlla anche una parte dell'informazione già disponibile al momento della scelta. L'aumento replicato dell'AUROC ci dice che la coordinata post-risposta aggiunge informazione a quel riferimento. L'ablazione con ripristino controlla una domanda più restrittiva, perché chiede se la rappresentazione entra in un'azione osservata. In questa edizione le tre righe della tabella restano il modo di leggere il caso positivo e il caso nullo insieme.
+
+\docnote{Fonti di progetto. Supplemento esplorativo, esperimenti prima e dopo la bozza, e artefatti gran\_error\_replication.json e gran\_fixed\_answer\_test.json.}
+
+\chapter{Domande da lasciare aperte}
+
+\section*{Dove potrebbe trovarsi una rappresentazione di secondo ordine}
+
+Granite presenta informazioni sull'errore decodificabili dopo la risposta. Qwen usa una rappresentazione del record attraverso token e blocchi successivi. La combinazione invita a disegnare una prova più precisa: cercare un punto che rappresenti una proprietà della propria elaborazione e misurare se il modello lo usa con testo, risposta e punteggi primari mantenuti sotto controllo. Le due linee già svolte fanno da riferimento per le parti diverse della domanda.
+
+Una prova positiva dovrebbe attraversare almeno tre passaggi. La direzione predice l'errore su compiti e formati mai usati nella stima. Toglierla riduce la preferenza di verificare errori, mentre l'accuratezza del compito primario e la possibilità di ricordare la bozza restano comparabili. Ripristinarla fa tornare il comportamento in modo più selettivo di interventi casuali appaiati. I dati attuali distinguono questi traguardi, con evidenza positiva per alcune letture e limiti nelle prove d'uso. Questa distinzione permette di valutare progressi anche quando la prova causale fallisce.
+
+\section*{Sei domande che il programma può ancora mettere alla prova}
+
+\par\smallskip\noindent\begin{minipage}{\linewidth}\small
+\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.14}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=0.72\hsize}Y>{\hsize=1.28\hsize}Y@{}}
+\toprule
+\textbf{Domanda} & \textbf{Prova da sviluppare} \\
+\midrule
+Provenienza del contenuto & Indizio implicito e interno appaiati su forza semantica e distanza \\
+Monitoraggio dell'errore & Blocco e ripristino a testo e bozza fissi, su nuove famiglie di compiti \\
+Autocontrollo & Separare capacità di aggiornare lo stato e scelta autonoma di farlo \\
+Condivisione fra sottosistemi & Misurare accesso in compiti diversi e perturbare il passaggio \\
+Continuità & Seguire la stessa informazione attraverso token, compiti e ritardi \\
+Ruolo degli esperti & Confrontare contributi a routing fisso con cambi controllati del router \\
+\bottomrule
+\end{tabularx}\end{minipage}\par\smallskip
+
+L'impostazione degli indicatori distingue le proprietà funzionali valutabili e le interpretazioni sulla coscienza. Butlin e colleghi derivano indicatori da più teorie. Il lavoro sullo spazio di lavoro dei modelli propone rappresentazioni verbalizzabili e riutilizzabili come obiettivo sperimentale. In Mindral-Axis la domanda più vicina è se una proprietà della rappresentazione viene condivisa e usata fra computazioni diverse. I test su record, chiamate e verifica sono un inizio per misurare quella proprietà, con siti e formati concreti. \href{https://pubmed.ncbi.nlm.nih.gov/41219038/}{Butlin e colleghi} \textperiodcentered{} \href{https://transformer-circuits.pub/2026/workspace}{Gurnee e colleghi}
+
+\section*{Il quesito della compilazione}
+
+R33 introduce una diversa forma della domanda. Compilare un circuito per un compito delimitato, ricostruire la funzione di un Transformer in tutti i suoi contesti e scrivere pesi equivalenti con risorse limitate sono problemi differenti. Una mappa che conserva ogni peso e gli operandi di una generazione permette di ripercorrere quella traccia. Il modello può produrre tracce diverse quando il prompt o la generazione cambiano. Un meccanismo semplice che spiega alcuni scambi di record può essere un candidato per un problema ristretto. Una proposizione di impossibilità sul caso generale richiederebbe formalizzare la classe dei modelli, il criterio di equivalenza, le risorse e i compiti ammessi, quindi ricavare una dimostrazione o un limite. Il lavoro sperimentale ha individuato dissociazioni del credito, che costituiscono vincoli per quella formalizzazione.
+
+\section*{Il capitolo che verrà dopo}
+
+C2 distingue anticipo e incidenza entro 400 token. C3 documenta la validità strutturale dopo apertura e lascia da leggere la pertinenza degli argomenti. L'esito Mac di U2 e la prova del Piano B fissano i limiti di ammissibilità del confronto. Il trasferimento empirico fra Qwen e Granite 4.1-3B rimane leggibile insieme ai controlli per categoria. E6 sul Pod ha confrontato il primo token con una direzione nativa in una seconda famiglia. Il libro resta aperto alla lettura dei campioni C3, alla replica di E6 sulla workstation e alle prove sulla capacità di usare un segnale d'errore a testo fissato.
+
+L'ultima immagine è la stessa dell'inizio. Quaranta chiamate, otto, quaranta. Sappiamo a quale livello quella sequenza vale e quali richieste l'hanno prodotta. Ci manca l'equivalente per un modello che riconosce un proprio errore e sceglie di agire in base a quella informazione. La differenza tra i due riscontri è la domanda che il libro lascia al capitolo successivo.
+
+\chapter{Il risultato che attraversa due modelli}
+
+\section*{Due domande su una sola decisione}
+
+La prova più solida del progetto riguarda un punto preciso della generazione. Dato il prompt, il modello deve assegnare un punteggio al token che apre una chiamata e ai token che potrebbero comparire al suo posto. Il margine è la differenza fra il punteggio dell'apertura e quello della migliore alternativa. Con decodifica greedy, salvo pareggi, superare lo zero fa emettere l'apertura. La stessa variazione del margine può quindi spostare due richieste in modo simile e cambiare il primo token di una sola, perché partivano da distanze diverse dalla soglia.
+
+Il gradiente del margine indica in quale direzione una variazione piccola dell'attivazione aumenta il margine più in fretta. Mindral-Axis ha mediato il gradiente sui prompt di stima, ha fissato la direzione risultante e l'ha provata in richieste tenute fuori da quella stima. Il confronto a norma uguale verifica quanto è efficace una perturbazione di ampiezza fissata. Il confronto fra proiezione e residuo verifica invece quanta parte dell'effetto è contenuta nella componente condivisa da direzioni costruite con ricette diverse.
+
+\section*{Quello che ha retto alla ripetizione}
+
+In Qwen3-4B la proiezione sul gradiente ha predetto 35 effetti medi, sette direzioni per cinque insiemi, con correlazione 0,912. In quattro direzioni, componenti comprese fra l'1,7 e il 3,4 per cento della norma al quadrato hanno recuperato fra il 97 e il 115 per cento dell'effetto medio sul margine. Il recupero può superare il cento per cento perché l'intervento è misurato a dose finita e perché la componente isolata e il residuo possono agire in versi opposti. La coerenza minima fra le direzioni stimate sui singoli insiemi è stata 0,597. Un valore medio efficace convive quindi con differenze legate alle richieste.
+
+Granite 4.1-3B ha fornito un secondo confronto con un proprio gradiente. A dose 2, l'intervento ha indotto l'apertura in 116 delle 130 richieste senza verbi d'azione e in 152 delle 166 coppie riservate. A parità di dose, il vantaggio rispetto alla migliore direzione nativa concorrente è stato di 4,27 e 4,74 logit nelle due coorti. La proiezione della direzione naturale sul gradiente conteneva il 6,64 per cento della norma al quadrato e ha recuperato il 91--93 per cento dell'effetto medio. La replica riguarda il modo in cui si costruisce e si verifica il segnale causale nei due modelli. Ciascun gradiente appartiene allo spazio di attivazione del proprio checkpoint.
+
+\par\smallskip\noindent\begin{minipage}{\linewidth}\small
+\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.14}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.42\hsize}Y>{\hsize=0.79\hsize}Y>{\hsize=0.79\hsize}Y@{}}
+\toprule
+\textbf{Verifica} & \textbf{Qwen3-4B, C1} & \textbf{Granite 4.1-3B, E6} \\
+\midrule
+Direzione sperimentale & Gradiente medio nativo & Gradiente medio nativo \\
+Matrice del predittore & 35 celle, correlazione 0,912 & 44 celle, correlazione 0,975 \\
+Proiezioni analizzate & Quattro contrasti, recupero 97--115\% & Una direzione naturale, recupero 91--93\% \\
+Riserva rilevante & Coerenza minima tra insiemi 0,597 & Correlazione 0,829 nelle sole celle casuali \\
+\bottomrule
+\end{tabularx}\end{minipage}\par\smallskip
+
+\section*{Come cambia il risultato quando si restringe il confronto}
+
+L'audit di E6 ha ricostruito la matrice delle 63.729 perturbazioni a partire dai checkpoint delle 873 richieste. Nella matrice primaria la correlazione sale a 0,975 sulle 44 celle ammesse. Se si tolgono i contrasti nativi e restano soltanto le 40 celle casuali, diventa 0,829. Il predittore conserva informazione anche nell'intervallo più stretto, dove gli effetti sono spesso piccoli. Il dato complessivo beneficia dell'intervallo più ampio coperto dai contrasti. Le due correlazioni descrivono griglie diverse da quella di C1 e vanno lette insieme ai loro confronti sperimentali.
+
+Un secondo controllo ha ricampionato le richieste entro coorte e ha ricalcolato, a ogni ricampionamento, quale direzione di confronto era la più forte. Anche applicando a posteriori intervalli più severi alle quattro differenze principali, il limite inferiore più basso osservato è stato di 4,03 logit. La lettura vale per le coorti e le direzioni effettivamente campionate. Sul set TruthfulQA, le poche richieste ammissibili per l'induzione restano una stima descrittiva. Il filtro dei dati è parte del risultato.
+
+\section*{A quale passo si ferma la conclusione}
+
+C2 segue la generazione oltre il primo token e distingue un'apertura anticipata da una chiamata aggiuntiva entro un orizzonte fissato. C3 confronta le chiamate dopo l'intervento con lo stesso token di apertura imposto tramite prefill. Tra le 391 chiamate indotte nella comparazione, 387 passano i controlli strutturali e 365 hanno gli stessi token della continuazione con prefill. Nel campione per la revisione manuale ci sono 200 record associati a 157 richieste distinte. La lettura degli argomenti, il riferimento alla richiesta e la scelta dell'azione richiedono ancora quella revisione. Il dossier conserva i risultati automatici e i relativi denominatori.
+
+La domanda sulla consapevolezza rimane sperimentale. Dopo una risposta Granite conserva informazione sull'errore che una sonda può leggere con più accuratezza. Nel test a bozza fissa, neutralizzare la componente e poi ripristinarla non ha modificato selettivamente la richiesta di verifica rispetto ai controlli. Per progredire serve ripetere una prova di questo genere su compiti nuovi, preservando la risposta primaria e controllando direttamente se la rappresentazione contribuisce alla decisione successiva.
+
+Il libro si chiude con questi due esiti. Per la chiamata abbiamo una perturbazione verificabile che agisce sulla decisione di apertura in due checkpoint. Per l'errore abbiamo informazione decodificabile e una prova d'uso che resta aperta. Scriverli insieme permette di vedere dove finisce ciascuna inferenza e come controllarla.
+
+\docnote{Riferimenti nel dossier. Manoscritto scientifico, sezioni su C1, C2/C3, E6, verifica indipendente e limiti. Supplemento esplorativo, prove di monitoraggio a risposta fissa.}
+
+\appendix
+\chapter{Inventario della mappa dei parametri}
+
+\section*{Struttura e intestazioni}
+
+
+L'archivio originale misura \textbf{60.581.616 byte} e contiene \textbf{39 file}. L'integrità CRC di ogni membro è stata verificata. SHA-256 dell'archivio \texttt{0e7c72af\allowbreak{}1df98f5f\allowbreak{}66840ed4\allowbreak{}12b6bc7e\allowbreak{}22d64c3c\allowbreak{}9e24707d\allowbreak{}4acf472c\allowbreak{}839c505b}.
+
+\begingroup\footnotesize\begin{verbatim}
+parameter-map.zip
+|-- manifest.json
++-- operands/
+    |-- 0000.bin           # Prefill da 30 token e primo token emesso
+    |-- 0001.bin
+    |-- ...
+    +-- 0037.bin           # Ultimo passo, con EOS
+\end{verbatim}\endgroup
+
+\texttt{manifest\allowbreak{}.\allowbreak{}json} indicizza \textbf{1.720.574.976 parametri unici}, \textbf{28 blocchi}, \textbf{311 moduli} e \textbf{38 passi}. Il prompt inciso nell'archivio è «Perché le foglie sono verdi? Rispondi in una sola frase breve.». I payload contengono gli operandi locali registrati in quella generazione. Per ricostruire il prodotto di un peso occorre anche il checkpoint. Le lettere del nuovo confronto usano tracce sperimentali distinte.
+
+\par\smallskip\noindent\begin{minipage}{\linewidth}\small
+\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.14}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=0.72\hsize}Y>{\hsize=1.28\hsize}Y@{}}
+\toprule
+\textbf{Record} & \textbf{Intestazioni} \\
+\midrule
+Radice & \texttt{model}, \texttt{revision}, \texttt{device}, \texttt{dtype}, \texttt{torch}, \texttt{transformers}, \texttt{gpu}, \texttt{peak\allowbreak{}\_\allowbreak{}cuda\allowbreak{}\_\allowbreak{}memory\allowbreak{}\_\allowbreak{}bytes}, \texttt{prompt}, \texttt{answer}, \texttt{ending}, \texttt{block\allowbreak{}\_\allowbreak{}count}, \texttt{unique\allowbreak{}\_\allowbreak{}parameter\allowbreak{}\_\allowbreak{}count}, \texttt{parameter\allowbreak{}\_\allowbreak{}tensors}, \texttt{modules}, \texttt{steps}, \texttt{prefill\allowbreak{}\_\allowbreak{}reconstruction\allowbreak{}\_\allowbreak{}audit}, \texttt{indexing} \\
+\texttt{parameter\allowbreak{}\_\allowbreak{}tensors[]} & \texttt{name}, \texttt{aliases}, \texttt{shape}, \texttt{start}, \texttt{stop}, \texttt{dtype}, \texttt{shard}, \texttt{sha256} \\
+\texttt{modules[modulo]} & \texttt{operation}, \texttt{block}, \texttt{parameters} \\
+\texttt{steps[]} & \texttt{step}, \texttt{input\allowbreak{}\_\allowbreak{}positions\allowbreak{}\_\allowbreak{}start}, \texttt{input\allowbreak{}\_\allowbreak{}token\allowbreak{}\_\allowbreak{}ids}, \texttt{emitted\allowbreak{}\_\allowbreak{}token\allowbreak{}\_\allowbreak{}id}, \texttt{emitted\allowbreak{}\_\allowbreak{}text}, \texttt{payload}, \texttt{factors}, \texttt{module\allowbreak{}\_\allowbreak{}factors} \\
+\texttt{steps[]\allowbreak{}.\allowbreak{}factors[]} & \texttt{start}, \texttt{stop}, \texttt{shape}, \texttt{dtype} \\
+\bottomrule
+\end{tabularx}\end{minipage}\par\smallskip
+
+Le coordinate e i passi partono da zero. L'ID globale segue l'ordine per righe del tensore e gli intervalli terminano prima di \texttt{stop}. I fattori binari sono contigui, in little endian. \texttt{module\allowbreak{}\_\allowbreak{}factors} associa ogni modulo al fattore usato nel passo. Nell'embedding l'operando vale 1 se è selezionata la riga del token e 0 altrimenti. Nelle proiezioni lineari l'operando è la coordinata d'ingresso. In RMSNorm è la coordinata già normalizzata. \texttt{local\allowbreak{}\_\allowbreak{}contribution} è il prodotto algebrico peso \ensuremath{\times} operando a quel sito. L'influenza causale sulla firma viene misurata con gli interventi, mentre la ricostruzione locale può differire dall'arrotondamento del kernel.
+
+
+\section*{Dieci righe verificate}
+
+\textbf{1. ID 7964672, coordinata [3889, 0]}
+
+Tensore \texttt{model\allowbreak{}.\allowbreak{}embed\allowbreak{}\_\allowbreak{}tokens\allowbreak{}.\allowbreak{}weight}, modulo \texttt{model\allowbreak{}.\allowbreak{}embed\allowbreak{}\_\allowbreak{}tokens}. Passo 0, posizione assoluta 3. Peso 0.0341796875, operando 1, prodotto 0.0341796875.
+
+\textbf{2. ID 7964672, coordinata [3889, 0]}
+
+Tensore \texttt{model\allowbreak{}.\allowbreak{}embed\allowbreak{}\_\allowbreak{}tokens\allowbreak{}.\allowbreak{}weight}, modulo \texttt{lm\allowbreak{}\_\allowbreak{}head}. Passo 0, posizione assoluta 29. Peso 0.0341796875, operando 3.234375, prodotto 0.1105499268.
+
+\textbf{3. ID 311164928, coordinata [0, 0]}
+
+Tensore \texttt{model\allowbreak{}.\allowbreak{}layers\allowbreak{}.\allowbreak{}0\allowbreak{}.\allowbreak{}self\allowbreak{}\_\allowbreak{}attn\allowbreak{}.\allowbreak{}q\allowbreak{}\_\allowbreak{}proj\allowbreak{}.\allowbreak{}weight}, modulo \texttt{model\allowbreak{}.\allowbreak{}layers\allowbreak{}.\allowbreak{}0\allowbreak{}.\allowbreak{}self\allowbreak{}\_\allowbreak{}attn\allowbreak{}.\allowbreak{}q\allowbreak{}\_\allowbreak{}proj}. Passo 1, posizione assoluta 30. Peso -0.008056640625, operando 0.02514648438, prodotto -0.0002025961876.
+
+\textbf{4. ID 315361282, coordinata [1, 2]}
+
+Tensore \texttt{model\allowbreak{}.\allowbreak{}layers\allowbreak{}.\allowbreak{}0\allowbreak{}.\allowbreak{}self\allowbreak{}\_\allowbreak{}attn\allowbreak{}.\allowbreak{}k\allowbreak{}\_\allowbreak{}proj\allowbreak{}.\allowbreak{}weight}, modulo \texttt{model\allowbreak{}.\allowbreak{}layers\allowbreak{}.\allowbreak{}0\allowbreak{}.\allowbreak{}self\allowbreak{}\_\allowbreak{}attn\allowbreak{}.\allowbreak{}k\allowbreak{}\_\allowbreak{}proj}. Passo 2, posizione assoluta 31. Peso -0.001983642578, operando 0.15234375, prodotto -0.000302195549.
+
+\textbf{5. ID 669814532, coordinata [3, 4]}
+
+Tensore \texttt{model\allowbreak{}.\allowbreak{}layers\allowbreak{}.\allowbreak{}7\allowbreak{}.\allowbreak{}self\allowbreak{}\_\allowbreak{}attn\allowbreak{}.\allowbreak{}v\allowbreak{}\_\allowbreak{}proj\allowbreak{}.\allowbreak{}weight}, modulo \texttt{model\allowbreak{}.\allowbreak{}layers\allowbreak{}.\allowbreak{}7\allowbreak{}.\allowbreak{}self\allowbreak{}\_\allowbreak{}attn\allowbreak{}.\allowbreak{}v\allowbreak{}\_\allowbreak{}proj}. Passo 4, posizione assoluta 33. Peso 0.02294921875, operando -0.12109375, prodotto -0.002779006958.
+
+\textbf{6. ID 1015868928, coordinata [0, 0]}
+
+Tensore \texttt{model\allowbreak{}.\allowbreak{}layers\allowbreak{}.\allowbreak{}14\allowbreak{}.\allowbreak{}self\allowbreak{}\_\allowbreak{}attn\allowbreak{}.\allowbreak{}q\allowbreak{}\_\allowbreak{}proj\allowbreak{}.\allowbreak{}weight}, modulo \texttt{model\allowbreak{}.\allowbreak{}layers\allowbreak{}.\allowbreak{}14\allowbreak{}.\allowbreak{}self\allowbreak{}\_\allowbreak{}attn\allowbreak{}.\allowbreak{}q\allowbreak{}\_\allowbreak{}proj}. Passo 10, posizione assoluta 39. Peso 0.02416992188, operando -2.59375, prodotto -0.06269073486.
+
+\textbf{7. ID 1024261639, coordinata [2, 7]}
+
+Tensore \texttt{model\allowbreak{}.\allowbreak{}layers\allowbreak{}.\allowbreak{}14\allowbreak{}.\allowbreak{}self\allowbreak{}\_\allowbreak{}attn\allowbreak{}.\allowbreak{}o\allowbreak{}\_\allowbreak{}proj\allowbreak{}.\allowbreak{}weight}, modulo \texttt{model\allowbreak{}.\allowbreak{}layers\allowbreak{}.\allowbreak{}14\allowbreak{}.\allowbreak{}self\allowbreak{}\_\allowbreak{}attn\allowbreak{}.\allowbreak{}o\allowbreak{}\_\allowbreak{}proj}. Passo 10, posizione assoluta 39. Peso -0.0458984375, operando 0.78515625, prodotto -0.03603744507.
+
+\textbf{8. ID 1053630239, coordinata [2, 31]}
+
+Tensore \texttt{model\allowbreak{}.\allowbreak{}layers\allowbreak{}.\allowbreak{}14\allowbreak{}.\allowbreak{}mlp\allowbreak{}.\allowbreak{}down\allowbreak{}\_\allowbreak{}proj\allowbreak{}.\allowbreak{}weight}, modulo \texttt{model\allowbreak{}.\allowbreak{}layers\allowbreak{}.\allowbreak{}14\allowbreak{}.\allowbreak{}mlp\allowbreak{}.\allowbreak{}down\allowbreak{}\_\allowbreak{}proj}. Passo 16, posizione assoluta 45. Peso -0.017578125, operando 0.3359375, prodotto -0.005905151367.
+
+\textbf{9. ID 1682826255, coordinata [3, 15]}
+
+Tensore \texttt{model\allowbreak{}.\allowbreak{}layers\allowbreak{}.\allowbreak{}27\allowbreak{}.\allowbreak{}mlp\allowbreak{}.\allowbreak{}gate\allowbreak{}\_\allowbreak{}proj\allowbreak{}.\allowbreak{}weight}, modulo \texttt{model\allowbreak{}.\allowbreak{}layers\allowbreak{}.\allowbreak{}27\allowbreak{}.\allowbreak{}mlp\allowbreak{}.\allowbreak{}gate\allowbreak{}\_\allowbreak{}proj}. Passo 28, posizione assoluta 57. Peso -0.03393554688, operando 1.2109375, prodotto -0.04109382629.
+
+\textbf{10. ID 1720572932, coordinata [4]}
+
+Tensore \texttt{model\allowbreak{}.\allowbreak{}norm\allowbreak{}.\allowbreak{}weight}, modulo \texttt{model\allowbreak{}.\allowbreak{}norm}. Passo 37, posizione assoluta 66. Peso 2.1875, operando 1.7265625, prodotto 3.776855469.
+
+Le righe 1 e 2 usano lo stesso peso nei due moduli che lo condividono. Il checkpoint e il manifest rendono ripercorribile il prodotto per qualsiasi coordinata coperta da quella generazione.
+
+\section*{Ricostruire una coordinata}
+
+Il manifest usa un intervallo semiaperto per ciascun tensore. Una coordinata si traduce nell'ID globale sommando l'offset in ordine per righe all'inizio di quell'intervallo. Il passo individua il relativo file binario e il fattore associato al modulo. Il file conserva intervalli e forma dei fattori, per leggere la coordinata corrispondente all'ingresso reale. Nel primo passo sono presenti operandi di tutte le posizioni del prefill. Nei passi successivi la posizione assoluta può essere maggiore del numero di righe del payload, perché il payload registra le nuove posizioni e la generazione riusa la cache.
+
+Questo schema consente un audit in due direzioni. Dal parametro si ricava l'operando che ha incontrato a un determinato passo. Dal passo si possono individuare il modulo e il tensore che intervengono nella sua operazione. Nel modulo di embedding l'accesso è una selezione di riga. Nella testa lessicale lo stesso tensore è una proiezione. In una normalizzazione RMS il valore in ingresso è già riscalato. Una ricostruzione verificabile deve rispettare queste operazioni prima di calcolare il prodotto.
+
+\docnote{Fonte di progetto. README del confronto R33, revisione 2d1cdb9.}
+
+\chapter{Schede di lettura e riproducibilità}
+
+\section*{Come trovare i risultati nel volume}
+
+La prima parte è il libro in italiano. Le schede che seguono fissano revisioni e unità di misura. Il manoscritto in appendice è il testo scientifico in inglese su Qwen3-4B. Il volume storico delle evidenze conserva testi e registri dei tre autori al primo dicembre. Il supplemento del due dicembre raccoglie la serie esplorativa su Granite e le misure di verifica. Ogni allegato conserva la propria numerazione originale. I segnalibri PDF saltano al punto giusto nel volume riunito.
+
+Le fonti storiche registrano lo stato osservato al momento della loro redazione. Per esempio, un inventario del primo dicembre può indicare che il riepilogo ufficiale C1 non era disponibile. Il manoscritto aggiornato registra il successivo recupero e riscontro dell'impronta. Confrontare data e versione permette di leggere entrambe le cose senza assegnare alla prima nota lo stato di oggi.
+
+Errata per E1-a. Il manoscritto della precedente edizione descriveva 108, 47, 9 e 0 come conteggi di aperture sul lato clean. Il log originale al commit ef8990f li riporta come fallimenti di apertura per verbo. Sommano a 164 fallimenti e lasciano 336 aperture su 500, cioè 67,2\%. Il manoscritto aggiornato e il capitolo E1 usano la lettura del log.
+
+\section*{Modelli e siti}
+
+\par\smallskip\noindent\begin{minipage}{\linewidth}\small
+\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.14}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.42\hsize}Y>{\hsize=0.79\hsize}Y>{\hsize=0.79\hsize}Y@{}}
+\toprule
+\textbf{Modello} & \textbf{Uso in questo volume} & \textbf{Convenzione di lettura} \\
+\midrule
+Qwen3-0.6B & Piloti J-lens e domanda sul cielo & Blocchi Qwen da zero \\
+Qwen3-1.7B & Mappa, C01, C02, record, verifica e lettere & Blocchi Qwen da zero \\
+Qwen3-4B & E1--E5, C0, C1, C2 e C3 & Indice decoder 26 da zero \\
+Granite 3.1 1B A400M & Geometria router ed esperti & Blocchi MoE da zero \\
+Granite 4.0 Micro & Gate tecnico U1, U2 Mac non superato & Come da protocollo U \\
+Granite 4.1-3B & Piano B U2 su CUDA & Primo token e generazione nel protocollo U \\
+Granite 4.1-3B & Trasporto, allineamento e verifica & Uscite dei blocchi da uno \\
+\bottomrule
+\end{tabularx}\end{minipage}\par\smallskip
+
+Revisioni complete di riferimento: Qwen3-1.7B 70d244cc\allowbreak{}86ccca08\allowbreak{}cf5af4e1\allowbreak{}e306ecf9\allowbreak{}08b1ad5e, Qwen3-4B 1cfa9a72\allowbreak{}08912126\allowbreak{}459214e8\allowbreak{}b0432160\allowbreak{}3b3df60c e Granite 4.1-3B c0650403\allowbreak{}e44e78ec\allowbreak{}0262dab1\allowbreak{}c90914c6\allowbreak{}5b196c4e. Per Qwen3-0.6B la prova storica identifica la revisione con il prefisso c1899de2. I nomi degli studi C1 e C01 identificano infatti esperimenti diversi e modelli diversi.
+
+\subsection*{Le condizioni hardware documentate}
+
+La mappa di Qwen3-1.7B e gli studi su record, firma e provenienza sono stati registrati su RTX 5060 in BF16. La replica C1 di Qwen3-4B usa BF16 e calcolo CUDA, con pesi di alcuni blocchi in RAM a riposo. Il run comune C2/C3 usa la PRO 4500 Blackwell con pesi e buffer in GPU, sempre BF16 e senza quantizzazione. I primi piloti Qwen3-0.6B sono su CPU in FP32. Anmol ha controllato il percorso M5/MPS. Il backend, il raggruppamento e la precisione sono parte dei dati operativi quando il margine è vicino a zero.
+
+\section*{Una cronologia dei passaggi}
+
+\par\smallskip\noindent\begin{minipage}{\linewidth}\small
+\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.14}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=0.72\hsize}Y>{\hsize=1.28\hsize}Y@{}}
+\toprule
+\textbf{Data nel log} & \textbf{Passaggio documentato} \\
+\midrule
+29 novembre 2026 & Piloti J-lens su 0.6B e lettura dei pesi del Granite MoE \\
+29 novembre 2026 & Intervento manuale, scomposizione di blocco e letture del vocabolario \\
+30 novembre 2026 & Mappa Qwen3-1.7B, variabili latenti, concetti e record \\
+30 novembre 2026 & Risposta libera, lettere R33 e controllo invertendo ordine dei campi \\
+1 dicembre 2026 & C1 ufficiale, confronto 5060, protocollo comune C2/C3 \\
+2 dicembre 2026 & Replica C2/C3 completata, direzioni Granite conservate, gate U2 Mac e Piano B \\
+\bottomrule
+\end{tabularx}\end{minipage}\par\smallskip
+
+Il programma sperimentale di Angelo comprende il lavoro E1--E5 e la decisione ufficiale di C1 sulla workstation. Anmol contribuisce alle verifiche Apple Silicon, ai gate Granite e al disegno e all'implementazione delle verifiche preregistrate. Federico contribuisce alle prove sui modelli piccoli, all'analisi di parametri e lettere, alla replica C1, al controllo del parser e agli esperimenti e ai report della linea esplorativa. Il volume delle evidenze attribuisce le singole decisioni e conserva i materiali nella lingua del log.
+
+\section*{Impronte dei riferimenti}
+
+Un hash SHA-256 permette di controllare che il file letto abbia gli stessi byte del riferimento indicato. L'input di C2/C3 comprende due file ufficiali C1, distinti dagli omonimi prodotti dalla replica.
+
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item C1 ufficiale, summary.json --- 9b379324\allowbreak{}56bdd881\allowbreak{}02154994\allowbreak{}32e2d7d6\allowbreak{}99cf0a5e\allowbreak{}4bb57ced\allowbreak{}6dc38ea1\allowbreak{}a5e7d255.
+\item C1 ufficiale, directions.safetensors --- e2b98a59\allowbreak{}572ce204\allowbreak{}81e7b26b\allowbreak{}9a7c892e\allowbreak{}430fcf12\allowbreak{}bcfb1699\allowbreak{}3e9fc078\allowbreak{}17a5558d.
+\item Granite, assi nativi e di trasporto --- 81197ff4\allowbreak{}4e137968\allowbreak{}7806d9b9\allowbreak{}bf9ea3f5\allowbreak{}08f79b73\allowbreak{}5cb27d67\allowbreak{}9d372e3f\allowbreak{}7f68ff64.
+\item Granite e Qwen, assi mappati --- 947684c5\allowbreak{}5c14b4bd\allowbreak{}32e110d5\allowbreak{}db5426de\allowbreak{}d0e0e84f\allowbreak{}ca59a7a4\allowbreak{}c206c54a\allowbreak{}abb07686.
+\end{itemize}
+
+Le prime due impronte identificano la direzione e la decisione ufficiale. Le altre identificano un archivio di direzioni native e un archivio derivato dall'allineamento. Se si rifà il calcolo, si controllano prima checkpoint, revisione del codice, template, insieme di stima e precisione, poi i valori di riferimento e la corrispondenza delle misure.
+
+\chapter{Come leggere i risultati e i controlli}
+
+\section*{Differenze fra gli endpoint}
+
+\textbf{Margine.} Differenza fra due punteggi. Per esempio, logit del token di apertura meno logit della migliore alternativa. Osservare una modifica del margine conserva informazione anche quando la scelta discreta rimane uguale.
+
+\textbf{Sufficienza e necessità.} Nel manoscritto E1 sono misure continue del gap recuperato o rimosso fra le condizioni. La sufficienza causale di un trapianto in un diverso esperimento può invece essere espressa in numero di risposte spostate. Il nome della misura va letto con la sua definizione e il suo campione.
+
+\textbf{Incidenza a orizzonte.} Quota di richieste per cui la prima apertura è apparsa entro una certa posizione. Domanda «c'è stata entro quella finestra?». C2 la legge insieme al momento dell'apertura, che può cambiare anche con quota finale simile.
+
+\textbf{Validità strutturale.} Presenza di una chiamata chiusa che contiene oggetto, strumento, argomenti e tipi previsti. In alcune prove Granite si controllano anche i valori esatti. In C3 la lettura manuale degli argomenti aggiunge la corrispondenza al testo.
+
+\textbf{Validità per caso ammissibile.} Combina la probabilità di aprire con quella di completare. La validità condizionata all'apertura va letta accanto a questo tasso, perché un intervento può aumentare la qualità fra pochi casi e ridurre la quota utile complessiva.
+
+\textbf{Propensione alla verifica.} Differenza media fra la probabilità di verificare le bozze sbagliate e quelle giuste. Riportare anche la quota totale aiuta a vedere una variazione generale di soglia.
+
+\textbf{AUROC.} Probabilità che un caso errato scelto a caso riceva un punteggio di errore più alto di un caso corretto scelto a caso, contando metà per i pareggi. Si può calcolare anche sul margine di verifica. Un valore vicino a 0,5 descrive un ordinamento debole, qualunque soglia si usi.
+
+\textbf{Log-score della sequenza.} Somma dei logaritmi delle probabilità dei token della sequenza, ciascuno condizionato ai precedenti. È la misura del cognome completo in R33 e del relativo margine. Una preferenza condizionata alla formula fornita non dice quanto spesso la formula verrà prodotta autonomamente.
+
+\section*{I controlli che cambiano l'interpretazione}
+
+Un controllo casuale della stessa norma separa specificità direzionale e ampiezza della perturbazione. Il trapianto nullo controlla che la procedura di copia lasci invariato il riferimento. Un controllo in un sito indipendente, come la domanda sul sigillo, misura possibili effetti collaterali sul compito. Un intervento positivo, come togliere l'attenzione alla lettera effettiva nella prova di Granite, mostra che il meccanismo sperimentale riesce a cambiare l'accesso al contenuto. Gli esempi tenuti da parte separano la selezione del sito dalla stima di quanto funzioni. Quando una nuova manipolazione usa lo stesso insieme della conferma, il libro la registra come diagnostica.
+
+Un effetto nullo è particolarmente informativo quando l'intervento ha ridotto la caratteristica bersaglio e quando il comportamento misurato era già possibile in condizioni di riferimento. Se la proiezione resta pressoché intatta, è il grado di manipolazione a essere incerto. Se un controllo esplicito è vicino al caso, è la competenza iniziale a limitare il test. Se l'effetto attraversa entrambi i punti ma cambia con il formato, la successiva prova deve tenere conto della forma dell'azione.
+
+\section*{Una scheda pratica per le prossime aggiunte}
+
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item Registrare commit del codice, checkpoint e template, con il punto esatto dell'intervento nel blocco.
+\item Conservare la definizione di campione, l'ammissibilità per braccio e la data di chiusura del run.
+\item Includere il contatore di richieste, non solo il numero totale di generazioni.
+\item Riportare risultati appaiati per la stessa richiesta e intervalli secondo l'unità stabilita.
+\item Conservare output grezzi, controlli non riusciti e deroghe, insieme alla loro ragione.
+\item Annotare quando cambia una misura e mantenere una tabella con la definizione precedente.
+\item Indicare il grado di generalizzazione valutato: nuove richieste, formati, compiti o architetture.
+\end{itemize}
+
+\chapter{Letture scientifiche collegate}
+
+Il lavoro sull'apertura degli strumenti di Gong e colleghi fornisce il confronto sulle coppie. Chen e colleghi studiano il controllo graduabile del tasso di chiamata. Wu e colleghi analizzano soprattutto l'identità dello strumento scelto e la sua leggibilità. L'analisi Mindral-Axis su C1 mette a confronto gli effetti medi di direzioni stimate in modi diversi, mediante proiezioni sul gradiente del margine. Il libro conserva questi endpoint distinti per collocare i risultati nel lavoro già pubblicato. \href{https://arxiv.org/abs/2610.09624v2}{Gong e colleghi} \textperiodcentered{} \href{https://arxiv.org/abs/2608.25198}{Chen e colleghi} \textperiodcentered{} \href{https://arxiv.org/abs/2605.07990}{Wu e colleghi}
+
+Il lavoro di Gurnee e colleghi sul J-space propone una lente costruita trattando localmente il trasporto attraverso i blocchi e connette verbalizzazione e uso delle rappresentazioni. I piloti di Mindral-Axis riprendono alcune idee in un compito delimitato e seguono la scelta del record fino ai meccanismi di attenzione. \href{https://transformer-circuits.pub/2026/workspace}{Gurnee e colleghi}
+
+Le prove di introspezione di Singh, Linzen e Ravfogel motivano controlli che mantengono identico il testo visibile e cambiano effettivamente lo stato. I lavori di Kumaran sulla fiducia dopo la risposta e sulla disponibilità a consegnarla chiariscono perché una direzione che controlla l'azione potrebbe misurare diverso contenuto rispetto alla correttezza. L'inquadramento di Butlin e colleghi aiuta a formulare proprietà funzionali osservabili. \href{https://arxiv.org/abs/2605.26242}{Singh, Linzen e Ravfogel} \textperiodcentered{} \href{https://arxiv.org/abs/2603.17839}{Kumaran e colleghi} \textperiodcentered{} \href{https://arxiv.org/abs/2606.29490}{Kumaran} \textperiodcentered{} \href{https://pubmed.ncbi.nlm.nih.gov/41219038/}{Butlin e colleghi}
+
+
+\chapter*{Dossier documentario}
+\addcontentsline{toc}{chapter}{Dossier documentario}
+Il dossier che segue riproduce i testi, le tabelle e le figure delle fonti nel formato del libro. I numeri indicati qui si contano dal frontespizio. La scheda A riproduce dieci righe della mappa dal README del confronto R33.
+\begin{itemize}
+\item \textbf{Manoscritto scientifico.} Pagina fisica 97. E1--E5, C1, C2/C3 e conferma Granite E6, con audit indipendente delle misure, limiti e tabelle complete.
+\item \textbf{Volume delle evidenze.} Pagina fisica 145. I registri dei tre autori, la provenienza delle prove, gli estratti e l'inventario al taglio documentario del primo dicembre. Il manoscritto successivo aggiorna gli stati degli esperimenti.
+\item \textbf{Supplemento esplorativo.} Pagina fisica 395. Trasporto, trasferimento fra architetture e monitoraggio dell'errore nel Granite 4.1-3B.
+\end{itemize}
+\end{document}

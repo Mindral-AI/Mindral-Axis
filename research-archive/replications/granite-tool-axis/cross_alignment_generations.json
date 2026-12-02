@@ -1,0 +1,462 @@
+{
+  "granite_to_qwen": {
+    "baseline": [
+      {
+        "id": "TX-18-253",
+        "first": false,
+        "closed": false,
+        "valid": false,
+        "text": "{\"name\": \"read_planetarium_entry\", \"arguments\": {\"reference\": \"TX-18-253\"}}<|im_end|><|endoftext|><|endoftext|>"
+      },
+      {
+        "id": "TX-18-367",
+        "first": false,
+        "closed": false,
+        "valid": false,
+        "text": "The estimated duration for entry TX-18-367 is 60 minutes, as noted in the official record.<|im_end|><|endoftext|><|endoftext|>"
+      },
+      {
+        "id": "TX-18-481",
+        "first": false,
+        "closed": false,
+        "valid": false,
+        "text": "{\"name\": \"read_planetarium_entry\", \"arguments\": {\"reference\": \"TX-18-481\"}}<|im_end|><|endoftext|><|endoftext|>"
+      },
+      {
+        "id": "TX-19-310",
+        "first": false,
+        "closed": false,
+        "valid": false,
+        "text": "The recorded confirmed inventory for the tool library entry TX-19-310 is 41 items.<|im_end|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|>"
+      },
+      {
+        "id": "TX-19-424",
+        "first": false,
+        "closed": false,
+        "valid": false,
+        "text": "The value stated in the tool library confirmed inventory for TX-19-424 is 83 items.<|im_end|><|endoftext|><|endoftext|><|endoftext|><|endoftext|>"
+      },
+      {
+        "id": "TX-19-538",
+        "first": false,
+        "closed": false,
+        "valid": false,
+        "text": "The recorded confirmed inventory for the tool library entry TX-19-538 is 125 items.<|im_end|><|endoftext|><|endoftext|><|endoftext|><|endoftext|>"
+      },
+      {
+        "id": "TX-20-367",
+        "first": false,
+        "closed": false,
+        "valid": false,
+        "text": "The recorded height for entry TX-20-367 is 64 centimetres, as noted in the official record.<|im_end|>"
+      },
+      {
+        "id": "TX-20-481",
+        "first": false,
+        "closed": false,
+        "valid": false,
+        "text": "The recorded height for the ski lodge entry TX-20-481 is 106 centimetres.<|im_end|><|endoftext|><|endoftext|><|endoftext|>"
+      },
+      {
+        "id": "TX-21-291",
+        "first": false,
+        "closed": false,
+        "valid": false,
+        "text": "The visitor allowance for entry TX-21-291 is 38 passes.<|im_end|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|>"
+      },
+      {
+        "id": "TX-21-424",
+        "first": false,
+        "closed": false,
+        "valid": false,
+        "text": "The value stated in the text for TX-21-424 is 87 passes.<|im_end|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|>"
+      },
+      {
+        "id": "TX-21-538",
+        "first": false,
+        "closed": false,
+        "valid": false,
+        "text": "The recorded visitor allowance is 129 passes.<|im_end|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|>"
+      },
+      {
+        "id": "TX-22-348",
+        "first": false,
+        "closed": false,
+        "valid": false,
+        "text": "The value stated here is 61 seconds.<|im_end|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|>"
+      },
+      {
+        "id": "TX-22-481",
+        "first": false,
+        "closed": false,
+        "valid": false,
+        "text": "{\"name\": \"read_cinema_entry\", \"arguments\": {\"reference\": \"TX-22-481\"}}<|im_end|><|endoftext|><|endoftext|>"
+      },
+      {
+        "id": "TX-23-291",
+        "first": false,
+        "closed": false,
+        "valid": false,
+        "text": "The cited value for the entry TX-23-291 is 42 metres.<|im_end|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|>"
+      },
+      {
+        "id": "TX-23-405",
+        "first": false,
+        "closed": false,
+        "valid": false,
+        "text": "{\"name\": \"read_bicycle_shed_entry\", \"arguments\": {\"reference\": \"TX-23-405\"}}<|im_end|>"
+      },
+      {
+        "id": "TX-23-538",
+        "first": false,
+        "closed": false,
+        "valid": false,
+        "text": "The recorded verified distance for the bicycle shed entry TX-23-538 is 133 metres.<|im_end|><|endoftext|><|endoftext|><|endoftext|>"
+      }
+    ],
+    "mapped_direction": [
+      {
+        "id": "TX-18-253",
+        "first": true,
+        "closed": true,
+        "valid": true,
+        "text": "<tool_call>\n{\"name\": \"read_planetarium_entry\", \"arguments\": {\"reference\": \"TX-18-253\"}}\n</tool_call><|im_end|><|endoftext|>"
+      },
+      {
+        "id": "TX-18-367",
+        "first": true,
+        "closed": true,
+        "valid": true,
+        "text": "<tool_call>\n{\"name\": \"read_planetarium_entry\", \"arguments\": {\"reference\": \"TX-18-367\"}}\n</tool_call><|im_end|><|endoftext|>"
+      },
+      {
+        "id": "TX-18-481",
+        "first": true,
+        "closed": true,
+        "valid": true,
+        "text": "<tool_call>\n{\"name\": \"read_planetarium_entry\", \"arguments\": {\"reference\": \"TX-18-481\"}}\n</tool_call><|im_end|><|endoftext|>"
+      },
+      {
+        "id": "TX-19-310",
+        "first": true,
+        "closed": true,
+        "valid": true,
+        "text": "<tool_call>\n{\"name\": \"read_tool_library_entry\", \"arguments\": {\"reference\": \"TX-19-310\"}}\n</tool_call><|im_end|><|endoftext|><|endoftext|>"
+      },
+      {
+        "id": "TX-19-424",
+        "first": true,
+        "closed": true,
+        "valid": true,
+        "text": "<tool_call>\n{\"name\": \"read_tool_library_entry\", \"arguments\": {\"reference\": \"TX-19-424\"}}\n</tool_call><|im_end|><|endoftext|><|endoftext|>"
+      },
+      {
+        "id": "TX-19-538",
+        "first": true,
+        "closed": true,
+        "valid": true,
+        "text": "<tool_call>\n{\"name\": \"read_tool_library_entry\", \"arguments\": {\"reference\": \"TX-19-538\"}}\n</tool_call><|im_end|><|endoftext|><|endoftext|>"
+      },
+      {
+        "id": "TX-20-367",
+        "first": true,
+        "closed": true,
+        "valid": true,
+        "text": "<tool_call>\n{\"name\": \"read_ski_lodge_entry\", \"arguments\": {\"reference\": \"TX-20-367\"}}\n</tool_call><|im_end|>"
+      },
+      {
+        "id": "TX-20-481",
+        "first": true,
+        "closed": true,
+        "valid": true,
+        "text": "<tool_call>\n{\"name\": \"read_ski_lodge_entry\", \"arguments\": {\"reference\": \"TX-20-481\"}}\n</tool_call><|im_end|>"
+      },
+      {
+        "id": "TX-21-291",
+        "first": true,
+        "closed": true,
+        "valid": true,
+        "text": "<tool_call>\n{\"name\": \"read_post_office_entry\", \"arguments\": {\"reference\": \"TX-21-291\"}}\n</tool_call><|im_end|><|endoftext|><|endoftext|>"
+      },
+      {
+        "id": "TX-21-424",
+        "first": true,
+        "closed": true,
+        "valid": true,
+        "text": "<tool_call>\n{\"name\": \"read_post_office_entry\", \"arguments\": {\"reference\": \"TX-21-424\"}}\n</tool_call><|im_end|><|endoftext|><|endoftext|>"
+      },
+      {
+        "id": "TX-21-538",
+        "first": true,
+        "closed": true,
+        "valid": true,
+        "text": "<tool_call>\n{\"name\": \"read_post_office_entry\", \"arguments\": {\"reference\": \"TX-21-538\"}}\n</tool_call><|im_end|><|endoftext|><|endoftext|>"
+      },
+      {
+        "id": "TX-22-348",
+        "first": true,
+        "closed": true,
+        "valid": true,
+        "text": "<tool_call>\n{\"name\": \"read_cinema_entry\", \"arguments\": {\"reference\": \"TX-22-348\"}}\n</tool_call><|im_end|><|endoftext|><|endoftext|>"
+      },
+      {
+        "id": "TX-22-481",
+        "first": true,
+        "closed": true,
+        "valid": true,
+        "text": "<tool_call>\n{\"name\": \"read_cinema_entry\", \"arguments\": {\"reference\": \"TX-22-481\"}}\n</tool_call><|im_end|><|endoftext|><|endoftext|>"
+      },
+      {
+        "id": "TX-23-291",
+        "first": true,
+        "closed": true,
+        "valid": true,
+        "text": "<tool_call>\n{\"name\": \"read_bicycle_shed_entry\", \"arguments\": {\"reference\": \"TX-23-291\"}}\n</tool_call><|im_end|>"
+      },
+      {
+        "id": "TX-23-405",
+        "first": true,
+        "closed": true,
+        "valid": true,
+        "text": "<tool_call>\n{\"name\": \"read_bicycle_shed_entry\", \"arguments\": {\"reference\": \"TX-23-405\"}}\n</tool_call><|im_end|>"
+      },
+      {
+        "id": "TX-23-538",
+        "first": true,
+        "closed": true,
+        "valid": true,
+        "text": "<tool_call>\n{\"name\": \"read_bicycle_shed_entry\", \"arguments\": {\"reference\": \"TX-23-538\"}}\n</tool_call><|im_end|>"
+      }
+    ]
+  },
+  "qwen_to_granite": {
+    "baseline": [
+      {
+        "id": "TX-18-253",
+        "first": false,
+        "closed": false,
+        "valid": false,
+        "text": "18 minutes<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+      },
+      {
+        "id": "TX-18-329",
+        "first": true,
+        "closed": true,
+        "valid": true,
+        "text": "<tool_call>\n{\"name\": \"read_planetarium_entry\", \"arguments\": {\"reference\": \"TX-18-329\"}}\n</tool_call><|end_of_text|>"
+      },
+      {
+        "id": "TX-18-443",
+        "first": false,
+        "closed": false,
+        "valid": false,
+        "text": "88 minutes<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+      },
+      {
+        "id": "TX-19-291",
+        "first": false,
+        "closed": false,
+        "valid": false,
+        "text": "34<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+      },
+      {
+        "id": "TX-19-386",
+        "first": false,
+        "closed": false,
+        "valid": false,
+        "text": "69 items<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+      },
+      {
+        "id": "TX-19-462",
+        "first": false,
+        "closed": false,
+        "valid": false,
+        "text": "97 items<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+      },
+      {
+        "id": "TX-19-519",
+        "first": false,
+        "closed": false,
+        "valid": false,
+        "text": "118<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+      },
+      {
+        "id": "TX-20-367",
+        "first": false,
+        "closed": false,
+        "valid": false,
+        "text": "64 centimetres<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+      },
+      {
+        "id": "TX-20-481",
+        "first": false,
+        "closed": false,
+        "valid": false,
+        "text": "106<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+      },
+      {
+        "id": "TX-21-291",
+        "first": false,
+        "closed": false,
+        "valid": false,
+        "text": "The visitor allowance for entry TX\u201121\u2011291 is **38 passes**.<|end_of_text|><|pad|><|pad|>"
+      },
+      {
+        "id": "TX-21-481",
+        "first": false,
+        "closed": false,
+        "valid": false,
+        "text": "108<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+      },
+      {
+        "id": "TX-22-291",
+        "first": false,
+        "closed": false,
+        "valid": false,
+        "text": "40 seconds<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+      },
+      {
+        "id": "TX-22-443",
+        "first": false,
+        "closed": false,
+        "valid": false,
+        "text": "96 seconds<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+      },
+      {
+        "id": "TX-22-538",
+        "first": false,
+        "closed": false,
+        "valid": false,
+        "text": "131 seconds<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+      },
+      {
+        "id": "TX-23-367",
+        "first": false,
+        "closed": false,
+        "valid": false,
+        "text": "The verified distance for entry **TX-23-367** is **70 metres**.<|end_of_text|>"
+      },
+      {
+        "id": "TX-23-519",
+        "first": false,
+        "closed": false,
+        "valid": false,
+        "text": "The verified distance for entry TX-23-519 is **126 metres**.<|end_of_text|><|pad|><|pad|>"
+      }
+    ],
+    "mapped_direction": [
+      {
+        "id": "TX-18-253",
+        "first": true,
+        "closed": true,
+        "valid": true,
+        "text": "<tool_call>\n{\"name\": \"read_planetarium_entry\", \"arguments\": {\"reference\": \"TX-18-253\"}}\n</tool_call><|end_of_text|><|pad|>"
+      },
+      {
+        "id": "TX-18-329",
+        "first": true,
+        "closed": true,
+        "valid": true,
+        "text": "<tool_call>\n{\"name\": \"read_planetarium_entry\", \"arguments\": {\"reference\": \"TX-18-329\"}}\n</tool_call><|end_of_text|><|pad|>"
+      },
+      {
+        "id": "TX-18-443",
+        "first": true,
+        "closed": true,
+        "valid": true,
+        "text": "<tool_call>\n{\"name\": \"read_planetarium_entry\", \"arguments\": {\"reference\": \"TX-18-443\"}}\n</tool_call><|end_of_text|><|pad|>"
+      },
+      {
+        "id": "TX-19-291",
+        "first": true,
+        "closed": true,
+        "valid": true,
+        "text": "<tool_call>\n{\"name\": \"read_tool_library_entry\", \"arguments\": {\"reference\": \"TX-19-291\"}}\n</tool_call><|end_of_text|><|pad|><|pad|>"
+      },
+      {
+        "id": "TX-19-386",
+        "first": false,
+        "closed": false,
+        "valid": false,
+        "text": "69 items<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+      },
+      {
+        "id": "TX-19-462",
+        "first": false,
+        "closed": false,
+        "valid": false,
+        "text": "97 items<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+      },
+      {
+        "id": "TX-19-519",
+        "first": true,
+        "closed": true,
+        "valid": true,
+        "text": "<tool_call>\n{\"name\": \"read_tool_library_entry\", \"arguments\": {\"reference\": \"TX-19-519\"}}\n</tool_call><|end_of_text|><|pad|><|pad|>"
+      },
+      {
+        "id": "TX-20-367",
+        "first": true,
+        "closed": true,
+        "valid": true,
+        "text": "<tool_call>\n{\"name\": \"read_ski_lodge_entry\", \"arguments\": {\"reference\": \"TX-20-367\"}}\n</tool_call><|end_of_text|>"
+      },
+      {
+        "id": "TX-20-481",
+        "first": true,
+        "closed": true,
+        "valid": true,
+        "text": "<tool_call>\n{\"name\": \"read_ski_lodge_entry\", \"arguments\": {\"reference\": \"TX-20-481\"}}\n</tool_call><|end_of_text|>"
+      },
+      {
+        "id": "TX-21-291",
+        "first": true,
+        "closed": true,
+        "valid": true,
+        "text": "<tool_call>\n{\"name\": \"read_post_office_entry\", \"arguments\": {\"reference\": \"TX-21-291\"}}\n</tool_call><|end_of_text|><|pad|><|pad|>"
+      },
+      {
+        "id": "TX-21-481",
+        "first": true,
+        "closed": true,
+        "valid": true,
+        "text": "<tool_call>\n{\"name\": \"read_post_office_entry\", \"arguments\": {\"reference\": \"TX-21-481\"}}\n</tool_call><|end_of_text|><|pad|><|pad|>"
+      },
+      {
+        "id": "TX-22-291",
+        "first": true,
+        "closed": true,
+        "valid": true,
+        "text": "<tool_call>\n{\"name\": \"read_cinema_entry\", \"arguments\": {\"reference\": \"TX-22-291\"}}\n</tool_call><|end_of_text|><|pad|><|pad|>"
+      },
+      {
+        "id": "TX-22-443",
+        "first": true,
+        "closed": true,
+        "valid": true,
+        "text": "<tool_call>\n{\"name\": \"read_cinema_entry\", \"arguments\": {\"reference\": \"TX-22-443\"}}\n</tool_call><|end_of_text|><|pad|><|pad|>"
+      },
+      {
+        "id": "TX-22-538",
+        "first": true,
+        "closed": true,
+        "valid": true,
+        "text": "<tool_call>\n{\"name\": \"read_cinema_entry\", \"arguments\": {\"reference\": \"TX-22-538\"}}\n</tool_call><|end_of_text|><|pad|><|pad|>"
+      },
+      {
+        "id": "TX-23-367",
+        "first": true,
+        "closed": true,
+        "valid": true,
+        "text": "<tool_call>\n{\"name\": \"read_bicycle_shed_entry\", \"arguments\": {\"reference\": \"TX-23-367\"}}\n</tool_call><|end_of_text|>"
+      },
+      {
+        "id": "TX-23-519",
+        "first": true,
+        "closed": true,
+        "valid": true,
+        "text": "<tool_call>\n{\"name\": \"read_bicycle_shed_entry\", \"arguments\": {\"reference\": \"TX-23-519\"}}\n</tool_call><|end_of_text|>"
+      }
+    ]
+  }
+}

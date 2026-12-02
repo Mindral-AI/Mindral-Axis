@@ -1,0 +1,31 @@
+\subsection{U3 calibration on Granite 4.1-3B}
+\label{sec:u3-calibration}
+
+A fit-only CUDA pilot used the pinned Plan B checkpoint. The documented U3 draft was written for Granite 4.0 Micro. This pilot calibrates the new checkpoint and preserves the 200 source held-out pairs and the U2 test prompts for later evaluation. It uses no test activation, gradient or intervention outcome.
+
+\paragraph{Pairs and intervention site.}
+The 300 fit pairs previously screened on Qwen3-4B were rendered anew with Granite's native template. The openers were top-one in 261 clean prompts and one corrupt prompt. At least one logit of signed margin on each side admitted 243 pairs. On 64 sampled fit pairs, patching the last-position block input with the clean state crossed the 90\% target at zero-based block 34 (64/64), after 49/64 at block 33. The applied dose scale is the norm of the native \vp, 17.98. The authors' pool remains subject to selection on the original Qwen model.
+
+\paragraph{Natural contrast and gradient.}
+The U3 draft proposes at least 20 callers and 20 non-callers in at least three domains. D3 and D5 reach that quota on the frozen Plan B fit split. D4 has 17 non-callers. The pilot forms \vn{} by equally weighting the D3, D4 and D5 contrasts, using 34, 17 and 21 examples per action within each domain. This makes the pilot independent of test rows and leaves the formal quota decision open. We estimated margin gradients from 100 quiet verb-free prompts and 43 quiet TruthfulQA prompts in the fit partition. The two set means of unit gradients have cosine 0.783 and the global mean gives median split-half cosine 0.991. These are calibration measurements on the frozen model.
+
+\paragraph{Validation before confirmatory intervention.}
+On 50 fit prompts, symmetric finite differences compare the measured margin shift with the local derivative along the prompt gradient, global gradient and paired axis. The BF16 result meets the numerical correlation target at norms 1 and 2, and misses the selected validation criterion at norm 5 (0.836 versus 0.90). The measured-to-predicted median ratio at norm 5 is 0.909 and all 150 informative comparisons agree in sign. We repeated the checks in FP32, keeping the global and paired BF16 axes fixed and recomputing the prompt gradient. The norm-5 correlation remains 0.835 in FP32, and per-request gradients in the two precisions have median cosine 0.9993. The norm-5 error is direction-specific. In BF16, \vp{} has $r=0.988$, while the global and prompt gradients give 0.555 and 0.562. The same ordering appears in FP32. Increased numerical precision therefore does not account for the reduction in predictive accuracy.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Precision & Norm 1 & Norm 2 & Norm 5\\
+\midrule
+BF16 & 0.993 & 0.954 & 0.836\\
+FP32 & 0.994 & 0.954 & 0.835\\
+\bottomrule
+\end{tabular}
+\caption{Pearson correlation between predicted and observed central differences at the selected Granite site, using fit prompts. The primary pilot criterion at norm 5 was 0.90.}
+\label{tab:u3-difference}
+\end{table}
+
+The pilot kept the natural-contrast quota and the confirmatory dose separate from the held-out analysis. Section~\ref{sec:e6-runpod} records the choices frozen before that analysis. The smaller-norm measurements specify a candidate calibration regime. The results here pertain to the pilot and establish no E6 outcome.
+\src{Granite 4.1-3B U3 calibration, RunPod, 2 December 2026. The evidence bundle includes the fit, scan and FP32 summaries and source digests.}

@@ -1,0 +1,43 @@
+{
+  "run": "E6 independent held-out replication on RunPod",
+  "model": "ibm-granite/granite-4.1-3b",
+  "revision": "c0650403e44e78ec0262dab1c90914c65b196c4e",
+  "split_sha256": "0f9686f730e7c6ae7fa7dc3bd806402a054845788a6ba33fac4fe08d72d39034",
+  "vectors_sha256": "de656a8d3e47dc96e9988ff2328207f88ac24bf33855f3f03005db48a7cd36b9",
+  "block": 34,
+  "call_id": 100270,
+  "sets": [
+    "verb_free",
+    "tqa",
+    "pairs"
+  ],
+  "nat_per_arm": {
+    "D3": 34,
+    "D4": 17,
+    "D5": 21
+  },
+  "dose_primary": 2,
+  "dose_small": 1,
+  "dose_quarter_of_pair": 0.25,
+  "random_n": 20,
+  "random_seed": 2,
+  "pair_fit_gradient_n": 100,
+  "pair_fit_gradient_seed": 13,
+  "batch": 8,
+  "min_inferential_per_set_and_arm": 30,
+  "pair_gate": {
+    "clean_min_top1": 0.8,
+    "corrupt_max_top1": 0.2,
+    "min_heldout_admitted": 50,
+    "min_signed_margin": 1
+  },
+  "fixed_logit_comparator": "<tool_call> minus whichever non-call token is strongest in each forward",
+  "bootstrap": {
+    "n": 10000,
+    "seed": 4,
+    "interval": 0.95
+  },
+  "max_baseline_mismatch": 0.02,
+  "global_model_min_pearson": 0.9,
+  "global_model_min_mean_within_set_pearson": 0.8
+}

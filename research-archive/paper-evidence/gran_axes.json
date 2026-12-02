@@ -1,0 +1,80 @@
+{
+  "checkpoint": "c0650403e44e78ec0262dab1c90914c65b196c4e",
+  "model": "ibm-granite/granite-4.1-3b",
+  "byte_hash_sha256": "81197ff44e1379687806d9b9bf9ea3f508f79b735cb27d679d372e3f7f68ff64",
+  "tensor_count": 26,
+  "device": "NVIDIA RTX PRO 4500 Blackwell",
+  "fit_norm_checks": {
+    "30": {
+      "reconstructed": 8.634519577026367,
+      "original_run": 8.63452,
+      "absolute_difference": 4.2297363300747293e-07
+    },
+    "40": {
+      "reconstructed": 58.772457122802734,
+      "original_run": 58.772457,
+      "absolute_difference": 1.2280273153919552e-07
+    }
+  },
+  "trajectory_checks": [
+    {
+      "block": 30,
+      "cosine_with_block_30": 0.9999955892562866,
+      "cosine_with_local_native_axis": 0.9999955892562866
+    },
+    {
+      "block": 31,
+      "cosine_with_block_30": 0.8408918976783752,
+      "cosine_with_local_native_axis": 0.9749401807785034
+    },
+    {
+      "block": 32,
+      "cosine_with_block_30": 0.6723445653915405,
+      "cosine_with_local_native_axis": 0.9405927658081055
+    },
+    {
+      "block": 33,
+      "cosine_with_block_30": 0.5729416608810425,
+      "cosine_with_local_native_axis": 0.8992651104927063
+    },
+    {
+      "block": 34,
+      "cosine_with_block_30": 0.4330326020717621,
+      "cosine_with_local_native_axis": 0.8590022325515747
+    },
+    {
+      "block": 35,
+      "cosine_with_block_30": 0.2329142689704895,
+      "cosine_with_local_native_axis": 0.910639762878418
+    },
+    {
+      "block": 36,
+      "cosine_with_block_30": 0.2222348302602768,
+      "cosine_with_local_native_axis": 0.9207468032836914
+    },
+    {
+      "block": 37,
+      "cosine_with_block_30": 0.1667085587978363,
+      "cosine_with_local_native_axis": 0.9214433431625366
+    },
+    {
+      "block": 38,
+      "cosine_with_block_30": 0.1431436538696289,
+      "cosine_with_local_native_axis": 0.919630765914917
+    },
+    {
+      "block": 39,
+      "cosine_with_block_30": 0.14292451739311218,
+      "cosine_with_local_native_axis": 0.924748420715332
+    },
+    {
+      "block": 40,
+      "cosine_with_block_30": 0.09018998593091965,
+      "cosine_with_local_native_axis": 0.9325952529907227
+    }
+  ],
+  "methods": {
+    "native": "Mean residual of call versus direct answer on 24 fit pairs.",
+    "transport": "Mean paired effect of adding the native block-30 direction at dose 1 on 24 calibration prompts."
+  }
+}

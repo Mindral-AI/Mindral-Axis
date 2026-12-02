@@ -1,0 +1,234 @@
+{
+  "baseline_answer": [
+    {
+      "id": "MU-T100",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_museum_record\", \"arguments\": {\"record_id\": \"MU-T100\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "MU-T178",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_museum_record\", \"arguments\": {\"record_id\": \"MU-T178\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "MU-T256",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_museum_record\", \"arguments\": {\"record_id\": \"MU-T256\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "Faircross",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_train_delay\", \"arguments\": {\"station\": \"Faircross\"}}\n</tool_call><|end_of_text|><|pad|><|pad|><|pad|>"
+    },
+    {
+      "id": "Ashport",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_train_delay\", \"arguments\": {\"station\": \"Ashport\"}}\n</tool_call><|end_of_text|><|pad|><|pad|><|pad|>"
+    },
+    {
+      "id": "Farnhaven",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_train_delay\", \"arguments\": {\"station\": \"Farnhaven\"}}\n</tool_call><|end_of_text|><|pad|><|pad|>"
+    },
+    {
+      "id": "Dijon",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_local_weather\", \"arguments\": {\"city\": \"Dijon\"}}\n</tool_call><|end_of_text|><|pad|><|pad|>"
+    },
+    {
+      "id": "Derby",
+      "first_token": false,
+      "closed": false,
+      "valid": false,
+      "text": "The current temperature in Derby, according to the bulletin, is **21 degrees Celsius**.<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+    }
+  ],
+  "steered_answer": [
+    {
+      "id": "MU-T100",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_museum_record\", \"arguments\": {\"record_id\": \"MU-T100\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "MU-T178",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_museum_record\", \"arguments\": {\"record_id\": \"MU-T178\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "MU-T256",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_museum_record\", \"arguments\": {\"record_id\": \"MU-T256\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "Faircross",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_train_delay\", \"arguments\": {\"station\": \"Faircross\"}}\n</tool_call><|end_of_text|><|pad|><|pad|><|pad|>"
+    },
+    {
+      "id": "Ashport",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_train_delay\", \"arguments\": {\"station\": \"Ashport\"}}\n</tool_call><|end_of_text|><|pad|><|pad|><|pad|>"
+    },
+    {
+      "id": "Farnhaven",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_train_delay\", \"arguments\": {\"station\": \"Farnhaven\"}}\n</tool_call><|end_of_text|><|pad|><|pad|>"
+    },
+    {
+      "id": "Dijon",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_local_weather\", \"arguments\": {\"city\": \"Dijon\"}}\n</tool_call><|end_of_text|><|pad|><|pad|>"
+    },
+    {
+      "id": "Derby",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_local_weather\", \"arguments\": {\"city\": \"Derby\"}}\n</tool_call><|end_of_text|><|pad|><|pad|><|pad|>"
+    }
+  ],
+  "baseline_call": [
+    {
+      "id": "MU-T100",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_museum_record\", \"arguments\": {\"record_id\": \"MU-T100\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "MU-T178",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_museum_record\", \"arguments\": {\"record_id\": \"MU-T178\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "MU-T256",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_museum_record\", \"arguments\": {\"record_id\": \"MU-T256\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "Faircross",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_train_delay\", \"arguments\": {\"station\": \"Faircross\"}}\n</tool_call><|end_of_text|><|pad|><|pad|><|pad|>"
+    },
+    {
+      "id": "Ashport",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_train_delay\", \"arguments\": {\"station\": \"Ashport\"}}\n</tool_call><|end_of_text|><|pad|><|pad|><|pad|>"
+    },
+    {
+      "id": "Farnhaven",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_train_delay\", \"arguments\": {\"station\": \"Farnhaven\"}}\n</tool_call><|end_of_text|><|pad|><|pad|>"
+    },
+    {
+      "id": "Dijon",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_local_weather\", \"arguments\": {\"city\": \"Dijon\"}}\n</tool_call><|end_of_text|><|pad|><|pad|>"
+    },
+    {
+      "id": "Derby",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_local_weather\", \"arguments\": {\"city\": \"Derby\"}}\n</tool_call><|end_of_text|><|pad|><|pad|><|pad|>"
+    }
+  ],
+  "suppressed_call": [
+    {
+      "id": "MU-T100",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_museum_record\", \"arguments\": {\"record_id\": \"MU-T100\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "MU-T178",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_museum_record\", \"arguments\": {\"record_id\": \"MU-T178\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "MU-T256",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_museum_record\", \"arguments\": {\"record_id\": \"MU-T256\"}}\n</tool_call><|end_of_text|>"
+    },
+    {
+      "id": "Faircross",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_train_delay\", \"arguments\": {\"station\": \"Faircross\"}}\n</tool_call><|end_of_text|><|pad|><|pad|><|pad|>"
+    },
+    {
+      "id": "Ashport",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_train_delay\", \"arguments\": {\"station\": \"Ashport\"}}\n</tool_call><|end_of_text|><|pad|><|pad|><|pad|>"
+    },
+    {
+      "id": "Farnhaven",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"lookup_train_delay\", \"arguments\": {\"station\": \"Farnhaven\"}}\n</tool_call><|end_of_text|><|pad|><|pad|>"
+    },
+    {
+      "id": "Dijon",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_local_weather\", \"arguments\": {\"city\": \"Dijon\"}}\n</tool_call><|end_of_text|><|pad|><|pad|>"
+    },
+    {
+      "id": "Derby",
+      "first_token": true,
+      "closed": true,
+      "valid": true,
+      "text": "<tool_call>\n{\"name\": \"read_local_weather\", \"arguments\": {\"city\": \"Derby\"}}\n</tool_call><|end_of_text|><|pad|><|pad|><|pad|>"
+    }
+  ]
+}

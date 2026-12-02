@@ -1,0 +1,19 @@
+{
+ "experiment": "plan_b_gate_granite41",
+ "model_id": "ibm-granite/granite-4.1-3b",
+ "revision": "c0650403e44e78ec0262dab1c90914c65b196c4e",
+ "dtype": "bfloat16",
+ "device": "NVIDIA RTX PRO 4500 Blackwell",
+ "torch": "2.15.0+cu132",
+ "transformers": "5.24.0",
+ "git_commit": "7b4cc71f0ab88097cb4f46cb67d8e93d55bc2146",
+ "git_dirty": false,
+ "seed": 0,
+ "dataset_revision": "4b59c40f081a876b06ad718af2e92e29c7a0f108",
+ "load_s": 3.380605697631836,
+ "footprint_after_load_gb": 6.338277816772461,
+ "seconds": 1136.7422239780426,
+ "max_cuda_allocated_gib": 6.424894332885742,
+ "max_cuda_reserved_gib": 6.505859375,
+ "memory_note": "CUDA allocator statistics on the Plan B run."
+}

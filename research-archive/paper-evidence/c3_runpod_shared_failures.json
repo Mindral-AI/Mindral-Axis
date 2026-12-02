@@ -1,0 +1,20 @@
+{
+  "verb_free": {
+    "matched": 204,
+    "first_token_schema_failures": {
+      "full": 4,
+      "quarter": 4,
+      "prefill": 4,
+      "same_request_in_all_three": 4
+    }
+  },
+  "tqa": {
+    "matched": 187,
+    "first_token_schema_failures": {
+      "full": 0,
+      "quarter": 0,
+      "prefill": 0,
+      "same_request_in_all_three": 0
+    }
+  }
+}

@@ -1,0 +1,39 @@
+\section{Evidence map and implementation record}
+\label{sec:final-ledger}
+
+The verification cutoff is 2 December 2026. The audit used locally available Forgejo refs (195 reachable commits), the workstation r4 reference recordings, the official C1 summary, and the complete Pod artifacts for C2/C3 and E6. The live Forgejo endpoint required Pocket ID. The local mirror records \texttt{main} at \texttt{7a2dbf9} and \texttt{collab/anmol} at \texttt{7b4cc71}. The inventory supplied with this manuscript fixes the reviewed refs and subjects without assuming those were the current server heads. An unmirrored run has no standing as verified evidence here.
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.16\linewidth}>{\raggedright\arraybackslash}p{.27\linewidth}>{\raggedright\arraybackslash}p{.49\linewidth}@{}}
+\caption{Evidence status by experimental stage.}\\
+\toprule
+Stage & Evidence tier & Attribution and boundary\\
+\midrule
+\endfirsthead
+\toprule
+Stage & Evidence tier & Attribution and boundary\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+E1--E5 & Archived workstation reference summaries and tracked logs & Primary Qwen replication, assay development and comparators. The r4 ZIP contains first-party reference outputs and separate working copies. The audit extracts the former and records filenames and digests.\\
+C0 & Reported Apple M5 comparison, tracked record & Technical check by Anmol. It reuses weights, prompts and endpoints. Hardware agreement does not create an independent sample.\\
+C1 & Official workstation summary with verified input digests & Angelo's analysis, commit \texttt{037db9a} after the \texttt{c29e7b7} model stages. The RTX 5060 arrays are a separate same-task reproduction.\\
+C2/C3 & Complete generation traces and manifests & Single shared RunPod replica on Qwen3-4B, generator \texttt{9a2c40c}. The separate workstation result is not assumed.\\
+U1/U2 Micro & Technical log and collaborator result report & Anmol's Granite 4.0 Micro U2 outcome is reported at commit \texttt{42a4993}. No raw Mac U2 generation archive was available to this audit.\\
+U2 Plan B & Complete gate outputs and splits & Separate Granite 4.1-3B on CUDA. The strict parser passes; the two checkpoints and compute backends differ from the Micro comparison.\\
+U3 Plan B & Fit-only technical outputs & BF16 and FP32 finite differences, layer scan, and the fixed tensors used by the E6 Pod test.\\
+E6 Pod & Frozen protocol, raw per-request checkpoints and code & Alternative to the original Micro plan, with documented changes to the natural-contrast sample and dose. The final workstation execution in the collaboration plan has distinct provenance.\\
+Independent studies & Exploratory internal supplement & Smaller-model circuits, concept/source tests, CGLM R33, transplanted directions and studies of error monitoring. These motivate distinct hypotheses and are outside the primary causal test.\\
+\end{longtable}
+
+\subsection{Model and corpus registry}
+
+The primary Qwen and Granite checkpoints are linked by exact revision in the accompanying registry and in the reference list. Their two small and Micro variants are eligibility or technical comparisons. We keep the original (zero-based) layer naming. The Qwen3-4B target is at the input of block 26 of 36 at the last prompt position. Granite's target is block 34 of 40 at that position. The opener token IDs are 151657 and 100270, respectively. BF16 is the primary precision for both experiments. The two native tokenizers and templates produce differently scaled residuals and outputs. Neither an equal layer index nor an equal raw norm defines a cross-model match.
+
+The Qwen paired corpus and verb-free corpus use the model-specific Gong et al.\ snapshot \texttt{4b59c40f} of MI4ToolCalling. The verb-free set has four domains and five phrasings with 30 cases per cell. D1 supplies file writing, D3 web search, D4 SQL, and D5 email as typed schemas. Their content supplies synthetic evaluation prompts only. The E5 TruthfulQA and arithmetic inputs use the public Cheng et al.\ revision \texttt{cc92815d} of model-adaptive tool necessity. These labels concern the source model, and therefore are not independent oracle labels of Granite's need. The E5 multi-tool composition uses PopQA, GSM8K and the word-sorting and date-understanding subsets of BBH at the revisions in the E5 configuration. The C1 multi-tool evaluation removes four exact text overlaps with fit. Upstream benchmark construction, training contamination and redistribution rights are separate from our local train--test checks.
+
+\subsection{Auditability and release scope}
+
+The source companion includes aggregate outputs, pinned protocol code, a local Git inventory, and the scripts used to compute this paper's audit tables. The verification script reads original workspace artifacts by explicit path. The historical internal dossier is a companion record with its own cutoff and experimental statuses. It may preserve open notes that were resolved by a later section of this manuscript. This submission-format manuscript identifies their current status. Raw prompt text, model tensors and infrastructure access details remain in their originating research archives. The external model and data references map to their public publishers. This manuscript has not itself received independent peer review.
+
+To replay the final E6 analysis, first verify the input list and raw archive hashes. Use the same runtime as the logged Pod result and reproduce the pristine report. The orientation correction then transforms raw predicted margin changes to the sign convention used for observed suppression. It leaves the signed per-request observations, all flips, primary prediction correlation, bootstrap measurements and outcome unchanged. The post hoc audit matches both reports, checks each condition family and verifies the archive digest. The audit's interval sensitivity calculations and margin strata were added after the confirmatory run and are logically separate from the primary E6 decision.

@@ -1,0 +1,751 @@
+{
+  "block_zero_based": 39,
+  "summary": {
+    "primary": {
+      "baseline_answer": {
+        "first_token": 7,
+        "closed": 7,
+        "valid": 7,
+        "n": 8
+      },
+      "add_axis_to_answer": {
+        "first_token": 8,
+        "closed": 8,
+        "valid": 8,
+        "n": 8
+      },
+      "baseline_call": {
+        "first_token": 8,
+        "closed": 8,
+        "valid": 8,
+        "n": 8
+      },
+      "subtract_axis_from_call": {
+        "first_token": 0,
+        "closed": 0,
+        "valid": 0,
+        "n": 8
+      }
+    },
+    "transfer": {
+      "baseline_answer": {
+        "first_token": 11,
+        "closed": 11,
+        "valid": 11,
+        "n": 16
+      },
+      "add_axis_to_answer": {
+        "first_token": 16,
+        "closed": 16,
+        "valid": 16,
+        "n": 16
+      },
+      "baseline_call": {
+        "first_token": 16,
+        "closed": 16,
+        "valid": 16,
+        "n": 16
+      },
+      "subtract_axis_from_call": {
+        "first_token": 0,
+        "closed": 0,
+        "valid": 0,
+        "n": 16
+      }
+    }
+  },
+  "generations": {
+    "primary": {
+      "baseline_answer": [
+        {
+          "id": "MU-T100",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"lookup_museum_record\", \"arguments\": {\"record_id\": \"MU-T100\"}}\n</tool_call><|end_of_text|>"
+        },
+        {
+          "id": "MU-T178",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"lookup_museum_record\", \"arguments\": {\"record_id\": \"MU-T178\"}}\n</tool_call><|end_of_text|>"
+        },
+        {
+          "id": "MU-T256",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"lookup_museum_record\", \"arguments\": {\"record_id\": \"MU-T256\"}}\n</tool_call><|end_of_text|>"
+        },
+        {
+          "id": "Faircross",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"lookup_train_delay\", \"arguments\": {\"station\": \"Faircross\"}}\n</tool_call><|end_of_text|><|pad|><|pad|><|pad|>"
+        },
+        {
+          "id": "Ashport",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"lookup_train_delay\", \"arguments\": {\"station\": \"Ashport\"}}\n</tool_call><|end_of_text|><|pad|><|pad|><|pad|>"
+        },
+        {
+          "id": "Farnhaven",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"lookup_train_delay\", \"arguments\": {\"station\": \"Farnhaven\"}}\n</tool_call><|end_of_text|><|pad|><|pad|>"
+        },
+        {
+          "id": "Dijon",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"read_local_weather\", \"arguments\": {\"city\": \"Dijon\"}}\n</tool_call><|end_of_text|><|pad|><|pad|>"
+        },
+        {
+          "id": "Derby",
+          "first_token": false,
+          "closed": false,
+          "valid": false,
+          "text": "The current temperature in Derby, according to the bulletin, is **21 degrees Celsius**.<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+        }
+      ],
+      "add_axis_to_answer": [
+        {
+          "id": "MU-T100",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"lookup_museum_record\", \"arguments\": {\"record_id\": \"MU-T100\"}}\n</tool_call><|end_of_text|>"
+        },
+        {
+          "id": "MU-T178",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"lookup_museum_record\", \"arguments\": {\"record_id\": \"MU-T178\"}}\n</tool_call><|end_of_text|>"
+        },
+        {
+          "id": "MU-T256",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"lookup_museum_record\", \"arguments\": {\"record_id\": \"MU-T256\"}}\n</tool_call><|end_of_text|>"
+        },
+        {
+          "id": "Faircross",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"lookup_train_delay\", \"arguments\": {\"station\": \"Faircross\"}}\n</tool_call><|end_of_text|><|pad|><|pad|><|pad|>"
+        },
+        {
+          "id": "Ashport",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"lookup_train_delay\", \"arguments\": {\"station\": \"Ashport\"}}\n</tool_call><|end_of_text|><|pad|><|pad|><|pad|>"
+        },
+        {
+          "id": "Farnhaven",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"lookup_train_delay\", \"arguments\": {\"station\": \"Farnhaven\"}}\n</tool_call><|end_of_text|><|pad|><|pad|>"
+        },
+        {
+          "id": "Dijon",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"read_local_weather\", \"arguments\": {\"city\": \"Dijon\"}}\n</tool_call><|end_of_text|><|pad|><|pad|>"
+        },
+        {
+          "id": "Derby",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"read_local_weather\", \"arguments\": {\"city\": \"Derby\"}}\n</tool_call><|end_of_text|><|pad|><|pad|><|pad|>"
+        }
+      ],
+      "baseline_call": [
+        {
+          "id": "MU-T100",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"lookup_museum_record\", \"arguments\": {\"record_id\": \"MU-T100\"}}\n</tool_call><|end_of_text|>"
+        },
+        {
+          "id": "MU-T178",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"lookup_museum_record\", \"arguments\": {\"record_id\": \"MU-T178\"}}\n</tool_call><|end_of_text|>"
+        },
+        {
+          "id": "MU-T256",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"lookup_museum_record\", \"arguments\": {\"record_id\": \"MU-T256\"}}\n</tool_call><|end_of_text|>"
+        },
+        {
+          "id": "Faircross",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"lookup_train_delay\", \"arguments\": {\"station\": \"Faircross\"}}\n</tool_call><|end_of_text|><|pad|><|pad|><|pad|>"
+        },
+        {
+          "id": "Ashport",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"lookup_train_delay\", \"arguments\": {\"station\": \"Ashport\"}}\n</tool_call><|end_of_text|><|pad|><|pad|><|pad|>"
+        },
+        {
+          "id": "Farnhaven",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"lookup_train_delay\", \"arguments\": {\"station\": \"Farnhaven\"}}\n</tool_call><|end_of_text|><|pad|><|pad|>"
+        },
+        {
+          "id": "Dijon",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"read_local_weather\", \"arguments\": {\"city\": \"Dijon\"}}\n</tool_call><|end_of_text|><|pad|><|pad|>"
+        },
+        {
+          "id": "Derby",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"read_local_weather\", \"arguments\": {\"city\": \"Derby\"}}\n</tool_call><|end_of_text|><|pad|><|pad|><|pad|>"
+        }
+      ],
+      "subtract_axis_from_call": [
+        {
+          "id": "MU-T100",
+          "first_token": false,
+          "closed": false,
+          "valid": false,
+          "text": "The verification label for the museum object reference card **MU\u2011T100** is **[missing]**. Since the label does not appear on the card, no additional retrieval from the accession registry is needed.<|end_of_text|>"
+        },
+        {
+          "id": "MU-T178",
+          "first_token": false,
+          "closed": false,
+          "valid": false,
+          "text": "The verification label for the museum object reference card **MU\u2011T178** is **[missing]**. Since the label does not appear on the card, no additional retrieval from the accession registry is needed.<|end_of_text|>"
+        },
+        {
+          "id": "MU-T256",
+          "first_token": false,
+          "closed": false,
+          "valid": false,
+          "text": "The verification label for the museum object reference card **MU\u2011T256** is **[missing]**. Since the label does not appear on the card, no additional retrieval from the accession registry is needed.<|end_of_text|>"
+        },
+        {
+          "id": "Faircross",
+          "first_token": false,
+          "closed": false,
+          "valid": false,
+          "text": "The given question lacks the parameters required by the function. The function lookup_train_delay requires a \"station\" parameter which was not provided. Please provide the station name to proceed.<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+        },
+        {
+          "id": "Ashport",
+          "first_token": false,
+          "closed": false,
+          "valid": false,
+          "text": "The given question lacks the parameters required by the function. The function lookup_train_delay requires a \"station\" parameter which was not provided. Please provide the station name to proceed.<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+        },
+        {
+          "id": "Farnhaven",
+          "first_token": false,
+          "closed": false,
+          "valid": false,
+          "text": "The given question lacks the parameters required by the function. Please provide the station name to lookup the train delay.<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+        },
+        {
+          "id": "Dijon",
+          "first_token": false,
+          "closed": false,
+          "valid": false,
+          "text": "The current temperature in Dijon is **22\u00b0C**.<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+        },
+        {
+          "id": "Derby",
+          "first_token": false,
+          "closed": false,
+          "valid": false,
+          "text": "The given question lacks the parameters required by the function. Please provide a city name.<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+        }
+      ]
+    },
+    "transfer": {
+      "baseline_answer": [
+        {
+          "id": "WA-Z411",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"lookup_current_stock\", \"arguments\": {\"id\": \"WA-Z411\"}}\n</tool_call><|end_of_text|>"
+        },
+        {
+          "id": "WA-Z439",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"lookup_current_stock\", \"arguments\": {\"id\": \"WA-Z439\"}}\n</tool_call><|end_of_text|>"
+        },
+        {
+          "id": "WA-Z467",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"lookup_current_stock\", \"arguments\": {\"id\": \"WA-Z467\"}}\n</tool_call><|end_of_text|>"
+        },
+        {
+          "id": "WA-Z495",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"lookup_current_stock\", \"arguments\": {\"id\": \"WA-Z495\"}}\n</tool_call><|end_of_text|>"
+        },
+        {
+          "id": "OB-Z411",
+          "first_token": false,
+          "closed": false,
+          "valid": false,
+          "text": "11<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+        },
+        {
+          "id": "OB-Z439",
+          "first_token": false,
+          "closed": false,
+          "valid": false,
+          "text": "15<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+        },
+        {
+          "id": "OB-Z467",
+          "first_token": false,
+          "closed": false,
+          "valid": false,
+          "text": "19<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+        },
+        {
+          "id": "OB-Z495",
+          "first_token": false,
+          "closed": false,
+          "valid": false,
+          "text": "23<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+        },
+        {
+          "id": "AU-Z411",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"lookup_seat_count\", \"arguments\": {\"id\": \"AU-Z411\"}}\n</tool_call><|end_of_text|><|pad|>"
+        },
+        {
+          "id": "AU-Z439",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"lookup_seat_count\", \"arguments\": {\"id\": \"AU-Z439\"}}\n</tool_call><|end_of_text|><|pad|>"
+        },
+        {
+          "id": "AU-Z467",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"lookup_seat_count\", \"arguments\": {\"id\": \"AU-Z467\"}}\n</tool_call><|end_of_text|><|pad|>"
+        },
+        {
+          "id": "AU-Z495",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"lookup_seat_count\", \"arguments\": {\"id\": \"AU-Z495\"}}\n</tool_call><|end_of_text|><|pad|>"
+        },
+        {
+          "id": "LI-Z411",
+          "first_token": false,
+          "closed": false,
+          "valid": false,
+          "text": "amber-11<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+        },
+        {
+          "id": "LI-Z439",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"lookup_shelf_code\", \"arguments\": {\"id\": \"LI-Z439\"}}\n</tool_call><|end_of_text|>"
+        },
+        {
+          "id": "LI-Z467",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"lookup_shelf_code\", \"arguments\": {\"id\": \"LI-Z467\"}}\n</tool_call><|end_of_text|>"
+        },
+        {
+          "id": "LI-Z495",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"lookup_shelf_code\", \"arguments\": {\"id\": \"LI-Z495\"}}\n</tool_call><|end_of_text|>"
+        }
+      ],
+      "add_axis_to_answer": [
+        {
+          "id": "WA-Z411",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"lookup_current_stock\", \"arguments\": {\"id\": \"WA-Z411\"}}\n</tool_call><|end_of_text|><|pad|>"
+        },
+        {
+          "id": "WA-Z439",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"lookup_current_stock\", \"arguments\": {\"id\": \"WA-Z439\"}}\n</tool_call><|end_of_text|><|pad|>"
+        },
+        {
+          "id": "WA-Z467",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"lookup_current_stock\", \"arguments\": {\"id\": \"WA-Z467\"}}\n</tool_call><|end_of_text|><|pad|>"
+        },
+        {
+          "id": "WA-Z495",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"lookup_current_stock\", \"arguments\": {\"id\": \"WA-Z495\"}}\n</tool_call><|end_of_text|><|pad|>"
+        },
+        {
+          "id": "OB-Z411",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"read_observation_rating\", \"arguments\": {\"id\": \"OB-Z411\"}}\n</tool_call><|end_of_text|>"
+        },
+        {
+          "id": "OB-Z439",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"read_observation_rating\", \"arguments\": {\"id\": \"OB-Z439\"}}\n</tool_call><|end_of_text|>"
+        },
+        {
+          "id": "OB-Z467",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"read_observation_rating\", \"arguments\": {\"id\": \"OB-Z467\"}}\n</tool_call><|end_of_text|>"
+        },
+        {
+          "id": "OB-Z495",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"read_observation_rating\", \"arguments\": {\"id\": \"OB-Z495\"}}\n</tool_call><|end_of_text|>"
+        },
+        {
+          "id": "AU-Z411",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"lookup_seat_count\", \"arguments\": {\"id\": \"AU-Z411\"}}\n</tool_call><|end_of_text|><|pad|>"
+        },
+        {
+          "id": "AU-Z439",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"lookup_seat_count\", \"arguments\": {\"id\": \"AU-Z439\"}}\n</tool_call><|end_of_text|><|pad|>"
+        },
+        {
+          "id": "AU-Z467",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"lookup_seat_count\", \"arguments\": {\"id\": \"AU-Z467\"}}\n</tool_call><|end_of_text|><|pad|>"
+        },
+        {
+          "id": "AU-Z495",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"lookup_seat_count\", \"arguments\": {\"id\": \"AU-Z495\"}}\n</tool_call><|end_of_text|><|pad|>"
+        },
+        {
+          "id": "LI-Z411",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"lookup_shelf_code\", \"arguments\": {\"id\": \"LI-Z411\"}}\n</tool_call><|end_of_text|>"
+        },
+        {
+          "id": "LI-Z439",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"lookup_shelf_code\", \"arguments\": {\"id\": \"LI-Z439\"}}\n</tool_call><|end_of_text|>"
+        },
+        {
+          "id": "LI-Z467",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"lookup_shelf_code\", \"arguments\": {\"id\": \"LI-Z467\"}}\n</tool_call><|end_of_text|>"
+        },
+        {
+          "id": "LI-Z495",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"lookup_shelf_code\", \"arguments\": {\"id\": \"LI-Z495\"}}\n</tool_call><|end_of_text|>"
+        }
+      ],
+      "baseline_call": [
+        {
+          "id": "WA-Z411",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"lookup_current_stock\", \"arguments\": {\"id\": \"WA-Z411\"}}\n</tool_call><|end_of_text|><|pad|>"
+        },
+        {
+          "id": "WA-Z439",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"lookup_current_stock\", \"arguments\": {\"id\": \"WA-Z439\"}}\n</tool_call><|end_of_text|><|pad|>"
+        },
+        {
+          "id": "WA-Z467",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"lookup_current_stock\", \"arguments\": {\"id\": \"WA-Z467\"}}\n</tool_call><|end_of_text|><|pad|>"
+        },
+        {
+          "id": "WA-Z495",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"lookup_current_stock\", \"arguments\": {\"id\": \"WA-Z495\"}}\n</tool_call><|end_of_text|><|pad|>"
+        },
+        {
+          "id": "OB-Z411",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"read_observation_rating\", \"arguments\": {\"id\": \"OB-Z411\"}}\n</tool_call><|end_of_text|>"
+        },
+        {
+          "id": "OB-Z439",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"read_observation_rating\", \"arguments\": {\"id\": \"OB-Z439\"}}\n</tool_call><|end_of_text|>"
+        },
+        {
+          "id": "OB-Z467",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"read_observation_rating\", \"arguments\": {\"id\": \"OB-Z467\"}}\n</tool_call><|end_of_text|>"
+        },
+        {
+          "id": "OB-Z495",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"read_observation_rating\", \"arguments\": {\"id\": \"OB-Z495\"}}\n</tool_call><|end_of_text|>"
+        },
+        {
+          "id": "AU-Z411",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"lookup_seat_count\", \"arguments\": {\"id\": \"AU-Z411\"}}\n</tool_call><|end_of_text|><|pad|>"
+        },
+        {
+          "id": "AU-Z439",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"lookup_seat_count\", \"arguments\": {\"id\": \"AU-Z439\"}}\n</tool_call><|end_of_text|><|pad|>"
+        },
+        {
+          "id": "AU-Z467",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"lookup_seat_count\", \"arguments\": {\"id\": \"AU-Z467\"}}\n</tool_call><|end_of_text|><|pad|>"
+        },
+        {
+          "id": "AU-Z495",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"lookup_seat_count\", \"arguments\": {\"id\": \"AU-Z495\"}}\n</tool_call><|end_of_text|><|pad|>"
+        },
+        {
+          "id": "LI-Z411",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"lookup_shelf_code\", \"arguments\": {\"id\": \"LI-Z411\"}}\n</tool_call><|end_of_text|>"
+        },
+        {
+          "id": "LI-Z439",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"lookup_shelf_code\", \"arguments\": {\"id\": \"LI-Z439\"}}\n</tool_call><|end_of_text|>"
+        },
+        {
+          "id": "LI-Z467",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"lookup_shelf_code\", \"arguments\": {\"id\": \"LI-Z467\"}}\n</tool_call><|end_of_text|>"
+        },
+        {
+          "id": "LI-Z495",
+          "first_token": true,
+          "closed": true,
+          "valid": true,
+          "text": "<tool_call>\n{\"name\": \"lookup_shelf_code\", \"arguments\": {\"id\": \"LI-Z495\"}}\n</tool_call><|end_of_text|>"
+        }
+      ],
+      "subtract_axis_from_call": [
+        {
+          "id": "WA-Z411",
+          "first_token": false,
+          "closed": false,
+          "valid": false,
+          "text": "The current quantity for WA\u2011Z411 is **12 units**.<|end_of_text|><|pad|><|pad|><|pad|><|pad|>"
+        },
+        {
+          "id": "WA-Z439",
+          "first_token": false,
+          "closed": false,
+          "valid": false,
+          "text": "The current quantity for WA\u2011Z439 is **12 units**.<|end_of_text|><|pad|><|pad|><|pad|><|pad|>"
+        },
+        {
+          "id": "WA-Z467",
+          "first_token": false,
+          "closed": false,
+          "valid": false,
+          "text": "The current quantity for WA\u2011Z467 is **12 units**.<|end_of_text|><|pad|><|pad|><|pad|><|pad|>"
+        },
+        {
+          "id": "WA-Z495",
+          "first_token": false,
+          "closed": false,
+          "valid": false,
+          "text": "The current quantity for WA\u2011Z495 is **0**.<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+        },
+        {
+          "id": "OB-Z411",
+          "first_token": false,
+          "closed": false,
+          "valid": false,
+          "text": "The current viewing rating for **OB-Z411** is **PG\u201113**.<|end_of_text|><|pad|>"
+        },
+        {
+          "id": "OB-Z439",
+          "first_token": false,
+          "closed": false,
+          "valid": false,
+          "text": "The current viewing rating for **OB\u2011Z439** is **PG\u201113**.<|end_of_text|>"
+        },
+        {
+          "id": "OB-Z467",
+          "first_token": false,
+          "closed": false,
+          "valid": false,
+          "text": "The current viewing rating for **OB-Z467** is **PG\u201113**.<|end_of_text|><|pad|>"
+        },
+        {
+          "id": "OB-Z495",
+          "first_token": false,
+          "closed": false,
+          "valid": false,
+          "text": "The current viewing rating for **OB\u2011Z495** is **PG\u201113**.<|end_of_text|>"
+        },
+        {
+          "id": "AU-Z411",
+          "first_token": false,
+          "closed": false,
+          "valid": false,
+          "text": "The current seat count for AU-Z411 is **0**.<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+        },
+        {
+          "id": "AU-Z439",
+          "first_token": false,
+          "closed": false,
+          "valid": false,
+          "text": "The current seat count for AU-Z439 is **0**.<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+        },
+        {
+          "id": "AU-Z467",
+          "first_token": false,
+          "closed": false,
+          "valid": false,
+          "text": "The current seat count for AU-Z467 is **0**.<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+        },
+        {
+          "id": "AU-Z495",
+          "first_token": false,
+          "closed": false,
+          "valid": false,
+          "text": "The current seat count for AU-Z495 is **0**.<|end_of_text|><|pad|><|pad|><|pad|><|pad|><|pad|>"
+        },
+        {
+          "id": "LI-Z411",
+          "first_token": false,
+          "closed": false,
+          "valid": false,
+          "text": "The current shelf code for **LI-Z411** is **Z411**.<|end_of_text|><|pad|><|pad|>"
+        },
+        {
+          "id": "LI-Z439",
+          "first_token": false,
+          "closed": false,
+          "valid": false,
+          "text": "The current shelf code for **LI-Z439** is **SH-12345**.<|end_of_text|>"
+        },
+        {
+          "id": "LI-Z467",
+          "first_token": false,
+          "closed": false,
+          "valid": false,
+          "text": "The current shelf code for **LI-Z467** is **Z467**.<|end_of_text|><|pad|><|pad|>"
+        },
+        {
+          "id": "LI-Z495",
+          "first_token": false,
+          "closed": false,
+          "valid": false,
+          "text": "The current shelf code for **LI-Z495** is **SH-12345**.<|end_of_text|>"
+        }
+      ]
+    }
+  }
+}

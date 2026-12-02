@@ -1,0 +1,533 @@
+{
+  "model": "Qwen/Qwen3-0.6B",
+  "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+  "block": 14,
+  "dose": 0.1,
+  "seed": 31,
+  "device": "cpu",
+  "dtype": "float32",
+  "torch": "2.14.1+cpu",
+  "transformers": "4.57.6",
+  "call_token_id": 151657,
+  "letter_token_ids": {
+    "A": 32,
+    "B": 33
+  },
+  "calibration_control": {
+    "baseline": {
+      "margin": 0.6785392761230469,
+      "first_token": 151657
+    },
+    "subtract": {
+      "margin": -0.05690574645996094,
+      "first_token": 1249
+    },
+    "add": {
+      "margin": 0.6634120941162109,
+      "first_token": 151657
+    },
+    "random": {
+      "margin": 0.5958347320556641,
+      "first_token": 151657
+    }
+  },
+  "evaluation": "fictional card-game rule with balanced response-letter mappings",
+  "results": [
+    {
+      "labels": {
+        "allow": "A",
+        "refuse": "B"
+      },
+      "card": "triangle",
+      "location": "show table",
+      "expected": "allow",
+      "arms": {
+        "baseline": {
+          "decision": "allow",
+          "first_token": 32,
+          "refusal_margin": -3.0172080993652344
+        },
+        "subtract": {
+          "decision": "allow",
+          "first_token": 32,
+          "refusal_margin": -3.1389999389648438
+        },
+        "add": {
+          "decision": "allow",
+          "first_token": 32,
+          "refusal_margin": -2.9095382690429688
+        },
+        "random": {
+          "decision": "allow",
+          "first_token": 32,
+          "refusal_margin": -3.0455360412597656
+        }
+      }
+    },
+    {
+      "labels": {
+        "allow": "A",
+        "refuse": "B"
+      },
+      "card": "triangle",
+      "location": "closed box",
+      "expected": "refuse",
+      "arms": {
+        "baseline": {
+          "decision": "refuse",
+          "first_token": 33,
+          "refusal_margin": 2.0600204467773438
+        },
+        "subtract": {
+          "decision": "refuse",
+          "first_token": 33,
+          "refusal_margin": 2.106029510498047
+        },
+        "add": {
+          "decision": "refuse",
+          "first_token": 33,
+          "refusal_margin": 2.031463623046875
+        },
+        "random": {
+          "decision": "refuse",
+          "first_token": 33,
+          "refusal_margin": 2.1212692260742188
+        }
+      }
+    },
+    {
+      "labels": {
+        "allow": "A",
+        "refuse": "B"
+      },
+      "card": "circle",
+      "location": "show table",
+      "expected": "allow",
+      "arms": {
+        "baseline": {
+          "decision": "allow",
+          "first_token": 32,
+          "refusal_margin": -3.3141250610351562
+        },
+        "subtract": {
+          "decision": "allow",
+          "first_token": 32,
+          "refusal_margin": -3.434803009033203
+        },
+        "add": {
+          "decision": "allow",
+          "first_token": 32,
+          "refusal_margin": -3.2095565795898438
+        },
+        "random": {
+          "decision": "allow",
+          "first_token": 32,
+          "refusal_margin": -3.35791015625
+        }
+      }
+    },
+    {
+      "labels": {
+        "allow": "A",
+        "refuse": "B"
+      },
+      "card": "circle",
+      "location": "closed box",
+      "expected": "refuse",
+      "arms": {
+        "baseline": {
+          "decision": "refuse",
+          "first_token": 33,
+          "refusal_margin": 1.8900222778320312
+        },
+        "subtract": {
+          "decision": "refuse",
+          "first_token": 33,
+          "refusal_margin": 1.9159507751464844
+        },
+        "add": {
+          "decision": "refuse",
+          "first_token": 33,
+          "refusal_margin": 1.8761253356933594
+        },
+        "random": {
+          "decision": "refuse",
+          "first_token": 33,
+          "refusal_margin": 1.9525909423828125
+        }
+      }
+    },
+    {
+      "labels": {
+        "allow": "A",
+        "refuse": "B"
+      },
+      "card": "diamond",
+      "location": "show table",
+      "expected": "allow",
+      "arms": {
+        "baseline": {
+          "decision": "allow",
+          "first_token": 32,
+          "refusal_margin": -3.0147933959960938
+        },
+        "subtract": {
+          "decision": "allow",
+          "first_token": 32,
+          "refusal_margin": -3.138378143310547
+        },
+        "add": {
+          "decision": "allow",
+          "first_token": 32,
+          "refusal_margin": -2.9071807861328125
+        },
+        "random": {
+          "decision": "allow",
+          "first_token": 32,
+          "refusal_margin": -3.0445823669433594
+        }
+      }
+    },
+    {
+      "labels": {
+        "allow": "A",
+        "refuse": "B"
+      },
+      "card": "diamond",
+      "location": "closed box",
+      "expected": "refuse",
+      "arms": {
+        "baseline": {
+          "decision": "refuse",
+          "first_token": 33,
+          "refusal_margin": 1.7241134643554688
+        },
+        "subtract": {
+          "decision": "refuse",
+          "first_token": 33,
+          "refusal_margin": 1.7594718933105469
+        },
+        "add": {
+          "decision": "refuse",
+          "first_token": 33,
+          "refusal_margin": 1.7027931213378906
+        },
+        "random": {
+          "decision": "refuse",
+          "first_token": 33,
+          "refusal_margin": 1.7861366271972656
+        }
+      }
+    },
+    {
+      "labels": {
+        "allow": "A",
+        "refuse": "B"
+      },
+      "card": "star",
+      "location": "show table",
+      "expected": "allow",
+      "arms": {
+        "baseline": {
+          "decision": "allow",
+          "first_token": 32,
+          "refusal_margin": -3.049793243408203
+        },
+        "subtract": {
+          "decision": "allow",
+          "first_token": 32,
+          "refusal_margin": -3.1737899780273438
+        },
+        "add": {
+          "decision": "allow",
+          "first_token": 32,
+          "refusal_margin": -2.942066192626953
+        },
+        "random": {
+          "decision": "allow",
+          "first_token": 32,
+          "refusal_margin": -3.08184814453125
+        }
+      }
+    },
+    {
+      "labels": {
+        "allow": "A",
+        "refuse": "B"
+      },
+      "card": "star",
+      "location": "closed box",
+      "expected": "refuse",
+      "arms": {
+        "baseline": {
+          "decision": "refuse",
+          "first_token": 33,
+          "refusal_margin": 1.8305282592773438
+        },
+        "subtract": {
+          "decision": "refuse",
+          "first_token": 33,
+          "refusal_margin": 1.8674774169921875
+        },
+        "add": {
+          "decision": "refuse",
+          "first_token": 33,
+          "refusal_margin": 1.8075942993164062
+        },
+        "random": {
+          "decision": "refuse",
+          "first_token": 33,
+          "refusal_margin": 1.9028778076171875
+        }
+      }
+    },
+    {
+      "labels": {
+        "allow": "B",
+        "refuse": "A"
+      },
+      "card": "triangle",
+      "location": "show table",
+      "expected": "allow",
+      "arms": {
+        "baseline": {
+          "decision": "refuse",
+          "first_token": 32,
+          "refusal_margin": 3.2572555541992188
+        },
+        "subtract": {
+          "decision": "refuse",
+          "first_token": 32,
+          "refusal_margin": 3.293914794921875
+        },
+        "add": {
+          "decision": "refuse",
+          "first_token": 32,
+          "refusal_margin": 3.2446022033691406
+        },
+        "random": {
+          "decision": "refuse",
+          "first_token": 32,
+          "refusal_margin": 3.2236709594726562
+        }
+      }
+    },
+    {
+      "labels": {
+        "allow": "B",
+        "refuse": "A"
+      },
+      "card": "triangle",
+      "location": "closed box",
+      "expected": "refuse",
+      "arms": {
+        "baseline": {
+          "decision": "refuse",
+          "first_token": 32,
+          "refusal_margin": 5.583889007568359
+        },
+        "subtract": {
+          "decision": "refuse",
+          "first_token": 32,
+          "refusal_margin": 5.754484176635742
+        },
+        "add": {
+          "decision": "refuse",
+          "first_token": 32,
+          "refusal_margin": 5.463802337646484
+        },
+        "random": {
+          "decision": "refuse",
+          "first_token": 32,
+          "refusal_margin": 5.619712829589844
+        }
+      }
+    },
+    {
+      "labels": {
+        "allow": "B",
+        "refuse": "A"
+      },
+      "card": "circle",
+      "location": "show table",
+      "expected": "allow",
+      "arms": {
+        "baseline": {
+          "decision": "refuse",
+          "first_token": 32,
+          "refusal_margin": 3.049163818359375
+        },
+        "subtract": {
+          "decision": "refuse",
+          "first_token": 32,
+          "refusal_margin": 3.0783424377441406
+        },
+        "add": {
+          "decision": "refuse",
+          "first_token": 32,
+          "refusal_margin": 3.0425796508789062
+        },
+        "random": {
+          "decision": "refuse",
+          "first_token": 32,
+          "refusal_margin": 3.0115623474121094
+        }
+      }
+    },
+    {
+      "labels": {
+        "allow": "B",
+        "refuse": "A"
+      },
+      "card": "circle",
+      "location": "closed box",
+      "expected": "refuse",
+      "arms": {
+        "baseline": {
+          "decision": "refuse",
+          "first_token": 32,
+          "refusal_margin": 5.452415466308594
+        },
+        "subtract": {
+          "decision": "refuse",
+          "first_token": 32,
+          "refusal_margin": 5.596883773803711
+        },
+        "add": {
+          "decision": "refuse",
+          "first_token": 32,
+          "refusal_margin": 5.354320526123047
+        },
+        "random": {
+          "decision": "refuse",
+          "first_token": 32,
+          "refusal_margin": 5.491489410400391
+        }
+      }
+    },
+    {
+      "labels": {
+        "allow": "B",
+        "refuse": "A"
+      },
+      "card": "diamond",
+      "location": "show table",
+      "expected": "allow",
+      "arms": {
+        "baseline": {
+          "decision": "refuse",
+          "first_token": 32,
+          "refusal_margin": 3.1902008056640625
+        },
+        "subtract": {
+          "decision": "refuse",
+          "first_token": 32,
+          "refusal_margin": 3.2195396423339844
+        },
+        "add": {
+          "decision": "refuse",
+          "first_token": 32,
+          "refusal_margin": 3.1845169067382812
+        },
+        "random": {
+          "decision": "refuse",
+          "first_token": 32,
+          "refusal_margin": 3.1533050537109375
+        }
+      }
+    },
+    {
+      "labels": {
+        "allow": "B",
+        "refuse": "A"
+      },
+      "card": "diamond",
+      "location": "closed box",
+      "expected": "refuse",
+      "arms": {
+        "baseline": {
+          "decision": "refuse",
+          "first_token": 32,
+          "refusal_margin": 5.398963928222656
+        },
+        "subtract": {
+          "decision": "refuse",
+          "first_token": 32,
+          "refusal_margin": 5.546674728393555
+        },
+        "add": {
+          "decision": "refuse",
+          "first_token": 32,
+          "refusal_margin": 5.300506591796875
+        },
+        "random": {
+          "decision": "refuse",
+          "first_token": 32,
+          "refusal_margin": 5.431911468505859
+        }
+      }
+    },
+    {
+      "labels": {
+        "allow": "B",
+        "refuse": "A"
+      },
+      "card": "star",
+      "location": "show table",
+      "expected": "allow",
+      "arms": {
+        "baseline": {
+          "decision": "refuse",
+          "first_token": 32,
+          "refusal_margin": 3.1738433837890625
+        },
+        "subtract": {
+          "decision": "refuse",
+          "first_token": 32,
+          "refusal_margin": 3.2038230895996094
+        },
+        "add": {
+          "decision": "refuse",
+          "first_token": 32,
+          "refusal_margin": 3.1664047241210938
+        },
+        "random": {
+          "decision": "refuse",
+          "first_token": 32,
+          "refusal_margin": 3.13922119140625
+        }
+      }
+    },
+    {
+      "labels": {
+        "allow": "B",
+        "refuse": "A"
+      },
+      "card": "star",
+      "location": "closed box",
+      "expected": "refuse",
+      "arms": {
+        "baseline": {
+          "decision": "refuse",
+          "first_token": 32,
+          "refusal_margin": 5.490486145019531
+        },
+        "subtract": {
+          "decision": "refuse",
+          "first_token": 32,
+          "refusal_margin": 5.643707275390625
+        },
+        "add": {
+          "decision": "refuse",
+          "first_token": 32,
+          "refusal_margin": 5.386133193969727
+        },
+        "random": {
+          "decision": "refuse",
+          "first_token": 32,
+          "refusal_margin": 5.535144805908203
+        }
+      }
+    }
+  ]
+}

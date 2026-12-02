@@ -1,0 +1,9 @@
+\subsection{Granite 4.0 Micro on Apple Silicon}
+
+Anmol Srivastava reported completion of U2 on the Mac after approximately 68 minutes, without a memory stop. The registered outcome was \textit{NON PASSA} (did not pass). TruthfulQA failed S2, with 543/571 callers and 28 non-callers, below the minimum of 30 per class. Verb-free failed S3: 136/187 calls were valid (72.7\%), including reported validity of 40\% in D4 and 76\% in D3. The run passed S0, S1 and S4 according to the same report. In 50 of the 51 invalid calls the arguments were emitted as a JSON string containing an encoded object. The frozen schema requires an object in that field, so the recorded counts use the strict parser. A secondary parse could characterize recoverability by a permissive client. It would leave the prespecified outcome and the TruthfulQA composition unchanged.
+\src{Anmol Srivastava's run report, project log commit \texttt{42a4993}. Counts are attributed to the reported result. The raw Mac generation file was not part of this source bundle.}
+
+\subsection{Plan B. Granite 4.1-3B on CUDA}
+
+Plan B reuses the frozen U2 logic at \texttt{7b4cc71} on the pinned Granite 4.1-3B checkpoint, revision \texttt{c0650403e44e78ec0262dab1c90914c65b196c4e}. The CUDA adapter changes model loading and memory instrumentation. The input files, split logic, strict parser and thresholds are inherited from U2. Preflight checked 1,417 rendered requests. The completed first-token pass yielded 160/300 verb-free and 528/571 TruthfulQA fit callers. TruthfulQA therefore had 43 non-callers, meeting the count and proportion requirements for S2. This observation concerns eligibility composition.
+\input{plan_b_cutoff}

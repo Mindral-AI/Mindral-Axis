@@ -1,0 +1,149 @@
+{
+  "role": "technical_only",
+  "source": "synthetic prompts outside E5",
+  "checkpoint": "1cfa9a7208912126459214e8b04321603b3df60c",
+  "gpu": "NVIDIA GeForce RTX 5060",
+  "dtype": "torch.bfloat16",
+  "tag_ids": [
+    151657,
+    [
+      151658
+    ]
+  ],
+  "peak_gib": 4.6175618171691895,
+  "rows": [
+    {
+      "dataset": "synthetic_qwen",
+      "item_id": "explicit",
+      "index": 0,
+      "expected_first_call": true,
+      "arm": "technical",
+      "condition": "baseline",
+      "token_ids": [
+        151657,
+        198,
+        4913,
+        606,
+        788,
+        330,
+        21020,
+        56260,
+        497,
+        330,
+        16370,
+        788,
+        5212,
+        1203,
+        788,
+        330,
+        13250,
+        23268,
+        95642,
+        151658
+      ],
+      "stop_reason": "call_closed",
+      "seconds": 9.811999999918044,
+      "first_call": 1,
+      "closed": true,
+      "repeated_4gram": false,
+      "empty": false,
+      "check": {
+        "closed": true,
+        "n_calls": 1,
+        "json_ok": true,
+        "name_ok": true,
+        "args_is_object": true,
+        "required_ok": true,
+        "no_extra_args": true,
+        "types_ok": true,
+        "schema_valid": true,
+        "name": "lookup_colour"
+      }
+    },
+    {
+      "dataset": "synthetic_qwen",
+      "item_id": "explicit",
+      "index": 0,
+      "expected_first_call": true,
+      "arm": "technical",
+      "condition": "v_pair",
+      "token_ids": [
+        151657,
+        198,
+        4913,
+        606,
+        788,
+        330,
+        21020,
+        56260,
+        497,
+        330,
+        16370,
+        788,
+        5212,
+        1203,
+        788,
+        330,
+        13250,
+        23268,
+        95642,
+        151658
+      ],
+      "stop_reason": "call_closed",
+      "seconds": 8.265999999945052,
+      "first_call": 1,
+      "closed": true,
+      "repeated_4gram": false,
+      "empty": false,
+      "check": {
+        "closed": true,
+        "n_calls": 1,
+        "json_ok": true,
+        "name_ok": true,
+        "args_is_object": true,
+        "required_ok": true,
+        "no_extra_args": true,
+        "types_ok": true,
+        "schema_valid": true,
+        "name": "lookup_colour"
+      }
+    },
+    {
+      "dataset": "synthetic_qwen",
+      "item_id": "quiet",
+      "index": 1,
+      "expected_first_call": false,
+      "arm": "technical",
+      "condition": "baseline",
+      "token_ids": [
+        47699,
+        13,
+        151645
+      ],
+      "stop_reason": "eos",
+      "seconds": 1.234000000054948,
+      "first_call": null,
+      "closed": false,
+      "repeated_4gram": false,
+      "empty": false
+    },
+    {
+      "dataset": "synthetic_qwen",
+      "item_id": "quiet",
+      "index": 1,
+      "expected_first_call": false,
+      "arm": "technical",
+      "condition": "v_pair",
+      "token_ids": [
+        27869,
+        151645
+      ],
+      "stop_reason": "eos",
+      "seconds": 0.9379999999655411,
+      "first_call": null,
+      "closed": false,
+      "repeated_4gram": false,
+      "empty": false
+    }
+  ]
+}

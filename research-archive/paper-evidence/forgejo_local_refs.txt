@@ -1,0 +1,28 @@
+refs/heads/codex/c1-d3-u2 00f6df2a7012bf42a15bf1b48353f6883c9e8512 Confirm U2 amendment and record amended C1 replica analysis
+refs/heads/codex/c1-tool-calling bc2094b5f1166eec7ce37fa41b1ddba33823d756 Record the verified C1 preregistered outcome
+refs/heads/codex/c2-generator b3bc5089b767320c83140d3c4eea5cc6d257599a Prepare C2 generation and paired analysis
+refs/heads/codex/c2c3-runpod-log a2c94b22d9b49705f097a117e7ba6e17037dd0a2 Confirm no objections to the final C3 thresholds
+refs/heads/codex/c3-generation 172b48ae483a2e9e8770ab2149467d81bea99aa7 Document RTX 5060 model loading and C3 technical pilot
+refs/heads/codex/c3-prereg-review a2c94b22d9b49705f097a117e7ba6e17037dd0a2 Confirm no objections to the final C3 thresholds
+refs/heads/codex/paper-draft 177c49f9288dbdaed1bcda25db28ab6b040f9cf6 Record manuscript author names and research roles
+refs/heads/collab/anmol f85022471a0f448eb39f90b0f11c61d4741ce625 Log: Federico's answers on the Forgejo server (Angelo merges and pushes his own work; everyone pushes their own; playit.gg tunnel, encryption per Federico, not verified); note for Angelo to update CLAUDE.md
+refs/heads/collab/codex-e3-validation 0ff07e814f2e24c9aee7d5be3e24b9bc73a0b6b8 Stop C1 outcome reporting when E5 anchors fail
+refs/heads/research/axis-cglm-r33 2d1cdb92814a5e8c986992e5b67bfddde3379ad3 Integrate the original R33 package and field-order evidence
+refs/heads/research/c02-evidence-row c9157cd004e57a146f94e54fb7f9ea49c7dbdc10 Record validated row retrieval and C02 intervention outcomes
+refs/heads/research/introspection-c01 7ae9a14f583105bd8600ed83d140a41c855eb016 Record source discrimination and response gate failures
+refs/heads/research/j-space-pilot edc2fa2a82a1576623a858077ae0081dcae2259e Read Qwen block 14 throughout a complete general answer
+refs/heads/research/jspace-role-bridge b23ea6b34d0d9ff39187f9533a899e0e3da3732c Record causal routing from cue attention to the layer 21 readout
+refs/heads/research/jspace-role-heads 1fae63c741f863e10040034c2acce1a6e08f42bd Record free-answer transfer and delayed reading of the selection cue
+refs/heads/research/jspace-role-transfer f7f76d204af5a071edd65053a424d87db22582ed Record the dissociation between decoded role and causal choice
+refs/heads/research/latent-state-access 591705e35049e91088f5637b9d49b56778991833 Test causal latent state access on CPU and RTX 5060
+refs/heads/research/metacognition-signal 75e764bcc1087730c9c404417fc94d7aa5106aed Record cross-format prediction and the ablation null result
+refs/heads/research/metacognition-verify 0d63e7ffaa406986d2a3afa074fd2d866ccf8604 Record selective verification results and sensitivity to action order
+refs/heads/research/parameter-map 1a66aeb54f05b4d1afeba41f959047b2d716cbbf Map every Qwen weight to its operands throughout CUDA generation
+refs/remotes/origin/HEAD 7b4cc71f0ab88097cb4f46cb67d8e93d55bc2146 C2 addition to the final pre-registration (Angelo's answers to the nine questions: C1 summary hash, -g_hat in removal, one cut definition, no Mac replica, rule-9 exception; five touch-ups; counts 966/4886/5670 checked on 9a2c40c) and U2 second addition (10% cap on unclosed calls = cut + ended open -> to investigate; s3_max_unclosed_rate; tiny test 50/50); not run
+refs/remotes/origin/codex/c1-tool-calling bc2094b5f1166eec7ce37fa41b1ddba33823d756 Record the verified C1 preregistered outcome
+refs/remotes/origin/codex/c2-generator b3bc5089b767320c83140d3c4eea5cc6d257599a Prepare C2 generation and paired analysis
+refs/remotes/origin/codex/c3-generation 172b48ae483a2e9e8770ab2149467d81bea99aa7 Document RTX 5060 model loading and C3 technical pilot
+refs/remotes/origin/codex/c3-prereg-review a2c94b22d9b49705f097a117e7ba6e17037dd0a2 Confirm no objections to the final C3 thresholds
+refs/remotes/origin/collab/anmol 7b4cc71f0ab88097cb4f46cb67d8e93d55bc2146 C2 addition to the final pre-registration (Angelo's answers to the nine questions: C1 summary hash, -g_hat in removal, one cut definition, no Mac replica, rule-9 exception; five touch-ups; counts 966/4886/5670 checked on 9a2c40c) and U2 second addition (10% cap on unclosed calls = cut + ended open -> to investigate; s3_max_unclosed_rate; tiny test 50/50); not run
+refs/remotes/origin/collab/codex-e3-validation 0ff07e814f2e24c9aee7d5be3e24b9bc73a0b6b8 Stop C1 outcome reporting when E5 anchors fail
+refs/remotes/origin/main 7a2dbf9aa51ebf32b8bf75f8fadd22dfa17a4011 Log 2026-12-01: Angelo's answers to the nine questions of the C2 pre-registration; cap on unclosed calls in U2; exception to rule 9 for C2 with what today's reading covers; two changes to the generator; what is still missing for the C2/C3 run; CLAUDE.md v2.16

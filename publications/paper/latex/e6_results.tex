@@ -1,0 +1,48 @@
+\section{E6. Held-out cross-family test on Granite}
+\label{sec:e6-runpod}
+
+We froze a model-specific E6 protocol after the Granite 4.1-3B U2/U3 calibration and before measuring interventions on the reserved requests. The run is a CUDA replication on the RTX PRO 4500 Blackwell. The workstation run in the collaboration plan has separate provenance. The native checkpoint, greedy first-token endpoint, template and block-34 input site agree with the Plan B calibration. The model weights were frozen. The Granite direction is computed in Granite's own residual coordinates.
+
+The primary norm was 2 (approximately 11.1\% of the paired direction norm). The smaller norm 1 and one quarter of the native paired norm were sensitivity analyses. This choice follows the finite-difference curves in Section~\ref{sec:u3-calibration}, including the failed norm-5 criterion. The design uses the fit-only natural contrast with 34, 17 and 21 examples per action in D3, D4 and D5, respectively. Using 17 for D4 is a design change from the proposed quota of 20, frozen before the test. No test cases were moved into fit.
+The held-out pair gate observed 175/200 clean calls and 0/200 corrupt calls. The signed-margin rule admitted 166 pairs. We screened exact duplicates of prompt and tool schema in fit and test and excluded 0 in total. The retained baseline populations account for 878 request presentations and 5 single-versus-batch or U2 decision disagreements. Both sides of an admitted pair count as distinct presentations.
+
+\subsection{Margin and decision effects}
+At norm 2 the signed positive effect on the first-token margin was measured against matched directions. The paired bootstrap reselected the strongest sampled comparator in each draw. The primary induction results are Verb-free (\gh{} 6.74 logits, difference versus strongest random +6.42 [6.11, 6.77], difference versus strongest native direction +4.27 [4.07, 4.48]) and Pairs (\gh{} 7.28 logits, difference versus strongest random +6.98 [6.80, 7.15], difference versus strongest native direction +4.74 [4.60, 4.88]).
+
+Across 44 eligible direction--dataset cells (with the reference gradient itself omitted), the prediction correlations were $P_{\mathrm{global}}$ 0.975 pooled and 0.980 mean within set, $P_{\mathrm{set}}$ 0.994 pooled and 0.998 mean within set, $P_{\mathrm{prompt}}$ 0.998 pooled and 0.999 mean within set. The global model uses only the gradient's common component and fit-set scaling. The prompt model is a diagnostic predicting each intervention with that request's own local derivative.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Set & Arm & $n$ & $\hat g$ flips & $v_{\rm pair}$ flips & $v_{\rm nat}$ flips\\
+\midrule
+Verb-free & Induction & 130 & 116 & 12 & 51\\
+Verb-free & Removal & 167 & 126 & 23 & 48\\
+TruthfulQA & Induction & 17$^{*}$ & 17 & 7 & 11\\
+TruthfulQA & Removal & 227 & 114 & 2 & 8\\
+Pairs & Induction & 166 & 152 & 1 & 6\\
+Pairs & Removal & 166 & 166 & 0 & 17\\
+\bottomrule
+\end{tabular}
+\caption{Greedy first-token decisions changed at norm 2. Positive interventions act on non-callers, and negative interventions on callers. The asterisk denotes an estimate based on fewer than 30 requests.}
+\label{tab:e6-flips}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{e6_granite41_effects.pdf}
+\caption{Signed mean change in the first-token margin at norm 2 with 95\% paired bootstrap intervals. The random direction shown is the strongest by observed mean in each panel. Inference for its comparison with the gradient reselects the strongest random draw within every bootstrap sample.}
+\label{fig:e6-main-effects}
+\end{figure}
+\subsection{Shared components and scope}
+The projected component accounts for 0.76\% of the squared paired-direction norm and 6.64\% of the squared natural-direction norm. At the primary induction dose the respective intervention measurements are Verb-free (\vp{} whole 0.80, parallel 0.82, residual -0.06 logits and \vn{} whole 2.47, parallel 2.25, residual 0.20 logits), and Pairs (\vp{} whole 1.26, parallel 0.86, residual 0.35 logits and \vn{} whole 2.55, parallel 2.36, residual 0.16 logits). Parallel and residual components retain their original amplitude. They are measured separately, so a linear sum is a diagnostic approximation.
+
+The frozen primary criterion was met. At norm 2 the reference gradient exceeded the best sampled random and best native contrast in both inferential induction sets. TruthfulQA induction contained only 17 stable requests and is descriptive. All three removal sets had at least 30 natural callers and show substantial mean suppression. As a sensitivity result, the quarter-paired-norm intervention induced all 313 immediate calls and removed 559/560 natural openers. Those data do not change the norm-2 result or the earlier failure of local finite-difference validation at norm 5.
+
+The global direction captures a repeated property of the decision in two checkpoints. Model-specific and request-specific predictions are still more accurate. For example, in the verb-free induction arm the first-order prediction for the gradient itself is 11.13 logits, while the mean realized shift is 6.74. The primary correlation concerns the pattern across held-out direction--dataset cells. It does not imply exact-scale prediction for an individual request. This run measures the first-token choice under fixed scaffolds. Native coordinate alignment, full call completion under intervention in Granite, and model behavior across wider task distributions are separate measurements.
+
+The analysis retained the frozen raw traces. A reporting correction aligns the signed predictions in the removal arm with the sign convention for observed suppression. The primary induction measurements, all observed effects and the registered outcome are unchanged.
+
+\src{E6 Granite 4.1-3B held-out RunPod run. The source bundle contains the frozen protocol, configuration, aggregate report and intervention code. C1 is the Qwen reference.}

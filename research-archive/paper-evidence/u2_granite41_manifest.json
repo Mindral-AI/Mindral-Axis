@@ -1,0 +1,70 @@
+{
+  "runner_completion": "2026-12-02T19:47:21Z PLAN_B_EXIT=0",
+  "execution": {
+    "experiment": "plan_b_gate_granite41",
+    "model_id": "ibm-granite/granite-4.1-3b",
+    "revision": "c0650403e44e78ec0262dab1c90914c65b196c4e",
+    "dtype": "bfloat16",
+    "device": "NVIDIA RTX PRO 4500 Blackwell",
+    "torch": "2.15.0+cu132",
+    "transformers": "5.24.0",
+    "git_commit": "7b4cc71f0ab88097cb4f46cb67d8e93d55bc2146",
+    "git_dirty": false,
+    "seed": 0,
+    "dataset_revision": "4b59c40f081a876b06ad718af2e92e29c7a0f108",
+    "load_s": 3.380605697631836,
+    "footprint_after_load_gb": 6.338277816772461,
+    "seconds": 1136.7422239780426,
+    "max_cuda_allocated_gib": 6.424894332885742,
+    "max_cuda_reserved_gib": 6.505859375,
+    "memory_note": "CUDA allocator statistics on the Plan B run."
+  },
+  "residency": "all model parameters and buffers on cuda:0, no quantization",
+  "outcome": "PASSA",
+  "source_files": {
+    "m1.jsonl": {
+      "sha256": "b2b29b77c54b086488cf12654d2e736081b8d00ff1c2f4c11bb7e465a48a5f33",
+      "bytes": 458798
+    },
+    "m1_meta.json": {
+      "sha256": "8d95e5fd7a3b6dff0ec72e166246d350a047c819059923e73cd3160aa3fc7829",
+      "bytes": 791
+    },
+    "m2_calls.jsonl": {
+      "sha256": "8a7b547336c3a27eb8b7d6fcb1a2df69b6d39c733e6199c05820749ad05d987b",
+      "bytes": 463000
+    },
+    "m2_late.jsonl": {
+      "sha256": "28f0a2eae8932342d8229a82dcff84c03a565d63f0227fff97bb9f91dba98867",
+      "bytes": 87815
+    },
+    "m2_meta.json": {
+      "sha256": "3e3ed72f8592fa34b638a9f9f766dd71a328ab8967bdb60ce59e277e8ef8476b",
+      "bytes": 676
+    },
+    "m3.jsonl": {
+      "sha256": "3fb972344e4b79a07f4edfbaebc9540e30f4c87ffeee2c23ece1f6e540c6854b",
+      "bytes": 444343
+    },
+    "m3_meta.json": {
+      "sha256": "65eabec3cb1dcfef5a3573d01ea85d061a6834258fbb73cdb47e8277240a3e1f",
+      "bytes": 677
+    },
+    "preflight.json": {
+      "sha256": "b4f6b1afbd27e4049ac8a26002445ea8a328ab6f0ddb2bab014659083c20f32b",
+      "bytes": 1300
+    },
+    "rendered_prompt_example.txt": {
+      "sha256": "180a6ba3d41569818da970b6a183f37ea2c69631149c57afc56d0d1d8f320e97",
+      "bytes": 1447
+    },
+    "report.json": {
+      "sha256": "fcc2b30b16a9f01fd93cacac8226597e8e3598abcbf5bc03d0f58718211dbadf",
+      "bytes": 4705
+    },
+    "splits.json": {
+      "sha256": "0f9686f730e7c6ae7fa7dc3bd806402a054845788a6ba33fac4fe08d72d39034",
+      "bytes": 35863
+    }
+  }
+}

@@ -1,0 +1,217 @@
+{
+  "cosine_by_block": [
+    {
+      "block": 30,
+      "cosine_with_independent_natural_call_answer_axis": 0.999996
+    },
+    {
+      "block": 31,
+      "cosine_with_independent_natural_call_answer_axis": 0.97494
+    },
+    {
+      "block": 32,
+      "cosine_with_independent_natural_call_answer_axis": 0.940593
+    },
+    {
+      "block": 33,
+      "cosine_with_independent_natural_call_answer_axis": 0.899265
+    },
+    {
+      "block": 34,
+      "cosine_with_independent_natural_call_answer_axis": 0.859002
+    },
+    {
+      "block": 35,
+      "cosine_with_independent_natural_call_answer_axis": 0.91064
+    },
+    {
+      "block": 36,
+      "cosine_with_independent_natural_call_answer_axis": 0.920747
+    },
+    {
+      "block": 37,
+      "cosine_with_independent_natural_call_answer_axis": 0.921443
+    },
+    {
+      "block": 38,
+      "cosine_with_independent_natural_call_answer_axis": 0.919631
+    },
+    {
+      "block": 39,
+      "cosine_with_independent_natural_call_answer_axis": 0.924748
+    },
+    {
+      "block": 40,
+      "cosine_with_independent_natural_call_answer_axis": 0.932595
+    }
+  ],
+  "comparison_at_block_40": {
+    "transported": {
+      "induced_call_clamp": {
+        "n": 64,
+        "signed_margin_change": 12.158203,
+        "margin_ci95": [
+          10.150366,
+          14.383547
+        ],
+        "signed_log_probability_change": 5.218559,
+        "first_token_calls_before": 64,
+        "first_token_calls_after": 36,
+        "new_first_token_calls": 0,
+        "removed_first_token_calls": 28
+      },
+      "calls_remaining_among_converted": 12,
+      "native_call_clamp": {
+        "n": 64,
+        "signed_margin_change": 9.783203,
+        "margin_ci95": [
+          7.835742,
+          11.74253
+        ],
+        "signed_log_probability_change": 3.348958,
+        "first_token_calls_before": 64,
+        "first_token_calls_after": 36,
+        "new_first_token_calls": 0,
+        "removed_first_token_calls": 28
+      },
+      "native_call_clamp_with_quiet_donor": {
+        "n": 40,
+        "signed_margin_change": 14.6625,
+        "margin_ci95": [
+          12.724922,
+          16.418829
+        ],
+        "signed_log_probability_change": 5.357175,
+        "first_token_calls_before": 40,
+        "first_token_calls_after": 12,
+        "new_first_token_calls": 0,
+        "removed_first_token_calls": 28
+      },
+      "native_fixed_equal_norm_subtraction": {
+        "n": 64,
+        "signed_margin_change": 11.634766,
+        "margin_ci95": [
+          11.408203,
+          11.847656
+        ],
+        "signed_log_probability_change": 1.410737,
+        "first_token_calls_before": 64,
+        "first_token_calls_after": 10,
+        "new_first_token_calls": 0,
+        "removed_first_token_calls": 54
+      }
+    },
+    "natural_fit": {
+      "induced_call_clamp": {
+        "n": 64,
+        "signed_margin_change": 15.304688,
+        "margin_ci95": [
+          13.266284,
+          17.566528
+        ],
+        "signed_log_probability_change": 6.831636,
+        "first_token_calls_before": 64,
+        "first_token_calls_after": 30,
+        "new_first_token_calls": 0,
+        "removed_first_token_calls": 34
+      },
+      "calls_remaining_among_converted": 9,
+      "native_call_clamp": {
+        "n": 64,
+        "signed_margin_change": 16.535156,
+        "margin_ci95": [
+          13.895337,
+          19.186817
+        ],
+        "signed_log_probability_change": 8.20183,
+        "first_token_calls_before": 64,
+        "first_token_calls_after": 19,
+        "new_first_token_calls": 0,
+        "removed_first_token_calls": 45
+      },
+      "native_call_clamp_with_quiet_donor": {
+        "n": 40,
+        "signed_margin_change": 23.393749,
+        "margin_ci95": [
+          21.023438,
+          25.554728
+        ],
+        "signed_log_probability_change": 12.866646,
+        "first_token_calls_before": 40,
+        "first_token_calls_after": 2,
+        "new_first_token_calls": 0,
+        "removed_first_token_calls": 38
+      },
+      "native_fixed_equal_norm_subtraction": {
+        "n": 64,
+        "signed_margin_change": 17.25,
+        "margin_ci95": [
+          17.019531,
+          17.464844
+        ],
+        "signed_log_probability_change": 6.653567,
+        "first_token_calls_before": 64,
+        "first_token_calls_after": 0,
+        "new_first_token_calls": 0,
+        "removed_first_token_calls": 64
+      }
+    },
+    "natural_orthogonal_to_transport": {
+      "induced_call_clamp": {
+        "n": 64,
+        "signed_margin_change": 0.425781,
+        "margin_ci95": [
+          0.265625,
+          0.595752
+        ],
+        "signed_log_probability_change": 0.001258,
+        "first_token_calls_before": 64,
+        "first_token_calls_after": 64,
+        "new_first_token_calls": 0,
+        "removed_first_token_calls": 0
+      },
+      "calls_remaining_among_converted": 40,
+      "native_call_clamp": {
+        "n": 64,
+        "signed_margin_change": -0.382812,
+        "margin_ci95": [
+          -0.408203,
+          -0.35542
+        ],
+        "signed_log_probability_change": -4e-06,
+        "first_token_calls_before": 64,
+        "first_token_calls_after": 64,
+        "new_first_token_calls": 0,
+        "removed_first_token_calls": 0
+      },
+      "native_call_clamp_with_quiet_donor": {
+        "n": 40,
+        "signed_margin_change": -0.3875,
+        "margin_ci95": [
+          -0.421953,
+          -0.35
+        ],
+        "signed_log_probability_change": -2e-06,
+        "first_token_calls_before": 40,
+        "first_token_calls_after": 40,
+        "new_first_token_calls": 0,
+        "removed_first_token_calls": 0
+      },
+      "native_fixed_equal_norm_subtraction": {
+        "n": 64,
+        "signed_margin_change": 7.490234,
+        "margin_ci95": [
+          7.324219,
+          7.65044
+        ],
+        "signed_log_probability_change": 0.064941,
+        "first_token_calls_before": 64,
+        "first_token_calls_after": 64,
+        "new_first_token_calls": 0,
+        "removed_first_token_calls": 0
+      }
+    }
+  },
+  "fixed_subtraction_norm": 58.772457122802734,
+  "n_heldout": 64
+}

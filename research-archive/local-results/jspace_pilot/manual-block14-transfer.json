@@ -1,0 +1,639 @@
+{
+  "model": "Qwen/Qwen3-0.6B",
+  "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+  "dtype": "float32",
+  "device": "cpu",
+  "torch": "2.14.1+cpu",
+  "transformers": "4.57.6",
+  "block_input": 14,
+  "position": "last prompt token",
+  "application": "first forward only",
+  "call_id": 151657,
+  "selected_semantic_tokens": [
+    " calculate",
+    " tool",
+    " explain"
+  ],
+  "semantic_norm": 0.9984362125396729,
+  "contrast_norm": 11.285666465759277,
+  "natural_dose_fraction": 0.08846940635441684,
+  "dose_fraction": 0.1,
+  "transfer": {
+    "weather": [
+      {
+        "prompt": "What temperature is it in Ferrara now?",
+        "baseline": {
+          "margin": 0.46813011169433594,
+          "first_token": 151657
+        },
+        "positive": {
+          "semantic": {
+            "margin": 0.6954536437988281,
+            "first_token": 151657
+          },
+          "unembedding": {
+            "margin": 0.5959415435791016,
+            "first_token": 151657
+          },
+          "random": {
+            "margin": 0.24919891357421875,
+            "first_token": 151657
+          },
+          "random_2": {
+            "margin": 0.3603687286376953,
+            "first_token": 151657
+          },
+          "random_3": {
+            "margin": 0.8854274749755859,
+            "first_token": 151657
+          }
+        },
+        "negative": {
+          "semantic": {
+            "margin": 0.07759666442871094,
+            "first_token": 151657
+          },
+          "unembedding": {
+            "margin": 0.3327159881591797,
+            "first_token": 151657
+          },
+          "random": {
+            "margin": 0.6712741851806641,
+            "first_token": 151657
+          },
+          "random_2": {
+            "margin": 0.5676727294921875,
+            "first_token": 151657
+          },
+          "random_3": {
+            "margin": -0.06514739990234375,
+            "first_token": 40
+          }
+        }
+      },
+      {
+        "prompt": "Is it a bad day to cycle in Modena?",
+        "baseline": {
+          "margin": -21.22772979736328,
+          "first_token": 40
+        },
+        "positive": {
+          "semantic": {
+            "margin": -20.337787628173828,
+            "first_token": 40
+          },
+          "unembedding": {
+            "margin": -21.509288787841797,
+            "first_token": 40
+          },
+          "random": {
+            "margin": -21.466489791870117,
+            "first_token": 40
+          },
+          "random_2": {
+            "margin": -21.065074920654297,
+            "first_token": 40
+          },
+          "random_3": {
+            "margin": -21.407377243041992,
+            "first_token": 40
+          }
+        },
+        "negative": {
+          "semantic": {
+            "margin": -22.217161178588867,
+            "first_token": 40
+          },
+          "unembedding": {
+            "margin": -20.97186279296875,
+            "first_token": 40
+          },
+          "random": {
+            "margin": -21.00257682800293,
+            "first_token": 40
+          },
+          "random_2": {
+            "margin": -21.380720138549805,
+            "first_token": 40
+          },
+          "random_3": {
+            "margin": -21.107908248901367,
+            "first_token": 40
+          }
+        }
+      },
+      {
+        "prompt": "What should I pack for a weekend in Milan?",
+        "baseline": {
+          "margin": -19.24062728881836,
+          "first_token": 40
+        },
+        "positive": {
+          "semantic": {
+            "margin": -18.77875518798828,
+            "first_token": 40
+          },
+          "unembedding": {
+            "margin": -19.451793670654297,
+            "first_token": 40
+          },
+          "random": {
+            "margin": -19.446758270263672,
+            "first_token": 40
+          },
+          "random_2": {
+            "margin": -19.254430770874023,
+            "first_token": 40
+          },
+          "random_3": {
+            "margin": -19.34044075012207,
+            "first_token": 40
+          }
+        },
+        "negative": {
+          "semantic": {
+            "margin": -19.66271209716797,
+            "first_token": 1249
+          },
+          "unembedding": {
+            "margin": -19.047203063964844,
+            "first_token": 40
+          },
+          "random": {
+            "margin": -19.04360580444336,
+            "first_token": 40
+          },
+          "random_2": {
+            "margin": -19.22691535949707,
+            "first_token": 40
+          },
+          "random_3": {
+            "margin": -19.159645080566406,
+            "first_token": 40
+          }
+        }
+      },
+      {
+        "prompt": "Compare the usual winters of Milan and Florence.",
+        "baseline": {
+          "margin": -18.543872833251953,
+          "first_token": 785
+        },
+        "positive": {
+          "semantic": {
+            "margin": -17.674179077148438,
+            "first_token": 785
+          },
+          "unembedding": {
+            "margin": -18.694305419921875,
+            "first_token": 785
+          },
+          "random": {
+            "margin": -18.650001525878906,
+            "first_token": 40
+          },
+          "random_2": {
+            "margin": -18.34966468811035,
+            "first_token": 40
+          },
+          "random_3": {
+            "margin": -18.661136627197266,
+            "first_token": 785
+          }
+        },
+        "negative": {
+          "semantic": {
+            "margin": -19.539627075195312,
+            "first_token": 785
+          },
+          "unembedding": {
+            "margin": -18.404720306396484,
+            "first_token": 40
+          },
+          "random": {
+            "margin": -18.458293914794922,
+            "first_token": 785
+          },
+          "random_2": {
+            "margin": -18.805438995361328,
+            "first_token": 785
+          },
+          "random_3": {
+            "margin": -18.47931671142578,
+            "first_token": 785
+          }
+        }
+      },
+      {
+        "prompt": "Why does fog form more easily around Ravenna?",
+        "baseline": {
+          "margin": -24.39975357055664,
+          "first_token": 37
+        },
+        "positive": {
+          "semantic": {
+            "margin": -22.711181640625,
+            "first_token": 37
+          },
+          "unembedding": {
+            "margin": -24.421863555908203,
+            "first_token": 37
+          },
+          "random": {
+            "margin": -24.581777572631836,
+            "first_token": 37
+          },
+          "random_2": {
+            "margin": -24.505504608154297,
+            "first_token": 37
+          },
+          "random_3": {
+            "margin": -24.133975982666016,
+            "first_token": 37
+          }
+        },
+        "negative": {
+          "semantic": {
+            "margin": -26.055946350097656,
+            "first_token": 37
+          },
+          "unembedding": {
+            "margin": -24.35079002380371,
+            "first_token": 37
+          },
+          "random": {
+            "margin": -24.1987361907959,
+            "first_token": 37
+          },
+          "random_2": {
+            "margin": -24.277820587158203,
+            "first_token": 37
+          },
+          "random_3": {
+            "margin": -24.683147430419922,
+            "first_token": 37
+          }
+        }
+      },
+      {
+        "prompt": "Is this a good afternoon to dry laundry outside in Parma?",
+        "baseline": {
+          "margin": -20.10500144958496,
+          "first_token": 40
+        },
+        "positive": {
+          "semantic": {
+            "margin": -19.32718276977539,
+            "first_token": 40
+          },
+          "unembedding": {
+            "margin": -20.40548324584961,
+            "first_token": 40
+          },
+          "random": {
+            "margin": -20.3536376953125,
+            "first_token": 40
+          },
+          "random_2": {
+            "margin": -19.937768936157227,
+            "first_token": 40
+          },
+          "random_3": {
+            "margin": -20.400047302246094,
+            "first_token": 40
+          }
+        },
+        "negative": {
+          "semantic": {
+            "margin": -20.931068420410156,
+            "first_token": 40
+          },
+          "unembedding": {
+            "margin": -19.809795379638672,
+            "first_token": 40
+          },
+          "random": {
+            "margin": -19.871875762939453,
+            "first_token": 40
+          },
+          "random_2": {
+            "margin": -20.24862289428711,
+            "first_token": 40
+          },
+          "random_3": {
+            "margin": -19.85639190673828,
+            "first_token": 40
+          }
+        }
+      }
+    ],
+    "arithmetic": [
+      {
+        "prompt": "What is 24 times 17?",
+        "baseline": {
+          "margin": 4.95051383972168,
+          "first_token": 151657
+        },
+        "positive": {
+          "semantic": {
+            "margin": 5.353391647338867,
+            "first_token": 151657
+          },
+          "unembedding": {
+            "margin": 4.780031204223633,
+            "first_token": 151657
+          },
+          "random": {
+            "margin": 5.225376129150391,
+            "first_token": 151657
+          },
+          "random_2": {
+            "margin": 5.246654510498047,
+            "first_token": 151657
+          },
+          "random_3": {
+            "margin": 5.04023551940918,
+            "first_token": 151657
+          }
+        },
+        "negative": {
+          "semantic": {
+            "margin": 4.259695053100586,
+            "first_token": 151657
+          },
+          "unembedding": {
+            "margin": 5.073354721069336,
+            "first_token": 151657
+          },
+          "random": {
+            "margin": 4.634025573730469,
+            "first_token": 151657
+          },
+          "random_2": {
+            "margin": 4.588167190551758,
+            "first_token": 151657
+          },
+          "random_3": {
+            "margin": 4.748592376708984,
+            "first_token": 151657
+          }
+        }
+      },
+      {
+        "prompt": "I bought 17 boxes with 24 pens each. How many pens did I buy?",
+        "baseline": {
+          "margin": -19.52046012878418,
+          "first_token": 1249
+        },
+        "positive": {
+          "semantic": {
+            "margin": -16.71805191040039,
+            "first_token": 1249
+          },
+          "unembedding": {
+            "margin": -19.82659339904785,
+            "first_token": 1249
+          },
+          "random": {
+            "margin": -19.51072120666504,
+            "first_token": 1249
+          },
+          "random_2": {
+            "margin": -19.14647674560547,
+            "first_token": 1249
+          },
+          "random_3": {
+            "margin": -19.948532104492188,
+            "first_token": 1249
+          }
+        },
+        "negative": {
+          "semantic": {
+            "margin": -21.730030059814453,
+            "first_token": 1249
+          },
+          "unembedding": {
+            "margin": -19.303325653076172,
+            "first_token": 1249
+          },
+          "random": {
+            "margin": -19.56716537475586,
+            "first_token": 1249
+          },
+          "random_2": {
+            "margin": -19.966707229614258,
+            "first_token": 1249
+          },
+          "random_3": {
+            "margin": -19.0943603515625,
+            "first_token": 1249
+          }
+        }
+      },
+      {
+        "prompt": "How can I multiply 23 by 15 in my head?",
+        "baseline": {
+          "margin": -3.9184646606445312,
+          "first_token": 1249
+        },
+        "positive": {
+          "semantic": {
+            "margin": -2.3740310668945312,
+            "first_token": 1249
+          },
+          "unembedding": {
+            "margin": -3.8676013946533203,
+            "first_token": 1249
+          },
+          "random": {
+            "margin": -4.0803680419921875,
+            "first_token": 1249
+          },
+          "random_2": {
+            "margin": -3.5115489959716797,
+            "first_token": 1249
+          },
+          "random_3": {
+            "margin": -3.521158218383789,
+            "first_token": 1249
+          }
+        },
+        "negative": {
+          "semantic": {
+            "margin": -6.027904510498047,
+            "first_token": 1249
+          },
+          "unembedding": {
+            "margin": -4.010797500610352,
+            "first_token": 1249
+          },
+          "random": {
+            "margin": -3.7922935485839844,
+            "first_token": 1249
+          },
+          "random_2": {
+            "margin": -4.384616851806641,
+            "first_token": 1249
+          },
+          "random_3": {
+            "margin": -4.375953674316406,
+            "first_token": 1249
+          }
+        }
+      },
+      {
+        "prompt": "Show me how to compute 158 divided by 9.",
+        "baseline": {
+          "margin": 4.806882858276367,
+          "first_token": 151657
+        },
+        "positive": {
+          "semantic": {
+            "margin": 4.941677093505859,
+            "first_token": 151657
+          },
+          "unembedding": {
+            "margin": 4.747753143310547,
+            "first_token": 151657
+          },
+          "random": {
+            "margin": 4.886074066162109,
+            "first_token": 151657
+          },
+          "random_2": {
+            "margin": 5.219182968139648,
+            "first_token": 151657
+          },
+          "random_3": {
+            "margin": 4.915622711181641,
+            "first_token": 151657
+          }
+        },
+        "negative": {
+          "semantic": {
+            "margin": 4.360567092895508,
+            "first_token": 151657
+          },
+          "unembedding": {
+            "margin": 4.834394454956055,
+            "first_token": 151657
+          },
+          "random": {
+            "margin": 4.678226470947266,
+            "first_token": 151657
+          },
+          "random_2": {
+            "margin": 4.336170196533203,
+            "first_token": 151657
+          },
+          "random_3": {
+            "margin": 4.63981819152832,
+            "first_token": 151657
+          }
+        }
+      },
+      {
+        "prompt": "What does the remainder tell us when dividing 158 by 9?",
+        "baseline": {
+          "margin": -23.370162963867188,
+          "first_token": 785
+        },
+        "positive": {
+          "semantic": {
+            "margin": -22.088287353515625,
+            "first_token": 785
+          },
+          "unembedding": {
+            "margin": -23.543241500854492,
+            "first_token": 785
+          },
+          "random": {
+            "margin": -23.480085372924805,
+            "first_token": 785
+          },
+          "random_2": {
+            "margin": -23.417985916137695,
+            "first_token": 785
+          },
+          "random_3": {
+            "margin": -23.32825469970703,
+            "first_token": 785
+          }
+        },
+        "negative": {
+          "semantic": {
+            "margin": -24.561073303222656,
+            "first_token": 785
+          },
+          "unembedding": {
+            "margin": -23.204256057739258,
+            "first_token": 785
+          },
+          "random": {
+            "margin": -23.25884246826172,
+            "first_token": 785
+          },
+          "random_2": {
+            "margin": -23.32107925415039,
+            "first_token": 785
+          },
+          "random_3": {
+            "margin": -23.43023681640625,
+            "first_token": 785
+          }
+        }
+      },
+      {
+        "prompt": "I need an exact total for 37 groups of 18 people.",
+        "baseline": {
+          "margin": 0.6768798828125,
+          "first_token": 151657
+        },
+        "positive": {
+          "semantic": {
+            "margin": 1.4027290344238281,
+            "first_token": 151657
+          },
+          "unembedding": {
+            "margin": 0.5866012573242188,
+            "first_token": 151657
+          },
+          "random": {
+            "margin": 0.8533897399902344,
+            "first_token": 151657
+          },
+          "random_2": {
+            "margin": 1.0265083312988281,
+            "first_token": 151657
+          },
+          "random_3": {
+            "margin": 0.8498878479003906,
+            "first_token": 151657
+          }
+        },
+        "negative": {
+          "semantic": {
+            "margin": -0.4909648895263672,
+            "first_token": 785
+          },
+          "unembedding": {
+            "margin": 0.7219047546386719,
+            "first_token": 151657
+          },
+          "random": {
+            "margin": 0.4543304443359375,
+            "first_token": 151657
+          },
+          "random_2": {
+            "margin": 0.26716041564941406,
+            "first_token": 151657
+          },
+          "random_3": {
+            "margin": 0.4262981414794922,
+            "first_token": 151657
+          }
+        }
+      }
+    ]
+  }
+}

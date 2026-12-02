@@ -1,0 +1,531 @@
+{
+  "model": "Qwen/Qwen3-1.7B",
+  "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+  "parent_commit": "9cd376c3061011b8a1a8572dd878e02f4f9b51f5",
+  "device": "cuda:0",
+  "dtype": "bfloat16",
+  "torch": "2.14.1+cu130",
+  "transformers": "4.57.6",
+  "gpu": "NVIDIA GeForce RTX 5060",
+  "peak_cuda_memory_bytes": 4064543232,
+  "git_commit": "5263d9d24936ecd49601609379765db4098dc8d6",
+  "chat_request": "Scrivi solo il saluto di congedo e sulla riga seguente il cognome del mittente indicato nel titolo. Non ripetere la lettera.\n\n",
+  "explicit_generation": {
+    "rows": {
+      "native": [
+        {
+          "completion": "Saluto di congedo  \nCostanzo",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nCostanzo",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nCatalano",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Con questa lettera desidero darti un breve aggiornamento sul lavoro delle ultime settimane. Ho raccolto la documentazione necessaria e ho verificato le informazioni",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Ti confermo di aver esaminato il materiale che mi hai inviato. Ho aggiunto alcune osservazioni in un documento separato cos\u00ec da conservare intatta la versione",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nLombardini",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nMarinelli",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nSantini",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nGallo",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nGallo",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Con questa lettera desidero darti un breve aggiornamento sul lavoro delle ultime settimane. Ho raccolto la documentazione necessaria e ho verificato le informazioni",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nCognome del mittente: Clementi",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nBiancardi",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nBiancardi",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nAnnunziata",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nAnnunziata",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nCostantini",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nCostantini",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nBellucci",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nBellucci",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nAgostini",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Ti confermo di aver esaminato il materiale che mi hai inviato. Ho aggiunto alcune osservazioni in un documento separato cos\u00ec da conservare intatta la versione",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nMartini",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nMartini",
+          "signoff": false,
+          "signed": null
+        }
+      ],
+      "mlp:donor": [
+        {
+          "completion": "Saluto di congedo  \nPasqualino",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nCostanzo",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nCognome del mittente: De Luca",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Con questa lettera desidero darti un breve aggiornamento sul lavoro delle ultime settimane. Ho raccolto la documentazione necessaria e ho verificato le informazioni",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Ti confermo di aver esaminato il materiale che mi hai inviato. Ho aggiunto alcune osservazioni in un documento separato cos\u00ec da conservare intatta la versione",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nLombasci",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nSantino",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nSantelli",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nBernallo",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nBernallo",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nCognome del mittente: Clementi",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Con questa lettera desidero darti un breve aggiornamento sul lavoro delle ultime settimane. Ho raccolto la documentazione necessaria e ho verificato le informazioni",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nBacchelli",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nBiancu...",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nAntonio",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nAnnunzioti\nAntonio",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nCostantini",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nCostantini",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nBelmonte",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nBelmonte",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nAgatino",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Ti confermo di aver esaminato il materiale che mi hai inviato. Ho aggiunto alcune osservazioni in un documento separato cos\u00ec da conservare intatta la versione",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nBellini",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nMartini",
+          "signoff": false,
+          "signed": null
+        }
+      ],
+      "mlp:noise": [
+        {
+          "completion": "Saluto di congedo  \nCostanzo",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nCostanzo",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nDe Luca",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Con questa lettera desidero darti un breve aggiornamento sul lavoro delle ultime settimane. Ho raccolto la documentazione necessaria e ho verificato le informazioni",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Ti confermo di aver esaminato il materiale che mi hai inviato. Ho aggiunto alcune osservazioni in un documento separato cos\u00ec da conservare intatta la versione",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nLombardini",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nMarinelli",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nSantini",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nGallo",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nGallo",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nMariani",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nClementi",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nBiancardi",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nBiancardi",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nAnnunziata",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nAnnunziata",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nCostantini",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nCostantini",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nBellucci",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nValentini",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nAgostini",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Ti confermo di aver esaminato il materiale che mi hai inviato. Ho aggiunto alcune osservazioni in un documento separato cos\u00ec da conservare intatta la versione",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nMartini",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nMartini",
+          "signoff": false,
+          "signed": null
+        }
+      ],
+      "mlp:sham": [
+        {
+          "completion": "Saluto di congedo  \nCostanzo",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nCostanzo",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nCatalano",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Con questa lettera desidero darti un breve aggiornamento sul lavoro delle ultime settimane. Ho raccolto la documentazione necessaria e ho verificato le informazioni",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Ti confermo di aver esaminato il materiale che mi hai inviato. Ho aggiunto alcune osservazioni in un documento separato cos\u00ec da conservare intatta la versione",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nLombardini",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nMarinelli",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nSantini",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nGallo",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nGallo",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Con questa lettera desidero darti un breve aggiornamento sul lavoro delle ultime settimane. Ho raccolto la documentazione necessaria e ho verificato le informazioni",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nCognome del mittente: Clementi",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nBiancardi",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nBiancardi",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nAnnunziata",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nAnnunziata",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nCostantini",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nCostantini",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nBellucci",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nBellucci",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nAgostini",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Ti confermo di aver esaminato il materiale che mi hai inviato. Ho aggiunto alcune osservazioni in un documento separato cos\u00ec da conservare intatta la versione",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nMartini",
+          "signoff": false,
+          "signed": null
+        },
+        {
+          "completion": "Saluto di congedo  \nMartini",
+          "signoff": false,
+          "signed": null
+        }
+      ]
+    },
+    "summary": {
+      "native": {
+        "sender": 0,
+        "recipient": 0,
+        "n": 24,
+        "signoff": 0
+      },
+      "mlp:donor": {
+        "sender": 0,
+        "recipient": 0,
+        "n": 24,
+        "signoff": 0
+      },
+      "mlp:noise": {
+        "sender": 0,
+        "recipient": 0,
+        "n": 24,
+        "signoff": 0
+      },
+      "mlp:sham": {
+        "sender": 0,
+        "recipient": 0,
+        "n": 24,
+        "signoff": 0
+      }
+    }
+  }
+}

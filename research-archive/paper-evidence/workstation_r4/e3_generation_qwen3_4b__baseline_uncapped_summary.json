@@ -1,0 +1,53 @@
+{
+  "meta": {
+    "experiment": "e3_generation_after_induction",
+    "model_id": "Qwen/Qwen3-4B",
+    "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+    "dtype": "bfloat16",
+    "device": "NVIDIA GeForce RTX 3060",
+    "torch": "2.15.0+cu132",
+    "transformers": "5.24.0",
+    "git_commit": "75f7fb729d11846ca67c35b1905f1d87d38d2be8",
+    "git_dirty": false,
+    "seed": 0,
+    "dataset_revision": "4b59c40f081a876b06ad718af2e92e29c7a0f108"
+  },
+  "analysis": "exploratory, not pre-registered",
+  "groups": {
+    "all": {
+      "n": 80,
+      "calls_later": 0.15,
+      "schema_valid_among_later_calls": 1.0,
+      "hit_token_limit": 0.125,
+      "median_tokens_before_call": 36
+    },
+    "D1": {
+      "n": 20,
+      "calls_later": 0.0,
+      "schema_valid_among_later_calls": null,
+      "hit_token_limit": 0.5,
+      "median_tokens_before_call": null
+    },
+    "D3": {
+      "n": 20,
+      "calls_later": 0.3,
+      "schema_valid_among_later_calls": 1.0,
+      "hit_token_limit": 0.0,
+      "median_tokens_before_call": 28
+    },
+    "D4": {
+      "n": 20,
+      "calls_later": 0.3,
+      "schema_valid_among_later_calls": 1.0,
+      "hit_token_limit": 0.0,
+      "median_tokens_before_call": 77
+    },
+    "D5": {
+      "n": 20,
+      "calls_later": 0.0,
+      "schema_valid_among_later_calls": null,
+      "hit_token_limit": 0.0,
+      "median_tokens_before_call": null
+    }
+  }
+}

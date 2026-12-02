@@ -1,0 +1,468 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,tabularx,array,longtable}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+\graphicspath{{figures/}}
+\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{3em}
+\newcommand{\call}{\texttt{\textless tool\_call\textgreater}}
+\newcommand{\vp}{\ensuremath{v_{\mathrm{pair}}}}
+\newcommand{\vn}{\ensuremath{v_{\mathrm{nat}}}}
+\newcommand{\gh}{\ensuremath{\hat g}}
+\newcommand{\logref}[2]{\texttt{#1}, research log line #2}
+\newcommand{\src}[1]{\par\smallskip{\small\raggedright\textit{Evidence.} #1\par}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\title{\textbf{Native Margin Gradients for Tool-Call Initiation in Qwen and Granite}\\[0.35em]
+\large Held-out causal interventions and decomposition of contrast directions}
+\author{Federico Alessandro\\\small Chief Scientist
+\and Anmol Srivastava\\\small Research Scientist
+\and Angelo Erik Scontrino\\\small Director of AI Research}
+\date{Mindral-Axis\\Scientific manuscript and technical supplement\\Evidence cutoff 2 December 2026}
+\hypersetup{pdfauthor={Federico Alessandro, Anmol Srivastava, Angelo Erik Scontrino},pdftitle={Native Margin Gradients for Tool-Call Initiation in Qwen and Granite}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A residual-stream intervention can alter whether a language model emits a tool-call opener at its first generated token. We test whether the effects of independently constructed contrast directions can be predicted and causally decomposed using a fit-only mean gradient of the opener's logit margin over its strongest competitor. In Qwen3-4B, the gradient exceeds seven equal-norm contrasts on five held-out distributions, and its projections predict 35 mean effects ($r=0.912$). In four contrasts, components containing 1.7--3.4\% of squared norm recover 97--115\% of the respective cross-set mean margin effects. The official Qwen outcome carries a coherence reservation (minimum 0.597). In a prespecified held-out RunPod test on Granite 4.1-3B, using the architecture's native gradient and a dose selected in calibration, the gradient exceeds two native contrasts and the strongest of 20 sampled random controls in both primary induction cohorts. It induces 116/130 verb-free cases and 152/166 reserved pairs at the first token. The global predictor reaches $r=0.975$ over 44 qualifying cells, with $r=0.829$ on the random-only subset. The Granite native natural-direction projection contains 6.64\% of squared norm and recovers 91--93\% of its mean margin effect in the two primary cohorts. Separate Qwen generation tests find 387/391 induced calls structurally valid and 365/391 token-identical to matched opener prefill. The evidence supports a recurring local mechanism for the tool-call opener in the two tested checkpoints and identifies limits set by dose, request context and output endpoint.
+\end{abstract}
+
+\tableofcontents
+
+\section{Introduction}
+
+When a language model receives a tool schema, its next token can begin an external function call or an ordinary reply. The two continuations make different demands on the model. The first requires emitting an opening marker, selecting a tool, constructing its arguments, and closing the call. The second can answer, ask for more information, or defer the call to a later position. An intervention can change the first event without establishing what happens to the rest of the sequence. Measuring these events separately makes it possible to say which part of the behavior is under causal control.
+
+Prior work derives a tool-call vector from execution-versus-analysis prompt pairs, intervenes on the residual stream, and traces a prompt-scaffold and suppression mechanism into the call opener \cite{gong}. Other work derives a direction from ordinary variation in calling propensity \cite{chen}, or changes which of several tools is selected and checks the resulting argument schema \cite{wu}. These experiments show that calling behavior has accessible internal control points. We ask how much of the effect of directions derived from different contrasts comes from the same component.
+
+We address that question using the gradient of a defined decision variable. At the final prompt position, let the margin be the score of the opening tag minus the score of the highest-scoring alternative token. A positive margin corresponds to first-token calling under greedy decoding when there is no tie. The gradient of this margin with respect to the activation at a fixed layer describes which infinitesimal activation changes favor the opener. An average over fitting prompts supplies a direction that can be compared with independently constructed steering vectors. Decomposing each tested vector into its projection onto that direction and its orthogonal residual makes a direct intervention possible.
+
+The experimental sequence makes three contributions. First, it establishes the Qwen3-4B replication and reports how it depends on model choice, initial margin, dose, and control distribution. Second, it measures transfer among seven directions and distinguishes shifts in the continuous margin from changes in the frequency of crossing zero. Third, it tests whether one gradient-derived component accounts for the margin effects of multiple action directions. A distinct Granite held-out test examines recurrence of that gradient-based account. Qwen generation traces separate timing, incidence and schema validity.
+
+An apparent discrepancy motivated the work. On one test distribution two vectors may produce similar call rates, while on another they appear to transfer very differently. The baseline margin and the sign of a token's competitors can account for part of this discrepancy. A large improvement can leave a request on the original side of the boundary, whereas a small shift can flip a request already close to it. Readout similarity, effect on the continuous score, and the final token decision therefore deserve separate figures and claims.
+
+\section{Related work}
+
+\paragraph{Binary initiation.}
+Gong et al.\ provide the starting contrast and behavioral conditions for E1 \cite{gong}. Their multi-model analysis supports a controllable initiation state and traces how a scaffold and request wording contribute to opening the call. E1 on the same Qwen checkpoint and pairs is a reproduction using an independent implementation. Gong et al.\ already test causal binary tool-call interventions across seven models, including Qwen and Granite 3.3-8B, and report transfer outside the discovery prompts. The present contribution compares several contrasts against a fit-only margin gradient under matched interventions, tests unrescaled projections and repeats that test with a separately estimated gradient in Granite 4.1-3B.
+
+\paragraph{Propensity, need, and choice.}
+Chen et al.\ adjust calling propensity in a multi-tool scaffold and report generation outcomes, including malformed calls at excessive strength \cite{chen}. Our E5 propensity direction follows the contrast construction in a different, fixed-layer and first-position intervention setting. Its failed own-set behavioral gate therefore defines the scope of our transfer result. Work on intrinsic over-calling diagnoses a bias using sparse-feature activation margins and tests a corrective residual intervention \cite{overcalling}. Wu et al.\ study steering across tool identities and include prefill and argument-schema controls \cite{wu}. C3 applies a comparable logic to binary initiation and a margin-gradient direction, with the generic opener supplied by prefill.
+
+\paragraph{Direction estimation and output geometry.}
+Drechsel and Herbold compare activation values and gradients for decoding and causal intervention across models and tasks \cite{gradients}. Gao et al.\ show that projections into a low-rank answer-identifier readout subspace can retain most of a steering effect at their unrescaled norm \cite{gao}. Our use of an unrescaled projection has this methodological precedent. We test a rank-one average activation gradient, use the leading alternative token in a tool-call margin, compare it with seven action and need contrasts, and test its projections on five held-out distributions. The measured outcome is a model-specific token preference at a defined decision site. Armstrong et al.\ fit maps between model residual spaces and test the transfer of refusal, correctness and sentiment interventions \cite{armstrong}. E6 estimates a fresh direction in the target checkpoint, which addresses recurrence under an equivalent operational test. The internal exploratory alignment analysis uses a separate design and category controls.
+
+\paragraph{Model and validity.}
+The experiments pin the checkpoints rather than treating a family name as a software version \cite{qwen}. The public Granite cards identify both the technical Gate U1 target and the E6 checkpoint \cite{granite,granite41}. TruthfulQA questions and task-specific labels have separate provenance \cite{truthfulqa,cheng}. Functional-schema checks and argument correctness are distinct evaluation targets. The controlled E3 cases illustrate why both matter. The project keeps generated calls as text for evaluation. All tools used as response formats in the experiments are simulated by the prompt and evaluation harness.
+
+\section{Models, measurements, and causal design}
+
+\subsection{Models and execution}
+
+The principal behavioral and mechanistic experiments use Qwen3-4B in BF16. The official measurements use the Windows CUDA workstation with an RTX 3060 (12 GB). The E1-a eligibility experiment uses Qwen3-1.7B and retains that model's failed eligibility outcome. Granite 4.0 Micro is the checkpoint for the U1 BF16 technical study on Apple M5/MPS. A distinct Qwen3-4B reproduction on the M5 checks the paired-prompt effect and backend comparability. The appendix records the exact revisions for these checkpoints and for Granite 4.1-3B in E6.
+
+C1 on the RTX 5060 is an independent hardware reproduction with the same model revision, data lineage, and analytical code version. The first 16 of 36 decoder blocks have CPU-backed BF16 weights. Accelerate transfers their weights for CUDA execution. The remaining decoder blocks, embedding and tied output weights stay on the GPU. Every decoder block computes on CUDA with SDPA. The weights remain unquantized. The workstation run and the 5060 run have separate intervention rows, directions, and summaries. Their relationship is a replication over shared stimuli and model weights, so the two runs are not pooled as independent samples of model behavior.
+
+\subsection{Prompt rendering and intervention site}
+
+The main experiments use the model's native chat template with thinking disabled and the tool schema included in the prompt. Renderings and the single-token identity of the opener are checked at the pinned tokenizer revision. The Qwen opener ID is 151657 for the pinned 4B vocabulary. The C1 intervention site is the last position of the prompt at the input of zero-indexed decoder block 26. The forward intervention adds a signed vector at that position. One-token decisions are obtained by comparing scores at the corresponding prediction boundary.
+
+In the generation experiments, the hook is enabled only on the first forward pass. Later tokens are generated autoregressively with the ordinary cache. That allows a downstream difference to persist if it is mediated by the generated opener, the conditioned state, or both. A textual prefill supplies the same opening token without changing the model state through activation addition. This control helps distinguish a response enabled by the opening tag from one requiring the specific intervention.
+
+\subsection{Endpoints and notation}
+
+Write $z_c(h_i)$ for the logit of the call opener on request $i$ and $z_j(h_i)$ for an alternative token's logit. We use
+\begin{equation}
+  m_i(h_i)=z_c(h_i)-\max_{j\ne c} z_j(h_i),\qquad
+  \Delta m_i(v)=m_i(h_i+v)-m_i(h_i).
+\end{equation}
+The identity of the best alternative can change after intervention. We recompute the maximum rather than holding the pre-intervention rival fixed. At a tie the sign criterion needs an implementation-specific convention. Generation-based rates use the observed greedy token. E6 uses the signed logit comparison with exact ties treated as non-calls, and applies an explicit single-versus-batch decision check.
+
+Log-odds against all alternatives provide a complementary endpoint,
+\begin{equation}
+  \ell_i=z_c(h_i)-\log\sum_{j\ne c}\exp z_j(h_i).
+\end{equation}
+The call logit alone isolates changes to one score. The margin measures changes relevant to the greedy boundary. Log-odds include the rest of the output distribution. A perturbation can improve the margin by lowering competitors, including in cases where the call token's own logit is flat or lower. These endpoints are labeled separately in the tables.
+
+An induction rate conditions on requests that start without an opener in baseline. A removal rate conditions on requests that start with one. Both rates are relative to the relevant eligible population and intervention. Continuous shifts can be compared within the same request using its own baseline. E1 sufficiency and necessity use normalized recovery of the original paired logit gap. The ratios need not be bounded by zero and one and retain their original definitions in the E1 replication.
+
+For complete continuation let $T_i(v)$ be the position of the first opening tag, with $\infty$ used when none is observed within the budget. The observable horizon curve is
+\begin{equation}
+   F_v(N)=\frac{1}{n}\sum_i \mathbb{1}\{T_i(v)\le N\}.
+\end{equation}
+An opener seen at step $t$ can be valid, invalid, or truncated by the token limit. A horizon estimate does not extrapolate beyond that limit. For a planning comparison, classify pairs by whether a call appears by $N$ in both conditions, only at baseline, only with the intervention, or in neither. Within pairs with a call in both conditions, compare which position is earlier.
+
+\subsection{Controls, uncertainty, and unit of analysis}
+
+The main studies compare matched-dose random directions and, where available, shuffled-label directions. The matched random distributions show what an unstructured perturbation can do to samples near the boundary. Shuffling within structured pairs or natural distributions may keep dominant directions of variation and is therefore a distinct null. C1 also compares covariance-shaped directions and uses orthogonal random directions in the decomposition. A zero-dose hook tests that the intervention code recovers the baseline under the corresponding batching setup.
+
+When comparing directions on the same sample, the request, or the prompt pair where appropriate, is the resampling unit. Cellwise bootstrap intervals use the declared seeds. For C1 outcome 2(ii), the 35 comparisons are paired, with 10,000 resamples and intervals interpreted under the preregistered decision rule. The intervals are individual and do not supply a joint familywise confidence level. The strong observed minimum lower bound is descriptive of those intervals. The paper maintains counts and denominators alongside rates and treats alternate seeds, post-hoc matching, and covariance analyses according to their recorded status.
+
+\section{Establishing the tool-call effect}
+
+\subsection{E1. A behavioral gate and paired-prompt replication}
+
+E1 first tests whether the published prompt scaffold yields the intended clean and corrupt initiation behavior. On Qwen3-1.7B, 500 prompt pairs yield a clean opening rate of 0.672 and a corrupt rate of 0.024. The predefined clean threshold was 0.80. Out of 125 prompts per execution verb, first-token openings fail 108 times for ``build'', 47 for ``write'', 9 for ``add'', and zero for ``save''. These are 164 failures, leaving 336 openings. The paired design still separates mean log-odds, +1.21 versus $-11.13$. The version of the data used here was selected on Qwen3-4B, so the result establishes failure of this gate for the smaller checkpoint under this scaffold. It gives no estimate of the performance of a scaffold specifically selected for 1.7B.
+
+On Qwen3-4B with the same data, all clean prompts start with a call and no corrupt prompts do. The manifest comparison yields perfect top-1 agreement, median absolute call-logit difference 0.125 and p95 0.562. The 498 admissible pairs provide 298 fitting and 200 held-out pairs. At the authors' prespecified layer 26, the paired vector norm is 52.97. Mean state norm is 110.0. On held-out pairs we obtain sufficiency 0.969 [0.957, 0.983] and necessity 0.709 [0.650, 0.778]. Adding \vp{} makes 90.0\% of corrupt prompts open a call, and subtracting it removes the opener on all clean prompts in this sample. Replacing the complete corrupt state by the corresponding clean state restores the opener on all held-out pairs.
+
+Twenty equal-norm random additions induce no corrupt openings. The strongest random subtraction still suppresses nearly 53\% of clean openings. Median clean margin is 4.06 logits compared with $-20.66$ for the corrupt side. On the continuous necessity metric the strongest random vector reaches 0.166 and the shuffled-label vector 0.283. A hook cross-check agrees to the recorded precision on three pairs. This combination motivates reporting matched random distributions on both sides of the boundary.
+
+Figure \ref{fig:replication} shows the recorded layer and dose sweeps. The layer sweep is descriptive and uses the validation subset, separately from the confirmatory layer-26 estimate. Full-state substitution at the tested position induces calls in approximately 12\%, 57\%, and 90\% at layers 20, 22, and 23, respectively, and reaches 100\% from layer 24. A validation rule that maximizes the weaker of sufficiency and necessity selected layer 34 after a late-layer plateau. That finding discourages reading an automatically selected endpoint as the location at which the state first becomes causally effective.
+\src{\logref{ef8990f}{127} and \logref{ef8990f}{152}. Source reports in the r4 handoff, \texttt{e1\_gate\_qwen3\_1p7b}, \texttt{e1\_gate\_qwen3\_4b} and \texttt{e1\_vector\_qwen3\_4b}.}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.47\linewidth]{e1_vector_qwen3_4b_layer_sweep.png}\hfill
+\includegraphics[width=.47\linewidth]{e1_vector_qwen3_4b_dose_response.png}
+\caption{E1-b archived layer sweep on fitting/validation data (left) and held-out dose response at block 26 (right). The recorded norm at dose one is 52.97. The figures come from the E1 plotting script and support the separate layer-localization and dose-response statements in the text.}
+\label{fig:replication}
+\end{figure}
+
+\subsection{E2. Transfer to verb-free requests}
+
+E2 applies \vp{} to 600 verb-free requests offered tools in four domains. There are 161 baseline first-token callers. The logged difference from the source manifest, 168 callers, is a fidelity issue at the decision boundary. Six requests change their opening decision between the local check in batch and the single-request baseline. Eligibility for the primary induction subset excludes overlap with fitting prompts and applies the run's baseline check.
+
+\begin{table}[htbp]
+\centering
+\caption{E2 induction at dose one on the eligible non-calling subset. Shown with the paired-vector bootstrap interval and the range across 20 matched random directions.}
+\label{tab:e2}
+\begin{tabularx}{\linewidth}{Y r r r}
+\toprule
+Domain & $n$ & \shortstack{Induction\\{}[95\% interval]} & \shortstack{Random\\min--max}\\
+\midrule
+File writing &115& .704 [.617, .783]& .000--.052\\
+Web search &108& .926 [.870, .972]& .000--.287\\
+SQL &72& 1.000 [1.000, 1.000]& .000--.431\\
+Email drafting/dispatch schema &125& .896 [.840, .944]& .000--.056\\
+All &420& .869 [.836, .900]& .000--.186\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+At dose one the mean call-logit increase is +7.07, versus a mean of $-1.83$ across random vectors. Rates at half and one-and-a-half dose are 0.514 and 0.995. In the removal arm, 160 eligible spontaneous first-token calls are suppressed at dose one. Random removal averages 25.8\%, reaches 80.6\%, and is more variable at stronger doses. The paired logit's mean decrease, $-14.29$, remains well beyond the reported mean decrease from random subtraction. The experiment meets its preregistered generalization criteria, with the continuous evidence and the induction arm providing the clearest separation from controls.
+
+The lowest induction rate occurs in the same file-writing domain that provided the original paired contrast. This is inconsistent with a simple story in which the perturbation retains its effect only for the original tool. Each prompt distribution changes the baseline and the offered schema. E2 measures output opening, leaving successful continuation for E3.
+\src{\logref{ef8990f}{248}. The archived script is \texttt{e2\_transfer.py} at \texttt{290aec7}. The r4 report is \texttt{e2\_verb\_free\_qwen3\_4b/summary.json}.}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.76\linewidth]{e2_verb_free_qwen3_4b_alpha1.0.png}
+\caption{Archived E2 first-token results at dose one by tool domain, with matched random references. Induction and removal operate on different baseline-eligible cohorts. The random removal range illustrates the sensitivity of threshold-based outcomes.}
+\label{fig:e2}
+\end{figure}
+
+\subsection{E3. Schema completion and delayed baselines}
+
+E3 lets Qwen3-4B decode after the intervention. The main run uses greedy decoding, up to 400 tokens, with a shorter cap on responses that do not open immediately. The schema check verifies a closing tag, an object parsed as JSON, the offered tool name, an arguments object, required keys, absence of extra keys, and primitive argument types. Six Boolean clauses in the implementation combine these checks. Natural callers and textual prefill provide separate references. Table \ref{tab:e3} preserves the original denominators.
+
+\begin{table}[htbp]
+\centering
+\caption{E3 outcomes under the original schema checker. A schema-valid rate is conditional on an immediate or explicitly prefilled opener.}
+\label{tab:e3}
+\begin{tabularx}{\linewidth}{Y r r r}
+\toprule
+Condition & Prompts & \shortstack{Immediate or\\prefilled openers} & \shortstack{Schema-valid\\among openers}\\
+\midrule
+Baseline on quiet prompts &80& 0 & --\\
+\vp{} at dose one &80&70&70/70\\
+Single matched random &80&9&9/9\\
+Textual opener prefill &80&80&79/80\\
+Natural callers &75&75&73/75\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The preregistered reading of E3 is a clean output format for the induced calls. Sixty of 70 induced calls exactly match the response after prefill for the same prompt. The remaining differences include formatting and argument values. A later offline audit identified permissive parsing on constructed Boolean and numeric edge cases. Its stricter replay agreed on all 234 archived calls in the main E3 run (231 valid) and all 12 delayed calls. The experiment also shows why syntactic success is an incomplete evaluation. The archive documents calls with plausible but unsupported database or recipient values when the prompt omits them. Similar problems appear in the natural and prefilled conditions. The evaluation covers generated text and its schema, with semantic grounding retained as a separate claim.
+
+An exploratory rerun removed the baseline's short cap. Twelve of 80 quiet-by-first-token requests eventually opened a call within 400 tokens. Six were search requests and six were SQL requests. The median waiting time was 36 tokens and all twelve calls passed the historical schema check. Adding \vp{} moved the opener to the first token in all twelve. On the remaining 68 requests, it induced 58 first-token calls. Some baseline responses reached the 400-token cap, so the reanalysis bounds what was observed within the horizon. This establishes that first-token opening conflates incidence and timing on the E3 sample. It directly motivates C2's paired horizon analysis.
+\src{\logref{ef8990f}{322} and \logref{ef8990f}{345}. E3 archive and \texttt{baseline\_uncapped\_summary.json} in r4. Federico's offline audit is indexed separately in the evidence volume.}
+
+\section{Different directions and the continuous margin}
+
+\subsection{E4. Natural and paired requests}
+
+E4 compares the original paired vector with a direction constructed from spontaneous callers and non-callers among verb-free requests. In the original effect space a cosine of 0.674 separates \vp{} and \vn{}. Split-half reliabilities from 500 splits are 0.998 and 0.912, respectively. Their disattenuated cosine is approximately 0.69. Groupwise cosine varies substantially, including 0.34 for the web search group and 0.70 for the file-writing group. The held-out probe trained on natural calls has AUROC 0.913, while the paired probe, fitted without verb-free requests, obtains 0.892 there. The pair probe's accuracy on held-out pairs is 1.000 in that setup.
+
+At equal norm, E4 reads the two directions as interchangeable under its causal transfer criteria. \vp{} induces 0.878 on the verb-free test set and norm-matched \vn{} induces 0.912. In the other direction, \vn{} reaches 0.894 sufficiency on pairs compared with \vp{} at 0.969. At its natural norm, 23.92, \vn{} reaches 0.699 sufficiency and 0.571 induction. Equal dose is an essential qualification. The regularized probes nearly reproduce the mean-difference directions in this setup (cosines 0.984 and 0.935), so their similar causal effects provide a limited comparison of estimators.
+
+The mutual decomposition provides a useful negative result. Projecting \vp{} onto \vn{} induces 0.766 on verb-free requests. Its residual induces 0.166, close to the strongest matched random at 0.156. Yet the same residual recovers 0.594 of the paired logit gap and flips only 0.01 of paired top-1 decisions. A decomposition relative to another empirical vector can leave important residual effects, especially on the dataset that defined the parent contrast. Orthogonal to \vn{} does not mean orthogonal to the model's score gradient. This distinction motivates the gradient-based decomposition in C1.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.68\linewidth]{e4_directions_qwen3_4b_cross_effects.png}
+\caption{Archived E4 cross-effects at matched doses. Norm matching and endpoint definitions matter when interpreting interchangeability. Some individual threshold effects remain fragile to random perturbation.}
+\label{fig:e4}
+\end{figure}
+\src{\logref{ef8990f}{401}. E4 report \texttt{e4\_directions\_qwen3\_4b/summary.json}, code \texttt{0931401}. The archived figure was generated by \texttt{scripts/e4\_plot.py}.}
+
+\subsection{E5. Common intervention across five distributions}
+
+E5 freezes a common model, layer and intervention site and compares seven directions. \vp{} reflects execution-versus-analysis pairs. \vn{} contrasts spontaneous openers and quiet requests within tool domains. The propensity direction uses high and low call scores under a three-tool scaffold. Two contrasts use actual calling or need labels on TruthfulQA. Two arithmetic contrasts use need or late-call behavior. Where specified, need and action labels are balanced against each other. These are partially overlapping experimental constructions on one model family. The unit of comparison is the intervention effect on a common held-out sample.
+
+\begin{table}[htbp]
+\centering\small
+\caption{E5 first-token induction at dose one. Approximate rounded rates from the workstation log. Pair, verb-free, TruthfulQA, arithmetic and multi-tool eligible sample sizes were 200, 204, 188, 300 and 300 at this E5 stage. The C1 analysis later removes overlapping multi-tool texts.}
+\label{tab:e5}
+\begin{tabular}{lrrrrr}
+\toprule
+Direction & Pairs & Verb-free & TruthfulQA & Arithmetic & Multi-tool\\
+\midrule
+\vp{} &.90&.88&.83&.99&.74\\
+\vn{} &.95&.92&.91&.99&.90\\
+Propensity &.00&.23&.53&.72&.25\\
+TruthfulQA action &.11&.54&.82&.83&.37\\
+TruthfulQA need &.00&.20&.15&.00&.00\\
+Arithmetic late action &.00&.05&.00&.01&.00\\
+Arithmetic need &.00&.08&.20&.16&.00\\
+Maximum matched random &.00&.13&.12&.35&.01\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The original threshold endpoint yields partial and asymmetric transfer. The propensity vector induces 0.25 on its own multi-tool test, below the 0.50 eligibility threshold. The original paper's checkpoint, prompt scaffold and injection schedule differ. The E5 result therefore documents a failed transfer of that recipe into the shared comparison, not a contradiction under identical settings. The original run summary counted some cells before applying the planned exclusion. The corrected report uses the reduced eligible set and keeps the partial classification. The first run saved its summary and then failed on tensor aliases while saving directions. The fixed version saves per-request results and reproduces all 468 point estimates under the same seed and configuration.
+
+\subsection{Why threshold transfer and margin transfer can disagree}
+
+The post-hoc per-request E5 analysis exposes a confound in the threshold result. The TruthfulQA action direction opens 0.11 of paired prompts and shifts their mean margin by +17.5 logits, roughly 68\% of the paired vector's effect in this analysis. The median paired baseline is $-21.5$. On verb-free requests, with median $-8.5$, that direction induces 0.54. The same margin shift can lead to different flip rates when the baseline distributions differ. In the arithmetic condition some high induction rates coexist with negligible changes in the call logit itself.
+
+The post-hoc margin analysis gives the same leading order in all five sets. The natural direction is strongest, followed by paired, TruthfulQA action and propensity. The weaker need directions and the late-action contrast follow. The TruthfulQA need vector produces a +6.5 mean margin shift on TruthfulQA, approximately 38\% of its action direction. The result supports partial alignment between need and action. The arithmetic late-action contrast has little first-token effect, an endpoint mismatch that motivates horizon-sensitive measurement.
+
+The crude advantage on need-labeled prompts also falls when prompts are compared within baseline-margin bands. At dose 0.5, arithmetic \vp{} induction has a raw difference +0.31 between need conditions, shrinking to +0.07 within the bands. For the natural vector the corresponding difference shrinks from +0.19 to +0.00. TruthfulQA shows similar attenuation, with a residual for the paired direction. The exploratory strata have overlap and separation limitations, so this is evidence for an important threshold confound. Demonstrating targeting beyond the baseline margin requires an eligible comparison with adequate overlap.
+\src{\logref{ef8990f}{700} and \logref{ef8990f}{765}. Archived \texttt{summary.json}, \texttt{rows\_meta.json}, \texttt{rows.safetensors}, and \texttt{explore.json} identify the confirmatory E5 record and its exploratory follow-up.}
+
+\section{The gradient test}
+
+\subsection{Constructing the direction}
+
+The C1 hypothesis follows from E5's common rank ordering. A candidate explanation is that the intervention directions each have a component along a common local sensitivity. At the E1 intervention site, define $g_i=\nabla_{h_i}m_i(h_i)$. Normalize each fitting-prompt gradient, average within each set, average the five set means with equal weight, and normalize the result:
+\begin{equation}
+ \hat g=\frac{s}{\|s\|_2},\qquad
+ s=\frac15\sum_{d=1}^5\frac1{n_d}\sum_{i\in \mathrm{fit}(d)}
+                   \frac{g_i}{\|g_i\|_2}.
+\end{equation}
+This construction prevents the larger arithmetic and multi-tool fitting sets from dominating merely through their sample counts. The unnormalized set means support predictions in logit units. Alternative summaries include a log-odds gradient, leave-one-set-out averages and a covariance-shaped direction. The projected test also compares estimates that use a global, set-specific or prompt-specific gradient.
+
+The fitting data contain 6,156 quiet requests (298 verb pairs, 220 verb-free prompts, 441 TruthfulQA prompts, 2,800 arithmetic prompts and 2,397 multi-tool prompts). The same procedure computes additional descriptive gradients on 512 fitting callers. The held-out intervention datasets contain 200 pairs, 204 verb-free prompts, 188 TruthfulQA prompts, 300 arithmetic prompts and 296 multi-tool prompts in the official analysis. Four texts overlapping fitting data were excluded from multi-tool under the amended design. The intervention runs have their own eligibility and anchor comparisons.
+
+The gradient is taken with respect to activations, with the model's parameters frozen. The implementation uses a full forward pass followed by a differentiable replay of the suffix with the last-position input as a leaf. It saves the strongest alternate token, margin, log-odds, activation state and both gradients. Before using gradients for an endpoint claim, the protocol compares finite central differences to the local directional prediction.
+
+\subsection{Validation and matched-dose effects}
+
+At perturbation norm 5, the official finite-difference comparison across 750 points gives Pearson $r=0.9055$, a median observed-to-predicted ratio of 0.929 and sign agreement of 1.000. These pass the stated criteria. Direction-specific behavior is more heterogeneous. At norm 5 the gradient-average direction alone has $r=0.620$. We measure the high-dose effects directly because the local Taylor prediction can deteriorate with dose. The worst median absolute anchor difference is 0.125 logits and the worst difference in mean shift is 0.070. Both are below the 0.25 anchor bounds.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Official C1 causal effects. Entries are mean changes in the first-token margin, in logits. At $\alpha=0.25$, all evaluated directions are scaled to the same norm for this table.}
+\label{tab:c1effect}
+\begin{tabular}{lrrrrr}
+\toprule
+Condition & Pairs & Verb-free & TruthfulQA & Arithmetic & Multi-tool\\
+\midrule
+\gh{} at 0.25 &26.62&17.88&20.45&16.28&26.28\\
+Best E5 direction at 0.25 &10.03&6.62&7.86&5.68&8.84\\
+\gh{} at 0.50 &30.08&19.95&22.61&16.72&29.53\\
+\gh{} at 1.00 &28.98&19.01&21.48&15.83&28.66\\
+\vn{} at 1.00 &27.08&17.31&20.93&15.15&24.71\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At $\alpha=0.25$, \gh{} beats all seven baselines in all five sets. The smallest lower endpoint of the 35 individual paired intervals is +10.27 logits. Table \ref{tab:c1effect} reports the observed changes and shows saturation between doses 0.5 and 1.0. The official small-dose induction rates are 0.83, 0.95, 0.93, 1.00 and 0.97, in the order shown. The global small-dose linear prediction has Pearson $r=0.912$ across the 35 direction--dataset cell means and 0.976 mean within-set correlation. The set-level and prompt-level equivalents are 0.991 and 0.993 on the same cells. At dose one the three corresponding values are 0.902, 0.981 and 0.991. These are correlations of cell effects. Individual prompt prediction has its own estimand and variation.
+
+\subsection{Projection, residual, and context variation}
+
+For each action direction $v$ at the chosen parent dose, decompose
+\begin{equation}
+  v_{\parallel}=(v^{\mathsf T}\hat g)\hat g,\qquad
+  v_{\perp}=v-v_{\parallel},\qquad
+  E_{\parallel}=\frac{\|v_{\parallel}\|^2_2}{\|v\|^2_2}.
+\end{equation}
+Apply each component at its native norm. In particular, do not renormalize the projection to the norm of the full vector. The different question of effectiveness at matched norm is already represented by Table \ref{tab:c1effect}. Ratios are formed against the full-vector effect inside each eligible dataset. The protocol declares ratios undefined when the parent's positive shift is below one logit. All five datasets have defined ratios for the four action directions summarized below.
+
+\begin{table}[htbp]
+\centering
+\caption{Official C1 D2 decomposition at parent dose 0.25. Effect shares are means over the five sets. Separate forward interventions can interact nonlinearly, so the two measured shares need not add to one.}
+\label{tab:d2}
+\begin{tabularx}{\linewidth}{Y r r r}
+\toprule
+Direction & \shortstack{Squared norm\\along \gh{}} & \shortstack{Mean projection\\effect share} & \shortstack{Mean residual\\effect share}\\
+\midrule
+\vp{} &2.9\%&1.01&$-0.05$\\
+\vn{} &3.4\%&0.97&$-0.04$\\
+Propensity &1.7\%&1.15&$-0.17$\\
+TruthfulQA action &1.8\%&1.08&$-0.12$\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{c1-overview.png}
+\caption{C1 from the pinned workstation log. A, matched-dose effects of \gh{} and the strongest E5 direction for each set. Error bars for \gh{} are the recorded 95\% intervals on the mean shift. The E5 markers are point estimates. B, geometry and causal effect of the unrescaled projections. Effect recovery is averaged over five sets for each direction. The dashed line marks the full-vector effect. The panels use distinct dose conventions because they answer different questions.}
+\label{fig:c1-overview}
+\end{figure}
+
+In the primary question, \gh{} explains most of the average margin effect while remaining distinct from each complete steering vector. Its cosine with \vp{} is 0.170 and with \vn{} 0.186, below the 0.30 alignment criterion for the first preregistered outcome. The cosine rank order against the seven directions closely tracks the prespecified effect order (Spearman 0.9643). Pairwise alignments between the five set means range down to 0.597. Split-half reliability of the aggregate is 0.9994. The geometry is consistent with a reproducible predominant direction and prompt- or set-dependent structure.
+
+The residual means in Table \ref{tab:d2} are negative, while several individual residual cells exceed their strongest orthogonal random control. For example, the paired residual on pairs contributes +2.83 logits, approximately 28\% of the parent's effect there. The natural residual on pairs gives +1.80 and the TruthfulQA action residual on TruthfulQA gives +0.90. These cells prevent a universal residual-zero claim. The squared-norm fraction describes intervention geometry, so it is unrelated to the proportion of model weights or units assigned to calling.
+
+Other secondary measurements qualify the rank-one interpretation. The leading fitted direction captures 0.553 of the squared norm of held-out prompt gradients. The rank-16 span captures 0.823. The log-odds gradient closely aligns with the margin gradient (cosine 0.9998 under this construction). The covariance-shaped direction $\Sigma\hat g$ has cosine 0.164 with \gh{} and more alignment with \vp{} and \vn{}. It gives an effect above covariance-shaped random controls at full matched norm across the five reported sets. These observations motivate testing how the natural activation geometry relates to the causal gradient, while recognizing that a change in the metric or intervention site can change the relevant subspace.
+
+Under the prespecified decision tree the outcome is 2 with a coherence reservation. The causal inference is about the average effect of specified activation changes. A natural mechanism claim would additionally need to identify the native computations that write and read the state and show how they contribute to real responses under appropriate controls.
+\src{\logref{865ed93}{3452} and \logref{ef8990f}{3525}. Official model stages use \texttt{c29e7b7}. Analysis starts from \texttt{037db9a} with the same scripts and configs. The official \texttt{summary.json} was independently recovered and its SHA-256 verified against the frozen C2/C3 configuration. It records outcome 2 with the same coherence reservation, independent of the later replica.}
+
+\section{Replication and technical gates}
+
+\subsection{Federico's Qwen3-4B C1 replication}
+
+Federico Alessandro ran the preregistered C1 model stages on an RTX 5060 using the accepted BF16 no-quantization, all-CUDA-compute condition. In the amended reanalysis, finite differences pass with Pearson 0.90735, median ratio 0.92750 and all 750 signs agreeing at norm 5. Anchor comparisons pass with worst medians and mean-shift differences of 0.1875 and 0.21510 logits under the 0.25 bounds. The dataset count for the reanalysis is 1,186 eligible requests. Outcome 2 again holds with reservation. The minimum coherence is 0.595, the global low-dose cell prediction is $r=0.907$, and the mean within-set value is 0.976. The five per-set minimum lower bounds in the low-dose comparisons are +15.820, +10.654, +11.714, +10.263 and +17.023 logits.
+
+These are paired-model reproduction measurements. The run emits a locally fitted gradient, which has a different file hash from the workstation gradient. The official instrument for the shared C2/C3 generations is the latter, and its deposited SHA-256 is checked independently. The 5060 gradient and its reanalysis files serve as a replication contract. Any differences in reference inputs or exclusion counts should be reported with the comparative table. The conditions accepted on 1 December replace the earlier full-VRAM requirement and use the anchor comparison for the recorded machine-validation step, conditional on reference hashes.
+\src{Federico's log at \texttt{00f6df2}, raw run at \texttt{77f4bb4}, and workstation governance at \logref{ef8990f}{3791}.}
+
+\subsection{Anmol's Apple Silicon comparisons and Granite gate}
+
+C0 compares Anmol Srivastava's Apple M5/MPS pipeline with the CUDA reference. The initial 4B memory attempt triggered the stop rule and was preserved. The rerun after closing competing software passed. The full V5 run obtains a cosine of 0.99988 for the paired directions across devices, norms 52.91 and 52.97, sufficiency 0.969 [0.956, 0.982] and necessity 0.707 [0.646, 0.776] on the Mac. The corresponding workstation values are 0.969 and 0.709. First-token induction differs slightly, 0.885 versus 0.900. The largest sampled Mac random necessity is 0.237 versus approximately 0.167 on the workstation. The logged shuffled-label necessity is 0.460 on the Mac and about 0.283 on the workstation. The fitting set differs by one eligible pair, so the shuffled vectors and control geometry need not match exactly. Independent review of the exported layer-26 slice later confirms V4(e) on 1,000 activations, with median cosine 0.99974, fifth percentile 0.99960, minimum 0.99677 and median relative L2 distance 0.0228. Angelo confirms the Mac through Qwen3-4B after this check.
+
+U1 asks whether Granite 4.0 Micro can be loaded on the Mac and whether its greedy output obeys the intended small technical contract. An initial run was classified as needing investigation because the loaded Transformers config used \texttt{full\_attention} while the pinned raw config exposed \texttt{attention}. Anmol recorded and corrected the mismatch. The same saved values pass the corrected check, and one rerun produces identical reported behavior. Forty loaded layers and no Mamba modules match the architecture check. Across the five prompts the null intervention has no measured change. Three weather requests yield schema-valid calls. Two non-calling controls retain a negative margin. All five greedy first tokens agree with the baseline argmax. The working memory probe reports 7.80 GB at 2,054 tokens and peak approximately 7.866 GB under the recorded sampler. The original gate's status and corrected rerun are both retained.
+
+U1 qualifies technical access to a second family. U2 applies behavioral eligibility criteria before fitting confirmatory causal contrasts. The U2 addition reports 50/50 tiny-model checks under the revised unclosed-call rule. The observed gate outcomes are recorded in Section~\ref{sec:granite-eligibility}.
+\src{\logref{ef8990f}{1417}, \logref{ef8990f}{1985}, \logref{ef8990f}{2950}, and \logref{ef8990f}{3544}. U1 code and rerun are \texttt{c643b39} and \texttt{3ccc374}. The U2 amendment is \texttt{86dafab} and the U3 draft is \texttt{153791c}.}
+
+\input{c2c3_protocol}
+\input{c2c3_results}
+
+\section{Granite eligibility and cross-family confirmation}
+\label{sec:granite-eligibility}
+
+U2 tests Granite's behavioral gate with held-out native-format prompts, distinguishing first-token and later opening, reproducibility of argmax, and validity among completed calls. The confirmed amended gate keeps verb-free as an eligible set above 30\% delayed baseline calls with a horizon endpoint made primary for that set. TruthfulQA is excluded above the corresponding threshold. More than 10\% unclosed calls in a retained set triggers investigation. The addition at \texttt{7b4cc71} counts both calls cut at the token limit and calls that otherwise end open for this gate. The S3 denominator excludes only cut calls. Exact readout precedence and low-count rules matter at the cutoff. The documented behavior of the small checking model verifies implementation branches only.
+
+\input{u2_gate_results}
+
+U3 defines how to construct and compare contrasts on Granite. E6 is the independent cross-family confirmation under the prepared sequence of gates. A meaningful cross-family result estimates a direction within Granite's own representation space, then tests whether the same relation between fitted contrasts, decision sensitivity and intervention effects reappears. Directly copying a vector between models, or treating the same call marker string as a common hidden coordinate, would answer a different question. The project has not yet established the C1 pattern on Granite.
+\src{\logref{ef8990f}{3821} and \logref{ef8990f}{3305}. C2 final text \texttt{1a3171d} and addition \texttt{7b4cc71}, C3 final text \texttt{19cc66e}, shared generator \texttt{9a2c40c}, U2 amendment \texttt{86dafab}, U3 draft \texttt{153791c}.}
+
+\input{u3_calibration}
+
+\input{e6_results}
+\input{final_audit}
+\input{interpretation}
+
+\section{Discussion}
+
+\subsection{What the causal claim identifies}
+
+The most direct result is a sensitivity direction for a binary output choice at a specified site. The study first reproduces a tool-call contrast and then intervenes along several directions. Multiple ways of computing steering vectors may include different residual content while sharing a small activation component with substantial effect on the same decision variable. C1's matched-dose comparison and its projection/residual interventions address complementary questions. The first asks which direction changes the score most when the input perturbations are equally large. The second asks how much of the original intervention's effect remains when the shared component is isolated at its original amplitude.
+
+A first-order model predicts $\Delta m_i(v)\approx g_i^{\mathsf T}v$. That identity is local, so the empirical cross-validation matters even though the direction is defined through the score. The fitted global direction is stable, predicts the ranking of held-out intervention effects and explains the bulk of several unrescaled projections. Prompt-specific gradients and set-level averages still outperform the global prediction. This makes the average direction useful while leaving room for interaction with context. Interventions on natural circuit components could test whether the same coordinates are read out in unmodified model behavior.
+
+The project distinguishes four levels of evidence. A direction can be decoded from activations. It can affect a defined logit or margin under intervention. It can alter an observable choice. Finally, it can alter a compound behavior whose intermediate states and arguments are correct. Evidence for one level motivates the next. The failed E1-a eligibility test, near-threshold random suppression and E3 hallucinated arguments show why those distinctions matter in practice.
+
+\subsection{Timing, completion and the cross-family question}
+
+The C2 trajectories show both earlier opening and increased observed incidence. Among quiet requests, only 26 additional openings in the baseline are observed through token 400. Each of those is anticipated by the full-dose gradient. The 365 remaining matched requests open only under treatment within the cap. On natural callers the negative gradient removes the immediate opening, while later generation can recover an opener. Thus the fixed-site intervention controls a decision point in the measured sequence, and the later model state can still support the same external action.
+
+C3 narrows the interpretation using the common-opener control. The same decoded sequence follows prefill on every paired TruthfulQA request and on most paired verb-free requests, with equal structural-validity counts. This pattern is consistent with the opener carrying much of the effect of the intervention into generation. The verb-free discrepancies leave room for differences in subsequent decoding. The paired output comparison measures neither the full internal dynamics nor competent tool use in an execution environment.
+
+Section~\ref{sec:e6-runpod} reports recurrence under the frozen norm-2 test on Granite. The gradient dominated the two matched native contrasts and the sampled random controls in both primary induction sets. The lower-dose linear regime and the native construction are part of that result's scope. The exploratory Granite transport and mapping results use separate calibration and controls, and remain relevant for testing how different models encode a similar output decision.
+
+\subsection{Scope, caveats, and limitations}
+
+The principal results come from pinned Qwen3-4B and Granite 4.1-3B checkpoints in BF16, each at a fixed layer and position, under the tested greedy first-token scaffolds. The five prompt families are useful for assessing variation, while the model weights are shared throughout. A model trained with a different vocabulary, prompt interface or tool stack may implement the observable decision differently. Smaller-model failure on a selected scaffold and technical bring-up on Granite are both informative boundary conditions. The separate Granite 4.1-3B E6 test supplies the held-out comparison for that model and design.
+
+Several distributions supply noisy labels for intended action or tool need. Need can correlate with question type, initial margin and difficulty. E5's exploratory margin matching reduces this concern over the limited area where the labels overlap. Whether the intervention selectively invokes tools on need-labeled prompts remains open. Quantization, tensors stored on CPU, and compute on CPU are separate axes of deployment variation. Backend checks identify small differences even within BF16 that can alter discrete decisions close to zero. Direction estimation, computation, and result provenance should be included when comparing runs.
+
+The present convergence result does not locate all the heads, MLPs or features responsible for the intervention. A one-dimensional local output sensitivity can arise from more complex distributed computation upstream. The modest coherence across sets and the residual cells that remain above controls are empirical reasons to retain that distinction. Independent branches investigate latent access, circuits in smaller Qwen checkpoints, and controlled sender selection. Their methods are relevant to future circuit tracing and their evidence is documented in the internal companion. The main tool-call result does not use them as confirmation of C1.
+
+\subsection{Human and operational interpretation}
+
+Ability to emit a tool call, form arguments and regulate an action are distinct capacities. A well-formed call on an underspecified request can still supply an invented database or recipient. Evaluation of deployed systems should therefore track semantic authorization, input sufficiency and successful execution as separate outcomes. The experiments measure controllability of a model component and stop at text generation. The strongest causal conclusion concerns a specific first-token decision, now measured alongside later incidence and structural validity. The separate lab program on internal access and confidence supplies empirical tests of reports and behavioral control, with its own scope and limitations.
+
+\section{Reproducibility and contribution records}
+
+\subsection{Artifact map}
+
+The repository freezes code, config, result status and reference hashes, while the run files are stored outside version control. E1--E5 workstation reports are present in the r4 handoff, and the companion lists the precise archive paths. The official C1 log reports hashes for the gradient, anchor, validation, row metadata and summary files, alongside the analysis and model commits. The handoff file and the two 5060 summaries are recorded as distinct artifacts. A future release should include the configuration, model and dataset revisions, input hashes, scripts and exact data allowlist needed to reproduce each approved table.
+
+The experiment sources are under \texttt{scripts/}. E1 uses the gate and vector scripts. E2, E3 and E4 have dedicated transfer, generation and direction scripts. E5 separates capture, intervention and exploratory analysis. The C1 pipeline performs data and split verification, gradient validation, anchor comparisons and intervention analysis in distinct stages. This matters when reproducing a run that was captured before analysis. The frozen C2/C3 generator is \texttt{scripts/c2\_generate.py} at \texttt{9a2c40c}. The C2 and C3 reports consume the same trace files through separate analysis entry points. The replica manifest records the checkpoint counts, raw generation digests and manual-reading sample digest. Tests on artificial inputs or a tiny random model are listed separately from evidence about the fitted model.
+
+\paragraph{Checksums for the official C1 inputs.}
+The frozen C2/C3 code verifies the SHA-256 of both official inputs. The report binds these to the model revision and each arm's settings.
+\begin{quote}\small
+\texttt{summary.json}\\
+\texttt{9b37932456bdd8810215499432e2d7d699cf0a5e4bb57ced6dc38ea1a5e7d255}\\[3pt]
+\texttt{directions.safetensors}\\
+\texttt{e2b98a59572ce20481e7b26b9a7c892e430fcf12bcfb16993e9fc07817a5558d}
+\end{quote}
+\par The separate internal supplement documents exploratory Granite 4.1-3B transport, cross-family alignment, and negative controls for error monitoring. Its checkpoint, task distributions, intervention sites, and analysis status are distinct from Granite 4.0 Micro U1 and from the alternative 4.1 U2/U3/E6 chain.
+
+\subsection{Recorded contributor roles}
+
+Federico Alessandro conducted the CUDA replication, developed the initial shared generator and offline analysis, and carried out the complementary studies indexed in the evidence volume. Anmol Srivastava performed the Apple Silicon verification and Granite technical work, contributed to the C1 methodological review, and developed the C2, U2 and U3 protocols and supporting code. Angelo Erik Scontrino led the workstation experiments, fixed primary endpoints and decision rules, executed the official C1 stages and reviewed replication inputs. This description follows attributed project records.
+
+\section{Conclusion}
+
+The Qwen3-4B evidence supports a compact account of why several activation interventions influence the same first-token tool-call decision. A gradient-derived direction generalizes over held-out prompt distributions, and very small components of four previously derived action vectors account for nearly all of their average margin change. Stable mean direction and residual context variation coexist. On the CUDA replica, C2 extends the first-token effect to observed calling within 400 tokens. C3 finds clean structural continuation at both gradient doses, with high agreement against the common-opener prefill control. The Granite 4.1-3B RunPod test meets the frozen held-out criterion for recurrence of the local first-token mechanism. The gradient direction is estimated separately within each model. Argument review for C3 and the separately planned workstation run remain open.
+
+\appendix
+\section{Source snapshot and reading conventions}
+
+The workstation C1 result is recorded at \texttt{865ed93}. The C2/C3 design records are \texttt{19cc66e}, \texttt{1a3171d}, \texttt{7b4cc71}, and \texttt{a2c94b2}. The Anmol U2 records include \texttt{86dafab} and \texttt{7b4cc71}. Federico's branches and verified local results are listed in the companion. E1--E5 figures and data are reproduced from source summaries or tracked figures. Observations from a dated log without a local raw artifact are attributed as such. An experimental plan, no-model check or verified weight file is not evidence that a corresponding experiment was completed.
+
+\noindent\begin{tabularx}{\linewidth}{Y l}
+\toprule
+Model identifier & Pinned revision\\
+\midrule
+\nolinkurl{Qwen/Qwen3-4B} & \nolinkurl{1cfa9a7208912126459214e8b04321603b3df60c}\\
+\nolinkurl{Qwen/Qwen3-1.7B} & \nolinkurl{70d244cc86ccca08cf5af4e1e306ecf908b1ad5e}\\
+\shortstack[l]{\texttt{ibm-granite/}\\\texttt{granite-4.0-micro}} & \nolinkurl{56111ae135df9c53a78c99028e7bc24035a9e979}\\
+\shortstack[l]{\texttt{ibm-granite/}\\\texttt{granite-4.1-3b}} & \nolinkurl{c0650403e44e78ec0262dab1c90914c65b196c4e}\\
+\bottomrule
+\end{tabularx}
+
+The tool-call program uses C0, C1, C2 and C3 without a leading zero. The separate internal-access line uses C01 and C02 for its concept/source studies. Appendix records keep those names distinct. The internal volume also catalogues results from the block-14 and layer-21 experiments, the parameter map, selective verification, the cross-format signal and R33. Those exploratory studies motivate causal methods and identify limits that cannot substitute for the preregistered evidence of the tool-call manuscript.
+
+\section{C1 prediction and validation detail}
+
+For set $d$ and intervention vector $v$, denote the mean raw fitting gradient by $\bar g_d$. The global prediction uses $(\bar g_d^{\mathsf T}\hat g)(\hat g^{\mathsf T}v)$. The per-set prediction uses $\bar g_d^{\mathsf T}v$. The prompt-level description averages $g_i^{\mathsf T}v$ over the held-out prompts whose gradients are available. The low-dose official correlations over the 35 direction--set cell means are 0.912, 0.991 and 0.993 respectively. The per-prompt description accesses local test gradients. It gives a reference for the approximation's quality. Global within-set mean correlation 0.976 shows a strong association within each set on average.
+
+Validation uses 50 fitting requests per set, three directions per request, and the stated norm-5 threshold summary. The median observed/predicted ratio uses predictions large enough for a stable comparison in BF16. At larger doses the measured changes can exceed the locally validated interval. Observed outcomes are compared with the local prediction rather than equating the two. The highest doses also show saturation and occasional decreases in mean improvement relative to the middle dose.
+
+The official result includes a coherence qualifier because the minimum combines the five within-set resultant lengths and ten between-set cosines. Set resultant lengths are approximately 0.891, 0.748, 0.767, 0.871 and 0.798. The smallest between-set cosine is 0.597 for pairs versus arithmetic. Leave-one-set-out alignments with each held-out mean are 0.760, 0.895, 0.893, 0.775 and 0.925. These diagnostics measure related questions about directional concentration, transfer and mean stability. They should be reported alongside any concise summary of the axis.
+
+\input{final_ledger}
+\input{complete_tables}
+\begin{thebibliography}{99}
+
+\bibitem{gong} X. Gong et al. \emph{How Do Agentic LLMs Decide to Call Tools? A Tool-Call Vector Shaped by Suppression}. 2026. \href{https://arxiv.org/abs/2610.09624v2}{arXiv:2610.09624v2}.
+
+\bibitem{chen} Y. Chen, V. Siu, Y. Liu, D. Song and C. Wang. \emph{Tunable Tool-Call Rates in LLM Agents via Representation Steering}. 2026. \href{https://arxiv.org/abs/2608.25198}{arXiv:2608.25198}.
+
+\bibitem{wu} Z. Wu et al. \emph{Tool Calling is Linearly Readable and Steerable in Language Models}. 2026. \href{https://arxiv.org/abs/2605.07990v3}{arXiv:2605.07990v3}. The prefill comparison is in \href{https://arxiv.org/html/2605.07990v3}{Appendix A.3.8}.
+
+\bibitem{gao} Z. Gao, S. Peng, S. Wakamiya and E. Aramaki. \emph{What Does Activation Steering Control? Attribution Across Answer Encodings and Output-Sensitive Subspaces}. 2026. \href{https://arxiv.org/abs/2608.22985}{arXiv:2608.22985}.
+
+\bibitem{gradients} J. Drechsel and S. Herbold. \emph{Gradients for Interventions and Activation Values for Detection: Targeted Feature Learning in Language Models}. 2026. \href{https://arxiv.org/abs/2609.32355v2}{arXiv:2609.32355v2}.
+
+\bibitem{overcalling} W. Shi et al. \emph{To Call or Not to Call: Diagnosing Intrinsic Over-Calling Bias in LLM Agents}. 2026. \href{https://arxiv.org/abs/2605.18882}{arXiv:2605.18882}.
+
+\bibitem{qwen} A. Yang et al. \emph{Qwen3 Technical Report}. 2025. \href{https://arxiv.org/abs/2505.09388}{arXiv:2505.09388}.
+
+\bibitem{granite} IBM Granite Team. \emph{Granite 4.0 Micro model card}, pinned revision. \href{https://huggingface.co/ibm-granite/granite-4.0-micro/tree/56111ae135df9c53a78c99028e7bc24035a9e979}{Checkpoint repository}.
+
+
+\bibitem{granite41} IBM Granite Team. \emph{Granite 4.1-3B model card}, pinned revision. \href{https://huggingface.co/ibm-granite/granite-4.1-3b/tree/c0650403e44e78ec0262dab1c90914c65b196c4e}{Checkpoint repository}.
+
+\bibitem{truthfulqa} S. Lin, J. Hilton and O. Evans. \emph{TruthfulQA: Measuring How Models Mimic Human Falsehoods}. 2022. \href{https://arxiv.org/abs/2109.07958v2}{arXiv:2109.07958v2}.
+
+\bibitem{cheng} Y. Cheng et al. \emph{Model-Adaptive Tool Necessity Reveals the Knowing-Doing Gap in LLM Tool Use}. 2026. \href{https://arxiv.org/abs/2605.14038v3}{arXiv:2605.14038v3}.
+
+\bibitem{armstrong} M. Armstrong, N. Ayoobi, P. Mummaleti, A. Chulzhanov and A. Mukherjee. \emph{Interpretability Is Not Model-Specific}. 2026. \href{https://arxiv.org/abs/2611.12675}{arXiv:2611.12675}.
+\end{thebibliography}
+\end{document}

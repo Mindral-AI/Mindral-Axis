@@ -1,0 +1,68 @@
+\section{Preregistered analyses of the shared generation run}
+\label{sec:shared-generation}
+
+\subsection{Frozen inputs and execution}
+C2 and C3 share one set of autoregressive generations. The frozen generator and configuration are at \texttt{9a2c40c}. C2's final text is \texttt{1a3171d} with the reconciliation in \texttt{7b4cc71}. C3's final text is \texttt{19cc66e} and the recorded independent reading is \texttt{a2c94b2}. The generator checks five original E5 files and the two official C1 files against the hashes in its configuration. Both the official direction and the official outcome are therefore part of the input contract.
+
+All conditions in Table~\ref{tab:shared-run} use the pinned Qwen3-4B checkpoint, the final prompt position at decoder block index 26, and the unquantized BF16 intervention. A dose of one uses the reference norm 52.97. A dose of 0.25 uses a norm of 13.2425. The condition order, seed, and original baselines are frozen with the per-arm design manifests. The model generates greedily for at most 400 tokens and stops at the first closed call. The prefill branch supplies \call{} and credits it against that budget. An early mismatch at the baseline gate leaves only the baseline row for that request.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\linewidth}{Y r r r}
+\toprule
+Request population & Requests & Conditions & Maximum rows\\
+\midrule
+Main arm, baseline and C2 conditions & 392 & 10 & 3,920\\
+Main arm, additional C3 conditions & 392 & 2 & 784\\
+Removal arm, shared baseline and C2 conditions & 138 & 7 & 966\\
+\midrule
+Full shared generation & 530 & & 5,670\\
+\bottomrule
+\end{tabularx}
+\caption{Maximum workload under the frozen shared design. C2 reads up to 4,886 rows. C3 reads its contrasts and controls from the same generations. Baseline mismatches can make the realized number smaller.}
+\label{tab:shared-run}
+\end{table}
+
+The main arm begins with 204 verb-free and 188 TruthfulQA requests that were quiet at the first token in E5. It contains baseline, \vp, \vn, the late-action contrast, \gh, five random directions, \gh{} at dose 0.25, and prefill. The removal arm begins with 83 verb-free and 55 TruthfulQA requests that called at the first token. It contains baseline, negative \vp, negative \vn, negative \gh, and three negative random directions. The positive and negative gradient interventions answer different questions and keep their populations separate.
+
+\paragraph{Replica execution.}
+The replica began on 2 December 2026 on an NVIDIA RTX PRO 4500 Blackwell. PyTorch \texttt{2.15.0+cu132} and Transformers \texttt{5.24.0} were used under CUDA 13.2. The runtime check verified that all parameters were BF16 and that all parameters and buffers were on \texttt{cuda:0}. The checkout was clean at \texttt{9a2c40c} and the reference checks, 19 tests and four subtests passed. The earlier interrupted timing sample is stored separately. A maintenance pause occurred after five durable main-arm checkpoints and the same manifest was reused on restart. The completed measurements appear in Section~\ref{sec:shared-generation-results}. The replica and the workstation run have separate provenance.
+
+\subsection{C2. First-token choice and calling within a horizon}
+Let $T_i(a)$ be the location of the first call opener observed in request $i$ under condition $a$. The observable event at horizon $N$ is $I_i(a,N)=\mathbf{1}[T_i(a)\leq N]$. We record the curve at $N=1,8,16,32,64,128,256,400$. For induction the paired difference is $I_i(a,N)-I_i(\mathrm{baseline},N)$. For removal the reported improvement in suppression reverses the order. The risk set for each comparison is the original baseline-matched population specified before generation.
+
+The distinction between timing and incidence is evaluated per request. A baseline can start quietly and still call by the horizon. For such a request, a treatment that moves the opener earlier can increase the first-token rate while leaving the by-horizon outcome unchanged. An observed disappearance of a call is bounded by the recorded decoding window. A response that reaches the token limit without an observed opener contributes to the endpoint at the available horizon and is tracked separately in the interpretation at longer horizons.
+
+K1 assesses baseline agreement with E5 in each dataset and arm. Its mismatch threshold is three percent. For C2, K2 compares first-token induction by the established anchor directions against the reference intervals from E5. Baseline late-call rates determine whether the first-token endpoint is reliable for a set or whether the by-horizon endpoint takes priority. The final protocol sets boundaries at ten and thirty percent and distinguishes the verb-free and TruthfulQA consequences at the upper boundary.
+
+Relative to random controls, the report uses paired uncertainty on request-level differences. For a late-action result that clears the stated five-control rule, the registered follow-up increases that comparison to twenty random directions. The negative gradient condition is read with the same suppression endpoint as the negative contrast directions. Official C1 supplies no first-token removal reference for that new cell. The C2 result record therefore reports what was observed for each horizon and which comparisons meet the prespecified gates.
+
+\subsection{C3. Valid continuation following the induced opener}
+C3 asks what the model writes once an intervention has induced the call marker. It analyzes \vn{} at dose one and \gh{} at doses one and 0.25. The verb-free \vp{} dose-one cell provides the link to E3. For each dataset, the natural-call comparison uses the baseline of the removal arm. It is a reference population. The prefill comparison is paired over the exact requests where the intervention induced the marker.
+
+Let $F_i(a)$ indicate an opener at the first token and $S_i(a)$ indicate validity according to the frozen E3 schema check. For a condition with at least one first-token call, the primary validity rate is
+\[
+  \widehat V(a)=\frac{\sum_i F_i(a)S_i(a)}{\sum_i F_i(a)}.
+\]
+We also report the number of valid calls per eligible request. The latter measures the combined effect on first-token choice and successful generation. The alternative validity rate excludes only open calls stopped by the token limit. Such cut calls remain invalid in the primary denominator. Calls that reach an ordinary stopping token while still open are recorded separately and remain invalid. A schema-valid object can have arguments that are unsupported by the question. The text audit reads those cases separately from structural validity.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\linewidth}{l Y}
+\toprule
+Decision & Frozen condition\\
+\midrule
+Clean & Primary validity at least 0.90 and absolute distance from the same-set natural reference at most 0.10.\\
+Broken & Primary validity below 0.70.\\
+Partial & Any other eligible cell.\\
+Cell without outcome & Fewer than 30 first-token calls or no natural reference.\\
+Run requiring investigation & K1 fails in a dataset and arm, or the verb-free \vp{} anchor is not clean.\\
+\bottomrule
+\end{tabularx}
+\caption{C3 classification order. A failed run-level gate retains the measurements and withholds the cell outcomes.}
+\label{tab:c3-decision}
+\end{table}
+
+On matched prefill requests the recorded statistics are equality of generated token sequences and the difference in schema validity, with a paired interval. Subsetting by the induced opener makes this comparison conditional on that intervention's induced population. The random seed for the manual sample is fixed, and the report draws up to 20 first-token calls per eligible cell. The sample supports an audit of grounding, argument mistakes, and malformed or incomplete calls. It does not redefine the automated endpoint.

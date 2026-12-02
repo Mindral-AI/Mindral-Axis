@@ -1,0 +1,68 @@
+{
+  "meta": {
+    "experiment": "e1_tool_call_vector",
+    "model_id": "Qwen/Qwen3-1.7B",
+    "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+    "dtype": "bfloat16",
+    "device": "NVIDIA GeForce RTX 3060",
+    "torch": "2.15.0+cu132",
+    "transformers": "5.24.0",
+    "git_commit": "f9e2f5eec7fe84a4e4eb918baf893cf61e7f0848",
+    "git_dirty": false,
+    "seed": 0,
+    "dataset_revision": "4b59c40f081a876b06ad718af2e92e29c7a0f108"
+  },
+  "n_pairs": 500,
+  "seconds_per_prompt": 0.06367250084877014,
+  "tokens_min_max": [
+    192,
+    368
+  ],
+  "splits": {
+    "train": {
+      "n": 300,
+      "clean_top1": 0.6866666666666666,
+      "corrupt_top1": 0.03,
+      "admitted": 171,
+      "mean_log_odds_clean": 1.2421263885498046,
+      "mean_log_odds_corrupt": -11.044876696268718,
+      "mean_p_clean": 0.6431282662354609,
+      "mean_p_corrupt": 0.03103533766728457
+    },
+    "heldout": {
+      "n": 200,
+      "clean_top1": 0.65,
+      "corrupt_top1": 0.015,
+      "admitted": 109,
+      "mean_log_odds_clean": 1.1638951587677002,
+      "mean_log_odds_corrupt": -11.25819312095642,
+      "mean_p_clean": 0.6181623299188641,
+      "mean_p_corrupt": 0.018507344101733603
+    },
+    "all": {
+      "n": 500,
+      "clean_top1": 0.672,
+      "corrupt_top1": 0.024,
+      "admitted": 280,
+      "mean_log_odds_clean": 1.210833896636963,
+      "mean_log_odds_corrupt": -11.130203266143798,
+      "mean_p_clean": 0.6331418917088222,
+      "mean_p_corrupt": 0.026024140241064184
+    }
+  },
+  "clean_not_calling_by_verb": {
+    "add": 9,
+    "build": 108,
+    "write": 47
+  },
+  "corrupt_calling_by_verb": {
+    "discuss": 11,
+    "inspect": 1
+  },
+  "clean_not_calling_first_token": {
+    "I": 161,
+    "The": 2,
+    "To": 1
+  },
+  "gate_passed": false
+}

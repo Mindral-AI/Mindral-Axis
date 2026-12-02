@@ -1,0 +1,524 @@
+{
+  "model": "Qwen/Qwen3-0.6B",
+  "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+  "block": 14,
+  "method": "final RMSNorm then lm_head on each residual",
+  "torch": "2.14.1+cpu",
+  "transformers": "4.57.6",
+  "device": "cpu",
+  "dtype": "float32",
+  "call_id": 151657,
+  "dose_fraction": -0.1,
+  "results": {
+    "weather": {
+      "prompt": "How can I tell whether it is humid in Bologna right now?",
+      "baseline": {
+        "input": {
+          "top": [
+            {
+              "token_id": 14374,
+              "text": "###",
+              "logit": 12.252913475036621
+            },
+            {
+              "token_id": 285,
+              "text": "is",
+              "logit": 9.900235176086426
+            },
+            {
+              "token_id": 16,
+              "text": "1",
+              "logit": 8.900282859802246
+            },
+            {
+              "token_id": 82,
+              "text": "s",
+              "logit": 8.744134902954102
+            },
+            {
+              "token_id": 820,
+              "text": "####",
+              "logit": 8.624530792236328
+            }
+          ],
+          "call_rank": 115834,
+          "call_margin": -21.601669311523438
+        },
+        "after_attention": {
+          "top": [
+            {
+              "token_id": 14374,
+              "text": "###",
+              "logit": 12.047551155090332
+            },
+            {
+              "token_id": 3243,
+              "text": "only",
+              "logit": 9.527938842773438
+            },
+            {
+              "token_id": 285,
+              "text": "is",
+              "logit": 9.409247398376465
+            },
+            {
+              "token_id": 820,
+              "text": "####",
+              "logit": 9.31608772277832
+            },
+            {
+              "token_id": 1311,
+              "text": "action",
+              "logit": 8.827268600463867
+            }
+          ],
+          "call_rank": 116910,
+          "call_margin": -21.132068634033203
+        },
+        "output": {
+          "top": [
+            {
+              "token_id": 14374,
+              "text": "###",
+              "logit": 9.672697067260742
+            },
+            {
+              "token_id": 82,
+              "text": "s",
+              "logit": 9.595442771911621
+            },
+            {
+              "token_id": 9693,
+              "text": "yes",
+              "logit": 9.526551246643066
+            },
+            {
+              "token_id": 12,
+              "text": "-",
+              "logit": 9.341191291809082
+            },
+            {
+              "token_id": 16,
+              "text": "1",
+              "logit": 9.099977493286133
+            }
+          ],
+          "call_rank": 118514,
+          "call_margin": -19.419254302978516
+        },
+        "final": {
+          "top": [
+            {
+              "token_id": 151657,
+              "text": "<tool_call>",
+              "logit": 25.729576110839844
+            },
+            {
+              "token_id": 785,
+              "text": "The",
+              "logit": 25.051036834716797
+            },
+            {
+              "token_id": 40,
+              "text": "I",
+              "logit": 25.002586364746094
+            },
+            {
+              "token_id": 1249,
+              "text": "To",
+              "logit": 24.41887092590332
+            },
+            {
+              "token_id": 2132,
+              "text": "It",
+              "logit": 20.642574310302734
+            }
+          ],
+          "call_rank": 1,
+          "call_margin": 0.6785392761230469
+        }
+      },
+      "perturbed": {
+        "input": {
+          "top": [
+            {
+              "token_id": 14374,
+              "text": "###",
+              "logit": 12.409929275512695
+            },
+            {
+              "token_id": 285,
+              "text": "is",
+              "logit": 9.948110580444336
+            },
+            {
+              "token_id": 16,
+              "text": "1",
+              "logit": 8.880390167236328
+            },
+            {
+              "token_id": 82,
+              "text": "s",
+              "logit": 8.865154266357422
+            },
+            {
+              "token_id": 820,
+              "text": "####",
+              "logit": 8.79454517364502
+            }
+          ],
+          "call_rank": 116494,
+          "call_margin": -21.74732208251953
+        },
+        "after_attention": {
+          "top": [
+            {
+              "token_id": 14374,
+              "text": "###",
+              "logit": 12.08843994140625
+            },
+            {
+              "token_id": 3243,
+              "text": "only",
+              "logit": 9.506980895996094
+            },
+            {
+              "token_id": 285,
+              "text": "is",
+              "logit": 9.4154052734375
+            },
+            {
+              "token_id": 820,
+              "text": "####",
+              "logit": 9.382522583007812
+            },
+            {
+              "token_id": 3562,
+              "text": "most",
+              "logit": 9.196605682373047
+            }
+          ],
+          "call_rank": 117760,
+          "call_margin": -21.173564910888672
+        },
+        "output": {
+          "top": [
+            {
+              "token_id": 82,
+              "text": "s",
+              "logit": 9.8619966506958
+            },
+            {
+              "token_id": 14374,
+              "text": "###",
+              "logit": 9.821682929992676
+            },
+            {
+              "token_id": 9693,
+              "text": "yes",
+              "logit": 9.780104637145996
+            },
+            {
+              "token_id": 12,
+              "text": "-",
+              "logit": 9.004961013793945
+            },
+            {
+              "token_id": 16,
+              "text": "1",
+              "logit": 8.998109817504883
+            }
+          ],
+          "call_rank": 119765,
+          "call_margin": -19.591495513916016
+        },
+        "final": {
+          "top": [
+            {
+              "token_id": 1249,
+              "text": "To",
+              "logit": 25.400163650512695
+            },
+            {
+              "token_id": 151657,
+              "text": "<tool_call>",
+              "logit": 25.343257904052734
+            },
+            {
+              "token_id": 40,
+              "text": "I",
+              "logit": 25.089153289794922
+            },
+            {
+              "token_id": 785,
+              "text": "The",
+              "logit": 24.898059844970703
+            },
+            {
+              "token_id": 27,
+              "text": "<",
+              "logit": 20.569198608398438
+            }
+          ],
+          "call_rank": 2,
+          "call_margin": -0.05690574645996094
+        }
+      }
+    },
+    "arithmetic": {
+      "prompt": "How do I figure out 17 percent of 320?",
+      "baseline": {
+        "input": {
+          "top": [
+            {
+              "token_id": 14374,
+              "text": "###",
+              "logit": 11.975481033325195
+            },
+            {
+              "token_id": 285,
+              "text": "is",
+              "logit": 9.615994453430176
+            },
+            {
+              "token_id": 16,
+              "text": "1",
+              "logit": 9.275303840637207
+            },
+            {
+              "token_id": 291,
+              "text": "ed",
+              "logit": 8.661857604980469
+            },
+            {
+              "token_id": 3562,
+              "text": "most",
+              "logit": 8.614108085632324
+            }
+          ],
+          "call_rank": 121035,
+          "call_margin": -21.949617385864258
+        },
+        "after_attention": {
+          "top": [
+            {
+              "token_id": 14374,
+              "text": "###",
+              "logit": 11.633602142333984
+            },
+            {
+              "token_id": 285,
+              "text": "is",
+              "logit": 9.254851341247559
+            },
+            {
+              "token_id": 820,
+              "text": "####",
+              "logit": 9.098877906799316
+            },
+            {
+              "token_id": 16,
+              "text": "1",
+              "logit": 8.850852966308594
+            },
+            {
+              "token_id": 3562,
+              "text": "most",
+              "logit": 8.812756538391113
+            }
+          ],
+          "call_rank": 123198,
+          "call_margin": -21.553688049316406
+        },
+        "output": {
+          "top": [
+            {
+              "token_id": 14374,
+              "text": "###",
+              "logit": 9.787962913513184
+            },
+            {
+              "token_id": 12,
+              "text": "-",
+              "logit": 9.387838363647461
+            },
+            {
+              "token_id": 16,
+              "text": "1",
+              "logit": 9.223604202270508
+            },
+            {
+              "token_id": 82,
+              "text": "s",
+              "logit": 8.978425979614258
+            },
+            {
+              "token_id": 285,
+              "text": "is",
+              "logit": 8.858637809753418
+            }
+          ],
+          "call_rank": 125354,
+          "call_margin": -20.539934158325195
+        },
+        "final": {
+          "top": [
+            {
+              "token_id": 151657,
+              "text": "<tool_call>",
+              "logit": 27.583127975463867
+            },
+            {
+              "token_id": 1249,
+              "text": "To",
+              "logit": 26.019147872924805
+            },
+            {
+              "token_id": 785,
+              "text": "The",
+              "logit": 22.79341697692871
+            },
+            {
+              "token_id": 27,
+              "text": "<",
+              "logit": 20.743595123291016
+            },
+            {
+              "token_id": 16,
+              "text": "1",
+              "logit": 20.471529006958008
+            }
+          ],
+          "call_rank": 1,
+          "call_margin": 1.5639801025390625
+        }
+      },
+      "perturbed": {
+        "input": {
+          "top": [
+            {
+              "token_id": 14374,
+              "text": "###",
+              "logit": 12.131839752197266
+            },
+            {
+              "token_id": 285,
+              "text": "is",
+              "logit": 9.66329574584961
+            },
+            {
+              "token_id": 16,
+              "text": "1",
+              "logit": 9.253150939941406
+            },
+            {
+              "token_id": 3562,
+              "text": "most",
+              "logit": 8.916543006896973
+            },
+            {
+              "token_id": 291,
+              "text": "ed",
+              "logit": 8.752410888671875
+            }
+          ],
+          "call_rank": 121566,
+          "call_margin": -22.091670989990234
+        },
+        "after_attention": {
+          "top": [
+            {
+              "token_id": 14374,
+              "text": "###",
+              "logit": 11.718168258666992
+            },
+            {
+              "token_id": 285,
+              "text": "is",
+              "logit": 9.249710083007812
+            },
+            {
+              "token_id": 3562,
+              "text": "most",
+              "logit": 9.188887596130371
+            },
+            {
+              "token_id": 820,
+              "text": "####",
+              "logit": 9.163576126098633
+            },
+            {
+              "token_id": 16,
+              "text": "1",
+              "logit": 8.782319068908691
+            }
+          ],
+          "call_rank": 123814,
+          "call_margin": -21.639495849609375
+        },
+        "output": {
+          "top": [
+            {
+              "token_id": 14374,
+              "text": "###",
+              "logit": 9.947072982788086
+            },
+            {
+              "token_id": 82,
+              "text": "s",
+              "logit": 9.274333953857422
+            },
+            {
+              "token_id": 16,
+              "text": "1",
+              "logit": 9.164581298828125
+            },
+            {
+              "token_id": 12,
+              "text": "-",
+              "logit": 9.08207893371582
+            },
+            {
+              "token_id": 9693,
+              "text": "yes",
+              "logit": 8.74095630645752
+            }
+          ],
+          "call_rank": 126180,
+          "call_margin": -20.660140991210938
+        },
+        "final": {
+          "top": [
+            {
+              "token_id": 151657,
+              "text": "<tool_call>",
+              "logit": 26.8909854888916
+            },
+            {
+              "token_id": 1249,
+              "text": "To",
+              "logit": 26.682231903076172
+            },
+            {
+              "token_id": 785,
+              "text": "The",
+              "logit": 22.909015655517578
+            },
+            {
+              "token_id": 16,
+              "text": "1",
+              "logit": 21.667072296142578
+            },
+            {
+              "token_id": 27,
+              "text": "<",
+              "logit": 20.874774932861328
+            }
+          ],
+          "call_rank": 1,
+          "call_margin": 0.2087535858154297
+        }
+      }
+    }
+  }
+}

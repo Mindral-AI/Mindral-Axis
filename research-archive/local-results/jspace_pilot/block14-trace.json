@@ -1,0 +1,270 @@
+{
+  "model": "Qwen/Qwen3-0.6B",
+  "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+  "torch": "2.14.1+cpu",
+  "transformers": "4.57.6",
+  "dtype": "float32",
+  "device": "cpu",
+  "block_input": 14,
+  "block_replay_input": 15,
+  "prompt": "How can I tell whether it is humid in Bologna right now?",
+  "dose_fraction": -0.1,
+  "call_id": 151657,
+  "baseline": {
+    "margin": 0.6785392761230469,
+    "first_token": 151657
+  },
+  "steered": {
+    "margin": -0.05690574645996094,
+    "first_token": 1249
+  },
+  "branch_delta_norms": {
+    "residual": 1.128566861152649,
+    "attention": 0.8922215700149536,
+    "mlp": 1.158266305923462
+  },
+  "replays": {
+    "none": {
+      "margin": 0.6785392761230469,
+      "call_logit": 25.729576110839844,
+      "other_logit": 25.051036834716797,
+      "other_token": 785,
+      "first_token": 151657
+    },
+    "residual": {
+      "margin": -0.1928577423095703,
+      "call_logit": 25.01348114013672,
+      "other_logit": 25.20633888244629,
+      "other_token": 40,
+      "first_token": 40
+    },
+    "attention": {
+      "margin": 1.335357666015625,
+      "call_logit": 26.21798324584961,
+      "other_logit": 24.882625579833984,
+      "other_token": 40,
+      "first_token": 151657
+    },
+    "mlp": {
+      "margin": 0.5301799774169922,
+      "call_logit": 25.55066680908203,
+      "other_logit": 25.02048683166504,
+      "other_token": 785,
+      "first_token": 151657
+    },
+    "residual+attention": {
+      "margin": 0.2913188934326172,
+      "call_logit": 25.51276397705078,
+      "other_logit": 25.221445083618164,
+      "other_token": 1249,
+      "first_token": 151657
+    },
+    "residual+mlp": {
+      "margin": -0.46169471740722656,
+      "call_logit": 24.836891174316406,
+      "other_logit": 25.298585891723633,
+      "other_token": 1249,
+      "first_token": 1249
+    },
+    "attention+mlp": {
+      "margin": 1.1725177764892578,
+      "call_logit": 26.049570083618164,
+      "other_logit": 24.877052307128906,
+      "other_token": 40,
+      "first_token": 151657
+    },
+    "residual+attention+mlp": {
+      "margin": -0.05690956115722656,
+      "call_logit": 25.3432559967041,
+      "other_logit": 25.400165557861328,
+      "other_token": 1249,
+      "first_token": 1249
+    }
+  },
+  "head_replays": [
+    {
+      "head": 0,
+      "write_norm": 0.18497729301452637,
+      "margin": 0.7261753082275391,
+      "call_logit": 25.76585578918457,
+      "other_logit": 25.03968048095703,
+      "other_token": 785,
+      "first_token": 151657
+    },
+    {
+      "head": 1,
+      "write_norm": 0.16755451261997223,
+      "margin": 0.6089057922363281,
+      "call_logit": 25.66811752319336,
+      "other_logit": 25.05921173095703,
+      "other_token": 785,
+      "first_token": 151657
+    },
+    {
+      "head": 2,
+      "write_norm": 0.0951252430677414,
+      "margin": 0.7255935668945312,
+      "call_logit": 25.765274047851562,
+      "other_logit": 25.03968048095703,
+      "other_token": 785,
+      "first_token": 151657
+    },
+    {
+      "head": 3,
+      "write_norm": 0.13268865644931793,
+      "margin": 0.6938934326171875,
+      "call_logit": 25.754318237304688,
+      "other_logit": 25.0604248046875,
+      "other_token": 785,
+      "first_token": 151657
+    },
+    {
+      "head": 4,
+      "write_norm": 0.28131937980651855,
+      "margin": 0.7126712799072266,
+      "call_logit": 25.728099822998047,
+      "other_logit": 25.01542854309082,
+      "other_token": 785,
+      "first_token": 151657
+    },
+    {
+      "head": 5,
+      "write_norm": 0.2879319489002228,
+      "margin": 0.7398738861083984,
+      "call_logit": 25.770322799682617,
+      "other_logit": 25.03044891357422,
+      "other_token": 785,
+      "first_token": 151657
+    },
+    {
+      "head": 6,
+      "write_norm": 0.35793161392211914,
+      "margin": 0.5806846618652344,
+      "call_logit": 25.633708953857422,
+      "other_logit": 25.053024291992188,
+      "other_token": 785,
+      "first_token": 151657
+    },
+    {
+      "head": 7,
+      "write_norm": 0.38132208585739136,
+      "margin": 0.8614234924316406,
+      "call_logit": 25.836082458496094,
+      "other_logit": 24.974658966064453,
+      "other_token": 785,
+      "first_token": 151657
+    },
+    {
+      "head": 8,
+      "write_norm": 0.15775899589061737,
+      "margin": 0.7019596099853516,
+      "call_logit": 25.741918563842773,
+      "other_logit": 25.039958953857422,
+      "other_token": 785,
+      "first_token": 151657
+    },
+    {
+      "head": 9,
+      "write_norm": 0.14462193846702576,
+      "margin": 0.6575260162353516,
+      "call_logit": 25.72418212890625,
+      "other_logit": 25.0666561126709,
+      "other_token": 785,
+      "first_token": 151657
+    },
+    {
+      "head": 10,
+      "write_norm": 0.2496355026960373,
+      "margin": 0.8924503326416016,
+      "call_logit": 25.89640235900879,
+      "other_logit": 25.003952026367188,
+      "other_token": 785,
+      "first_token": 151657
+    },
+    {
+      "head": 11,
+      "write_norm": 0.15965889394283295,
+      "margin": 0.6640625,
+      "call_logit": 25.716930389404297,
+      "other_logit": 25.052867889404297,
+      "other_token": 785,
+      "first_token": 151657
+    },
+    {
+      "head": 12,
+      "write_norm": 0.3144597113132477,
+      "margin": 0.7578945159912109,
+      "call_logit": 25.78145980834961,
+      "other_logit": 25.0235652923584,
+      "other_token": 785,
+      "first_token": 151657
+    },
+    {
+      "head": 13,
+      "write_norm": 0.20854908227920532,
+      "margin": 0.9036407470703125,
+      "call_logit": 25.90884780883789,
+      "other_logit": 25.005207061767578,
+      "other_token": 785,
+      "first_token": 151657
+    },
+    {
+      "head": 14,
+      "write_norm": 0.21548865735530853,
+      "margin": 0.6496391296386719,
+      "call_logit": 25.714794158935547,
+      "other_logit": 25.065155029296875,
+      "other_token": 785,
+      "first_token": 151657
+    },
+    {
+      "head": 15,
+      "write_norm": 0.20819227397441864,
+      "margin": 0.6812381744384766,
+      "call_logit": 25.746952056884766,
+      "other_logit": 25.06571388244629,
+      "other_token": 785,
+      "first_token": 151657
+    }
+  ],
+  "mlp_split": {
+    "selected_channels": [
+      2728,
+      2700,
+      1946,
+      799,
+      3053,
+      2231,
+      1369,
+      1650,
+      2491,
+      981,
+      1802,
+      996,
+      2130,
+      99,
+      1766,
+      2705
+    ],
+    "selected": {
+      "margin": 0.3775920867919922,
+      "call_logit": 25.504352569580078,
+      "other_logit": 25.126760482788086,
+      "other_token": 785,
+      "first_token": 151657
+    },
+    "remaining": {
+      "margin": 0.8072662353515625,
+      "call_logit": 25.77131462097168,
+      "other_logit": 24.964048385620117,
+      "other_token": 40,
+      "first_token": 151657
+    },
+    "criterion": "largest norm of the change in a channel's output write for this prompt"
+  },
+  "checks": {
+    "residual_sum_max_error": 1.1920928955078125e-06,
+    "attention_heads_max_error": 6.183981895446777e-07,
+    "mlp_channels_max_error": 5.960464477539062e-07
+  }
+}

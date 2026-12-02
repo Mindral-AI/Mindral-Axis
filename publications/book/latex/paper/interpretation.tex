@@ -1,0 +1,16 @@
+\section{Interpretation of the intervention}
+\label{sec:why-gradient}
+
+Consider the fixed rendering, site and output boundary for request $i$. On an open region where the non-call competitor $j^\star$ remains unique and the forward map is differentiable, a local expansion gives
+\[
+  \Delta m_i(v)=g_i^\mathsf{T}v + \mathcal{R}_i(v),\qquad
+  g_i=\nabla_h [z_c(h_i)-z_{j^\star}(h_i)].
+\]
+At a fixed Euclidean norm $a$, Cauchy--Schwarz bounds the linear term by $a\lVert g_i\rVert_2$. Its maximizer is the normalized per-request gradient. The claim that a gradient is locally steepest for its own objective follows from calculus. The empirical questions are whether an axis estimated from other prompts remains strong at a finite dose, whether it predicts variation among independently defined interventions, and whether its unrescaled projection accounts for most of a contrast's measured effect. These can fail under heterogeneity, curvature, competing tokens, poor calibration or an incompatible intervention site.
+
+If $\hat g$ is a fitted unit direction, $v_\parallel=(v^\mathsf{T}\hat g)\hat g$ and $v_\perp=v-v_\parallel$. The exact identity $\lVert v_\parallel\rVert^2/\lVert v\rVert^2=\cos^2(v,\hat g)$ refers to the imposed vector in the chosen metric. Our experiment applies $v$, $v_\parallel$ and $v_\perp$ separately. It compares causal changes in logits under these different perturbations. At finite dose the three changes need not add, and a projected ratio can exceed one whenever the residual effect or interaction opposes the full direction. Fractions of squared norm and fractions of mean margin shift describe different quantities. Neither determines a fraction of weights, neurons, total computation or natural behavior.
+
+The competing token is allowed to change in all intervention measurements. Close to a tied competitor boundary, a frozen-competitor linear prediction may remain useful for direction ranking and miss outcome scale. The U3 finite-difference failure at norm 5 persisted in FP32, while its cross-precision gradient cosines were close to one. This limits a numerical-precision-only explanation for that calibration result. It leaves switched competitors, activation nonlinearities and a combination of them as possible mechanisms. We do not assign their relative contribution without a direct decomposition of the forward response.
+
+\paragraph{Separating coordinate systems and task endpoints.}
+The axis is estimated natively in each model, and the dimensions, opener IDs, sites and reference norms are independently recorded. Reusing the procedure and recovering a related pattern is a cross-family result about the observable decision. Transporting a fixed source direction would need an alignment fitted and evaluated on appropriate separate data. Higher tool-selection accuracy, grounded arguments and executing actions successfully are further endpoints. Structural completion after inducing a tag is a Qwen C3 result, while Granite E6 tests first-token steering. An explicit output-logit intervention and an unrelated output-contrast gradient would help distinguish decision specificity from generic leverage at a late residual readout. The present controls establish superiority over the named contrasts and matched random baselines, and leave that additional specificity comparison open.

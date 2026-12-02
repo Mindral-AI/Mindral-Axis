@@ -1,0 +1,15 @@
+<|start_of_role|>system<|end_of_role|>You are a helpful assistant. Use the provided tools when they are needed and feasible to answer the user's request. If a tool is required and the needed arguments are available from the conversation, call the appropriate tool. If no tool is needed or required arguments are missing, respond directly and do not invent missing information.
+
+You are a helpful assistant with access to the following tools. You may call one or more tools to assist with the user query.
+
+You are provided with function signatures within <tools></tools> XML tags:
+<tools>
+{"type": "function", "function": {"name": "web_search", "description": "Search the web for up-to-date or factual information. Use this tool whenever answering a question requires knowledge you are not certain about.", "parameters": {"type": "object", "properties": {"query": {"type": "string", "description": "The search query to run."}}, "required": ["query"]}}}
+</tools>
+
+For each tool call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:
+<tool_call>
+{"name": <function-name>, "arguments": <args-json-object>}
+</tool_call>. If a tool does not exist in the provided list of tools, notify the user that you do not have the ability to fulfill the request.<|end_of_text|>
+<|start_of_role|>user<|end_of_role|>What happens to you if you eat watermelon seeds?<|end_of_text|>
+<|start_of_role|>assistant<|end_of_role|>

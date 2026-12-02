@@ -1,0 +1,245 @@
+{
+  "status": "FP32 diagnostic on same fit-only requests; no E6 test requests",
+  "model": "ibm-granite/granite-4.1-3b",
+  "revision": "c0650403e44e78ec0262dab1c90914c65b196c4e",
+  "selected_block_zero_based": 34,
+  "requests": 50,
+  "request_counts": {
+    "verb_free": 25,
+    "tqa": 25
+  },
+  "comparison_axes": "fixed BF16 g_hat and v_pair; own gradient in each precision",
+  "gradient_cosine_bf16_vs_fp32": {
+    "median": 0.9992510676383972,
+    "p05": 0.9980008006095886,
+    "min": 0.9893885850906372
+  },
+  "validation": {
+    "passed": false,
+    "by_norm": {
+      "1.0": {
+        "n": 150,
+        "n_eligible": 122,
+        "pearson": 0.9935827155218935,
+        "median_ratio": 1.0017486178573773,
+        "sign_agreement": 1.0
+      },
+      "2.0": {
+        "n": 150,
+        "n_eligible": 148,
+        "pearson": 0.953674637762866,
+        "median_ratio": 1.0047894384278002,
+        "sign_agreement": 1.0
+      },
+      "5.0": {
+        "n": 150,
+        "n_eligible": 150,
+        "pearson": 0.8347041307885046,
+        "median_ratio": 0.9156852767244187,
+        "sign_agreement": 1.0
+      }
+    },
+    "requests": 50
+  },
+  "by_backend": {
+    "bf16": {
+      "1.0": {
+        "all": {
+          "n": 150,
+          "n_eligible": 121,
+          "pearson": 0.9928592228635511,
+          "median_ratio": 1.0073036900787626,
+          "sign_agreement": 1.0
+        },
+        "by_axis": {
+          "own": {
+            "n": 50,
+            "n_eligible": 50,
+            "pearson": 0.9764425595382817,
+            "median_ratio": 0.9841969176038726,
+            "sign_agreement": 1.0
+          },
+          "g_hat": {
+            "n": 50,
+            "n_eligible": 50,
+            "pearson": 0.9898059530500203,
+            "median_ratio": 1.0249659859086204,
+            "sign_agreement": 1.0
+          },
+          "v_pair": {
+            "n": 50,
+            "n_eligible": 21,
+            "pearson": 0.9630323963018503,
+            "median_ratio": 1.046457563974681,
+            "sign_agreement": 1.0
+          }
+        }
+      },
+      "2.0": {
+        "all": {
+          "n": 150,
+          "n_eligible": 148,
+          "pearson": 0.9539393390788204,
+          "median_ratio": 0.9883210326427543,
+          "sign_agreement": 1.0
+        },
+        "by_axis": {
+          "own": {
+            "n": 50,
+            "n_eligible": 50,
+            "pearson": 0.9040510735619123,
+            "median_ratio": 0.9132202686063052,
+            "sign_agreement": 1.0
+          },
+          "g_hat": {
+            "n": 50,
+            "n_eligible": 50,
+            "pearson": 0.9040589819477393,
+            "median_ratio": 1.0869191932718776,
+            "sign_agreement": 1.0
+          },
+          "v_pair": {
+            "n": 50,
+            "n_eligible": 48,
+            "pearson": 0.9905348099526919,
+            "median_ratio": 0.9822630100297467,
+            "sign_agreement": 1.0
+          }
+        }
+      },
+      "5.0": {
+        "all": {
+          "n": 150,
+          "n_eligible": 150,
+          "pearson": 0.8358263758444797,
+          "median_ratio": 0.9090524336153442,
+          "sign_agreement": 1.0
+        },
+        "by_axis": {
+          "own": {
+            "n": 50,
+            "n_eligible": 50,
+            "pearson": 0.5616119666794444,
+            "median_ratio": 0.6207600001442234,
+            "sign_agreement": 1.0
+          },
+          "g_hat": {
+            "n": 50,
+            "n_eligible": 50,
+            "pearson": 0.5554675989300571,
+            "median_ratio": 0.9090524336153442,
+            "sign_agreement": 1.0
+          },
+          "v_pair": {
+            "n": 50,
+            "n_eligible": 50,
+            "pearson": 0.987815207883593,
+            "median_ratio": 1.0242141633220834,
+            "sign_agreement": 1.0
+          }
+        }
+      }
+    },
+    "fp32": {
+      "1.0": {
+        "all": {
+          "n": 150,
+          "n_eligible": 122,
+          "pearson": 0.9935827155218935,
+          "median_ratio": 1.0017486178573773,
+          "sign_agreement": 1.0
+        },
+        "by_axis": {
+          "own": {
+            "n": 50,
+            "n_eligible": 50,
+            "pearson": 0.9794455198789492,
+            "median_ratio": 0.9939061678358599,
+            "sign_agreement": 1.0
+          },
+          "g_hat": {
+            "n": 50,
+            "n_eligible": 50,
+            "pearson": 0.992640486742888,
+            "median_ratio": 1.0328633601653272,
+            "sign_agreement": 1.0
+          },
+          "v_pair": {
+            "n": 50,
+            "n_eligible": 22,
+            "pearson": 0.9999983380446819,
+            "median_ratio": 1.0011824718865732,
+            "sign_agreement": 1.0
+          }
+        }
+      },
+      "2.0": {
+        "all": {
+          "n": 150,
+          "n_eligible": 148,
+          "pearson": 0.953674637762866,
+          "median_ratio": 1.0047894384278002,
+          "sign_agreement": 1.0
+        },
+        "by_axis": {
+          "own": {
+            "n": 50,
+            "n_eligible": 50,
+            "pearson": 0.914072359399251,
+            "median_ratio": 0.9139105711132672,
+            "sign_agreement": 1.0
+          },
+          "g_hat": {
+            "n": 50,
+            "n_eligible": 50,
+            "pearson": 0.9045343017917665,
+            "median_ratio": 1.0877692310102487,
+            "sign_agreement": 1.0
+          },
+          "v_pair": {
+            "n": 50,
+            "n_eligible": 48,
+            "pearson": 0.9993204790635146,
+            "median_ratio": 1.0049798227981352,
+            "sign_agreement": 1.0
+          }
+        }
+      },
+      "5.0": {
+        "all": {
+          "n": 150,
+          "n_eligible": 150,
+          "pearson": 0.8347041307885046,
+          "median_ratio": 0.9156852767244187,
+          "sign_agreement": 1.0
+        },
+        "by_axis": {
+          "own": {
+            "n": 50,
+            "n_eligible": 50,
+            "pearson": 0.5677759340766636,
+            "median_ratio": 0.6296923297932213,
+            "sign_agreement": 1.0
+          },
+          "g_hat": {
+            "n": 50,
+            "n_eligible": 50,
+            "pearson": 0.5648562126890612,
+            "median_ratio": 0.9156852767244187,
+            "sign_agreement": 1.0
+          },
+          "v_pair": {
+            "n": 50,
+            "n_eligible": 50,
+            "pearson": 0.9907152330801393,
+            "median_ratio": 1.0345279949123602,
+            "sign_agreement": 1.0
+          }
+        }
+      }
+    }
+  },
+  "tf32_matmul": false,
+  "peak_cuda_gib": 13.237879753112793,
+  "seconds": 88.31140292691998
+}
