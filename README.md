@@ -45,6 +45,6 @@ The archive also preserves [exploratory experiments](publications/paper/internal
 
 ## Authors
 
-Federico Alessandro · Anmol Srivastava · Angelo Erik Scontrino
+Federico Alessandro · [Anmol Srivastava (@anmolsrivastavadev-pixel)](https://github.com/anmolsrivastavadev-pixel) · Angelo Erik Scontrino
 
 *Native Margin Gradients for Tool-Call Initiation in Qwen and Granite*. Mindral-Axis manuscript. Evidence cutoff 2 December 2026.
